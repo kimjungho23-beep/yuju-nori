@@ -846,9 +846,9 @@ body.land #scene,body.land #bubbles{display:none}
 </style>
 <style>
 /* 그림 위에서 움직이는 부분만 따로 그려요. */
-#home{--home-gap:clamp(8px,2.4vmin,26px);--home-card:min(22vmin,14.4vw,215px)}
+#home{--home-gap:clamp(8px,2.4vmin,26px);--home-card:min(25vmin,17vw,235px)}
 #home .homeWrap{inset:max(76px,12vmin) 0 12px;gap:clamp(10px,2.7vmin,28px)}
-#home .menu{display:grid;grid-template-columns:repeat(6,var(--home-card));max-width:none;gap:var(--home-gap);padding:0}
+#home .menu{display:grid;grid-template-columns:repeat(5,var(--home-card));max-width:none;gap:var(--home-gap);padding:0}
 #home .card{width:100%}
 #home .card b{font-size:clamp(15px,min(4.1vmin,2.9vw),39px)}
 @media (orientation:portrait){
@@ -865,8 +865,6 @@ body.land #scene,body.land #bubbles{display:none}
 .card .art[data-art="peek"] svg,.card .art[data-art="shadow"] .homeic{animation:cardPeek 4.7s ease-in-out infinite}
 .card .art[data-art="music"] .homeic{animation:cardMusic 2.8s ease-in-out infinite}
 .card .art[data-art="cake"] .homeic{animation:cardCandle 4.1s ease-in-out infinite}
-.card .art[data-art="train"] .homeic{animation:cardTrain 3.6s ease-in-out infinite}
-.card .art[data-art="fruit"] .homeic{animation:cardTree 4.2s ease-in-out infinite}
 .card .art[data-art="bath"] .homeic{animation:cardDuck 3.2s ease-in-out infinite}
 .card:nth-child(2n) .art :is(.homeic,svg){animation-delay:-1.1s}
 @keyframes cardLand{0%,68%,100%{transform:none}78%{transform:translateY(-6%) rotate(-5deg)}89%{transform:scale(1.06,.94)}}
@@ -1027,9 +1025,7 @@ body.land #scene,body.land #bubbles{display:none}
       <button class="card" id="goFeed" style="--c:#ff9f43"><span class="art" data-art="feed"></span><b>밥 주기</b></button>
       <button class="card" id="goMusic" style="--c:#b8a6ff"><span class="art" data-art="music"></span><b>악단</b></button>
       <button class="card" id="goShadow" style="--c:#7a8aa0"><span class="art" data-art="shadow"></span><b>그림자</b></button>
-      <button class="card" id="goTrain" style="--c:#ff7b7b"><span class="art" data-art="train"></span><b>기차</b></button>
-      <button class="card" id="goFruit" style="--c:#6fcf6f"><span class="art" data-art="fruit"></span><b>과일 따기</b></button>
-      <button class="card" id="goCake" style="--c:#ff9ec7"><span class="art" data-art="cake"></span><b>생일</b></button>
+      <button class="card" id="goCake" style="--c:#ff9ec7"><span class="art" data-art="cake"></span><b>생일 파티</b></button>
       <button class="card" id="goBath" style="--c:#6ec3f2"><span class="art" data-art="bath"></span><b>목욕</b></button>
     </div>
   </div>
@@ -3884,7 +3880,6 @@ setInterval(()=>{if(S.screen!=='train'||TR.drag>0||Date.now()-Math.max(lastTouch
   const dk=(TR.ducks||[]).find(d=>!d.gone),el=TR.stage==='signal'?(TR.sig?TR.sig.querySelector('.r'):dk&&dk.el):TR.stage==='tunnel'?TR.eng:(TR.cars.find(k=>k.rd)||{}).rd;if(!el)return;const c=ctr(el);
   ghostHand(c.x+c.w*.8,c.y+c.h*.6,c.x,c.y,null);
   say(TR.stage==='signal'?(TR.sig?'신호등을 톡 눌러요!':'오리를 톡 눌러요!'):TR.stage==='tunnel'?'기차를 톡 눌러서 불을 켜요!':'친구를 톡 눌러서 내려 줘요!');},1000);
-$('goTrain').onclick=()=>{sfx.tap();say('기차 놀이해요! 칙칙폭폭');trStart();};
 $('trBack').onclick=()=>{sfx.tap();TR.gen++;busHush('tr');show('home');};
 
 /* ================= 과일 따기: 나무의 과일을 톡! 바구니에 쏙 → 대야에 씻고 → 친구들에게 나눠 주고 → 다 같이 냠냠 ================= */
@@ -4061,7 +4056,6 @@ setInterval(()=>{if(S.screen!=='fruit'||Date.now()-Math.max(lastTouch,FT.last)<6
   if(FT.busy)return;FT.last=Date.now();
   const it=FT.fr.find(it=>!it.picked&&it.f===FT.target);if(!it)return;const c=ctr(it.el);
   it.el.classList.remove('hintme');void it.el.offsetWidth;it.el.classList.add('hintme');ghostHand(c.x+c.w*.6,c.y-c.h*.9,c.x,c.y,null);say(FT.askText);},1000);
-$('goFruit').onclick=()=>{sfx.tap();ftStart();};
 $('frBack').onclick=()=>{sfx.tap();FT.gen++;show('home');};
 
 /* ================= 생일 케이크: 꾸미고 → 초 꽂고 → 다 같이 노래 → 후~ ================= */
@@ -4204,7 +4198,7 @@ setInterval(()=>{if(S.screen!=='cake'||Date.now()-Math.max(lastTouch,CK.last)<60
   else if(CK.stage==='pick'){const c=document.querySelector('#ckArea .ckpick');if(!c)return;const r=ctr(c);ghostHand(r.x+r.w*.5,r.y+r.h*.5,r.x,r.y,null);say('친구를 톡 눌러요!');}
   else if(CK.stage==='blow'){const c=CK.cands.find(k=>!k.out);if(!c)return;const r=ctr(c.el);ghostHand(r.x+r.w*4,r.y-r.h*.9,r.x,r.y-r.h*.55,null);say('촛불을 톡 눌러요! 후~');}},1000);
 // 생일 파티 이야기 (v57): '생일' 카드를 누르면 기차로 친구 데려오기 → 과일 간식 나누기 → 케이크·촛불·선물이 한 이야기로 이어져요.
-// 기차에 태운 세 친구(S.party.pals)가 간식도 같이 먹고 생일 주인공 후보도 돼요. 집으로 가면 끝(show). 기차·과일 카드로 들어가면 그 놀이만 해요
+// 기차에 태운 세 친구(S.party.pals)가 간식도 같이 먹고 생일 주인공 후보도 돼요. 집으로 가면 끝(show). 기차·과일 카드는 첫 화면에서 뺐어요(여기에 합쳤으니까)
 function ptStart(){S.party={n:0,pals:[]};const P=S.party;trStart(0);S.party=P;}
 // 한 놀이의 한 판이 끝날 때: 파티 중이면 다음 놀이로 넘어가고 true
 function ptNext(scr){const P=S.party;if(!P||S.screen!==scr)return false;
@@ -4664,7 +4658,7 @@ $('hoBack').onclick=()=>{sfx.tap();HO.gen++;HO.pid=null;HO.busy=true;hoCursor(nu
 
 // 새 놀이 카드 그림
 // 첫 화면 카드 그림 (v43 코덱스): 악단·그림자·기차·과일·생일·목욕 + 병원(v49)
-[['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['train','ic_train','#ffecec'],['fruit','ic_fruit','#eafbe0'],['cake','ic_cake','#ffeef6'],['bath','ic_bath','#e2f5ff'],['hosp','ic_hospital','#e0f7ef']]
+[['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['cake','ic_cake','#ffeef6'],['bath','ic_bath','#e2f5ff'],['hosp','ic_hospital','#e0f7ef']]
   .forEach(([a,img,bg])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);if(!el)return;el.style.setProperty('--bgc',bg);
     el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
 </script>
