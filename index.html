@@ -815,7 +815,6 @@ body.land #scene,body.land #bubbles{display:none}
 #home .menu{display:grid;grid-template-columns:repeat(6,var(--home-card));max-width:none;gap:var(--home-gap);padding:0}
 #home .card{width:100%}
 #home .card b{font-size:clamp(15px,min(4.1vmin,2.9vw),39px)}
-#home #goTrip{align-self:center}
 @media (orientation:portrait){
   #home{--home-card:min(28vw,calc((100dvh - 158px - 3 * var(--home-gap)) / 4),195px)}
   #home .menu{grid-template-columns:repeat(3,var(--home-card))}
@@ -881,11 +880,6 @@ body.land #scene,body.land #bubbles{display:none}
 .hof:not(.fever) img.who{transform-origin:50% 90%}
 .hof.recovered img.who{animation:recoverBreath 2.9s ease-in-out infinite}
 @keyframes recoverBreath{0%,100%{transform:none}50%{transform:scale(1.025,.985)}}
-.gift-box-reveal{overflow:hidden;transform-origin:50% 75%}
-.gift-box-reveal:disabled{opacity:1}
-#tripStops .earned img{animation:cardLand 4.5s ease-in-out infinite}
-#tripStops .earned:nth-child(2) img{animation-delay:-1.4s}
-#tripStops .earned:nth-child(3) img{animation-delay:-2.8s}
 
 .train-wheel{position:absolute;z-index:3;left:var(--wheel-x);top:var(--wheel-y);width:var(--wheel-size);
   aspect-ratio:1;border-radius:50%;pointer-events:none;
@@ -965,23 +959,14 @@ body.land #scene,body.land #bubbles{display:none}
 .key.hit .friend-motion{animation:keyJump .42s ease-out}
 .babed .friend-motion.who{position:absolute;filter:brightness(.92)}
 .hof .friend-motion.who{position:absolute;inset:0;width:100%;height:100%}
-#tripStops .gift-box-reveal :is(img,.friend-motion){grid-area:1/1;width:clamp(48px,14vmin,106px);height:clamp(48px,14vmin,106px)}
 .friend-motion[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){
   .card .art .homeic,.card .art svg,.train.go .train-wheel,.ckn:not(.out) .flame,.bath-bubble,
-  #scene::after,#sceneLand::after,#tripStops .earned img,.hof.recovered img.who{animation:none}
+  #scene::after,#sceneLand::after,.hof.recovered img.who{animation:none}
   .bath-bubble,.orchard-leaf{display:none}
 }
 </style>
 <style>
-.tripBtn{pointer-events:auto;cursor:pointer;border:0;border-radius:2em;padding:.65em 1.2em;background:#fff1ba;color:#503728;box-shadow:0 4px 0 #d8ad67;font:inherit;font-weight:800}
-#trip{background:linear-gradient(155deg,#fff4cc,#d8f2da 65%,#bbe6ed);overflow:auto;color:#49392e}
-.tripPanel{min-height:100%;box-sizing:border-box;padding:70px 12px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.tripPanel h2{font-size:clamp(26px,6vmin,52px);margin:0}.tripPanel p{font-weight:bold}
-#tripStops{display:flex;justify-content:center;gap:2vmin;margin:1vmin 0 4vmin}
-#tripStops>*{display:grid;justify-items:center;align-content:center;gap:.4em;padding:2vmin;border:0;border-radius:18px;background:white;color:#503728;font:inherit;font-weight:bold}
-#tripStops img{width:clamp(48px,14vmin,106px);height:clamp(48px,14vmin,106px);object-fit:contain}
-#tripStops .earned{background:#ffe8a0}
 </style></head>
 <body>
 <div id="scene"></div>
@@ -991,7 +976,7 @@ body.land #scene,body.land #bubbles{display:none}
 <div id="toast"></div>
 
 <section id="home" class="screen on">
-  <div class="topbar"><button class="tripBtn" id="goTrip">🎟️ 생일 원정대</button><button class="rbtn musicBtn" aria-label="음악"></button></div>
+  <div class="topbar"><span></span><button class="rbtn musicBtn" aria-label="음악"></button></div>
   <div class="lane"><div class="swim"><img id="swimImg" alt=""></div></div>
   <span id="ver"></span>
   <div class="homeWrap">
@@ -1014,10 +999,6 @@ body.land #scene,body.land #bubbles{display:none}
   </div>
 </section>
 
-<section id="trip" class="screen">
-<div class="topbar"><button class="rbtn" id="tripBack" data-ic="home" aria-label="처음으로"></button></div>
-<div class="tripPanel"><h2 id="tripTitle"></h2><p id="tripHint" aria-live="polite"></p><div id="tripStops"></div><button class="tripBtn" id="tripPlay"></button></div>
-</section>
 <section id="select" class="screen">
   <div class="topbar"><button class="rbtn" id="selBack" aria-label="처음으로" data-ic="home"></button><button class="rbtn musicBtn" aria-label="음악"></button></div>
   <div class="selWrap">
@@ -1927,7 +1908,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v55';
+const APP_VERSION='v56';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -3655,7 +3636,7 @@ function trGetOff(car){const rd=car.rd;if(!rd||!TR.act)return;car.rd=null;const 
 function trFinale(g){if(TR.stage==='done')return;TR.act=false;TR.stage='done';trProg();
   setTimeout(()=>{if(TR.gen!==g)return;cheer('즐거운 기차 여행!');say('모두 도착했어요! 즐거운 기차 여행이었어요!');sfx.fanfare();
     [0,500].forEach(t=>setTimeout(()=>burst(innerWidth*(.3+Math.random()*.4),innerHeight*.35,40,Math.min(innerWidth,innerHeight)*.4,true),t));},400);
-  setTimeout(()=>{if(TR.gen!==g||S.screen!=='train')return;if(finishTripStop('train'))return;TR.round++;trRound();},4800);}
+  setTimeout(()=>{if(TR.gen!==g||S.screen!=='train')return;TR.round++;trRound();},4800);}
 let trTootT=0;
 function trToot(quiet){if(!TR.eng||Date.now()-trTootT<600)return;trTootT=Date.now();const e=TR.eng;e.classList.remove('toot');void e.offsetWidth;e.classList.add('toot');
   const out=busOut('tr');[[0,.42],[.5,.6]].forEach(([t,d])=>{const v=quiet?.6:1;tone({f:740,t,d,v:.13*v,type:'triangle',a:.03,out});tone({f:932,t,d,v:.1*v,type:'triangle',a:.03,out});tone({f:1110,t,d,v:.04*v,a:.03,out});});
@@ -3818,7 +3799,7 @@ function ftParty(g){if(FT.gen!==g||S.screen!=='fruit')return;FT.stage='party';ft
   cheer('나눠 먹으니 맛있어요!');sfx.fanfare();say('다 같이 냠냠! 같이 먹어서 맛있어요!');burst(innerWidth/2,innerHeight/2,40,Math.min(innerWidth,innerHeight)*.4,true);
   FT.pe.forEach((p,i)=>[0,1].forEach(j=>setTimeout(()=>{if(FT.gen!==g)return;p.el.classList.remove('munch','jump');void p.el.offsetWidth;p.el.classList.add('jump');
     if(!j){const c=ctr(p.el);heartBurst(c.x,c.y-c.h*.3);}bell(mtof(PENT[(i+j*2+3)%PENT.length]),0,.16,.5);},400+i*330+j*1300)));
-  setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;if(finishTripStop('fruit'))return;FT.round++;ftRound();},4600);}
+  setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;FT.round++;ftRound();},4600);}
 let ftShT=0;
 function ftLeaves(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -3986,7 +3967,7 @@ function ckBlow(c,g){c.out=true;c.el.classList.add('out');CK.last=Date.now();con
     Object.assign(gf.style,{left:(G.fx+G.fz*.72)+'px',top:(G.fy+G.fz-gz/IMG_AR.gift)+'px',width:gz+'px',height:(gz/IMG_AR.gift)+'px'});A.appendChild(gf);
     gf.animate([{transform:'translateY(-60vh) rotate(-20deg)'},{transform:'translateY(4%) scale(1.1,.9)',offset:.8},{transform:'none'}],{duration:900,easing:'ease-in'});
     gf.addEventListener('pointerdown',e=>{e.preventDefault();const q=gf.getBoundingClientRect();heartBurst(q.left+q.width/2,q.top);sfx.peek();say('선물이에요!');});},300);
-  setTimeout(()=>{if(CK.gen!==g||S.screen!=='cake')return;if(finishTripStop('cake'))return;CK.round++;ckRound();},6500);}
+  setTimeout(()=>{if(CK.gen!==g||S.screen!=='cake')return;CK.round++;ckRound();},6500);}
 setInterval(()=>{if(S.screen!=='cake'||Date.now()-Math.max(lastTouch,CK.last)<6000)return;CK.last=Date.now();
   if(CK.stage==='deco'||CK.stage==='candle'){const ti=document.querySelector('#ckTray .ti');if(!ti)return;const a=ctr(ti),cr=$('ckCake').getBoundingClientRect();
     ghostHand(a.x,a.y,cr.left+cr.width/2,cr.top+cr.height*.2,{html:ti.innerHTML,w:a.w*.7,h:a.h*.7});}
@@ -4440,81 +4421,6 @@ function hoHint(){if(!HO.G||!HO_ASK[HO.stage])return;HO.last=Date.now();
   say(HO_ASK[k]);}
 $('goHosp').onclick=()=>{sfx.tap();say('병원 놀이해요');hoStart();};
 $('hoBack').onclick=()=>{sfx.tap();HO.gen++;HO.pid=null;HO.busy=true;hoCursor(null,false);show('home');};
-
-const tripStops=[
-  {screen:'train',icon:'ic_train',name:'친구 태우기',hint:'기차를 타고 생일 파티에 갈 친구들을 데려와요!',start:trStart},
-  {screen:'fruit',icon:'ic_fruit',name:'간식 나누기',hint:'친구들과 과일을 따서 파티 간식을 나눠요!',start:ftStart},
-  {screen:'cake',icon:'ic_cake',name:'촛불 끄기',hint:'생일 케이크의 촛불을 후 불어요!',start:ckStart}
-];
-let tripCount=Number(store.get('birthdayTrip',0)),tripVisit=-1,giftTurn=0;
-if(!Number.isInteger(tripCount)||tripCount<0||tripCount>3)tripCount=0;
-function tripMap(){
-  show('trip');giftTurn++;tripVisit=-1;
-  const box=$('tripStops'),play=$('tripPlay'),next=tripStops[tripCount];
-  $('tripTitle').textContent='생일 원정대';
-  $('tripHint').textContent=next?next.hint:'친구들이 깜짝 선물을 준비했어요!';
-  box.replaceChildren();
-  tripStops.forEach((stop,i)=>{
-    const tile=document.createElement('div');tile.className=i<tripCount?'earned':'';
-    tile.innerHTML='<img alt="" src="chars/'+stop.icon+'.webp"><b>'+stop.name+'</b><span>'+(i<tripCount?'⭐ 완료':i===tripCount?'📍 여기로':'·')+'</span>';
-    box.append(tile);
-  });
-  play.hidden=false;play.textContent=next?next.name+' 출발!':'🎁 선물 열기';
-  play.onclick=()=>{if(next){next.start();tripVisit=S.visit;}else giftRound();};
-}
-function finishTripStop(screen){
-  if(tripVisit!==S.visit||tripStops[tripCount]?.screen!==screen)return false;
-  tripCount++;store.set('birthdayTrip',tripCount);tripMap();sfx.fanfare();say($('tripHint').textContent);return true;
-}
-function giftRound(){
-  const turn=++giftTurn,visit=S.visit,box=$('tripStops'),play=$('tripPlay'),hint=$('tripHint');
-  const friends=shuffle(['crab','deer','dolphin']),target=pick(friends),names={crab:'꽃게',deer:'사슴',dolphin:'돌고래'};
-  $('tripTitle').textContent='선물 속 까꿍!';
-  hint.textContent=names[target]+' 친구가 어디에 숨을까요?';say(hint.textContent);
-  box.replaceChildren();play.hidden=true;
-  const cards=friends.map(friend=>{
-    const b=document.createElement('button');b.className='gift-box-reveal';b.disabled=true;
-    const img=document.createElement('img');img.src='chars/'+friend+'.webp';img.alt=names[friend];b.append(img);box.append(b);
-    b.onclick=()=>{
-      b.disabled=true;img.src='chars/'+friend+'.webp';img.alt=names[friend];b.setAttribute('aria-label',names[friend]);
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([
-        {transform:'translateY(62%) scale(.62)',opacity:0},
-        {transform:'translateY(-11%) scale(1.07,.96)',opacity:1,offset:.55},
-        {transform:'none',opacity:1}
-      ],{duration:490,easing:'ease-out'}).finished.then(()=>{
-        if(turn!==giftTurn||S.visit!==visit)return;
-        FriendMotion.mount(img,{id:friend});FriendMotion.act(img,'cheer');
-      });
-      if(friend!==target){sfx.peek();hint.textContent=names[friend]+'도 까꿍! '+names[target]+' 친구를 찾아봐요.';say(hint.textContent);return;}
-      cards.forEach(card=>card.disabled=true);hint.textContent=names[target]+' 찾았다!';say(hint.textContent);sfx.fanfare();
-      const r=b.getBoundingClientRect();heartBurst(r.left+r.width/2,r.top);
-      play.hidden=false;play.textContent='다시 숨바꼭질';play.onclick=giftRound;
-    };return b;
-  });
-  setTimeout(async()=>{
-    if(turn!==giftTurn||S.visit!==visit)return;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!reduced)await Promise.all(cards.map((b,i)=>b.firstChild.animate([
-      {transform:'none',opacity:1},{transform:'translateY(65%) scale(.66)',opacity:0}
-    ],{duration:220,delay:i*35,easing:'ease-in',fill:'forwards'}).finished));
-    if(turn!==giftTurn||S.visit!==visit)return;
-    cards.forEach((b,i)=>{
-      const img=b.firstChild;img.getAnimations().forEach(a=>a.cancel());
-      img.src='chars/gift.webp';img.alt='';b.setAttribute('aria-label',(i+1)+'번 선물');
-      if(reduced){b.disabled=false;return;}
-      img.animate([
-        {transform:'scale(.72,.86)',opacity:.35},
-        {transform:'scale(1.08,.94)',opacity:1,offset:.62},
-        {transform:'none',opacity:1}
-      ],{duration:330,delay:i*50,fill:'backwards',easing:'ease-out'}).finished.then(()=>{
-        if(turn===giftTurn&&S.visit===visit&&play.hidden)b.disabled=false;
-      });
-    });
-    hint.textContent=names[target]+' 친구가 숨은 선물을 톡!';say(hint.textContent);
-  },3000);
-}
-$('goTrip').onclick=()=>{tripMap();say($('tripHint').textContent);};
-$('tripBack').onclick=()=>show('home');
 
 // 새 놀이 카드 그림
 // 첫 화면 카드 그림 (v43 코덱스): 악단·그림자·기차·과일·생일·목욕 + 병원(v49)
