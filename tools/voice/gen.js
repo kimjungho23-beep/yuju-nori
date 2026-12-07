@@ -58,8 +58,8 @@ NAMES.forEach(n=>{add(`이번엔 ${n}한테 줘요!`,'ft');add(`${n}도 냠냠! 
 Object.values(CK_NAME).forEach(t=>{add(t,'ck');add(`${t}! 우와, 예쁜 케이크예요! 이제 초를 꽂아요!`,'ck');});
 NAMES.forEach(n=>{add(`오늘은 ${n} 생일이에요! 케이크를 예쁘게 꾸며 줘요!`,'ck');add(`사랑하는 ${n}, 생일 축하해요! 이제 촛불을 톡 눌러요! 후~`,'ck');add(`와! ${n}, 생일 축하해요!`,'ck');});
 // 목욕
-NAMES.forEach(n=>{['진흙 놀이를','물감 놀이를'].forEach(k=>add(`${ga(n)} ${k} 했어요! 쓱쓱 문질러 줘요!`,'ba'));
-  add(`반짝반짝! ${ga(n)} 깨끗해졌어요!`,'ba');add(`${ga(n)} 침대에 누웠어요. 토닥토닥 해 줘요!`,'ba');add(`잘 자요, ${n}!`,'ba');});
+NAMES.forEach(n=>{add(`${ga(n)} 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!`,'ba');add(`${ga(n)} 물감 놀이를 해요! 물감 통을 톡톡 눌러 봐요!`,'ba');
+  add(`반짝반짝! ${ga(n)} 깨끗해졌어요!`,'ba');add(`${ga(n)} 침대에 누웠어요. 토닥토닥 해 줘요!`,'ba');add(`잘 자요, ${n}!`,'ba');add(`좋은 아침, ${n}!`,'ba');});
 // 병원 (v49)
 NAMES.forEach(n=>{HO_STORY.forEach(st=>add(st.intro(n),'ho'));add(`와! ${ga(n)} 다 나았어요! 고마워요!`,'ho');});
 Object.values(HO_ASK).forEach(t=>add(t,'ho'));Object.values(HO_RUBSAY).forEach(t=>add(t,'ho'));Object.values(HO_BEAT1).forEach(t=>add(t,'ho'));
