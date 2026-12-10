@@ -38,7 +38,7 @@ add('둘! 배불러요! 고마워요!','fd');
 // 그림자
 NAMES.forEach(n=>{add(`${n}! 어느 그림자일까요?`,'sh');add(`여기는 ${eul(n).slice(0,-1)} 그림자예요`,'sh');add(`${n}!`,'name');});
 // 악단
-MU_SONGS.forEach(sg=>add(`${sg.name} 같이 쳐요! 반짝이는 친구를 눌러요`,'mu'));
+[MU_JB,...MU_SONGS].forEach(sg=>add(`${sg.name} 같이 쳐요! 반짝이는 친구를 눌러요`,'mu'));
 // 스티커
 const KINDS=[...ALLCH.map(c=>'c:'+c.id),...FCOL.map((_,i)=>'f:'+i),...Object.keys(SITEMS).map(k=>'s:'+k)];
 KINDS.forEach(k=>{add(stkName(k),'stk');add(`${stkName(k)} 스티커를 받았어요!`,'stk');});
@@ -55,7 +55,8 @@ FRUITS.forEach(tg=>[2,3].forEach(need=>{const t=`${tg.col} ${tg.name} ${KNUM[nee
 NUM.slice(0,5).forEach(t=>{add(`${t}! 다 땄어요!`,'ft');add(`${t}, 퐁당!`,'ft');});
 NAMES.forEach(n=>{add(`이번엔 ${n}한테 줘요!`,'ft');add(`${n}도 냠냠! 다 나눠 줬어요!`,'ft');add(`${n}, 냠냠!`,'ft');add(`${n}, 맛있어요!`,'ft');});
 // 생일
-Object.values(CK_NAME).forEach(t=>{add(t,'ck');add(`${t}! 우와, 예쁜 케이크예요! 이제 초를 꽂아요!`,'ck');});
+Object.values(CK_NAME).forEach(t=>{add(t,'ck');add(`${t}! 우와, 예쁜 케이크예요! 이제 초를 꽂아요!`,'ck');add(`${t}! 우와, 예쁜 트리예요! 이제 꼭대기에 별을 달아요!`,'ck');});
+NAMES.forEach(n=>add(`와! ${n}, 메리 크리스마스!`,'ck'));   // 크리스마스 파티
 NAMES.forEach(n=>{add(`오늘은 ${n} 생일이에요! 케이크를 예쁘게 꾸며 줘요!`,'ck');add(`오늘은 ${n} 생일이에요! 어떤 케이크가 좋을까요?`,'ck');add(`사랑하는 ${n}, 생일 축하해요! 이제 촛불을 톡 눌러요! 후~`,'ck');add(`사랑하는 ${n}, 생일 축하해요! 이제 입으로 촛불을 후~ 불어요!`,'ck');add(`와! ${n}, 생일 축하해요!`,'ck');});
 // 목욕
 NAMES.forEach(n=>{add(`${ga(n)} 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!`,'ba');add(`${ga(n)} 물감 놀이를 해요! 물감 통을 톡톡 눌러 봐요!`,'ba');

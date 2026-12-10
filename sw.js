@@ -1,6 +1,6 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
 const MUSIC_CACHE = 'yuju-music-1';
-const VERSION = 'yuju-v60';
+const VERSION = 'yuju-v61';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './chars/tr_tunnel_inside.jpg', './voice/list.js',
   './chars/bg_land.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
@@ -11,7 +11,7 @@ const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './ch
   './chars/fr_apple.webp', './chars/fr_banana.webp', './chars/fr_blueberry.webp', './chars/fr_grape.webp', './chars/fr_orange.webp',
   './chars/fr_peach.webp', './chars/giraffe.webp', './chars/ic_bubble.webp', './chars/ic_draw.webp', './chars/ic_dress.webp',
   './chars/ic_peek.webp', './chars/ic_puzzle.webp',
-  './chars/ic_music.webp', './chars/ic_shadow.webp', './chars/ic_train.webp', './chars/ic_fruit.webp', './chars/ic_cake.webp', './chars/ic_bath.webp', './chars/ba_mud1.webp', './chars/ba_mud2.webp', './chars/ba_mud3.webp', './chars/ba_bomb1.webp', './chars/ba_bomb2.webp', './chars/ba_bomb3.webp',
+  './chars/ic_music.webp', './chars/ic_shadow.webp', './chars/ic_train.webp', './chars/ic_fruit.webp', './chars/ic_cake.webp', './chars/ic_xmas.webp', './chars/xm_tree.webp', './chars/xm_star.webp', './chars/xm_ball_r.webp', './chars/xm_ball_b.webp', './chars/xm_bell.webp', './chars/xm_cane.webp', './chars/xm_cookie.webp', './chars/xm_sock.webp', './chars/xm_santa.webp', './chars/xm_sleigh.webp', './chars/xm_snowman.webp', './chars/ic_bath.webp', './chars/ba_mud1.webp', './chars/ba_mud2.webp', './chars/ba_mud3.webp', './chars/ba_bomb1.webp', './chars/ba_bomb2.webp', './chars/ba_bomb3.webp',
   './chars/mu_bar0.webp', './chars/mu_bar1.webp', './chars/mu_bar2.webp', './chars/mu_bar3.webp', './chars/mu_bar4.webp', './chars/mu_bar5.webp', './chars/mu_bar6.webp', './chars/mu_bar7.webp', './chars/l_bush.webp', './chars/l_flowers.webp', './chars/l_hay.webp',
   './chars/l_mushroom.webp', './chars/l_rock.webp', './chars/l_stump.webp', './chars/octo.webp', './chars/p_chest.webp',
   './chars/p_coral.webp', './chars/p_pearl.webp', './chars/p_rock.webp', './chars/p_shell.webp', './chars/p_star.webp',

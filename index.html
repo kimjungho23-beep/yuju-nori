@@ -19,7 +19,7 @@ body{font-family:'Jua',system-ui,sans-serif;color:var(--ink);background:linear-g
 button{font-family:inherit;color:inherit;cursor:pointer}
 img{-webkit-user-drag:none;pointer-events:none}
 /* 그림 자체를 누르는 것들은 다시 누를 수 있게 (그림자 놀이 친구, 생일 친구·선물, 목욕 오리) */
-img.shf,img.ckfr,img.baduck,img.shd{pointer-events:auto}
+img.shf,img.ckfr,img.baduck,img.shd,img.xmgift{pointer-events:auto}
 
 /* 배경 거품 */
 #bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
@@ -784,6 +784,21 @@ body.land :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){background:radi
 .ckc>img.cb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))}
 .ckc.wob{animation:squash .45s}
 .ckd{position:absolute;object-fit:contain;filter:drop-shadow(0 .4vmin .3vmin rgba(80,40,60,.25));animation:popin .35s}
+/* 크리스마스 트리 (v61): 꼭대기 별 · 반짝 전구 · 썰매 · 선물 · 눈 */
+.ckd.xmstar{filter:drop-shadow(0 0 1vmin rgba(255,220,90,.7))}
+.ckd.xmstar.on{animation:popin .35s,xmTw 1.6s .35s ease-in-out infinite}
+@keyframes xmTw{0%,100%{filter:drop-shadow(0 0 1vmin rgba(255,220,90,.7));transform:none}50%{filter:drop-shadow(0 0 3vmin rgba(255,240,140,1));transform:scale(1.08) rotate(4deg)}}
+.xmbulb{position:absolute;width:5.2%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--bc) 45%);box-shadow:0 0 1vmin .35vmin var(--bc);transform:translate(-50%,-50%);z-index:1;pointer-events:none;animation:xmBlink 1.6s ease-in-out infinite}
+@keyframes xmBlink{0%,100%{opacity:.35}50%{opacity:1}}
+.xmsleigh{position:absolute;z-index:1;pointer-events:none;object-fit:contain;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,40,.3))}
+.xmgift{position:absolute;z-index:12;touch-action:none;object-fit:contain;filter:drop-shadow(0 1vmin .8vmin rgba(80,40,60,.25));transform-origin:50% 100%}
+.xmgift.ready{animation:xmBob 1.5s ease-in-out infinite}
+.xmgift.ready.shk{animation:xmShk .35s}
+.xmgift.open{opacity:0;transition:opacity .5s .2s}
+@keyframes xmBob{0%,100%{transform:none}50%{transform:translateY(-5%) scale(1.04,.97)}}
+@keyframes xmShk{0%,100%{transform:none}25%{transform:rotate(-10deg) scale(1.06)}75%{transform:rotate(10deg) scale(1.06)}}
+.xmpop{position:absolute;z-index:14;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .6vmin .5vmin rgba(80,40,60,.25))}
+.xsnl{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:35}
 .ckn{position:absolute;transform-origin:50% 100%}
 .ckn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .4vmin .3vmin rgba(80,40,60,.25))}
 .ckn .flame{position:absolute;left:50%;bottom:96%;width:70%;aspect-ratio:.62;transform:translateX(-50%);transform-origin:50% 90%;
@@ -941,6 +956,15 @@ body.land :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){background:radi
 .scene-ripple{position:fixed;z-index:115;pointer-events:none;border:clamp(1.5px,.45vmin,4px) solid var(--ripple-color);
   border-radius:50%;box-shadow:0 0 7px color-mix(in srgb,var(--ripple-color) 60%,transparent)}
 .spot.found .hider{transition:none;animation:peekReveal .95s cubic-bezier(.25,.72,.28,1) both}
+.xsn{position:absolute;top:-4vmin;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 55%,#eef6ff);box-shadow:0 0 .7vmin rgba(255,255,255,.95),0 .2vmin .7vmin rgba(70,120,200,.4);pointer-events:none;animation:snowFall 10s linear infinite}
+#xsnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;display:none}
+#xsnow.on{display:block}
+@keyframes snowFall{0%{transform:translate(0,0)}25%{transform:translate(2vmin,28vh)}50%{transform:translate(-1.5vmin,56vh)}75%{transform:translate(2vmin,84vh)}100%{transform:translate(0,112vh)}}
+.spot.found .hider.santa{animation:peekReveal .95s cubic-bezier(.25,.72,.28,1) both,santaHop .9s .95s ease-in-out infinite}
+@keyframes santaHop{0%,100%{transform:translateY(-95%) scale(1.35)}40%{transform:translateY(-112%) rotate(-5deg) scale(1.32,1.4)}70%{transform:translateY(-93%) rotate(4deg) scale(1.4,1.3)}}
+.bamorn .xmhill{position:absolute;left:-8%;right:-8%;bottom:-6%;height:34%;border-radius:50% 50% 0 0/70% 70% 0 0;background:linear-gradient(#fff,#e9f4ff);box-shadow:inset 0 1.2vmin 2.4vmin rgba(150,195,240,.45)}
+.bamorn .xmman{position:absolute;left:5%;bottom:9%;height:46%;filter:drop-shadow(0 1vmin .8vmin rgba(40,80,140,.2));transform-origin:50% 100%;animation:xmWob 2.4s ease-in-out infinite}
+@keyframes xmWob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes peekReveal{
   0%{transform:translateY(-25%) rotate(-10deg) scale(.9);opacity:.4}
   52%{transform:translateY(-110%) rotate(7deg) scale(1.4);opacity:1}
@@ -1675,7 +1699,7 @@ function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingRel
   sweepFloats(true);
   if(id!=='game'&&id!=='bubble')document.body.classList.remove('land');
   document.body.classList.toggle('pkbg',id==='peek');if(id==='home')S.party=null;   // 집으로 가면 생일 파티 이야기도 끝
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmHoldScreen(id);FriendMotion.wake();}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmHoldScreen(id);FriendMotion.wake();xmasSync();}
 function syncMusic(){document.querySelectorAll('.musicBtn').forEach(b=>{b.innerHTML=ic('music');b.classList.toggle('off',!S.music);
   b.setAttribute('aria-label',S.music?'배경음악 끄기':'배경음악 켜기');});}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800);}
@@ -1707,7 +1731,7 @@ document.querySelectorAll('.musicBtn').forEach(b=>b.onclick=()=>{S.music=!S.musi
 syncMusic();
 
 /* 거품 */
-setInterval(()=>{const B=$('bubbles');if(document.hidden||document.body.classList.contains('land')||B.childElementCount>40)return;const b=document.createElement('div');b.className='bub';const s=12+Math.random()*44;
+setInterval(()=>{const B=$('bubbles');if(document.hidden||document.body.classList.contains('land')||(document.body.classList.contains('xmas')&&S.screen==='home')||B.childElementCount>40)return;const b=document.createElement('div');b.className='bub';const s=12+Math.random()*44;
   b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}vw;--dx:${(Math.random()-.5)*120}px;animation-duration:${8+Math.random()*7}s`;
   b.addEventListener('animationend',()=>b.remove());B.appendChild(b);},900);
 
@@ -2047,7 +2071,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v60';
+const APP_VERSION='v61';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -2615,7 +2639,7 @@ function pkRound(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;if(PK.step
   const n=PK.story===0?3:4,W=A.clientWidth,H=A.clientHeight,land=W>=H;
   const inLand=pkInLand();document.body.classList.toggle('land',inLand);
   const chs=(PK.step<2?[PK.cast[PK.step]]:[PK.cast[2],PK.cast[3]]).filter(Boolean);   // 세 번째는 두 친구가 같이 숨어요
-  PK.chs=chs;pkProg();const order=shuffle([...Array(n).keys()]);PK.ans=order.slice(0,chs.length);PK.found=[];if(PK.step===0)PK.surAt=surp()?0:-1;
+  PK.chs=chs;pkProg();const order=shuffle([...Array(n).keys()]);PK.ans=order.slice(0,chs.length);PK.found=[];if(PK.step===0)PK.surAt=(xmas()||surp())?0:-1;
   const objs=shuffle((inLand?HIDES_LAND:HIDES).slice()).slice(0,n);
   const cols=land?n:2,rows=Math.ceil(n/cols),sz=land?Math.min(W/cols*.8,H*.46):Math.min(W/cols*.8,(H*.8)/rows*.78);
   objs.forEach((o,i)=>{const c=i%cols,r=Math.floor(i/cols),s=document.createElement('div');s.className='spot';
@@ -2668,14 +2692,14 @@ function pkTap(s,i){if(PK.busy||PK.found.includes(i))return;const k=PK.ans.index
   if(Date.now()-PK.lastNo>2500){PK.lastNo=Date.now();say('여기는 없어요');}pkHintLater();}
 // 깜짝 손님: 빈 물건 뒤에서 다른 친구가 "나도 있지롱!" 하고 튀어나와요
 function pkGuest(g){const A=$('pkArea'),spots=[...A.children].map((s,i)=>i).filter(i=>!PK.ans.includes(i));if(!spots.length)return false;
-  const guest=friendPool(pkInLand(),8,false).find(c=>!PK.cast.includes(c));if(!guest)return false;const s=A.children[pick(spots)];
+  const xm=xmas(),guest=xm?null:friendPool(pkInLand(),8,false).find(c=>!PK.cast.includes(c));if(!xm&&!guest)return false;const s=A.children[pick(spots)];
   setTimeout(()=>{if(S.screen!=='peek'||PK.gen!==g||!s.isConnected)return;
-    s.animate([{transform:'none'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:600});tone({f:300,f2:500,d:.1,v:.12});},2500);
+    s.animate([{transform:'none'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:600});tone({f:300,f2:500,d:.1,v:.12});if(xm)jingle(.05,.035);},2500);
   setTimeout(()=>{if(S.screen!=='peek'||PK.gen!==g||!s.isConnected)return;
-    const h=document.createElement('img');h.className='hider';h.src=charSrc(guest);h.alt='';s.prepend(h);void s.offsetWidth;s.classList.add('found');sfx.peek();
+    const h=document.createElement('img');h.className='hider';h.src=xm?'chars/xm_santa.webp':charSrc(guest);if(xm)h.classList.add('santa');h.alt='';s.prepend(h);void s.offsetWidth;s.classList.add('found');sfx.peek();
     const r=s.getBoundingClientRect(),visit=S.visit;setTimeout(()=>{if(S.visit===visit)burst(r.left+r.width/2,r.top,26,r.width*.8,true);},250);
-    setTimeout(()=>{if(S.visit!==visit||!h.isConnected)return;FriendMotion.mount(h,guest);FriendMotion.act(h,'cheer');},950);
-    sfx.giggle();say('어? 까꿍! 나도 여기 숨어 있었지롱!');},3300);
+    if(!xm)setTimeout(()=>{if(S.visit!==visit||!h.isConnected)return;FriendMotion.mount(h,guest);FriendMotion.act(h,'cheer');},950);
+    if(xm){jingle(.1);say('호호호! 메리 크리스마스! 산타 할아버지도 숨어 있었지롱!');}else{sfx.giggle();say('어? 까꿍! 나도 여기 숨어 있었지롱!');}},3300);
   return true;}
 $('goPeek').onclick=()=>{sfx.tap();say('까꿍 놀이해요');pkStart();};
 $('pkBack').onclick=()=>{sfx.tap();PK.gen++;PK.pid=null;PK.mode='tap';clearTimeout(PK.hintT);show('home');};
@@ -3339,6 +3363,8 @@ const MU_SONGS=[
  {id:'bridge',name:'런던 다리',kid:10,seq:[4,5,4,3,2,3,4, 1,2,3, 2,3,4, 4,5,4,3,2,3,4, 1,4,2,0]},
  {id:'boat',name:'노 젓기',kid:10,seq:[0,0,0,1,2, 2,1,2,3,4, 7,7,7,4,4,4,2,2,2,0,0,0, 4,3,2,1,0]},
 ];
+// 징글벨 (옛날부터 내려오는 캐럴, v61): 크리스마스 무렵에만 맨 앞에 나와요
+const MU_JB={id:'jbell',name:'징글벨',kid:11,seq:[2,2,2,2,2,2,2,4,0,1,2, 3,3,3,3,3,2,2,2,2,1,1,2,1,4, 2,2,2,2,2,2,2,4,0,1,2, 3,3,3,3,3,2,2,2,4,4,3,1,0]};
 const MU={song:null,pos:0,keys:[],lastNo:0,idleT:0,world:'sea',step:0,awake:[],gen:0,demo:false,nameT:0};
 const muIcon=(c,two)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${c}" d="${two?'M22 14 L52 8 V44 a8 7 0 1 1 -5 -6.5 V20 L27 24 V50 a8 7 0 1 1 -5 -6.5 Z':'M30 8 h6 c2 8 14 10 14 22 c-4 -6 -9 -8 -14 -8 V48 a10 8.5 0 1 1 -6 -7.8 Z'}"/></svg>`);
 // 진행 그림: 깨우기 · 따라 하기 · 노래 · 공연
@@ -3394,8 +3420,8 @@ function muBuild(){const A=$('muArea');A.innerHTML='';MU.keys=[];const W=A.clien
   muMark();}
 function muSongs(){const g=$('muSongs');g.innerHTML='';
   const icon={star:`<img src="chars/ic_star.webp" alt="">`,bfly:`<img src="chars/st_butterfly.webp" alt="">`,plane:`<img src="chars/st_cloud.webp" alt="">`,
-    bridge:`<img src="chars/st_rainbow.webp" alt="">`,boat:`<img src="chars/fish2.webp" alt="">`};
-  MU_SONGS.forEach(sg=>{const b=document.createElement('button');b.className=MU.song===sg?'sel':'';b.innerHTML=icon[sg.id]+`<span>${sg.name}</span>`;
+    bridge:`<img src="chars/st_rainbow.webp" alt="">`,boat:`<img src="chars/fish2.webp" alt="">`,jbell:`<img src="chars/xm_bell.webp" alt="">`};
+  (xmas()?[MU_JB,...MU_SONGS]:MU_SONGS).forEach(sg=>{const b=document.createElement('button');b.className=MU.song===sg?'sel':'';b.innerHTML=icon[sg.id]+`<span>${sg.name}</span>`;
     b.onclick=()=>{if(MU.step===3)return;if(MU.demo&&MU.step>=2){MU.gen++;MU.demo=false;}
       if(MU.step<2){MU.gen++;MU.demo=false;MU.keys.forEach((k,j)=>{MU.awake[j]=true;if(k.classList.contains('sleep')){const im=k.querySelector('img');if(im){im.onerror=null;im.src=charSrc(muBand()[j]);}}k.classList.remove('sleep');});MU.step=2;muProg();}   // 먼저 노래를 고르면 바로 연주로
       $('muSongs').classList.remove('pick');
@@ -3842,7 +3868,7 @@ syncBadge();
 /* ================= v34 새 놀이 공통 ================= */
 // 코덱스로 만든 그림의 가로:세로 비율
 const MIRROR={ar:.758,g:[.499,.376,.318]};   // 손거울 그림 fd_mirror.webp: 폭/높이, [유리 가운데 x, y, 반지름/폭]
-const IMG_AR={bb_wand:.531,bb_tub:1.336,sh_wand:.94,pk_torch:1.023,pk_sand:1.787,fd_brush:1.021,fd_cup:.798,ck_table:1.604,pk_camera:1.155,fr_basin:1.627,ba_towel:1.411,ba_bed:1.1,ba_tub:1.948,ba_puddle:2.353,ba_paints:1.627,tr_signal:.433,tr_tunnel:1.911,tr_station:1.682,tr_car:1.928,tr_engine:1.261,tree:.819,basket:1.485,cake:1.06,candle:.228,tub:1.366,sponge:1.149,shower:.985,duck:1.047,gift:.869,ck_pot:1.233,ck_stove:1.285,ck_ladle:1.013,ck_bowl_empty:1.267};
+const IMG_AR={bb_wand:.531,bb_tub:1.336,sh_wand:.94,pk_torch:1.023,pk_sand:1.787,fd_brush:1.021,fd_cup:.798,ck_table:1.604,pk_camera:1.155,fr_basin:1.627,ba_towel:1.411,ba_bed:1.1,ba_tub:1.948,ba_puddle:2.353,ba_paints:1.627,tr_signal:.433,tr_tunnel:1.911,tr_station:1.682,tr_car:1.928,tr_engine:1.261,tree:.819,basket:1.485,cake:1.06,candle:.228,tub:1.366,sponge:1.149,shower:.985,duck:1.047,gift:.869,ck_pot:1.233,ck_stove:1.285,ck_ladle:1.013,ck_bowl_empty:1.267,xm_star:1.014,xm_tree:.668,xm_sleigh:1.702};
 const ga=w=>w+(hasBatchim(w)?'이':'가');
 const ieyo=w=>w+(hasBatchim(w)?'이에요':'예요');
 const KNUM=['','한','두','세','네','다섯'];
@@ -3877,6 +3903,15 @@ function flyIn(el,x,y){
   ],{duration:480,easing:'ease-in-out'}).finished;
 }
 // 고르기 (v60): 동그란 판에 그림을 띄우고 톡 누른 하나를 알려 줘요 — 고른 건 콩 튀고 나머지는 사라져요 (keep: 고른 판은 부른 쪽이 치워요)
+function xmas(){if(window.__xmas!=null)return !!window.__xmas;const d=new Date();return d.getMonth()===11&&d.getDate()<=26;}
+function jingle(t=0,v=.06){[88,91,86,93,88,91,96,93].forEach((m,i)=>bell(mtof(m),t+i*.07,v,.3));}
+function xsnHTML(n){return Array.from({length:n},()=>{const z=(1.3+Math.random()*1.9).toFixed(2);return `<i class="xsn" style="left:${(Math.random()*100).toFixed(1)}%;width:${z}vmin;height:${z}vmin;opacity:${(.75+Math.random()*.25).toFixed(2)};animation-duration:${(8+Math.random()*8).toFixed(1)}s;animation-delay:-${(Math.random()*16).toFixed(1)}s"></i>`;}).join('');}
+function xmasSync(){const on=xmas(),c=$('goCake');document.body.classList.toggle('xmas',on);
+  if(c){const im=c.querySelector('img.homeic'),t=c.querySelector('b'),a=c.querySelector('.art');
+    if(im){const want=`chars/${on?'ic_xmas':'ic_cake'}.webp`;if(im.getAttribute('src')!==want)im.src=want;}
+    if(t)t.textContent=on?'크리스마스':'생일 파티';c.style.setProperty('--c',on?'#f27a7a':'#ff9ec7');if(a)a.style.setProperty('--bgc',on?'#e3f5e8':'#ffeef6');}
+  let sn=$('xsnow');if(on&&!sn){sn=document.createElement('div');sn.id='xsnow';sn.innerHTML=xsnHTML(40);$('bubbles').after(sn);}
+  if(sn)sn.classList.toggle('on',on&&S.screen==='home');}
 const surp=()=>window.__sur!=null?!!window.__sur:Math.random()<.5;   // 깜짝 사건은 반쯤만 (시험할 땐 window.__sur로 정해요)
 function sneeze(t=0){tone({t,f:320,f2:560,d:.38,v:.07,type:'triangle'});noise({t:t+.42,f:2800,f2:1100,d:.26,v:.28,q:.6});}
 function popWord(A,x,y,txt,sz,col){const s=document.createElement('b');s.className='hoheart';s.textContent=txt;
@@ -4272,26 +4307,38 @@ const CK_NAME={fr_strawberry:'딸기',fr_blueberry:'블루베리',st_heart:'하�
 const CK_CAKES=['cake','cake2','cake3'];   // 딸기 · 초코 · 포도 (v60: 고를 수 있어요)
 const CK_SPOT=[[.5,.35],[.22,.22],[.78,.22],[.34,.31],[.66,.31],[.31,.12],[.69,.12]];   // 케이크 윗면 가장자리 (앞쪽부터). 가운데 뒤쪽은 초 자리라 비워 둬요
 const CK_STEP=['deco','candle','song','blow'],CK_ICON=['fr_strawberry','ic_cake','st_heart','gift'];
-const ckProg=()=>stepBar('ckStars',CK_ICON,CK.stage==='done'?9:CK_STEP.indexOf(CK.stage));
+const ckProg=()=>stepBar('ckStars',CK.xm?XM_ICON:CK_ICON,CK.stage==='done'?9:CK_STEP.indexOf(CK.stage));
+// 크리스마스 (v61): 12월 1~26일에는 케이크 대신 트리를 꾸며요 → 꼭대기 별 → 캐럴 → 산타 썰매가 선물을 떨어뜨려요
+const XM_DECO=['xm_ball_r','xm_ball_b','xm_bell','xm_cane','xm_cookie','xm_sock'],XM_ICON=['xm_ball_r','xm_star','st_heart','gift'];
+Object.assign(CK_NAME,{xm_ball_r:'빨간 방울',xm_ball_b:'파란 방울',xm_bell:'종',xm_cane:'사탕',xm_cookie:'쿠키',xm_sock:'양말'});
+const XM_SPOT=[[.5,.6],[.3,.64],[.7,.64],[.38,.43],[.62,.43],[.5,.24],[.17,.66],[.83,.66]];   // 트리 세 층 안쪽 (아래층부터, 화분 빼고)
+const XM_BULB=[[.5,.1],[.44,.18],[.57,.21],[.35,.27],[.65,.27],[.3,.38],[.5,.37],[.7,.39],[.2,.46],[.8,.46],[.18,.58],[.82,.58],[.4,.7],[.6,.7],[.1,.66],[.9,.66]];
+// We Wish You a Merry Christmas (옛날부터 내려오는 캐럴): [음, 박자]
+const XM=[[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],
+  [76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,3]];
 const CK={round:0,gen:0,stage:'deco',n:0,need:5,nc:3,cands:[],used:[],last:0,who:null,G:null};
 // 생일 축하 노래 가락 (옛날부터 내려오는 곡): [음, 박자]
 const HB=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
   [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2.5]];
 function ckStart(r=0){show('cake');ngMark();CK.round=r;ckRound();}
 const ckHush=()=>busHush('ck');
-function ckGeo(){const A=$('ckArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;let w,cx,cy,fz,fx,fy;
+function ckGeo(){const A=$('ckArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;let w,cx,cy,fz,fx,fy;if(CK.xm)return xmGeo(W,H,land);
   if(land){w=Math.min(H*.53*IMG_AR.cake,W*.34);cx=W*.5;cy=H*.81-w/IMG_AR.cake/2;fz=Math.min(H*.42,W*.22);fx=W*.04;fy=H-fz-H*.12;}   // 케이크는 탁자 위에, 주인공은 풀밭에
   else{w=Math.min(W*.8,H*.4*IMG_AR.cake);cx=W/2;cy=H*.56;fz=Math.min(W*.34,H*.2);fx=W*.06;fy=Math.max(90,H*.1);}
   const h=w/IMG_AR.cake;return{W,H,land,w,h,x:cx-w/2,y:cy-h/2,fz,fx,fy,tray:land?'right':'bottom'};}
-function ckRound(){ckHush();micQuiet();if(S.screen!=='cake')return;const g=++CK.gen,A=$('ckArea');A.innerHTML='';A.classList.remove('dark');const G=ckGeo();
-  Object.assign(CK,{G,stage:'pick',n:0,decorated:0,lit:0,cands:[],used:[],last:Date.now(),nc:[2,3,4][CK.round%3],sur:surp(),surDone:false});document.body.classList.add('land');
+function xmGeo(W,H,land){const ar=IMG_AR.xm_tree||.75;let w,h,cx,by,fz,fx,fy;   // 트리는 풀밭 한가운데 (탁자 없이)
+  if(land){h=Math.min(H*.74,W*.4/ar);w=h*ar;cx=W*.5;by=H*.95;fz=Math.min(H*.42,W*.22);fx=W*.04;fy=H-fz-H*.12;}
+  else{w=Math.min(W*.7,H*.5*ar);h=w/ar;cx=W/2;by=H*.82;fz=Math.min(W*.34,H*.2);fx=W*.06;fy=Math.max(90,H*.1);}
+  return{W,H,land,w,h,x:cx-w/2,y:by-h,fz,fx,fy,tray:land?'right':'bottom'};}
+function ckRound(){ckHush();micQuiet();if(S.screen!=='cake')return;const g=++CK.gen,A=$('ckArea');A.innerHTML='';A.classList.remove('dark');CK.xm=xmas();const G=ckGeo();
+  Object.assign(CK,{G,stage:'pick',n:0,decorated:0,lit:0,cands:[],used:[],last:Date.now(),nc:CK.xm?1:[2,3,4][CK.round%3],sur:surp(),surDone:false});document.body.classList.add('land');
   // 누구 생일일까요? 세 친구 중에서 골라요
   const cs=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):shuffle(friendPool(CK.round%2===1,5,true).filter(c=>c!==CK.who)).slice(0,3),z=Math.min(G.W*.24,G.H*.38);ckProg();
   cs.forEach((ch,i)=>{const e=document.createElement('img');e.className='ckfr ckpick';e.src=charSrc(ch);e.alt='';
     Object.assign(e.style,{left:(G.W*(.2+.3*i)-z/2)+'px',top:(G.H*.52-z/2)+'px',width:z+'px',height:z+'px'});A.appendChild(e);
     e.animate([{transform:'scale(0)'},{transform:'scale(1.1)',offset:.7},{transform:'scale(1)'}],{duration:450,delay:i*180,fill:'backwards'});
     e.addEventListener('pointerdown',ev=>{ev.preventDefault();if(CK.stage==='pick'&&CK.gen===g)ckChoose(g,ch,e);});});
-  setTimeout(()=>{if(CK.gen===g&&CK.stage==='pick')say('오늘은 누구 생일일까요? 친구를 골라요!');},500);}
+  setTimeout(()=>{if(CK.gen===g&&CK.stage==='pick')say(CK.xm?'오늘은 크리스마스! 누구랑 트리를 꾸밀까요? 친구를 골라요!':'오늘은 누구 생일일까요? 친구를 골라요!');},500);}
 function ckChoose(g,who,el){const A=$('ckArea'),G=CK.G;CK.stage='cakepick';CK.who=who;CK.last=Date.now();sfx.giggle();
   const from=ctr(el),area=A.getBoundingClientRect();
   A.querySelectorAll('.ckpick').forEach(e=>{if(e!==el)e.animate([{opacity:1},{opacity:0,transform:'scale(.7)'}],
@@ -4303,6 +4350,7 @@ function ckChoose(g,who,el){const A=$('ckArea'),G=CK.G;CK.stage='cakepick';CK.wh
     {transform:'translateY(-6%) scale(1.03)',offset:.78},{transform:'none'}
   ],{duration:520,easing:'ease-out'});
   el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.remove('yay');void el.offsetWidth;el.classList.add('yay');sfx.giggle();});
+  if(CK.xm){ckProg();setTimeout(()=>{if(CK.gen===g&&CK.stage==='cakepick')ckCake(g,-1);},650);return;}
   // 어떤 케이크가 좋을까요? (v60) 셋 중에서 톡
   CK.stage='cakepick';const z=Math.min(G.h*1.05,G.W*.18,G.H*.34),gap=z*.25,rw=3*z+2*gap,cx=G.land?Math.max(G.x+G.w/2,G.fx+G.fz+G.W*.03+rw/2):G.W/2,cy=G.y+G.h/2;
   chzShow(A,CK_CAKES.map(c=>({src:`chars/${c}.webp`})),{pos:[0,1,2].map(i=>[cx-rw/2+z/2+i*(z+gap),cy]),z,can:()=>CK.gen===g&&CK.stage==='cakepick',pick:i=>ckCake(g,i)});
@@ -4310,24 +4358,24 @@ function ckChoose(g,who,el){const A=$('ckArea'),G=CK.G;CK.stage='cakepick';CK.wh
   setTimeout(()=>{if(CK.gen===g&&CK.stage==='cakepick')say(`오늘은 ${who.name} 생일이에요! 어떤 케이크가 좋을까요?`);},300);}
 function ckCake(g,i){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G;CK.stage='deco';CK.last=Date.now();
   const ck=document.createElement('div');ck.className='ckc';ck.id='ckCake';Object.assign(ck.style,{left:G.x+'px',top:G.y+'px',width:G.w+'px',height:G.h+'px'});
-  ck.innerHTML=`<img class="cb" src="chars/${CK_CAKES[i]}.webp" alt="" style="filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))">`;A.appendChild(ck);
-  if(G.land){const tb=document.createElement('img'),tw=G.w*1.36,th=tw/IMG_AR.ck_table;tb.className='cktable';tb.src='chars/ck_table.webp';tb.alt='';   // 케이크 접시가 탁자 윗면 한가운데에
+  ck.innerHTML=`<img class="cb" src="chars/${CK.xm?'xm_tree':CK_CAKES[i]}.webp" alt="" style="filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))">`;A.appendChild(ck);
+  if(G.land&&!CK.xm){const tb=document.createElement('img'),tw=G.w*1.36,th=tw/IMG_AR.ck_table;tb.className='cktable';tb.src='chars/ck_table.webp';tb.alt='';   // 케이크 접시가 탁자 윗면 한가운데에
     Object.assign(tb.style,{left:(G.x+G.w/2-tw/2)+'px',top:(G.y+G.h-th*.3)+'px',width:tw+'px',height:th+'px'});A.insertBefore(tb,ck);
     tb.animate([{transform:'translateY(18%) scale(.93)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});}
   ck.animate([{transform:'translateY(18%) scale(.93)',opacity:0},{transform:'none',opacity:1}],
     {duration:420,delay:90,easing:'ease-out',fill:'backwards'}).finished.then(()=>{
-      if(CK.gen===g&&S.screen==='cake')ckTray(shuffle(CK_DECO.slice()).slice(0,4),false);
+      if(CK.gen===g&&S.screen==='cake')ckTray(shuffle((CK.xm?XM_DECO:CK_DECO).slice()).slice(0,4),false);
     });
   ckProg();
-  say(['딸기 케이크! 예쁘게 꾸며 줘요!','초코 케이크! 예쁘게 꾸며 줘요!','포도 케이크! 예쁘게 꾸며 줘요!'][i]);}
+  say(CK.xm?'같이 트리를 꾸며요! 반짝반짝 장식을 달아 줘요!':['딸기 케이크! 예쁘게 꾸며 줘요!','초코 케이크! 예쁘게 꾸며 줘요!','포도 케이크! 예쁘게 꾸며 줘요!'][i]);}
 function ckTray(items,glow){const A=$('ckArea'),G=CK.G;let t=$('ckTray');if(t)t.remove();t=document.createElement('div');t.className='cktray';t.id='ckTray';
   Object.assign(t.style,G.tray==='right'?{right:'3vmin',top:'50%',transform:'translateY(-50%)',flexDirection:'column'}:{left:'50%',bottom:'3vmin',transform:'translateX(-50%)'});
   items.forEach((img,i)=>{const b=document.createElement('div');b.className='ti'+(glow?' glow':'');b.style.animationDelay=(i*.08)+'s';b.innerHTML=`<img src="chars/${img}.webp" alt="">`;
     ckTile(b,img);t.appendChild(b);});A.appendChild(t);}
-function ckTile(b,img){let fl=null;const isC=img==='candle';
+function ckTile(b,img){let fl=null;const isS=img==='xm_star',isC=img==='candle'||isS;
   dragTap(b,{can:()=>CK.stage===(isC?'candle':'deco'),
     down:()=>{sfx.pick();CK.last=Date.now();},
-    start:()=>{const G=CK.G,w=isC?G.w*.06:G.w*.15,h=isC?w/IMG_AR.candle:w;fl=document.createElement('img');fl.className='drg hold';fl.src=`chars/${img}.webp`;fl.alt='';
+    start:()=>{const G=CK.G,w=isS?G.w*.24:isC?G.w*.06:G.w*(CK.xm?.19:.15),h=isS?w/(IMG_AR.xm_star||1):isC?w/IMG_AR.candle:w;fl=document.createElement('img');fl.className='drg hold';fl.src=`chars/${img}.webp`;fl.alt='';
       Object.assign(fl.style,{width:w+'px',height:h+'px',zIndex:40});fl._s=[w,h];$('ckArea').appendChild(fl);},
     move:e=>{if(!fl)return;const a=$('ckArea').getBoundingClientRect();fl.style.left=(e.clientX-a.left-fl._s[0]/2)+'px';fl.style.top=(e.clientY-a.top-fl._s[1]/2)+'px';},
     tap:()=>{const c=ctr(b);isC?ckCandle(c.x,c.y):ckDeco(img,c.x,c.y,null);},
@@ -4336,19 +4384,24 @@ function ckTile(b,img){let fl=null;const isC=img==='candle';
       isC?ckCandle(c.x,c.y):ckDeco(img,c.x,c.y,{x:e.clientX,y:e.clientY});},
     lost:()=>{if(fl){fl.remove();fl=null;}}});}
 function ckDeco(img,fx,fy,near){if(CK.stage!=='deco'||CK.n>=CK.need)return;const G=CK.G,cr=$('ckCake').getBoundingClientRect();
-  const free=CK_SPOT.map((s,i)=>i).filter(i=>!CK.used.includes(i));if(!free.length)return;let si=free[0];
-  if(near){let bd=1e9;free.forEach(i=>{const s=CK_SPOT[i],d=Math.hypot(cr.left+s[0]*cr.width-near.x,cr.top+s[1]*cr.height-near.y);if(d<bd){bd=d;si=i;}});}
-  CK.used.push(si);const s=CK_SPOT[si],dz=G.w*.15,el=document.createElement('img');el.className='ckd';el.src=`chars/${img}.webp`;el.alt='';
-  Object.assign(el.style,{left:(s[0]*G.w-dz/2)+'px',top:(s[1]*G.h-dz*.7)+'px',width:dz+'px',height:dz+'px',zIndex:2+Math.round(s[1]*20)});$('ckCake').appendChild(el);
+  const SP=CK.xm?XM_SPOT:CK_SPOT,free=SP.map((s,i)=>i).filter(i=>!CK.used.includes(i));if(!free.length)return;let si=free[0];
+  if(near){let bd=1e9;free.forEach(i=>{const s=SP[i],d=Math.hypot(cr.left+s[0]*cr.width-near.x,cr.top+s[1]*cr.height-near.y);if(d<bd){bd=d;si=i;}});}
+  CK.used.push(si);const s=SP[si],dz=G.w*(CK.xm?.19:.15),el=document.createElement('img');el.className='ckd';el.src=`chars/${img}.webp`;el.alt='';
+  Object.assign(el.style,{left:(s[0]*G.w-dz/2)+'px',top:(s[1]*G.h-dz*(CK.xm?.5:.7))+'px',width:dz+'px',height:dz+'px',zIndex:2+Math.round(s[1]*20)});$('ckCake').appendChild(el);
   CK.n++;const g=CK.gen;
   flyIn(el,fx,fy).then(()=>{
     if(CK.gen!==g||S.screen!=='cake')return;
     const n=++CK.decorated;tone({f:700,f2:1500,d:.08,v:.2});bell(mtof(PENT[Math.min(n+1,8)]),0,.18,.5);
     if(n<CK.need){say(CK_NAME[img]||'');return;}
     $('ckCake').classList.add('wob');
-    say(`${CK_NAME[img]||''}! 우와, 예쁜 케이크예요! 이제 초를 꽂아요!`);CK.stage='candle';ckProg();
-    setTimeout(()=>{if(CK.gen===g)ckTray(['candle'],true);},480);});}
-function ckCandle(fx,fy){if(CK.stage!=='candle'||CK.cands.length>=CK.nc)return;const G=CK.G,i=CK.cands.length,nc=CK.nc;
+    say(CK.xm?`${CK_NAME[img]||''}! 우와, 예쁜 트리예요! 이제 꼭대기에 별을 달아요!`:`${CK_NAME[img]||''}! 우와, 예쁜 케이크예요! 이제 초를 꽂아요!`);CK.stage='candle';ckProg();
+    setTimeout(()=>{if(CK.gen===g)ckTray([CK.xm?'xm_star':'candle'],true);},480);});}
+function xmStar(fx,fy){const G=CK.G,w=G.w*.26,h=w/(IMG_AR.xm_star||1),el=document.createElement('img');el.className='ckd xmstar';el.src='chars/xm_star.webp';el.alt='';
+  Object.assign(el.style,{left:(G.w*.5-w/2)+'px',top:(G.h*.03-h*.6)+'px',width:w+'px',height:h+'px',zIndex:30});$('ckCake').appendChild(el);
+  CK.cands.push({el,out:false});const g=CK.gen;
+  flyIn(el,fx,fy).then(()=>{if(CK.gen!==g||S.screen!=='cake')return;CK.lit=1;el.classList.add('on');sparkle();jingle(.1,.06);
+    const r=ctr(el);burst(r.x,r.y,18,r.h*.9,true);say('반짝반짝 별! 트리가 다 됐어요!');CK.stage='song';ckProg();setTimeout(()=>ckSong(g),1300);});}
+function ckCandle(fx,fy){if(CK.stage!=='candle'||CK.cands.length>=CK.nc)return;if(CK.xm)return xmStar(fx,fy);const G=CK.G,i=CK.cands.length,nc=CK.nc;
   const sx=.5+(i-(nc-1)/2)*.11,sy=.21,w=G.w*.055,h=w/IMG_AR.candle,el=document.createElement('div');el.className='ckn placing';
   Object.assign(el.style,{left:(sx*G.w-w/2)+'px',top:(sy*G.h-h*.93)+'px',width:w+'px',height:h+'px',zIndex:2+Math.round(sy*20)});   // 장식과 같은 규칙: 앞쪽 장식이 초 앞에
   el.innerHTML='<img src="chars/candle.webp" alt=""><i class="flame"></i><i class="hitz"></i>';$('ckCake').appendChild(el);
@@ -4360,26 +4413,56 @@ function ckCandle(fx,fy){if(CK.stage!=='candle'||CK.cands.length>=CK.nc)return;c
   });}
 function ckSong(g){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G,t=$('ckTray');t&&t.remove();A.classList.add('dark');
   const light=document.createElement('i');light.className='candle-room-light';
-  light.style.cssText=`--glow-x:${G.x+G.w*.5}px;--glow-y:${G.y+G.h*.18}px`;
-  A.append(light);requestAnimationFrame(()=>{light.style.opacity=1;});
+  light.style.cssText=`--glow-x:${G.x+G.w*.5}px;--glow-y:${G.y+G.h*(CK.xm?.42:.18)}px`;
+  A.append(light);requestAnimationFrame(()=>{light.style.opacity=1;});if(CK.xm)xmBulbs();
   const others=friendPool(CK.round%2===0,5,false).filter(c=>c!==CK.who).slice(0,3),pos=G.land?[[.3,.58,.72],[.77,.62,.8],[.89,.85,1]]:[[.7,.1],[.06,.78],[.72,.8]],z=G.fz*.72;   // 가로: [가운데 x, 발 y, 크기]
   others.forEach((ch,i)=>{const e=document.createElement('img');e.className='ckfr sway';e.src=charSrc(ch);e.alt='';e.style.animationDelay=`-${i*.4}s`;
     const k=G.land?z*pos[i][2]:z;Object.assign(e.style,G.land?{left:(G.W*pos[i][0]-k/2)+'px',top:(G.H*pos[i][1]-k)+'px',width:k+'px',height:k+'px',zIndex:pos[i][1]>.8?4:1}:{left:G.W*pos[i][0]+'px',top:G.H*pos[i][1]+'px',width:z+'px',height:z+'px'});A.appendChild(e);
     e.animate([{transform:'scale(0)'},{transform:'scale(1.12,1.06)',offset:.6},{transform:'scale(.97,1.02)',offset:.8},{transform:'scale(1)'}],{duration:450,delay:i*200,fill:'backwards'})
       .finished.then(()=>{if(CK.gen===g&&S.screen==='cake')FriendMotion.mount(e,ch);});});
   const birthdayFriend=$('ckWho');birthdayFriend.classList.add('sway');FriendMotion.mount(birthdayFriend,CK.who);
-  say('다 같이 생일 축하 노래 불러요! 톡톡 박수 쳐요!');
+  say(CK.xm?'다 같이 크리스마스 노래 불러요! 톡톡 박수 쳐요!':'다 같이 생일 축하 노래 불러요! 톡톡 박수 쳐요!');
   setTimeout(()=>{if(CK.gen!==g)return;const spb=.42,out=busOut('ck');let t=0;   // 소리가 안 나도 음표와 다음 단계는 그대로
-    HB.forEach(([m,b])=>{const f=mtof(m),d=Math.min(1.3,b*spb+.35);
+    (CK.xm?XM:HB).forEach(([m,b])=>{const f=mtof(m),d=Math.min(1.3,b*spb+.35);
       if(out)try{tone({f,t,d,v:.2,out});tone({f:f*2,t,d:d*.5,v:.056,out});tone({f:f*3.01,t,d:d*.25,v:.02,out});
         tone({f:mtof(m-12),t,d:Math.min(.9,b*spb),v:.05,type:'triangle',out});}catch(e){}
       const tt=t;setTimeout(()=>{if(CK.gen===g)ckNote();},tt*1000);t+=b*spb;});
-    setTimeout(()=>{if(CK.gen!==g)return;CK.stage='blow';ckProg();CK.last=Date.now();document.querySelectorAll('#ckArea img.ckfr').forEach(e=>e.classList.remove('sway'));
+    setTimeout(()=>{if(CK.gen!==g)return;CK.stage='blow';ckProg();CK.last=Date.now();document.querySelectorAll('#ckArea img.ckfr').forEach(e=>e.classList.remove('sway'));if(CK.xm){xmSleigh(g);return;}
       if(micOn())say(`사랑하는 ${CK.who.name}, 생일 축하해요! 이제 입으로 촛불을 후~ 불어요!`);else say(`사랑하는 ${CK.who.name}, 생일 축하해요! 이제 촛불을 톡 눌러요! 후~`);
       // 마이크가 켜져 있으면 입으로 후~ → 촛불이 하나씩 꺼져요 (톡 눌러도 그대로 돼요). 소리 크기만큼 불꽃이 기울어요
       micListen({rep:550,blow:()=>{const c=CK.cands.find(k=>!k.out);if(c&&CK.gen===g&&CK.stage==='blow')ckBlow(c,g);},
         level:v=>{const a=$('ckArea');a&&a.style.setProperty('--blow',v.toFixed(3));}});
       setTimeout(()=>{if(CK.gen!==g||CK.stage!=='blow')return;const c=CK.cands.find(k=>!k.out);if(!c)return;const r=ctr(c.el);ghostHand(r.x+r.w*4,r.y-r.h*.9,r.x,r.y-r.h*.55,null);},2200);},t*1000+300);},2300);}
+function xmBulbs(){const ck=$('ckCake');if(!ck)return;const C=['#ff5a5a','#ffd84a','#5ad1ff','#7dff8a','#ff9ef0'];let h='';   // 트리 원뿔 안쪽에 반짝 전구
+  XM_BULB.forEach(([x,t],i)=>{
+    h+=`<i class="xmbulb" style="left:${(x*100).toFixed(1)}%;top:${(t*100).toFixed(1)}%;--bc:${C[i%5]};animation-delay:-${(i*.37%1.6).toFixed(2)}s"></i>`;});
+  ck.insertAdjacentHTML('beforeend',h);}
+function xmSleigh(g){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G,sw=G.W*.34,sh=sw/(IMG_AR.xm_sleigh||2.2),sl=document.createElement('img');
+  sl.className='xmsleigh';sl.src='chars/xm_sleigh.webp';sl.alt='';Object.assign(sl.style,{left:(-sw)+'px',top:(G.H*.04)+'px',width:sw+'px',height:sh+'px'});A.appendChild(sl);
+  say('메리 크리스마스! 어? 딸랑딸랑 방울 소리가 들려요!');[0,1.1,2.2,3.3,4.4].forEach(t=>setTimeout(()=>{if(CK.gen===g&&S.screen==='cake')jingle(0,.045);},t*1000));const D=5200;   // 왼쪽에서 오른쪽으로 날아가요
+  sl.animate([{transform:'translate(0,8vmin) rotate(4deg)'},{transform:`translate(${(G.W+sw)*.5}px,-1vmin) rotate(-3deg)`,offset:.5},{transform:`translate(${G.W+sw*2}px,6vmin) rotate(4deg)`}],{duration:D,easing:'linear'}).finished.then(()=>sl.remove());
+  setTimeout(()=>{if(CK.gen===g&&CK.stage==='blow')xmDrop(g);},D*.5);}
+function xmDrop(g){const A=$('ckArea'),G=CK.G,gz=G.fz*.62,gh=gz/(IMG_AR.gift||1),gx=G.x+G.w*.78-gz/2,gy=(G.land?G.H*.95:G.y+G.h)-gh,gf=document.createElement('img');
+  gf.className='xmgift';gf.id='xmGift';gf.src='chars/gift.webp';gf.alt='';Object.assign(gf.style,{left:gx+'px',top:gy+'px',width:gz+'px',height:gh+'px'});A.appendChild(gf);
+  tone({f:1400,f2:500,d:.6,v:.08});
+  gf.animate([{transform:`translate(${G.W*.5-gx-gz/2}px,${G.H*.12-gy}px) rotate(-25deg) scale(.6)`},{transform:'translateY(3%) scale(1.12,.88)',offset:.78},{transform:'translateY(-12%)',offset:.88},{transform:'none'}],{duration:1100,easing:'ease-in'}).finished.then(()=>{
+    if(CK.gen!==g||CK.stage!=='blow')return;sfx.drop();gf.classList.add('ready');CK.last=Date.now();say('산타 할아버지가 선물을 주고 갔어요! 톡 눌러 열어 봐요!');});
+  gf.addEventListener('animationend',()=>gf.classList.remove('shk'));
+  let n=0;gf.addEventListener('pointerdown',e=>{e.preventDefault();if(!gf.classList.contains('ready')||CK.gen!==g||CK.stage!=='blow')return;CK.last=Date.now();n++;   // 톡 세 번: 하나 · 둘 · 셋 하면 열려요
+    if(n<3){gf.classList.remove('shk');void gf.offsetWidth;gf.classList.add('shk');tone({f:500+n*200,f2:900+n*200,d:.12,v:.14});say(NUM[n-1]);return;}
+    xmOpen(g,gf);});}
+function xmOpen(g,gf){const A=$('ckArea'),G=CK.G,r=ctr(gf),ar=A.getBoundingClientRect();gf.classList.remove('ready','shk');gf.classList.add('open');
+  CK.stage='done';ckProg();A.classList.remove('dark');const lt=A.querySelector('.candle-room-light');if(lt)lt.style.opacity=0;
+  sfx.peek();burst(r.x,r.y,40,r.h*1.6,true);heartBurst(r.x,r.y-r.h*.3);say('셋! 짠! 선물이 열렸어요!');
+  ['xm_cookie','xm_cane','xm_bell','xm_sock','st_heart'].forEach((s,i)=>{const e=document.createElement('img'),z=G.fz*.34,a=(-160+i*35)*Math.PI/180,dx=Math.cos(a)*G.fz*.85,dy=Math.sin(a)*G.fz*.85;
+    e.className='xmpop';e.src=`chars/${s}.webp`;e.alt='';Object.assign(e.style,{left:(r.x-ar.left-z/2)+'px',top:(r.y-ar.top-z/2)+'px',width:z+'px',height:z+'px'});A.appendChild(e);
+    e.animate([{transform:'scale(.2)',opacity:0},{transform:`translate(${dx}px,${dy}px) scale(1.1)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy+G.fz*.12}px)`,opacity:1}],{duration:900,delay:i*60,easing:'ease-out',fill:'both'});});
+  setTimeout(()=>{if(CK.gen!==g)return;cheer('메리 크리스마스!');say(`와! ${CK.who.name}, 메리 크리스마스!`);sfx.fanfare();
+    [0,500,1000].forEach(t=>setTimeout(()=>burst(innerWidth*(.25+Math.random()*.5),innerHeight*.4,40,Math.min(innerWidth,innerHeight)*.4,true),t));
+    document.querySelectorAll('#ckArea img.ckfr').forEach((e,i)=>setTimeout(()=>{e.classList.remove('yay');void e.offsetWidth;e.classList.add('yay');FriendMotion.act(e,'cheer');},i*120));
+    if(CK.sur){const sn=document.createElement('div');sn.className='xsnl';sn.innerHTML=xsnHTML(30);A.appendChild(sn);   // 깜짝: 하얀 눈이 펑펑
+      setTimeout(()=>{if(CK.gen===g&&S.screen==='cake')say('어? 눈이 와요! 하얀 눈이 펑펑!');},2600);}},1200);
+  setTimeout(()=>{if(CK.gen!==g||S.screen!=='cake')return;if(ptNext('cake'))return;CK.round++;ckRound();},CK.sur?9500:7000);}
 let ckClapT=0;
 $('ckArea').addEventListener('pointerdown',e=>{if(CK.stage!=='song'||Date.now()-ckClapT<140)return;ckClapT=Date.now();CK.last=Date.now();   // 노래할 때 톡 = 짝짝
   for(let i=0;i<3;i++)noise({t:i*.05,f:1800+Math.random()*1500,d:.06,v:.14,q:2});heartBurst(e.clientX,e.clientY);
@@ -4421,18 +4504,19 @@ setInterval(()=>{if(S.screen!=='cake'||Date.now()-Math.max(lastTouch,CK.last)<60
     ghostHand(a.x,a.y,cr.left+cr.width/2,cr.top+cr.height*.2,{html:ti.innerHTML,w:a.w*.7,h:a.h*.7});}
   else if(CK.stage==='cakepick'){const c=document.querySelector('#ckArea .chz');if(!c)return;const r=ctr(c);ghostHand(r.x+r.w*.5,r.y+r.h*.5,r.x,r.y,null);say('어떤 케이크가 좋을까요? 톡 골라요!');}
   else if(CK.stage==='pick'){const c=document.querySelector('#ckArea .ckpick');if(!c)return;const r=ctr(c);ghostHand(r.x+r.w*.5,r.y+r.h*.5,r.x,r.y,null);say('친구를 톡 눌러요!');}
+  else if(CK.stage==='blow'&&CK.xm){const gf=$('xmGift');if(!gf||!gf.classList.contains('ready'))return;const r=ctr(gf);ghostHand(r.x+r.w*.7,r.y+r.h*.7,r.x,r.y,null);say('선물을 톡 눌러요!');}
   else if(CK.stage==='blow'){const c=CK.cands.find(k=>!k.out);if(!c)return;const r=ctr(c.el);ghostHand(r.x+r.w*4,r.y-r.h*.9,r.x,r.y-r.h*.55,null);say(micOn()?'입으로 촛불을 후~ 불어요!':'촛불을 톡 눌러요! 후~');}},1000);
 // 생일 파티 이야기 (v57): '생일' 카드를 누르면 기차로 친구 데려오기 → 과일 간식 나누기 → 케이크·촛불·선물이 한 이야기로 이어져요.
 // 기차에 태운 세 친구(S.party.pals)가 간식도 같이 먹고 생일 주인공 후보도 돼요. 집으로 가면 끝(show). 기차·과일 카드는 첫 화면에서 뺐어요(여기에 합쳤으니까)
 function ptStart(){S.party={n:0,pals:[]};const P=S.party;trStart(0);S.party=P;}
 // 한 놀이의 한 판이 끝날 때: 파티 중이면 다음 놀이로 넘어가고 true
-function ptNext(scr){const P=S.party;if(!P||S.screen!==scr)return false;
+function ptNext(scr){const P=S.party;if(!P||S.screen!==scr)return false;const xm=xmas();
   const go=(title,fn)=>{cheer(title);sparkle();setTimeout(()=>{if(S.party!==P||S.screen!==scr)return;fn();S.party=P;},3000);};
   if(scr==='train'){say('친구들이 다 모였어요! 이제 파티 간식을 준비해요!');go('파티 간식 준비!',()=>ftStart(P.n));}
-  else if(scr==='fruit'){say('간식 준비 끝! 이제 생일 케이크를 꾸며요!');go('생일 케이크!',()=>ckStart(P.n));}
-  else{say('즐거운 생일 파티였어요! 다음 생일 파티에 또 가요!');go('즐거운 생일 파티!',()=>{P.n++;P.pals=[];trStart(P.n);});}
+  else if(scr==='fruit'){say(xm?'간식 준비 끝! 이제 크리스마스 트리를 꾸며요!':'간식 준비 끝! 이제 생일 케이크를 꾸며요!');go(xm?'크리스마스 트리!':'생일 케이크!',()=>ckStart(P.n));}
+  else{say(xm?'즐거운 크리스마스 파티였어요! 또 놀러 와요!':'즐거운 생일 파티였어요! 다음 생일 파티에 또 가요!');go(xm?'메리 크리스마스!':'즐거운 생일 파티!',()=>{P.n++;P.pals=[];trStart(P.n);});}
   return true;}
-$('goCake').onclick=()=>{sfx.tap();say('오늘은 생일 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!');ptStart();};
+$('goCake').onclick=()=>{sfx.tap();say(xmas()?'오늘은 크리스마스 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!':'오늘은 생일 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!');ptStart();};
 $('ckBack').onclick=()=>{sfx.tap();CK.gen++;ckHush();show('home');};
 
 /* ================= 목욕 놀이: 밖에서 진흙(물감) 놀이 → 쓱쓱 비누 거품 → 샤워기로 쏴아 → 수건으로 뽀송뽀송 → 침대에서 코~ → 아침에 깨우기 ================= */
@@ -4685,7 +4769,7 @@ function baSleep(){const g=BA.gen,A=$('baArea'),G=BA.G;BA.stage='sleepy';bgmHold
   setTimeout(()=>{if(BA.gen!==g||S.screen!=='bath')return;
     const n=document.createElement('div');n.className='banight';
     n.innerHTML='<i class="moon"></i>'+Array.from({length:16},(_,i)=>`<b style="left:${(4+Math.random()*92).toFixed(1)}%;top:${(4+Math.random()*(G.land?40:30)).toFixed(1)}%;font-size:${(1.8+Math.random()*2).toFixed(1)}vmin;animation-delay:-${(Math.random()*1.3).toFixed(2)}s">✦</b>`).join('');
-    A.appendChild(n);
+    A.appendChild(n);if(xmas())n.insertAdjacentHTML('beforeend',xsnHTML(26));
     const tubFriend=$('baF').querySelector('img'),from=ctr(tubFriend);
     [...A.querySelectorAll('.batub,.bashow,.baduck,.baf,.bafloor,.bafoam,.bath-bubble')].forEach(el=>{el.style.pointerEvents='none';el.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});});
     const AR=IMG_AR.ba_bed,bw=G.land?Math.min(G.W*.46,G.H*.74*AR):Math.min(G.W*.84,G.H*.42*AR),bh=bw/AR,fz=bw*.46,b=document.createElement('div');b.className='babed';
@@ -4716,11 +4800,11 @@ function baPat(){const b=document.querySelector('.babed'),w=b&&b.querySelector('
 // 5단계: 해가 떠요 → 톡 눌러서 깨우기 → 기지개 쭉! → 다음 친구
 function baMorning(g){if(BA.gen!==g||S.screen!=='bath')return;const A=$('baArea'),nt=A.querySelector('.banight'),b=A.querySelector('.babed');
   bgmHold('lullaby',false);BA.stage='morning';baProg();BA.last=Date.now();
-  const m=document.createElement('div');m.className='bamorn';m.innerHTML='<img class="sun" src="chars/st_sun.webp" alt="">';
+  const xm=xmas(),m=document.createElement('div');m.className='bamorn';m.innerHTML='<img class="sun" src="chars/st_sun.webp" alt="">'+(xm?'<i class="xmhill"></i><img class="xmman" src="chars/xm_snowman.webp" alt="">':'');
   if(nt){A.insertBefore(m,nt);nt.animate([{opacity:1},{opacity:0}],{duration:1600,fill:'forwards'}).finished.then(()=>nt.remove());}else A.appendChild(m);
   if(b)b.querySelectorAll('.bazz').forEach(z=>z.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).finished.then(()=>z.remove()));
   [0,1,2,3,4,5].forEach(i=>tone({f:2400+(i%2)*500,f2:3000+(i%2)*400,t:.6+i*.16+(i>2?.4:0),d:.07,v:.06}));   // 짹짹 짹짹
-  setTimeout(()=>{if(BA.gen!==g||BA.stage!=='morning')return;say('아침이 됐어요! 톡 눌러서 깨워 줘요!');},900);}
+  setTimeout(()=>{if(BA.gen!==g||BA.stage!=='morning')return;say(xm?'와! 밤새 눈이 왔어요! 톡 눌러서 깨워 줘요!':'아침이 됐어요! 톡 눌러서 깨워 줘요!');},900);}
 function baWake(){const b=document.querySelector('.babed'),w=b&&b.querySelector('.who');if(!w||BA.stage!=='morning')return;
   const g=BA.gen,c=ctr(w);BA.stage='wake';baProg();BA.last=Date.now();
   w.src=BA.who.img||charSrc(BA.who);FriendMotion.mount(w,BA.who);   // 눈 떠요
@@ -5009,6 +5093,7 @@ $('hoBack').onclick=()=>{sfx.tap();HO.gen++;HO.pid=null;HO.busy=true;hoCursor(nu
 [['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['cake','ic_cake','#ffeef6'],['bath','ic_bath','#e2f5ff'],['hosp','ic_hospital','#e0f7ef']]
   .forEach(([a,img,bg])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);if(!el)return;el.style.setProperty('--bgc',bg);
     el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
+xmasSync();
 </script>
 </body>
 </html>
