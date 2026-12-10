@@ -1419,12 +1419,12 @@ function noise({t=0,d=.2,v=.2,f=1200,f2,q=.8,type='bandpass',out}){const c=audio
 /* ================= 마이크: 입으로 후~ 불기 (v60) =================
    부모님 설정에서 켜야만 써요. 소리 크기(RMS)만 재고 녹음·저장·전송은 하지 않아요. 놀이의 '후~' 단계 동안만 마이크를 열어요.
    말하는 중에는 듣지 않고, 효과음이 나는 동안에는 더 큰 소리만 '후~'로 쳐요. 배경 소음은 천천히 따라가서 기준을 정해요 */
-const MIC={stream:null,src:null,an:null,buf:null,raf:0,job:null,tok:0,floor:.02,t0:0,hot:0,lastBlow:0,lv:0};
+const MIC={stream:null,src:null,an:null,buf:null,raf:0,job:null,tok:0,floor:.02,t0:0,hot:0,lastBlow:0,lv:0,bad:false};
 const micOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-const micOn=()=>store.get('yj_mic','0')==='1'&&micOK();
+const micOn=()=>store.get('yj_mic','0')==='1'&&micOK()&&!MIC.bad;   // bad: 이번에 열지 못했으면 손으로 하라고 알려 줘요
 const MIC_OPT={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}};   // 소리를 그대로 들어야 바람 소리가 커요 (에코 제거를 켜면 안드로이드에서 앱 소리가 작아져요)
-async function micOpen(){if(MIC.stream)return true;const c=audio();if(!c||!micOK())return false;
-  try{const st=await navigator.mediaDevices.getUserMedia(MIC_OPT);if(MIC.stream){st.getTracks().forEach(t=>t.stop());return true;}
+async function micOpen(tok){if(MIC.stream)return true;const c=audio();if(!c||!micOK())return false;
+  try{const st=await navigator.mediaDevices.getUserMedia(MIC_OPT);if(tok!==MIC.tok||MIC.stream){st.getTracks().forEach(t=>t.stop());return !!MIC.stream;}   // 그사이 닫혔거나 벌써 열렸어요
     MIC.stream=st;MIC.src=c.createMediaStreamSource(st);MIC.an=c.createAnalyser();MIC.an.fftSize=1024;MIC.buf=new Float32Array(MIC.an.fftSize);MIC.src.connect(MIC.an);return true;}   // 스피커로는 잇지 않아요
   catch(e){return false;}}
 function micClose(){cancelAnimationFrame(MIC.raf);MIC.raf=0;try{MIC.src&&MIC.src.disconnect();}catch(e){}
@@ -1432,8 +1432,9 @@ function micClose(){cancelAnimationFrame(MIC.raf);MIC.raf=0;try{MIC.src&&MIC.src
 // job: {blow(세기), level(0~1), rep: 계속 불 때 다시 부르는 간격(ms), ready(), fail(), badge:false면 작은 표시 없이, test: 부모 메뉴 시험}
 function micListen(job){micQuiet();if(!job.test&&!micOn())return false;const tok=++MIC.tok;MIC.job=job;
   if(job.badge!==false)micBadge(true);if(!job.test)bgmHold('mic',true);   // 듣는 동안 배경음악은 쉬어요
-  micOpen().then(ok=>{if(tok!==MIC.tok){if(!MIC.job)micClose();return;}
-    if(!ok){MIC.job=null;micBadge(false);bgmHold('mic',false);job.fail&&job.fail();return;}
+  if(document.hidden)return true;   // 앱이 숨어 있으면 지금은 열지 않아요 (다시 보이면 열어요)
+  micOpen(tok).then(ok=>{if(tok!==MIC.tok){if(!MIC.job)micClose();return;}
+    if(!ok){MIC.job=null;micBadge(false);bgmHold('mic',false);if(!job.test)MIC.bad=true;job.fail&&job.fail();return;}
     MIC.t0=performance.now();MIC.floor=.02;MIC.hot=0;MIC.lastBlow=0;MIC.lv=0;job.ready&&job.ready();
     const step=()=>{if(tok!==MIC.tok||!MIC.an)return;MIC.raf=requestAnimationFrame(step);
       MIC.an.getFloatTimeDomainData(MIC.buf);let q=0;for(let i=0;i<MIC.buf.length;i++)q+=MIC.buf[i]*MIC.buf[i];
@@ -1461,13 +1462,13 @@ document.addEventListener('visibilitychange',()=>{const j=MIC.job;if(!j)return;i
 const CAM={stream:null,tok:0};
 const camOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const camOn=()=>store.get('yj_cam','0')==='1'&&camOK();
-async function camOpen(){if(CAM.stream)return CAM.stream;if(!camOK())return null;const tok=CAM.tok;
+async function camOpen(){if(CAM.stream)return CAM.stream;if(!camOK()||document.hidden)return null;const tok=CAM.tok;
   try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
     if(tok!==CAM.tok||CAM.stream){st.getTracks().forEach(t=>t.stop());return CAM.stream;}   // 그사이 닫혔거나 벌써 열렸어요
     CAM.stream=st;return st;}catch(e){return null;}}
-function camClose(){CAM.tok++;if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null;document.querySelectorAll('video.camv').forEach(v=>{v.srcObject=null;});}
+function camClose(keep){CAM.tok++;if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null;document.querySelectorAll('video.camv').forEach(v=>{v.srcObject=null;if(!keep)v.dataset.off='1';});}   // keep: 앱이 잠깐 숨을 때만 — 다시 보이면 그 영상만 다시 켜요
 // el 안에 거울처럼 뒤집힌 얼굴 영상을 넣어요. 안 열리면 fail(), 열리면 ok()
-function camMount(el,fail,ok){if(!camOn()){fail&&fail();return null;}const v=document.createElement('video');v.className='camv';v.muted=true;v.playsInline=true;v.autoplay=true;
+function camMount(el,fail,ok,force){if(!force&&!camOn()){fail&&fail();return null;}const v=document.createElement('video');v.className='camv';v.muted=true;v.playsInline=true;v.autoplay=true;
   v.setAttribute('playsinline','');v.setAttribute('muted','');el.appendChild(v);const tok=CAM.tok;
   camOpen().then(st=>{if(tok!==CAM.tok||!v.isConnected)return;if(!st){fail&&fail();return;}v.srcObject=st;v.play().catch(()=>{});ok&&ok();});return v;}
 // 지금 얼굴 한 장 (가운데 정사각형, 거울처럼 뒤집어서). 아직 영상이 없으면 null
@@ -1475,9 +1476,9 @@ function camShot(v,N=720){if(!v||!v.isConnected||!v.videoWidth)return null;const
   const x=c.getContext('2d'),n=c.width;x.translate(n,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,n,n);return c.toDataURL('image/jpeg',.85);}
 // 까꿍 사진 속 얼굴을 퍼즐 사진에 남겨요: 저절로 남긴 건 2장까지 (오래된 것부터 바꿔요), 모두 8장을 넘지 않아요
 function camKeep(src){const au=S.photos.filter(p=>p.auto);if(au.length>=2)S.photos=S.photos.filter(p=>p!==au[0]);if(S.photos.length>=8)return;
-  S.photos.push({id:'p'+Date.now(),src,auto:true});savePhotos();}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CAM.stream)camClose();return;}
-  const vs=[...document.querySelectorAll('video.camv')].filter(v=>v.isConnected);if(!vs.length||!camOn())return;
+  const ph={id:'p'+Date.now(),src,auto:true};S.photos.push(ph);if(!savePhotos()){S.photos=S.photos.filter(p=>p!==ph);savePhotos();}}   // 저장할 자리가 없으면 이 사진은 남기지 않아요
+document.addEventListener('visibilitychange',()=>{if(document.hidden){camClose(true);return;}   // 열리는 중이어도 닫아요
+  const vs=[...document.querySelectorAll('video.camv')].filter(v=>v.isConnected&&!v.dataset.off&&v.closest('.screen.on,#parent.on'));if(!vs.length||!camOn())return;   // 지금 보이는 화면에서 쓰던 얼굴만
   camOpen().then(st=>{if(st)vs.forEach(v=>{if(v.isConnected){v.srcObject=st;v.play().catch(()=>{});}});});});
 Object.assign(sfx,{
   whoosh(){noise({f:3500,f2:250,d:.55,v:.35,q:.6});tone({f:900,f2:200,d:.5,v:.1,type:'triangle'});},
@@ -1639,7 +1640,7 @@ const eul=w=>w+(hasBatchim(w)?'을':'를');
 /* ================= 상태 / 공통 ================= */
 const $=id=>document.getElementById(id);
 const rand=a=>a[Math.floor(Math.random()*a.length)];
-const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}};
 const S={frame:store.get('yj_frame','char')==='square'?'square':'char',shape:['square','jigsaw','wave','mix'].includes(store.get('yj_shape','jigsaw'))?store.get('yj_shape','jigsaw'):'jigsaw',
   pieces:[4,6].includes(+store.get('yj_pieces',4))?+store.get('yj_pieces',4):4,music:store.get('yj_music','1')==='1',cur:0,photos:[],screen:'home'};
 try{S.photos=JSON.parse(store.get('yj_photos','[]'))||[];}catch(e){S.photos=[];}
@@ -1762,7 +1763,7 @@ const SHAPE_OPTS=[
   ['wave','물결','<svg viewBox="0 0 40 40"><path d="M6 8 Q11 3 16 8 T26 8 T35 8 Q31 13 35 18 T35 28 T35 35 Q30 31 25 35 T15 35 T6 35 Q10 30 6 25 T6 15 Z"/></svg>'],
   ['mix','섞기','<span class="dice">🎲</span>'],
 ];
-function savePhotos(){store.set('yj_photos',JSON.stringify(S.photos));}
+function savePhotos(){return store.set('yj_photos',JSON.stringify(S.photos));}
 $('photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const url=URL.createObjectURL(f);try{const img=await loadImg(url);const s=Math.min(img.naturalWidth,img.naturalHeight),N=900;
     const c=document.createElement('canvas');c.width=c.height=N;
@@ -2503,7 +2504,7 @@ function bbMake(g){const A=$('bbArea'),W=A.clientWidth,H=A.clientHeight;BB.made=
   tub.animate([{transform:`translateY(${H*.4}px)`},{transform:'translateY(-4%)',offset:.75},{transform:'none'}],{duration:600,easing:'ease-out'});
   setTimeout(()=>{if(BB.gen===g&&S.screen==='bubble'&&BB.made===0)say(micOn()?'비눗방울을 만들어요! 휘휘 젓거나 입으로 후~ 불어요!':'비눗방울을 만들어요! 손가락으로 휘휘 저어요!');},600);
   micListen({rep:420,blow:()=>{if(BB.gen===g&&S.screen==='bubble'&&BB.step===0&&BB.wand&&BB.made<BB_MAKE)bbBlow(BB.wand.x,BB.wand.y);}});
-  BB.hintT=setInterval(()=>{if(BB.gen!==g||S.screen!=='bubble'||BB.made>=BB_MAKE){clearInterval(BB.hintT);return;}if(Date.now()-lastPtr<6000)return;
+  BB.hintT=setInterval(()=>{if(BB.gen!==g||S.screen!=='bubble'||BB.made>=BB_MAKE){clearInterval(BB.hintT);return;}if(Date.now()-Math.max(lastPtr,lastTouch)<6000)return;   // 후~ 부는 것도 노는 거예요
     const a=A.getBoundingClientRect();ghostHand(a.left+W*.3,a.top+H*.62,a.left+W*.7,a.top+H*.34,null);say('손가락으로 휘휘 저어요!');},6500);}
 function bbBlow(x,y){if(BB.made>=BB_MAKE||!BB.wand)return;const A=$('bbArea'),W=A.clientWidth,H=A.clientHeight,g=BB.gen;
   if(!BB.bag||!BB.bag.length)BB.bag=shuffle((BB.world==='land'&&LAND.length?LAND:CHARS).slice());
@@ -2610,7 +2611,7 @@ function pkRound(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;if(PK.step
   const n=PK.story===0?3:4,W=A.clientWidth,H=A.clientHeight,land=W>=H;
   const inLand=pkInLand();document.body.classList.toggle('land',inLand);
   const chs=(PK.step<2?[PK.cast[PK.step]]:[PK.cast[2],PK.cast[3]]).filter(Boolean);   // 세 번째는 두 친구가 같이 숨어요
-  PK.chs=chs;pkProg();const order=shuffle([...Array(n).keys()]);PK.ans=order.slice(0,chs.length);PK.found=[];if(PK.step===0)PK.surAt=surp()?pick([0,2]):-1;
+  PK.chs=chs;pkProg();const order=shuffle([...Array(n).keys()]);PK.ans=order.slice(0,chs.length);PK.found=[];if(PK.step===0)PK.surAt=surp()?0:-1;
   const objs=shuffle((inLand?HIDES_LAND:HIDES).slice()).slice(0,n);
   const cols=land?n:2,rows=Math.ceil(n/cols),sz=land?Math.min(W/cols*.8,H*.46):Math.min(W/cols*.8,(H*.8)/rows*.78);
   objs.forEach((o,i)=>{const c=i%cols,r=Math.floor(i/cols),s=document.createElement('div');s.className='spot';
@@ -2668,7 +2669,7 @@ function pkGuest(g){const A=$('pkArea'),spots=[...A.children].map((s,i)=>i).filt
     s.animate([{transform:'none'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:600});tone({f:300,f2:500,d:.1,v:.12});},2500);
   setTimeout(()=>{if(S.screen!=='peek'||PK.gen!==g||!s.isConnected)return;
     const h=document.createElement('img');h.className='hider';h.src=charSrc(guest);h.alt='';s.prepend(h);void s.offsetWidth;s.classList.add('found');sfx.peek();
-    const r=s.getBoundingClientRect(),visit=S.visit;setTimeout(()=>burst(r.left+r.width/2,r.top,26,r.width*.8,true),250);
+    const r=s.getBoundingClientRect(),visit=S.visit;setTimeout(()=>{if(S.visit===visit)burst(r.left+r.width/2,r.top,26,r.width*.8,true);},250);
     setTimeout(()=>{if(S.visit!==visit||!h.isConnected)return;FriendMotion.mount(h,guest);FriendMotion.act(h,'cheer');},950);
     sfx.giggle();say('어? 까꿍! 나도 여기 숨어 있었지롱!');},3300);
   return true;}
@@ -3158,7 +3159,7 @@ function fdBrushDone(){const M=FD.mouth;if(!M||!FD.act)return;FD.act=false;const
   M.cv.getContext('2d').clearRect(0,0,M.cv.width,M.cv.height);fdShine(parseFloat(M.P.style.left)+M.pw/2,parseFloat(M.P.style.top)+M.ph*.45,M.pw);
   say('이가 반짝반짝 깨끗해요!');cheer('반짝반짝 깨끗해요!');
   setTimeout(()=>{if(FD.gen!==g)return;M.P.classList.add('out');if(M.mr)M.mr.classList.add('out');
-    setTimeout(()=>{M.P.remove();if(M.mr){M.mr.remove();M.mr=null;camClose();}if(FD.mouth===M)FD.mouth=null;},500);fdRinse(g);},2400);}
+    setTimeout(()=>{M.P.remove();if(M.mr){M.mr.remove();M.mr=null;if(FD.gen===g)camClose();}if(FD.mouth===M)FD.mouth=null;},500);fdRinse(g);},2400);}
 // 가만히 있으면 손가락이 찌꺼기 위를 쓱쓱 문질러 보여 줘요
 function fdScrubHint(){const M=FD.mouth;if(!M)return;const r=M.cv.getBoundingClientRect(),TT=TEETH[FD.world==='land'?'land':'sea'],[a,b,c,d]=pick(TT);
   const y=r.top+(b+d/2)*r.height;ghostHand(r.left+(a-.05)*r.width,y,r.left+(a+c+.05)*r.width,y,null);}
@@ -3621,7 +3622,7 @@ function isOver(){const L=limitMin();if(!L)return false;const r=playRec();return
 let sleeping=false;
 function showSleep(){if(sleeping)return;sleeping=true;
   if(S.screen!=='home'){const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');}   // 놀이를 멈춰요 (뒤에서 계속 말하거나 노래하지 않게)
-  ['album','pagePick','parent'].forEach(id=>$(id)&&$(id).classList.remove('on'));
+  ['album','pagePick','parent'].forEach(id=>$(id)&&$(id).classList.remove('on'));micQuiet();camTestEnd();camClose();   // 시험하던 마이크·카메라도 꺼요
   $('sleep').classList.add('on');bgmStop();sayStop();
   setTimeout(()=>say('오늘은 여기까지! 내일 또 같이 놀자'),600);}
 function sleepWake(){if(sleeping&&!isOver()){sleeping=false;$('sleep').classList.remove('on');if(S.music&&unlocked)bgmStart();}}   // 날이 바뀌면 다시 놀 수 있어요
@@ -3659,9 +3660,9 @@ function micSegDraw(){const ms=$('micSeg');ms.innerHTML='';const on=store.get('y
     b.onclick=()=>{if(v==='0'){store.set('yj_mic','0');micQuiet();micMsg('');micSegDraw();return;}micTry();};ms.appendChild(b);});
   if(!micOK())micMsg('이 기기(브라우저)에서는 마이크를 쓸 수 없어요');}
 let micTestT=0;
-function micTry(){micMsg('마이크를 여는 중…');clearTimeout(micTestT);
+function micTry(){if(!micOK()){micMsg('이 기기(브라우저)에서는 마이크를 쓸 수 없어요');return;}micMsg('마이크를 여는 중…');clearTimeout(micTestT);
   micListen({test:true,badge:false,rep:500,
-    ready:()=>{store.set('yj_mic','1');micSegDraw();micMsg('입으로 후~ 불어 보세요. 막대가 움직이고 뽁 소리가 나요');
+    ready:()=>{MIC.bad=false;store.set('yj_mic','1');micSegDraw();micMsg('입으로 후~ 불어 보세요. 막대가 움직이고 뽁 소리가 나요');
       micTestT=setTimeout(()=>{if(MIC.job&&MIC.job.test){micQuiet();micMsg('켜졌어요! 촛불·국·비눗방울·병원 놀이에서 후~ 불 수 있어요');}},12000);},
     level:v=>{const t=$('micTest');t&&t.style.setProperty('--lv',v.toFixed(3));},
     blow:()=>{sfx.pop();micMsg('후~ 잘 들려요!');},
@@ -3674,9 +3675,9 @@ function camSegDraw(){const cs=$('camSeg');cs.innerHTML='';const on=store.get('y
   if(!camOK())camMsg('이 기기(브라우저)에서는 카메라를 쓸 수 없어요');}
 let camTestT=0;
 function camTestEnd(){clearTimeout(camTestT);const f=$('camTest').querySelector('.camface');if(f){f.remove();camClose();}}
-function camTry(){camTestEnd();camMsg('카메라를 여는 중…');const f=document.createElement('div');f.className='camface';$('camTest').prepend(f);store.set('yj_cam','1');
+function camTry(){camTestEnd();if(!camOK()){camMsg('이 기기(브라우저)에서는 카메라를 쓸 수 없어요');return;}camMsg('카메라를 여는 중…');const f=document.createElement('div');f.className='camface';$('camTest').prepend(f);
   camMount(f,()=>{f.remove();store.set('yj_cam','0');camSegDraw();camMsg('카메라를 열지 못했어요. 브라우저의 카메라 허락을 확인해 주세요');},
-    ()=>{camSegDraw();camMsg('켜졌어요! 까꿍 단체 사진과 양치할 때 얼굴이 나와요');camTestT=setTimeout(camTestEnd,8000);});}
+    ()=>{store.set('yj_cam','1');camSegDraw();camMsg('켜졌어요! 까꿍 단체 사진과 양치할 때 얼굴이 나와요');camTestT=setTimeout(camTestEnd,8000);},true);}   // 열린 뒤에 켜짐으로 저장해요
 longPress($('title'),3000,()=>{sfx.tap();openParent();});
 $('parentClose').onclick=()=>{$('parent').classList.remove('on');if(MIC.job&&MIC.job.test)micQuiet();camTestEnd();};
 /* ================= 친구 꾸미기 (옷입히기 자리) ================= */
@@ -4304,7 +4305,7 @@ function ckChoose(g,who,el){const A=$('ckArea'),G=CK.G;CK.stage='cakepick';CK.wh
   CK.stage='cakepick';const z=Math.min(G.h*1.05,G.W*.18,G.H*.34),gap=z*.25,rw=3*z+2*gap,cx=G.land?Math.max(G.x+G.w/2,G.fx+G.fz+G.W*.03+rw/2):G.W/2,cy=G.y+G.h/2;
   chzShow(A,CK_CAKES.map(c=>({src:`chars/${c}.webp`})),{pos:[0,1,2].map(i=>[cx-rw/2+z/2+i*(z+gap),cy]),z,can:()=>CK.gen===g&&CK.stage==='cakepick',pick:i=>ckCake(g,i)});
   ckProg();
-  setTimeout(()=>{if(CK.gen===g)say(`오늘은 ${who.name} 생일이에요! 어떤 케이크가 좋을까요?`);},300);}
+  setTimeout(()=>{if(CK.gen===g&&CK.stage==='cakepick')say(`오늘은 ${who.name} 생일이에요! 어떤 케이크가 좋을까요?`);},300);}
 function ckCake(g,i){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G;CK.stage='deco';CK.last=Date.now();
   const ck=document.createElement('div');ck.className='ckc';ck.id='ckCake';Object.assign(ck.style,{left:G.x+'px',top:G.y+'px',width:G.w+'px',height:G.h+'px'});
   ck.innerHTML=`<img class="cb" src="chars/${CK_CAKES[i]}.webp" alt="" style="filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))">`;A.appendChild(ck);
