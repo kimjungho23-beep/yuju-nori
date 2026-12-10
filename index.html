@@ -4449,7 +4449,7 @@ function xmDrop(g){const A=$('ckArea'),G=CK.G,gz=G.fz*.62,gh=gz/(IMG_AR.gift||1)
     if(CK.gen!==g||CK.stage!=='blow')return;sfx.drop();gf.classList.add('ready');CK.last=Date.now();say('산타 할아버지가 선물을 주고 갔어요! 톡 눌러 열어 봐요!');});
   gf.addEventListener('animationend',()=>gf.classList.remove('shk'));
   let n=0;gf.addEventListener('pointerdown',e=>{e.preventDefault();if(!gf.classList.contains('ready')||CK.gen!==g||CK.stage!=='blow')return;CK.last=Date.now();n++;   // 톡 세 번: 하나 · 둘 · 셋 하면 열려요
-    if(n<3){gf.classList.remove('shk');void gf.offsetWidth;gf.classList.add('shk');tone({f:500+n*200,f2:900+n*200,d:.12,v:.14});say(NUM[n-1]);return;}
+    if(n<3){gf.classList.remove('shk');void gf.offsetWidth;gf.classList.add('shk');tone({f:500+n*200,f2:900+n*200,d:.12,v:.14});SAY.q=null;clearTimeout(SAY.qT);sayNow(NUM[n-1]);return;}   // 안내 말 중에 눌러도 하나·둘이 바로 들려요
     xmOpen(g,gf);});}
 function xmOpen(g,gf){const A=$('ckArea'),G=CK.G,r=ctr(gf),ar=A.getBoundingClientRect();gf.classList.remove('ready','shk');gf.classList.add('open');
   CK.stage='done';ckProg();A.classList.remove('dark');const lt=A.querySelector('.candle-room-light');if(lt)lt.style.opacity=0;
@@ -4458,7 +4458,7 @@ function xmOpen(g,gf){const A=$('ckArea'),G=CK.G,r=ctr(gf),ar=A.getBoundingClien
     e.className='xmpop';e.src=`chars/${s}.webp`;e.alt='';Object.assign(e.style,{left:(r.x-ar.left-z/2)+'px',top:(r.y-ar.top-z/2)+'px',width:z+'px',height:z+'px'});A.appendChild(e);
     e.animate([{transform:'scale(.2)',opacity:0},{transform:`translate(${dx}px,${dy}px) scale(1.1)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy+G.fz*.12}px)`,opacity:1}],{duration:900,delay:i*60,easing:'ease-out',fill:'both'});});
   setTimeout(()=>{if(CK.gen!==g)return;cheer('메리 크리스마스!');say(`와! ${CK.who.name}, 메리 크리스마스!`);sfx.fanfare();
-    [0,500,1000].forEach(t=>setTimeout(()=>burst(innerWidth*(.25+Math.random()*.5),innerHeight*.4,40,Math.min(innerWidth,innerHeight)*.4,true),t));
+    [0,500,1000].forEach(t=>setTimeout(()=>{if(CK.gen===g&&S.screen==='cake')burst(innerWidth*(.25+Math.random()*.5),innerHeight*.4,40,Math.min(innerWidth,innerHeight)*.4,true);},t));
     document.querySelectorAll('#ckArea img.ckfr').forEach((e,i)=>setTimeout(()=>{e.classList.remove('yay');void e.offsetWidth;e.classList.add('yay');FriendMotion.act(e,'cheer');},i*120));
     if(CK.sur){const sn=document.createElement('div');sn.className='xsnl';sn.innerHTML=xsnHTML(30);A.appendChild(sn);   // 깜짝: 하얀 눈이 펑펑
       setTimeout(()=>{if(CK.gen===g&&S.screen==='cake')say('어? 눈이 와요! 하얀 눈이 펑펑!');},2600);}},1200);
@@ -4492,7 +4492,7 @@ function ckBlow(c,g){c.out=true;c.el.classList.add('out');CK.last=Date.now();con
       if(light)light.style.opacity=1/CK.cands.length;sfx.giggle();say('어? 촛불 하나가 다시 켜졌어요! 한 번 더 후~ 불어요!');},700);return;}
   CK.stage='done';ckProg();micQuiet();A.style.removeProperty('--blow');A.classList.remove('dark');
   setTimeout(()=>{if(CK.gen!==g)return;cheer('생일 축하해요!');say(`와! ${CK.who.name}, 생일 축하해요!`);sfx.fanfare();
-    [0,500,1000].forEach(t=>setTimeout(()=>burst(innerWidth*(.25+Math.random()*.5),innerHeight*.4,40,Math.min(innerWidth,innerHeight)*.4,true),t));
+    [0,500,1000].forEach(t=>setTimeout(()=>{if(CK.gen===g&&S.screen==='cake')burst(innerWidth*(.25+Math.random()*.5),innerHeight*.4,40,Math.min(innerWidth,innerHeight)*.4,true);},t));
     document.querySelectorAll('#ckArea img.ckfr').forEach((e,i)=>setTimeout(()=>{e.classList.remove('yay');void e.offsetWidth;e.classList.add('yay');FriendMotion.act(e,'cheer');},i*120));
     const G=CK.G,gf=document.createElement('img');gf.className='ckfr gift';gf.src='chars/gift.webp';gf.alt='';const gz=G.fz*.5;
     Object.assign(gf.style,{left:(G.fx+G.fz*.72)+'px',top:(G.fy+G.fz-gz/IMG_AR.gift)+'px',width:gz+'px',height:(gz/IMG_AR.gift)+'px'});A.appendChild(gf);
