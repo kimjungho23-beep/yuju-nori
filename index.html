@@ -272,6 +272,7 @@ img.shf,img.ckfr,img.baduck,img.shd,img.xmgift{pointer-events:auto}
 .pkphoto{position:absolute;z-index:21;background:#fff;border-radius:1.2vmin;padding:2.4% 2.4% 10%;box-sizing:border-box;box-shadow:0 2vmin 4vmin rgba(0,40,80,.3);pointer-events:none}
 .pkphoto .pic{width:100%;height:100%;border-radius:.6vmin;background:linear-gradient(#d2f1ff,#8fd6f7);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:0 3%;box-sizing:border-box}
 .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#c4ecb0 62%,#93d67f)}
+body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d6e0f5)}
 .pkphoto .pic img{flex:1 1 0;min-width:0;max-height:80%;object-fit:contain;margin:0 -3% 5%}
 .pkphoto b{position:absolute;left:0;right:0;bottom:1%;text-align:center;color:#ff6b9a;font-size:5vmin;line-height:1.5}
 /* 진짜 내 얼굴 (v60): 앞 카메라를 동그란 창에 거울처럼 보여 줘요 */
@@ -535,6 +536,7 @@ img.shf,img.ckfr,img.baduck,img.shd,img.xmgift{pointer-events:auto}
 #doll .acc svg{filter:drop-shadow(0 .5vmin .5vmin rgba(0,0,0,.12))}
 #doll .acc.pop{animation:pop .5s ease}
 body.land #dress{background:linear-gradient(180deg,#e6f7ff,#eafbe0 60%,#c9efb0)}
+body.land.winter #dress{background:linear-gradient(180deg,#e6f3ff,#f1f5fd 60%,#d9e3f6)}
 /* ===== 부모님 설정 / 잘 시간 ===== */
 #parent{position:fixed;inset:0;z-index:190;background:rgba(25,60,100,.55);display:none;align-items:center;justify-content:center;padding:16px}
 #parent.on{display:flex;animation:fadein .2s}
@@ -678,6 +680,7 @@ body.land #scene,body.land #bubbles{display:none}
 .trp.sig::before{left:-20%;right:-20%;bottom:-1%;height:5%}
 /* 풀밭에 선 친구 그림: 발밑 타원 그림자를 그림 뒤 배경으로 (--foot = 발 높이, chars/motion.js가 친구마다 맞춰 줘요) */
 body.land :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){background:radial-gradient(ellipse 31% 4.2% at 50% var(--foot,94%),rgba(20,50,30,.36),rgba(20,50,30,.13) 60%,transparent 100%) no-repeat}
+body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){background:radial-gradient(ellipse 31% 4.2% at 50% var(--foot,94%),rgba(50,70,130,.3),rgba(50,70,130,.1) 60%,transparent 100%) no-repeat}   /* 눈밭 위 그림자는 푸르스름하게 */
 /* 새 놀이 공통: 손가락으로 끄는 그림 */
 .drg{position:absolute;touch-action:none;object-fit:contain;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25));transition:transform .15s}
 .drg.hold{transform:scale(1.12);z-index:30}
@@ -1586,7 +1589,7 @@ function bgmApply(){const hush=bgmHushed(),c=AU.ctx;
   if(bgmTimer&&c){AU.bgm.gain.cancelScheduledValues(c.currentTime);AU.bgm.gain.setTargetAtTime(hush?0:BGM_VOL,c.currentTime,hush?.08:.4);}
   if(!BGA||!bgaOn)return;
   if(hush)bgaFade(0,450,()=>{if(bgmHushed())BGA.pause();});
-  else{clearInterval(bgaFadeT);BGA.volume=0;BGA.play().then(()=>{if(!bgmHushed())bgaFade(bgaVol(),900);}).catch(()=>{});}}
+  else{clearInterval(bgaFadeT);bgaSync();if(!bgaOn)return;BGA.volume=0;BGA.play().then(()=>{if(!bgmHushed())bgaFade(bgaVol(),900);}).catch(()=>{});}}
 // 화면이 바뀔 때: 악단과 생일 케이크 화면에서는 쉬어요 (다른 이유로 쉬던 것은 화면을 나가면 풀어요)
 function bgmHoldScreen(id){const was=bgmHushed();BGM_HOLD.clear();if(id==='music'||id==='cake')BGM_HOLD.add('screen');if(was!==bgmHushed())bgmApply();}
 function bgmHold(k,on){const was=bgmHushed();on?BGM_HOLD.add(k):BGM_HOLD.delete(k);if(was!==bgmHushed())bgmApply();}
@@ -1594,20 +1597,53 @@ function synthStart(){const c=audio();if(!c||bgmTimer)return;AU.bgm.gain.cancelS
   PL.loop=0;loadSeg();PL.start=c.currentTime+.15;bgmTick();bgmTimer=setInterval(bgmTick,90);}
 function synthStop(){if(!bgmTimer)return;clearInterval(bgmTimer);bgmTimer=null;const c=AU.ctx;
   AU.bgm.gain.setTargetAtTime(0,c.currentTime,.05);}
-// 배경음악: 받은 노래 3곡을 돌아가며. 파일을 못 읽으면 직접 만든 오르골 음악으로
-const SONGS_FILE=['music/kids.mp3','music/baby.mp3','music/lofi.mp3'];
-let BGA=null,bgaIdx=Math.floor(Math.random()*SONGS_FILE.length),bgaFail=0,bgaOn=false;
+// 배경음악 (v63): 놀이마다 다른 노래(Pixabay 12곡, 출처는 인수인계). 같은 놀이로 돌아오면 듣던 곳부터 이어서,
+// 크리스마스 무렵(xmas())엔 집 화면에서 캐럴부터. 못 읽은 곡은 건너뛰고, 놀이 노래를 다 못 읽으면 집 노래로,
+// 그것도 다 못 읽으면 직접 만든 오르골 음악으로
+const BGM_LISTS={home:['kids','baby','lofi'],puzzle:['fairy','toyhouse'],draw:['lofi','toyhouse'],dress:['comedy','playful'],
+  bubble:['playful','spider'],peek:['comedy','spider'],feed:['spider','comedy'],shadow:['dell','lofi'],sea:['fairy','dell'],
+  hosp:['sleep','baby'],bath:['musicbox','sleep'],party:['playful','kids']};
+const BGM_OF={select:'puzzle',game:'puzzle',train:'party',fruit:'party'};   // 나머지 놀이는 화면 이름 그대로
+const bgmKey=id=>id==='music'||id==='cake'?null:(BGM_OF[id]||(BGM_LISTS[id]?id:'home'));   // 악단·케이크는 쉬니까 그대로 둬요
+const bgmList=k=>(k==='home'&&xmas()?['xmas']:[]).concat(BGM_LISTS[k]||BGM_LISTS.home).map(n=>'music/'+n+'.mp3');
+const BGA_BAD=new Set(),bgaPos={};   // 못 읽은 곡 · 놀이마다 {f:듣던 곡, t:어디까지}
+let BGA=null,bgaOn=false,bgaCur=null,bgaWant='home',bgaF=null,bgaTok=0;
 const bgaVol=()=>+store.get('yj_bgmvol','.12')||.12;
+addEventListener('online',()=>BGA_BAD.clear());   // 인터넷이 돌아오면 못 받았던 곡도 다시 해 봐요
+// cur 다음 곡: 이 놀이 목록에서 못 읽은 곡은 건너뛰고, 다 못 읽으면 집 노래에서 (cur가 없으면 첫 곡부터)
+function bgaNext(k,cur){for(const L of [bgmList(k),bgmList('home')]){const at=L.indexOf(cur);
+  for(let j=1;j<=L.length;j++){const f=L[(at+j+L.length)%L.length];if(!BGA_BAD.has(f))return f;}}return null;}
+function bgaSet(f,t){const tok=++bgaTok;bgaF=f;bgaPos[bgaCur]={f,t};BGA.src=f;
+  if(t>1){const go=()=>{if(tok!==bgaTok)return;try{if(BGA.duration&&t<BGA.duration-3&&Math.abs(BGA.currentTime-t)>1)BGA.currentTime=t;}catch(e){}};
+    BGA.addEventListener('loadedmetadata',go,{once:true});BGA.addEventListener('canplaythrough',go,{once:true});}}
+function bgaSave(){const p=bgaPos[bgaCur];if(BGA&&p&&p.f===bgaF&&BGA.currentTime>0)p.t=BGA.currentTime;}
+function bgaGiveUp(){bgaOn=false;if(BGA)BGA.pause();synthStart();}
+function bgaLoad(k){bgaSave();bgaCur=k;const p=bgaPos[k];
+  if(p&&p.f&&!BGA_BAD.has(p.f)){bgaSet(p.f,p.t);return;}
+  const L=bgmList(k),f=bgaNext(k,k==='home'&&!xmas()?L[Math.floor(Math.random()*L.length)]:null);   // 집 노래는 아무 곡부터, 놀이 노래는 첫 곡부터
+  f?bgaSet(f,0):bgaGiveUp();}
+function bgaSync(){if(BGA&&(bgaCur!==bgaWant||!bgaF))bgaLoad(bgaWant);}
 function bgmStart(){if(bgaOn)return;audio();
-  if(bgaFail>=SONGS_FILE.length){synthStart();return;}
+  if(!bgaNext(bgaWant,null)){synthStart();return;}
+  synthStop();
   if(!BGA){BGA=new Audio();BGA.preload='auto';
-    BGA.addEventListener('ended',()=>{bgaIdx=(bgaIdx+1)%SONGS_FILE.length;BGA.src=SONGS_FILE[bgaIdx];if(bgaOn&&!bgmHushed())BGA.play().catch(()=>{});});
-    BGA.addEventListener('error',()=>{bgaFail++;if(bgaFail>=SONGS_FILE.length){bgaOn=false;synthStart();return;}
-      bgaIdx=(bgaIdx+1)%SONGS_FILE.length;BGA.src=SONGS_FILE[bgaIdx];if(bgaOn&&!bgmHushed())BGA.play().catch(()=>{});});
-    BGA.src=SONGS_FILE[bgaIdx];}
-  bgaOn=true;clearInterval(bgaFadeT);BGA.volume=bgaVol();if(!bgmHushed())BGA.play().catch(()=>{});}   // 쉬는 중이면 켜 두기만 하고 나중에 틀어요
+    BGA.addEventListener('ended',()=>{const n=bgaNext(bgaCur,bgaF);if(!n)return;bgaSet(n,0);if(bgaOn&&!bgmHushed()&&!document.hidden)BGA.play().catch(()=>{});});
+    BGA.addEventListener('error',()=>{if(bgaF)BGA_BAD.add(bgaF);const n=bgaNext(bgaCur,bgaF);if(!n){bgaGiveUp();return;}
+      bgaSet(n,0);if(bgaOn&&!bgmHushed()&&!document.hidden)bgaPlay(600);});}
+  bgaOn=true;clearInterval(bgaFadeT);bgaSync();if(!bgaOn)return;
+  BGA.volume=bgaVol();if(!bgmHushed())BGA.play().catch(()=>{});}   // 쉬는 중이면 켜 두기만 하고 나중에 틀어요
+// 틀고 나서 소리가 줄어 있으면(바꾸는 중에 곡이 안 읽혀 건너뛴 때 등) 다시 키워요
+function bgaPlay(ms){BGA.play().then(()=>{if(!bgmHushed()&&BGA.volume<bgaVol()*.5)bgaFade(bgaVol(),ms);}).catch(()=>{});}
 function bgmStop(){bgaOn=false;clearInterval(bgaFadeT);if(BGA)BGA.pause();synthStop();}
-document.addEventListener('visibilitychange',()=>{if(!BGA)return;if(document.hidden)BGA.pause();else if(bgaOn&&!bgmHushed())BGA.play().catch(()=>{});});
+// 화면이 바뀔 때: 다른 놀이 노래면 살짝 줄였다가 바꿔서 다시 키워요 (쉬는 중이면 조용히 바꿔 두기만)
+function bgmFor(id){const k=bgmKey(id);if(!k||k===bgaWant)return;bgaWant=k;
+  if(!BGA||!bgaOn)return;
+  if(BGA.paused||bgmHushed()){bgaSync();return;}
+  bgaFade(0,350,()=>{bgaSync();if(!bgaOn||bgmHushed()||document.hidden)return;
+    BGA.play().then(()=>{if(!bgmHushed())bgaFade(bgaVol(),900);}).catch(()=>{});});}
+document.addEventListener('visibilitychange',()=>{if(!BGA)return;if(document.hidden){BGA.pause();return;}
+  if(!bgaOn||bgmHushed())return;bgaSync();if(!bgaOn)return;
+  bgaPlay(600);});
 
 // 말하기: 목소리를 너무 높이지 않고(어색한 기계음 방지) 조금 천천히. 갤럭시는 삼성 목소리, 없으면 구글 한국어 목소리를 우선 사용
 let KO_VOICE=null;
@@ -1699,7 +1735,7 @@ function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingRel
   sweepFloats(true);
   if(id!=='game'&&id!=='bubble')document.body.classList.remove('land');
   document.body.classList.toggle('pkbg',id==='peek');if(id==='home')S.party=null;   // 집으로 가면 생일 파티 이야기도 끝
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmHoldScreen(id);FriendMotion.wake();xmasSync();}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmFor(id);bgmHoldScreen(id);FriendMotion.wake();xmasSync();winterSync();}
 function syncMusic(){document.querySelectorAll('.musicBtn').forEach(b=>{b.innerHTML=ic('music');b.classList.toggle('off',!S.music);
   b.setAttribute('aria-label',S.music?'배경음악 끄기':'배경음악 켜기');});}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800);}
@@ -1707,7 +1743,7 @@ let unlocked=false;
 // 소리 깨우기 (v48): 크롬은 손가락을 '뗄 때'(pointerup·touchend·click)부터 소리를 허락해요. 누르는 순간(pointerdown)에
 // 켜려다 거절되면 배경음악이 그날 내내 안 나오던 것 → 누를 때도, 뗄 때도 깨우고, 켜져 있어야 하는데 멈춰 있으면 다시 틀어요
 function bgmKick(){if(!S.music||!bgaOn||!BGA||!BGA.paused||bgmHushed()||document.hidden)return;
-  BGA.play().then(()=>{if(!bgmHushed()&&BGA.volume<bgaVol()*.5)bgaFade(bgaVol(),600);}).catch(()=>{});}
+  bgaSync();if(!bgaOn)return;BGA.play().then(()=>{if(!bgmHushed()&&BGA.volume<bgaVol()*.5)bgaFade(bgaVol(),600);}).catch(()=>{});}
 function audioKick(){audio();if(!unlocked){unlocked=true;if(S.music)bgmStart();}else bgmKick();}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,audioKick,true));
 /* 버튼 누르기를 확실하게 (특히 S펜): 브라우저의 click은 버튼이 눌리며 살짝 움직이거나 펜이 조금만 흔들려도 취소돼요.
@@ -2071,7 +2107,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v62';
+const APP_VERSION='v63';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -3551,7 +3587,7 @@ document.querySelectorAll('#title span').forEach((s,i)=>s.style.setProperty('--t
 // 받은 3D 배경: 바다·들판 그림을 깔고, 바다엔 멀리 헤엄치는 물고기 떼만 남기기
 {const sc=$('scene'),schools=[...sc.querySelectorAll('.school')].map(g=>g.outerHTML).join('');
  sc.innerHTML=`<img class="bgimg" src="chars/bg_sea.webp" alt=""><img class="bgimg pkimg" src="chars/bg_sea_peek.webp" alt=""><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"><g fill="#2f8fc4" opacity=".16">${schools}</g></svg>`;
- $('sceneLand').innerHTML=`<img class="bgimg" src="chars/bg_land.webp" alt=""><img class="bgimg pkimg" src="chars/bg_land_peek.webp" alt="">`;}
+ $('sceneLand').innerHTML=landBgs().map((f,i)=>`<img class="bgimg${i?' pkimg':''}" src="chars/${f}.webp" alt="">`).join('');}
 // 첫 화면 놀이 아이콘 (받은 그림)
 [['puzzle','ic_puzzle'],['draw','ic_draw'],['bubble','ic_bubble'],['feed','ic_peek']].forEach(([a,img])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);
   if(el)el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
@@ -3911,6 +3947,11 @@ function flyIn(el,x,y){
 }
 // 고르기 (v60): 동그란 판에 그림을 띄우고 톡 누른 하나를 알려 줘요 — 고른 건 콩 튀고 나머지는 사라져요 (keep: 고른 판은 부른 쪽이 치워요)
 function xmas(){if(window.__xmas!=null)return !!window.__xmas;const d=new Date();return d.getMonth()===11&&d.getDate()<=26;}
+// 겨울(12~2월)엔 들판이 눈밭이에요 (까꿍은 바닥이 깨끗한 판). 시험: window.__winter=true/false
+function winter(){if(window.__winter!=null)return !!window.__winter;const m=new Date().getMonth();return m===11||m<=1;}
+function landBgs(){return winter()?['bg_land_winter','bg_land_winter_peek']:['bg_land','bg_land_peek'];}
+function winterSync(){const on=winter(),f=landBgs();document.body.classList.toggle('winter',on);
+  $('sceneLand').querySelectorAll('img.bgimg').forEach((el,i)=>{const w=`chars/${f[i]}.webp`;if(el.getAttribute('src')!==w)el.src=w;});}
 function jingle(t=0,v=.06){[88,91,86,93,88,91,96,93].forEach((m,i)=>bell(mtof(m),t+i*.07,v,.3));}
 function xsnHTML(n){return Array.from({length:n},()=>{const z=(1.3+Math.random()*1.9).toFixed(2);return `<i class="xsn" style="left:${(Math.random()*100).toFixed(1)}%;width:${z}vmin;height:${z}vmin;opacity:${(.75+Math.random()*.25).toFixed(2)};animation-duration:${(8+Math.random()*8).toFixed(1)}s;animation-delay:-${(Math.random()*16).toFixed(1)}s"></i>`;}).join('');}
 function xmasSync(){const on=xmas(),c=$('goCake');document.body.classList.toggle('xmas',on);
@@ -5100,7 +5141,7 @@ $('hoBack').onclick=()=>{sfx.tap();HO.gen++;HO.pid=null;HO.busy=true;hoCursor(nu
 [['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['cake','ic_cake','#ffeef6'],['bath','ic_bath','#e2f5ff'],['hosp','ic_hospital','#e0f7ef']]
   .forEach(([a,img,bg])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);if(!el)return;el.style.setProperty('--bgc',bg);
     el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
-xmasSync();
+xmasSync();winterSync();
 </script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
-const MUSIC_CACHE = 'yuju-music-1';
-const VERSION = 'yuju-v62';
+const MUSIC_CACHE = 'yuju-music-2';
+const VERSION = 'yuju-v63';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './chars/tr_tunnel_inside.jpg', './voice/list.js',
-  './chars/bg_land.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
+  './chars/bg_land.webp', './chars/bg_land_winter.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
   './chars/bb_wand.webp', './chars/bb_tub.webp', './chars/sh_wand.webp', './chars/pk_torch.webp', './chars/pk_leaf1.webp', './chars/pk_leaf2.webp', './chars/pk_leaf3.webp', './chars/pk_sand.webp',
-  './chars/ck_pot.webp', './chars/ck_stove.webp', './chars/ck_ladle.webp', './chars/ck_bowl_empty.webp', './chars/ck_bowl_carrot.webp', './chars/ck_bowl_miyeok.webp', './chars/ck_carrot.webp', './chars/ck_potato.webp', './chars/ck_broccoli.webp', './chars/ck_seaweed.webp', './chars/ck_tofu.webp', './chars/ck_mushroom.webp', './chars/bg_sea_peek.webp', './chars/bg_land_peek.webp', './chars/crab.webp', './chars/deer.webp', './chars/dolphin.webp',
+  './chars/bg_land_winter_peek.webp', './chars/ck_pot.webp', './chars/ck_stove.webp', './chars/ck_ladle.webp', './chars/ck_bowl_empty.webp', './chars/ck_bowl_carrot.webp', './chars/ck_bowl_miyeok.webp', './chars/ck_carrot.webp', './chars/ck_potato.webp', './chars/ck_broccoli.webp', './chars/ck_seaweed.webp', './chars/ck_tofu.webp', './chars/ck_mushroom.webp', './chars/bg_sea_peek.webp', './chars/bg_land_peek.webp', './chars/crab.webp', './chars/deer.webp', './chars/dolphin.webp',
   './chars/dress_blue.webp', './chars/dress_pink.webp', './chars/dress_yellow.webp', './chars/fish.webp', './chars/fish0.webp',
   './chars/fish1.webp', './chars/fish2.webp', './chars/fish4.webp', './chars/fish5.webp', './chars/fish6.webp',
   './chars/fr_apple.webp', './chars/fr_banana.webp', './chars/fr_blueberry.webp', './chars/fr_grape.webp', './chars/fr_orange.webp',
@@ -43,6 +43,19 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+// Range 요청이면 저장본에서 그 부분만 잘라서 206으로 돌려줘요
+async function part(req, res) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((req.headers.get('range') || '').trim());
+  if (!m || res.status !== 200 || (m[1] === '' && m[2] === '')) return res;
+  const buf = await res.arrayBuffer(), n = buf.byteLength;
+  const s = m[1] === '' ? Math.max(0, n - +m[2]) : +m[1];
+  const e = m[1] === '' || m[2] === '' ? n - 1 : Math.min(+m[2], n - 1);
+  if (s >= n || s > e) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${n}` } });
+  return new Response(buf.slice(s, e + 1), { status: 206, headers: {
+    'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg', 'Accept-Ranges': 'bytes',
+    'Content-Range': `bytes ${s}-${e}/${n}`, 'Content-Length': String(e - s + 1) } });
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -62,14 +75,15 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
-  // 배경음악: 한 번 받으면 계속 저장본으로 (음악 재생은 일부분씩 요청해서 전체 파일로 받아 저장)
+  // 배경음악: 한 번 받으면 계속 저장본으로 (음악 재생은 일부분씩 요청해서 전체 파일로 받아 저장).
+  // 요청한 부분만 잘라 줘야(206) 듣던 곳부터 이어 들을 수 있어요 — 통째로(200) 주면 크롬이 곡 안에서 위치를 못 옮겨요
   if (url.pathname.includes('/music/')) {
     e.respondWith(caches.open(MUSIC_CACHE).then(async c => {
       const key = new Request(url.href);
       const hit = await c.match(key);
-      if (hit) return hit;
+      if (hit) return part(req, hit);
       const res = await fetch(url.href);
-      if (res.status === 200) c.put(key, res.clone());
+      if (res.status === 200) { c.put(key, res.clone()); return part(req, res); }
       return res;
     }));
     return;
