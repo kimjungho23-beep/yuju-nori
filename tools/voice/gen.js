@@ -14,6 +14,9 @@ Object.values(INTRO).forEach(t=>add(t,'intro'));
 // 그림
 TOOLS.forEach(t=>add(t[2],'draw'));COLORS.forEach(c=>add(c[1],'draw'));
 SEA.forEach(n=>{add(`나는 ${iya(n)}! 예쁘게 칠해줘서 고마워!`,'draw');add(`${eul(n)} 예쁘게 칠해요! 톡 눌러 봐요`,'draw');});
+SEA.forEach(n=>add(`우와! 내가 칠한 ${ga(n)} 살아났어요!`,'draw'));   // 마법 스케치북: 살아나기
+NAMES.forEach(n=>add(`까꿍! ${n} 그림이 나왔어요!`,'draw'));   // 긁기 종이
+Object.values(STAMP_CRY).forEach(t=>add(t,'draw'));   // 살아있는 도장
 // 옷 입히기
 DCATS.forEach(c=>add(c[2],'dress'));DITEMS.forEach(it=>add(it.name,'dress'));
 // 비눗방울

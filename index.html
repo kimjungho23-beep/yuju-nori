@@ -145,6 +145,28 @@ img.shf,img.ckfr,img.baduck,img.shd,img.xmgift{pointer-events:auto}
   box-shadow:0 1vmin 0 rgba(30,90,140,.18),0 2vmin 4vmin rgba(0,60,120,.15)}
 .paper canvas{position:absolute;inset:0;width:100%;height:100%}
 #lineCv{pointer-events:none}
+#lineCv.lift{transition:opacity .6s ease-out;opacity:0}
+.scrPop{position:absolute;z-index:3;pointer-events:none;object-fit:contain}
+.stampFx{position:absolute;z-index:3;pointer-events:none;object-fit:contain;will-change:transform}
+/* 마법 스케치북 (v64): 다 칠하면 요술봉 → 내가 칠한 친구가 바다에서 헤엄쳐요 */
+.dmWand{position:absolute;right:2.5%;bottom:3%;z-index:4;width:15%;aspect-ratio:451/480;display:none;cursor:pointer;touch-action:none}
+.dmWand.on{display:block;animation:dmPop .6s cubic-bezier(.3,1.6,.5,1) both,hint 1.4s ease-in-out .6s infinite}
+.dmWand.on.used{animation:dmPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.dmWand.zap{animation:dmZap .42s ease-in both}
+.dmWand::before{content:'';position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,120,.85) 0,rgba(255,236,120,0) 66%);animation:breathe 1.1s ease-in-out infinite}
+.dmWand img{position:relative;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .6vmin .5vmin rgba(0,50,100,.3))}
+@keyframes dmPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
+@keyframes dmZap{0%{transform:none}40%{transform:rotate(-28deg) scale(1.15)}100%{transform:rotate(24deg) scale(1.2)}}
+#drawMagic{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;background:#7cc8f0 url(chars/bg_sea.webp) center/cover;touch-action:none}
+#drawMagic.on{display:block;animation:fadein .35s}
+#drawMagic.on.out{animation:dmOut .45s ease-in forwards}
+@keyframes dmOut{to{opacity:0}}
+#drawMagic .bub{pointer-events:none}
+.dmFriend{position:absolute;z-index:1;cursor:pointer}
+.dmFriend .dmDance,.dmFriend .dmIn{width:100%;height:100%}
+.dmFriend.jump .dmIn{animation:keyJump .5s ease-out}
+.dmFriend canvas{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 1.2vmin 1vmin rgba(0,40,90,.3))}
+#dmReturn{position:absolute;left:max(14px,3vmin);top:max(14px,3vmin);z-index:2}
 .tbtn{position:relative;width:clamp(56px,10vmin,92px);height:clamp(56px,10vmin,92px);border:none;border-radius:2.6vmin;background:#fff;
   font-size:clamp(28px,5.6vmin,52px);box-shadow:0 .7vmin 0 rgba(30,90,140,.18);display:grid;place-items:center;transition:transform .12s,background .12s}
 .tbtn.sel{background:var(--yellow);transform:scale(1.1)}
@@ -161,6 +183,10 @@ img.shf,img.ckfr,img.baduck,img.shd,img.xmgift{pointer-events:auto}
 .ovGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4vmin;max-width:94vmin}
 .ovGrid .pic{width:clamp(96px,15vmin,160px)}
 .ovGrid .pic.blank{display:grid;place-items:center;font-size:clamp(18px,3vmin,28px);color:#9ab}
+#stampGrid{max-width:96vw;gap:2vmin}
+#stampGrid .pic{width:clamp(70px,11vmin,120px)}
+#stampGrid .pic.mix{background:linear-gradient(135deg,#ffb3c1,#ffe08a,#b8f0b0,#a8d8ff,#d9b8ff);color:#fff;font-weight:800;text-shadow:0 .2vmin .5vmin #0005}
+#stampGrid .pic.on{box-shadow:0 0 0 .8vmin #ffcf40,0 .8vmin 0 rgba(0,0,0,.1)}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:95}
 .flash.go{animation:flash .5s ease-out}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
@@ -1119,10 +1145,12 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
       <button class="rbtn musicBtn" aria-label="음악"></button>
     </div>
     <div class="tools" id="tools"></div>
-    <div class="paperBox" id="paperBox"><div class="paper" id="paper"><canvas id="paintCv"></canvas><canvas id="lineCv"></canvas></div></div>
+    <div class="paperBox" id="paperBox"><div class="paper" id="paper"><canvas id="paintCv"></canvas><canvas id="lineCv"></canvas><div class="dmWand" id="dmWand"><img src="chars/sh_wand.webp" alt=""></div></div></div>
     <div class="colors" id="colors"></div>
   </div>
+  <div id="drawMagic"><button class="rbtn" id="dmReturn" aria-label="그림으로 돌아가기" data-ic="crayon"></button></div>
   <div class="overlay" id="pagePick"><div class="ovBox"><h3>어떤 종이에 그릴까?</h3><div class="ovGrid" id="pageGrid"></div></div></div>
+  <div class="overlay" id="stampPick"><div class="ovBox"><h3>어떤 친구 도장을 찍을까?</h3><div class="ovGrid" id="stampGrid"></div></div></div>
   <div class="flash" id="flash"></div>
 </section>
 
@@ -1730,7 +1758,7 @@ function bubbleWipe(){
   sfx.pop();
 }
 function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingReload){location.reload();return;}
-  micQuiet();camClose();   // 화면이 바뀌면 마이크와 카메라는 닫아요
+  micQuiet();camClose();if(id!=='draw'&&window.DM)dmClose(true);   // 화면이 바뀌면 마이크와 카메라는 닫아요 (그림 마법도)
   if(typeof S!=='undefined'&&S.screen&&S.screen!==id&&unlocked)bubbleWipe();
   sweepFloats(true);
   if(id!=='game'&&id!=='bubble')document.body.classList.remove('land');
@@ -2103,11 +2131,13 @@ $('album').addEventListener('click',e=>{if(e.target.id==='album'&&Date.now()-alb
 history.pushState({yj:1},'');
 addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if($('pagePick').classList.contains('on')){$('pagePick').classList.remove('on');return;}
+  if($('stampPick').classList.contains('on')){$('stampPick').classList.remove('on');return;}
+  if($('drawMagic').classList.contains('on')){dmClose();return;}
   if($('album').classList.contains('on')){$('album').classList.remove('on');return;}
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v63';
+const APP_VERSION='v64';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -2140,22 +2170,29 @@ const COLORS=[['#ff5a5f','빨강'],['#ff9f43','주황'],['#ffd93d','노랑'],['#
               ['#3d6ff0','파랑'],['#a77bf3','보라'],['#ff8fc7','분홍'],['#a0673f','갈색']];
 const TOOLS=[['crayon','crayon','크레용'],['rainbow','rainbow','반짝이 무지개'],['stamp','','도장'],['eraser','eraser','지우개']];
 const SIZES=[16,40,62];
-const D={tool:'crayon',color:COLORS[0][0],size:1,hue:0,stampIdx:0,undo:[],strokes:new Map(),lastPen:0,lineAlpha:null,page:null,lastNote:0,lastSave:0};
-const STAMPS=CHARS.map(c=>{const i=new Image();i.src=svgURL(c.svg(false));return i;});
+const D={tool:'crayon',color:COLORS[0][0],size:1,hue:0,stampIdx:0,stampFix:null,sgen:0,undo:[],strokes:new Map(),lastPen:0,lineAlpha:null,page:null,lastNote:0,lastSave:0};
+// 도장: 바다·숲속 친구 모두. 그림은 처음 쓸 때 만들어요
+const STAMPS=[];function stampImg(i){let im=STAMPS[i];if(!im){const ch=ALLCH[i];im=STAMPS[i]=new Image();im.src=ch._src||(ch._src=svgURL(ch.svg(false)));}return im;}
+const stampCur=()=>D.stampFix??D.stampIdx;
+// 도장 친구가 찍힐 때 내는 소리
+const STAMP_CRY={상어:'앙앙!',펭귄:'뒤뚱뒤뚱!',고래:'푸우우!',문어:'흐물흐물!',거북이:'엉금엉금!',꽃게:'싹둑싹둑!',물고기:'뻐끔뻐끔!',돌고래:'끼익끼익!',
+  토끼:'깡충깡충!',사슴:'사뿐사뿐!',라쿤:'킁킁!',호랑이:'어흥!',강아지:'멍멍!',기린:'쭈우욱!',고양이:'야옹!',곰:'쿵쿵!',판다:'냠냠!',코끼리:'뿌우우!',
+  사자:'으르렁!',원숭이:'우끼끼!',여우:'캥캥!',다람쥐:'쪼르르!',병아리:'삐약삐약!',돼지:'꿀꿀!',양:'메에에!',코알라:'쿨쿨!'};
 
 function fitPaper(){const b=$('paperBox').getBoundingClientRect(),a=PW/PH;let w=b.width,h=w/a;if(h>b.height){h=b.height;w=h*a;}
   paper.style.width=Math.floor(w)+'px';paper.style.height=Math.floor(h)+'px';}
 function renderTools(){const t=$('tools');t.innerHTML='';
   TOOLS.forEach(([id,icn,name])=>{const b=document.createElement('button');b.className='tbtn'+(D.tool===id?' sel':'');
-    if(id==='stamp')b.innerHTML=`<img src="${STAMPS[D.stampIdx].src}" alt="">`;
+    if(id==='stamp')b.innerHTML=`<img src="${stampImg(stampCur()).src}" alt="">`;
     else if(id==='size'){const s=[16,28,42][D.size];b.innerHTML=`<i class="dot" style="width:${s}%;height:${s}%"></i>`;}
     else{b.innerHTML=ic(icn);b.style.setProperty('--ic',D.color);}
-    b.onclick=()=>{if(id==='size'){D.size=(D.size+1)%3;sfx.bubble();}else{D.tool=id;sfx.tap();say(name);}renderTools();};t.appendChild(b);});}
+    b.onclick=()=>{if(id==='stamp'&&D.tool==='stamp'){sfx.tap();openStampPick();return;}   // 도장을 한 번 더 누르면 친구 고르기
+      if(id==='size'){D.size=(D.size+1)%3;sfx.bubble();}else{D.tool=id;sfx.tap();say(name);}renderTools();};t.appendChild(b);});}
 function renderColors(){const c=$('colors');c.innerHTML='';
   COLORS.forEach(([col,name])=>{const b=document.createElement('button');b.className='cbtn'+(D.color===col?' sel':'');b.style.setProperty('--c',col);
     b.onclick=()=>{D.color=col;if(D.tool==='eraser'||D.tool==='stamp'||D.tool==='rainbow')D.tool='crayon';sfx.bubble();say(name);renderColors();renderTools();};c.appendChild(b);});}
 
-function pushUndo(){try{D.undo.push(pctx.getImageData(0,0,PW,PH));if(D.undo.length>8)D.undo.shift();}catch(e){}}
+function pushUndo(){try{D.undo.push(D.scratch&&!D.scratch.done?{l:lctx.getImageData(0,0,PW,PH)}:pctx.getImageData(0,0,PW,PH));if(D.undo.length>8)D.undo.shift();}catch(e){}}
 function toPaper(e){const r=paintCv.getBoundingClientRect();return{x:(e.clientX-r.left)*PW/r.width,y:(e.clientY-r.top)*PH/r.height};}
 function inkFor(e,d){const er=D.tool==='eraser'||(e.buttons&32);pctx.globalCompositeOperation=er?'destination-out':'source-over';
   const base=SIZES[D.size]*(er?1.8:1);pctx.lineWidth=e.pointerType==='pen'?base*(.35+Math.min(1,e.pressure||.5)*1.3):base;
@@ -2190,7 +2227,8 @@ paper.addEventListener('pointerdown',e=>{
   if(e.pointerType==='pen')D.lastPen=Date.now();else if(e.pointerType==='touch'&&Date.now()-D.lastPen<1000)return; // 펜 쓸 때 손바닥 무시
   e.preventDefault();try{paper.setPointerCapture(e.pointerId);}catch(_){}
   const p=toPaper(e);
-  if(D.tool==='stamp'&&!(e.buttons&32)){pushUndo();stampAt(p,e);return;}
+  if(D.scratch&&!D.scratch.done){if(!D.strokes.size)pushUndo();D.strokes.set(e.pointerId,{scr:1,last:p});scrLine(p,p,e,0);return;}   // 긁기 종이
+  if(D.tool==='stamp'&&!(e.buttons&32)){stampAt(p,e);return;}
   if(D.strokes.size===0)pushUndo();
   const er=D.tool==='eraser'||(e.buttons&32),tapFill=!er&&!!D.page;   // 색칠공부: 톡 = 칸 칠하기, 끌기 = 그리기
   D.strokes.set(e.pointerId,{last:p,mid:p,ink:0,start:p,t0:Date.now(),pending:tapFill,acc:0});
@@ -2198,6 +2236,7 @@ paper.addEventListener('pointerdown',e=>{
 paper.addEventListener('pointermove',e=>{const s=D.strokes.get(e.pointerId);if(!s)return;if(e.pointerType==='pen')D.lastPen=Date.now();
   const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
   for(const ce of (evs.length?evs:[e])){const p=toPaper(ce);
+    if(s.scr){if(!D.scratch||D.scratch.done)break;const d=Math.hypot(p.x-s.last.x,p.y-s.last.y);if(d<2)continue;scrLine(s.last,p,ce,d);s.last=p;continue;}
     if(s.pending){s.acc=Math.hypot(p.x-s.start.x,p.y-s.start.y);if(s.acc<14)continue;s.pending=false;drawDot(ce,s.start);}
     const dx=p.x-s.last.x,dy=p.y-s.last.y,d=Math.hypot(dx,dy);if(d<1.5)continue;
     const mid={x:(s.last.x+p.x)/2,y:(s.last.y+p.y)/2},er=inkFor(ce,d);
@@ -2205,13 +2244,33 @@ paper.addEventListener('pointermove',e=>{const s=D.strokes.get(e.pointerId);if(!
     if(D.tool==='rainbow'&&!er&&Math.random()<.6)sprinkle(p,Math.ceil(d/16));
     drawSound(d,er,p.y);s.last=p;s.mid=mid;s.ink+=d;if(s.ink>100){s.ink=0;note(p.y,er);}}});
 const endStroke=e=>{const s=D.strokes.get(e.pointerId);if(!s)return;D.strokes.delete(e.pointerId);
+  if(s.scr){if(!D.strokes.size)scribbleOff();scrCheck();return;}
   if(s.pending){if(e.type==='pointerup'&&Date.now()-s.t0<900)floodFill(s.start,e,D.tool==='rainbow'?hsl2hex((D.hue=(D.hue+47)%360),90,62):D.color);}
   else{pctx.beginPath();pctx.moveTo(s.mid.x,s.mid.y);pctx.lineTo(s.last.x,s.last.y);pctx.stroke();}
   pctx.globalCompositeOperation='source-over';if(!D.strokes.size){scribbleOff();setTimeout(checkColoring,300);}};
 paper.addEventListener('pointerup',endStroke);paper.addEventListener('pointercancel',endStroke);
 
-function stampAt(p,e){const img=STAMPS[D.stampIdx],s=PH*.26;pctx.globalCompositeOperation='source-over';
-  pctx.drawImage(img,p.x-s/2,p.y-s/2,s,s);D.stampIdx=(D.stampIdx+1)%STAMPS.length;sfx.stamp();burst(e.clientX,e.clientY,10,70);renderTools();}
+// 살아있는 도장: 띠용 튀어나와 통통 흔들리다 종이에 콩 내려앉고, 친구가 소리를 내요
+let stampCryAt=0,stampPickAt=0;
+function stampAt(p,e){const i=stampCur(),ch=ALLCH[i],img=stampImg(i),s=PH*.26,x=p.x-s/2,y=p.y-s/2,g=D.sgen,cx=e.clientX,cy=e.clientY;
+  if(D.stampFix==null){D.stampIdx=(D.stampIdx+1)%ALLCH.length;renderTools();}
+  const fx=document.createElement('img');fx.className='stampFx';fx.alt='';fx.src=img.src;
+  Object.assign(fx.style,{left:x/PW*100+'%',top:y/PH*100+'%',width:s/PW*100+'%',height:s/PH*100+'%'});paper.appendChild(fx);
+  tone({f:220,f2:560,d:.2,v:.2,type:'triangle'});tone({f:330,f2:840,t:.05,d:.16,v:.08});   // 띠용
+  if(Date.now()-stampCryAt>1200){stampCryAt=Date.now();say(STAMP_CRY[ch.name]||ch.name);}
+  let done=false;const land=()=>{if(done)return;done=true;fx.remove();if(g!==D.sgen)return;
+    pushUndo();pctx.globalCompositeOperation='source-over';pctx.drawImage(img,x,y,s,s);sfx.stamp();burst(cx,cy,10,70);};
+  const go=()=>{if(img.complete&&img.naturalWidth)land();else{img.addEventListener('load',land,{once:true});img.addEventListener('error',()=>{done=true;fx.remove();},{once:true});}};
+  if(!fx.animate){go();return;}
+  fx.animate([{transform:'scale(0) rotate(-18deg)'},{transform:'scale(1.32) rotate(7deg)',offset:.42},{transform:'scale(.86) rotate(-4deg)',offset:.66},
+    {transform:'scale(1.07) rotate(2deg)',offset:.84},{transform:'scale(1) rotate(0)'}],{duration:520,easing:'ease-out'}).onfinish=go;}
+function stampCancel(){D.sgen++;paper.querySelectorAll('.stampFx').forEach(n=>n.remove());}
+function openStampPick(){const g=$('stampGrid');g.innerHTML='';
+  const mix=document.createElement('button');mix.className='pic blank mix'+(D.stampFix==null?' on':'');mix.textContent='골고루';
+  mix.onclick=()=>{sfx.pick();D.stampFix=null;say('골고루');$('stampPick').classList.remove('on');renderTools();};g.appendChild(mix);
+  ALLCH.forEach((ch,i)=>{const b=document.createElement('button');b.className='pic'+(D.stampFix===i?' on':'');b.innerHTML=`<img alt="" src="${stampImg(i).src}">`;
+    b.onclick=()=>{sfx.pick();D.stampFix=i;say(ch.name);$('stampPick').classList.remove('on');renderTools();};g.appendChild(b);});
+  say('어떤 친구 도장을 찍을까요?');$('stampPick').classList.add('on');stampPickAt=Date.now();}
 
 let FST=null;
 function floodFill(p,e,col){col=col||D.color;const x0=Math.floor(p.x),y0=Math.floor(p.y);if(x0<0||y0<0||x0>=PW||y0>=PH)return;
@@ -2236,10 +2295,110 @@ function sprinkle(p,n){const r=pctx.lineWidth*1.1;pctx.globalCompositeOperation=
 // 색칠공부를 많이 칠하면 그림 속 친구가 살아나서 고마워해요
 let colorCheckT=0;function checkColoring(){if(!D.page||D.alive||!D.sil)return;const now=Date.now();if(now-colorCheckT<700)return;colorCheckT=now;
   const a=pctx.getImageData(0,0,PW,PH).data;let tot=0,hit=0;for(let i=0;i<D.sil.length;i+=6){if(!D.sil[i])continue;tot++;if(a[i*4+3]>40)hit++;}
-  if(tot&&((hit/tot>=.6&&(D.fills||0)>=3)||hit/tot>=.85)){D.alive=true;   // 세 칸 넘게 칠했거나 거의 다 칠했을 때const ch=CHARS.find(c=>c.id===D.page);if(!ch)return;const r=paper.getBoundingClientRect(),z=Math.min(r.width,r.height)*.7;
-    sfx.fanfare();dance(charSrc(ch),{left:r.left+r.width/2-z/2,top:r.top+r.height/2-z/2,width:z,height:z});
-    say(`나는 ${iya(ch.name)}! 예쁘게 칠해줘서 고마워!`);cheer('예쁘게 칠했어요!');burst(r.left+r.width/2,r.top+r.height/2,40,z*.7,true);
-    setTimeout(()=>giveSticker('c:'+ch.id),3400);}}
+  // 세 칸 넘게 칠했거나 거의 다 칠했을 때 → 요술봉이 나와요 (누르면 내 그림이 살아나요)
+  if(tot&&((hit/tot>=.6&&(D.fills||0)>=3)||hit/tot>=.85)){D.alive=true;
+    const ch=CHARS.find(c=>c.id===D.page);if(!ch)return;const w=$('dmWand');w.classList.remove('used');dmWandShow(true);
+    sfx.fanfare();cheer('예쁘게 칠했어요!');const r=w.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24,140,true);
+    say('우와! 다 칠했어요! 요술봉을 톡 눌러 봐요!');setTimeout(()=>giveSticker('c:'+ch.id),3400);}}
+
+/* 마법 스케치북: 요술봉을 누르면 칠한 그대로 친구 모양을 오려서, 바다에서 헤엄치고 춤춰요 */
+var DM={g:0,t:0,bubT:0,anims:[],opened:0,lastTap:0,said:false};
+function dmWandShow(on){const w=$('dmWand');w.classList.remove('zap');w.classList.toggle('on',!!on);}
+function dmCutout(){const M=D.sil;if(!M)return null;let x0=PW,y0=PH,x1=-1,y1=-1;
+  for(let y=0;y<PH;y+=3){const o=y*PW;for(let x=0;x<PW;x+=3)if(M[o+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0)return null;const pad=16;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(PW-1,x1+pad);y1=Math.min(PH-1,y1+pad);
+  const full=document.createElement('canvas');full.width=PW;full.height=PH;const f=full.getContext('2d');
+  const md=f.createImageData(PW,PH),a=md.data;for(let i=0;i<M.length;i++)if(M[i]){const k=i*4;a[k]=a[k+1]=a[k+2]=a[k+3]=255;}
+  f.putImageData(md,0,0);f.globalCompositeOperation='source-atop';f.drawImage(paintCv,0,0);   // 칠하지 않은 곳은 하얀 종이색 그대로
+  f.globalCompositeOperation='source-over';f.drawImage(lineCv,0,0);
+  const bw=x1-x0+1,bh=y1-y0+1,sc=Math.min(1,820/Math.max(bw,bh)),c=document.createElement('canvas');c.width=Math.round(bw*sc);c.height=Math.round(bh*sc);
+  c.getContext('2d').drawImage(full,x0,y0,bw,bh,0,0,c.width,c.height);return c;}
+function dmOpen(){const ch=CHARS.find(c=>c.id===D.page),cut=ch&&dmCutout();if(!cut)return;
+  const g=++DM.g,ov=$('drawMagic');clearTimeout(DM.t);clearTimeout(DM.bubT);DM.anims.forEach(a=>a.cancel());DM.anims=[];
+  ov.querySelectorAll('.dmFriend,.bub').forEach(e=>e.remove());ov.classList.remove('out');ov.classList.add('on');
+  const R=ov.getBoundingClientRect(),ar=cut.width/cut.height;let h=R.height*.56,w=h*ar;if(w>R.width*.46){w=R.width*.46;h=w/ar;}
+  const fr=document.createElement('div');fr.className='dmFriend';
+  Object.assign(fr.style,{width:w+'px',height:h+'px',left:(R.width-w)/2+'px',top:(R.height-h)/2+R.height*.04+'px'});
+  const dn=document.createElement('div'),inn=document.createElement('div');dn.className='dmDance';inn.className='dmIn';inn.appendChild(cut);dn.appendChild(inn);fr.appendChild(dn);ov.appendChild(fr);
+  inn.animate([{transform:'scale(.2) rotate(-25deg)',opacity:0},{transform:'scale(1.18) rotate(8deg)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:800,easing:'ease-out'});
+  const dx=Math.max(0,Math.min(R.width*.2,(R.width-w)/2-24)),dy=R.height*.05;
+  DM.anims=[fr.animate([{transform:'translate(0,0) rotate(0deg)'},{transform:`translate(${-dx}px,${-dy}px) rotate(-7deg)`,offset:.25},
+      {transform:`translate(0,${dy*.6}px) rotate(0deg)`,offset:.5},{transform:`translate(${dx}px,${-dy}px) rotate(7deg)`,offset:.75},{transform:'translate(0,0) rotate(0deg)'}],
+      {duration:7000,delay:800,iterations:Infinity,easing:'ease-in-out'}),
+    dn.animate([{transform:'none'},{transform:'none',offset:.55},{transform:'translateY(-14%) rotate(-10deg)',offset:.63},{transform:'scale(1.08,.93)',offset:.71},
+      {transform:'translateY(-14%) rotate(10deg)',offset:.79},{transform:'scale(1.08,.93)',offset:.87},{transform:'none'}],{duration:3600,delay:1200,iterations:Infinity})];
+  fr.addEventListener('pointerdown',e=>{e.stopPropagation();if(g!==DM.g)return;DM.lastTap=Date.now();
+    fr.classList.remove('jump');void fr.offsetWidth;fr.classList.add('jump');sfx.giggle();heartBurst(e.clientX,e.clientY);
+    if(!DM.said){DM.said=true;say(`나는 ${iya(ch.name)}! 예쁘게 칠해줘서 고마워!`);}});
+  const bub=()=>{if(g!==DM.g||S.screen!=='draw')return;const b=document.createElement('span'),s=14+Math.random()*34;b.className='bub';
+    b.style.cssText=`left:${4+Math.random()*92}%;width:${s}px;height:${s}px;--dx:${((Math.random()-.5)*90)|0}px;animation-duration:${(5+Math.random()*4).toFixed(1)}s`;
+    b.addEventListener('animationend',()=>b.remove());ov.appendChild(b);DM.bubT=setTimeout(bub,420+Math.random()*480);};bub();
+  sfx.fanfare();[72,76,79,76,72,79,84].forEach((m,i)=>bell(mtof(m),.6+i*.22,.1,.35));
+  burst(R.left+R.width/2,R.top+R.height/2,40,Math.min(w,h)*.8,true);say(`우와! 내가 칠한 ${ga(ch.name)} 살아났어요!`);
+  DM.opened=Date.now();DM.lastTap=0;DM.said=false;dmTick(g);}
+// 8초 동안 놀고 그림으로 돌아가요. 친구를 누르고 있으면 마지막으로 누른 뒤 4초까지 (최대 20초)
+function dmTick(g){clearTimeout(DM.t);DM.t=setTimeout(()=>{if(g!==DM.g)return;
+  const end=Math.min(DM.opened+20000,Math.max(DM.opened+8000,DM.lastTap+4000));if(Date.now()>=end)dmClose();else dmTick(g);},500);}
+function dmClose(quick){const ov=$('drawMagic'),g=++DM.g;clearTimeout(DM.t);clearTimeout(DM.bubT);
+  const done=()=>{DM.anims.forEach(a=>a.cancel());DM.anims=[];ov.classList.remove('on','out');ov.querySelectorAll('.dmFriend,.bub').forEach(e=>e.remove());};
+  if(quick||!ov.classList.contains('on')){done();return;}
+  ov.classList.add('out');sfx.drop();setTimeout(()=>{if(g===DM.g)done();},450);}
+$('dmWand').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();});
+$('dmWand').addEventListener('click',e=>{e.stopPropagation();const w=$('dmWand');if(!w.classList.contains('on')||w.classList.contains('zap'))return;
+  w.classList.add('zap','used');sparkle();const r=w.getBoundingClientRect();burst(r.left+r.width*.3,r.top+r.height*.2,18,120);
+  const g=DM.g;setTimeout(()=>{w.classList.remove('zap');if(g!==DM.g||S.screen!=='draw'||!D.alive)return;
+    const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');dmOpen();},420);});
+$('drawMagic').addEventListener('pointerdown',e=>{if(e.target.closest('.dmFriend,#dmReturn'))return;DM.lastTap=Date.now();sfx.bubble();sceneRipple(e.clientX,e.clientY,90,'#ffffff');});
+$('dmReturn').onclick=()=>{sfx.tap();dmClose();};
+
+/* 긁기 종이 (v64): 밤하늘·눈밭 덮개를 손가락으로 긁으면 무지개 무늬와 숨은 친구가 나와요 */
+let scrLast=null;const SCRTH={};
+function scrRainbow(x,w,h){const L=Math.hypot(w,h),n=9,bw=L/n;x.save();x.translate(w/2,h/2);x.rotate(-.42);
+  for(let i=0;i<n;i++){x.fillStyle=`hsl(${i*40},92%,62%)`;x.fillRect(-L,-L/2+i*bw,L*2,bw+1);}x.restore();
+  x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<w*h/9000;i++){const X=Math.random()*w,Y=Math.random()*h,r=(1.5+Math.random()*4)*w/1600;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fill();}}
+function scrCover(x,w,h,kind){const k=w/1600,gr=x.createLinearGradient(0,0,0,h);
+  if(kind==='night'){gr.addColorStop(0,'#141b48');gr.addColorStop(.6,'#2a1d62');gr.addColorStop(1,'#1b2a5c');}else{gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#e3ecf8');}
+  x.globalCompositeOperation='source-over';x.fillStyle=gr;x.fillRect(0,0,w,h);
+  if(kind==='night'){for(let i=0;i<w*h/5200;i++){const X=Math.random()*w,Y=Math.random()*h,r=(1+Math.random()*3)*k;x.fillStyle=Math.random()<.3?'#ffe9a8':'#ffffff';x.globalAlpha=.5+Math.random()*.5;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fill();}
+    x.globalAlpha=1;x.fillStyle='#fff3c4';x.beginPath();x.arc(w*.85,h*.17,80*k,0,Math.PI*2);x.fill();x.fillStyle=gr;x.beginPath();x.arc(w*.85+38*k,h*.17-22*k,72*k,0,Math.PI*2);x.fill();}
+  else{x.strokeStyle='#b9cdea';x.fillStyle='#c9d9f0';x.lineCap='round';for(let i=0;i<w*h/16000;i++){const X=Math.random()*w,Y=Math.random()*h,r=(6+Math.random()*12)*k;
+      if(Math.random()<.5){x.beginPath();x.arc(X,Y,r*.35,0,Math.PI*2);x.fill();continue;}x.lineWidth=2.4*k;x.beginPath();for(let j=0;j<3;j++){const a=j*Math.PI/3;x.moveTo(X-Math.cos(a)*r,Y-Math.sin(a)*r);x.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r);}x.stroke();}
+    x.fillStyle='#f7faff';x.beginPath();x.ellipse(w*.25,h*1.02,w*.4,h*.13,0,0,Math.PI*2);x.ellipse(w*.8,h*1.04,w*.38,h*.12,0,0,Math.PI*2);x.fill();}}
+function scrThumb(kind){if(SCRTH[kind])return SCRTH[kind];const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');
+  scrRainbow(x,300,300);const t=document.createElement('canvas');t.width=t.height=300;const y=t.getContext('2d');scrCover(y,300,300,kind);
+  y.globalCompositeOperation='destination-out';y.lineCap='round';y.lineWidth=34;y.beginPath();y.moveTo(50,200);y.bezierCurveTo(100,90,150,250,250,110);y.stroke();
+  x.drawImage(t,0,0);return SCRTH[kind]=c.toDataURL();}
+async function setScratch(kind){await setPage(null);const g=D.pg,pool=ALLCH.filter(c=>c.id!==scrLast),ch=pick(pool);scrLast=ch.id;
+  say(kind==='night'?'밤하늘을 손가락으로 쓱쓱 긁어 봐요! 누가 숨어 있을까요?':'눈밭을 손가락으로 쓱쓱 긁어 봐요! 누가 숨어 있을까요?');
+  let im;try{im=await loadImg(charSrc(ch));}catch(e){return;}if(g!==D.pg)return;
+  const s=Math.round(PH*.6),cx=PW/2+(Math.random()*2-1)*PW*.18,cy=PH/2+(Math.random()*2-1)*PH*.06,x0=Math.round(cx-s/2),y0=Math.round(cy-s/2);
+  const f=document.createElement('canvas');f.width=f.height=s;const fx=f.getContext('2d',{willReadFrequently:true}),sl=document.createElement('canvas');sl.width=sl.height=s;const sx=sl.getContext('2d');
+  sx.drawImage(im,0,0,s,s);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,s,s);   // 하얀 테두리를 두른 스티커처럼
+  for(let i=0;i<16;i++){const a=i*Math.PI/8;fx.drawImage(sl,Math.cos(a)*12,Math.sin(a)*12);}fx.drawImage(im,0,0,s,s);
+  pctx.globalCompositeOperation='source-over';scrRainbow(pctx,PW,PH);pctx.drawImage(f,x0,y0);
+  const fd=fx.getImageData(0,0,s,s).data,bx=Math.max(0,x0),by=Math.max(0,y0),bw=Math.min(PW,x0+s)-bx,bh=Math.min(PH,y0+s)-by,pts=[];
+  for(let y=0;y<s;y+=5)for(let x=0;x<s;x+=5){const X=x0+x,Y=y0+y;if(X<bx||Y<by||X>=bx+bw||Y>=by+bh)continue;if(fd[(y*s+x)*4+3]>100)pts.push((Y-by)*bw+(X-bx));}
+  scrCover(lctx,PW,PH,kind);D.undo=[];
+  D.scratch={kind,ch,box:[bx,by,bw,bh],pts,cx:x0+s/2,cy:y0+s/2,s,hint:false,done:false,lastChk:0,lastSpark:0,lastBell:0};}
+function scrLine(a,b,e,d){const S=D.scratch,w=[60,95,130][D.size]||95;lctx.globalCompositeOperation='destination-out';lctx.strokeStyle=lctx.fillStyle='#000';lctx.lineCap=lctx.lineJoin='round';lctx.lineWidth=w;
+  if(d<1){lctx.beginPath();lctx.arc(b.x,b.y,w/2,0,Math.PI*2);lctx.fill();}else{lctx.beginPath();lctx.moveTo(a.x,a.y);lctx.lineTo(b.x,b.y);lctx.stroke();}
+  lctx.globalCompositeOperation='source-over';const now=Date.now(),snd=drawSnd()!=='off';if(snd)drawSound(Math.max(d,6),false,b.y,'scratch');
+  if(now-S.lastSpark>150){S.lastSpark=now;burst(e.clientX,e.clientY,3,40);}
+  if(snd&&d>0&&now-S.lastBell>520){S.lastBell=now;bell(mtof(pick(PENT)),0,.05,.35);}
+  if(now-S.lastChk>350){S.lastChk=now;scrCheck();}}
+function scrCheck(){const S=D.scratch;if(!S||S.done)return;const [bx,by,bw,bh]=S.box;let a;try{a=lctx.getImageData(bx,by,bw,bh).data;}catch(e){return;}
+  let hit=0;for(const i of S.pts)if(a[i*4+3]<90)hit++;const r=S.pts.length?hit/S.pts.length:1;
+  if(r>=.65){scrReveal();return;}
+  if(r>=.25&&!S.hint){S.hint=true;sfx.peek();say('어? 누가 보여요! 더 긁어 봐요!');}}
+// 친구가 많이 드러나면 덮개가 사르르 걷히고 친구가 폴짝 뛰어요. 그다음은 그 위에 마음껏 그려요
+function scrReveal(){const S=D.scratch,g=D.pg;S.done=true;D.undo=[];
+  lineCv.classList.add('lift');setTimeout(()=>{if(g===D.pg&&D.scratch===S)lctx.clearRect(0,0,PW,PH);lineCv.classList.remove('lift');},650);
+  const r=paintCv.getBoundingClientRect(),k=r.width/PW,X=r.left+S.cx*k,Y=r.top+S.cy*k;
+  sfx.fanfare();cheer('까꿍!');burst(X,Y,36,S.s*k*.7,true);setTimeout(()=>{if(g===D.pg)heartBurst(X,Y);},350);say(`까꿍! ${S.ch.name} 그림이 나왔어요!`);
+  const im=document.createElement('img');im.src=charSrc(S.ch);im.alt='';im.className='scrPop';
+  Object.assign(im.style,{left:(S.cx-S.s/2)/PW*100+'%',top:(S.cy-S.s/2)/PH*100+'%',width:S.s/PW*100+'%',height:S.s/PH*100+'%'});paper.appendChild(im);
+  const an=im.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.12) rotate(-6deg)',offset:.3},{transform:'scale(1.04)',offset:.55},{transform:'translateY(-6%) scale(1.08) rotate(5deg)',offset:.75},{transform:'none'}],{duration:1200,delay:300,easing:'ease-out'});
+  an.onfinish=an.oncancel=()=>im.remove();}
 
 /* 색칠공부 밑그림: 캐릭터 그림에서 테두리를 뽑아 선 그림으로 */
 const LINE={};
@@ -2255,21 +2414,23 @@ async function lineArt(ch){if(LINE[ch.id])return LINE[ch.id];const N=900,img=awa
   for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){let v=0;for(let q=-r;q<=r&&!v;q++){const Y=y+q;if(Y>=0&&Y<N&&t[Y*N+xx])v=1;}o[y*N+xx]=v;}
   const out=x.createImageData(N,N);for(let i=0;i<N*N;i++)if(o[i]){const k=i*4;out.data[k]=43;out.data[k+1]=58;out.data[k+2]=85;out.data[k+3]=255;}
   x.putImageData(out,0,0);LINE[ch.id]=c;return c;}
-async function setPage(ch){D.undo=[];D.fills=0;pctx.clearRect(0,0,PW,PH);lctx.clearRect(0,0,PW,PH);D.page=ch?ch.id:null;D.lineAlpha=null;D.alive=false;D.sil=null;
-  if(ch){const c=await lineArt(ch),s=PH*.94;lctx.drawImage(c,(PW-s)/2,(PH-s)/2,s,s);
+async function setPage(ch){const pg=D.pg=(D.pg||0)+1;D.scratch=null;stampCancel();lineCv.classList.remove('lift');dmClose(true);dmWandShow(false);D.undo=[];D.fills=0;pctx.clearRect(0,0,PW,PH);lctx.clearRect(0,0,PW,PH);D.page=ch?ch.id:null;D.lineAlpha=null;D.alive=false;D.sil=null;
+  if(ch){const c=await lineArt(ch),s=PH*.94;if(pg!==D.pg)return;lctx.drawImage(c,(PW-s)/2,(PH-s)/2,s,s);
     // 칠할 수 있는 곳(캐릭터 모양) 기억해두기
     try{const im=await loadImg(svgURL(ch.lineSvg())),cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const x=cv.getContext('2d',{willReadFrequently:true});
-      x.drawImage(im,(PW-s)/2,(PH-s)/2,s,s);const d=x.getImageData(0,0,PW,PH).data,M=new Uint8Array(PW*PH);for(let i=0;i<M.length;i++)M[i]=d[i*4+3]>100?1:0;D.sil=M;}catch(e){}
+      x.drawImage(im,(PW-s)/2,(PH-s)/2,s,s);const d=x.getImageData(0,0,PW,PH).data,M=new Uint8Array(PW*PH);for(let i=0;i<M.length;i++)M[i]=d[i*4+3]>100?1:0;if(pg!==D.pg)return;D.sil=M;}catch(e){}
     const a=lctx.getImageData(0,0,PW,PH).data,L=new Uint8Array(PW*PH);for(let i=0;i<L.length;i++)L[i]=a[i*4+3];D.lineAlpha=L;
     if(D.tool==='eraser'||D.tool==='stamp')D.tool='crayon';renderTools();}}
 let pageAt=0;
 async function openPagePick(){const g=$('pageGrid');g.innerHTML='';
+  [['night','밤하늘 긁기'],['snow','눈밭 긁기']].forEach(([k,n])=>{const b=document.createElement('button');b.className='pic scr';b.innerHTML=`<img alt="" src="${scrThumb(k)}"><b>${n}</b>`;
+    b.onclick=()=>{sfx.tap();$('pagePick').classList.remove('on');setScratch(k);};g.appendChild(b);});
   const blank=document.createElement('button');blank.className='pic blank';blank.textContent='빈 종이';
   blank.onclick=()=>{sfx.tap();setPage(null);$('pagePick').classList.remove('on');};g.appendChild(blank);
   for(const ch of CHARS){const b=document.createElement('button');b.className='pic';b.innerHTML=`<img alt=""><b>${ch.name}</b>`;g.appendChild(b);
     b.onclick=()=>{sfx.tap();say(ch.name);setPage(ch);$('pagePick').classList.remove('on');};}
   $('pagePick').classList.add('on');pageAt=Date.now();
-  const imgs=g.querySelectorAll('.pic:not(.blank) img');
+  const imgs=g.querySelectorAll('.pic:not(.blank):not(.scr) img');
   for(let i=0;i<CHARS.length;i++){const c=await lineArt(CHARS[i]);imgs[i].src=c.toDataURL();}}
 
 $('goDraw').onclick=()=>{sfx.tap();show('draw');renderTools();renderColors();fitPaper();requestAnimationFrame(fitPaper);
@@ -2277,8 +2438,11 @@ $('goDraw').onclick=()=>{sfx.tap();show('draw');renderTools();renderColors();fit
 $('drawBack').onclick=()=>{sfx.tap();show('home');};
 $('pageBtn').onclick=()=>{sfx.tap();openPagePick();};
 $('pagePick').addEventListener('click',e=>{if(e.target.id==='pagePick'&&Date.now()-pageAt>700)$('pagePick').classList.remove('on');});
-$('undoBtn').onclick=()=>{const u=D.undo.pop();if(!u){sfx.nope();return;}pctx.putImageData(u,0,0);sfx.undo();};
-$('clearBtn').onclick=()=>{pushUndo();pctx.clearRect(0,0,PW,PH);sfx.whoosh();paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');};
+$('stampPick').addEventListener('click',e=>{if(e.target.id==='stampPick'&&Date.now()-stampPickAt>700)$('stampPick').classList.remove('on');});
+$('undoBtn').onclick=()=>{if(paper.querySelector('.stampFx')){stampCancel();sfx.undo();return;}   // 아직 내려앉지 않은 도장부터 취소
+  const u=D.undo.pop();if(!u){sfx.nope();return;}if(u.l)lctx.putImageData(u.l,0,0);else pctx.putImageData(u,0,0);sfx.undo();};
+$('clearBtn').onclick=()=>{stampCancel();if(D.scratch){sfx.whoosh();setScratch(D.scratch.kind);paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');return;}   // 긁기 종이는 새 친구로 다시 덮어요
+  pushUndo();pctx.clearRect(0,0,PW,PH);D.alive=false;D.fills=0;dmWandShow(false);sfx.whoosh();paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');};
 $('saveBtn').onclick=()=>{if(Date.now()-D.lastSave<3000)return;D.lastSave=Date.now();
   const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
   x.drawImage(paintCv,0,0);x.drawImage(lineCv,0,0);
@@ -2496,7 +2660,7 @@ $('dressBack').onclick=()=>{sfx.tap();show('home');};
 
 function renderStars(id,n,total){$(id).innerHTML=Array.from({length:total},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('');}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const charSrc=ch=>{const i=CHARS.indexOf(ch);if(i>=0)return STAMPS[i].src;if(ch.photo)return ch.src;return ch._src||(ch._src=svgURL(ch.svg(false)));};
+const charSrc=ch=>{const i=ALLCH.indexOf(ch);if(i>=0)return stampImg(i).src;if(ch.photo)return ch.src;return ch._src||(ch._src=svgURL(ch.svg(false)));};
 // 눈 깜빡임·입 뻥긋(chars/motion.js)이 친구 그림을 알아보게: 놀이 화면 그림(여백 있음)과 원래 그림
 [...ALLCH,GIRL,GIRL_PLAY].forEach(ch=>{if(!ch||!ch.img)return;const id=ch===GIRL_PLAY&&GIRL_PLAY!==GIRL?'yuju_play':ch.id;FriendMotion.know(charSrc(ch),id,true);FriendMotion.know(ch.img,id,false);});
 ['shark_open','shark_closed','rabbit_open'].forEach(n=>FriendMotion.know(`chars/${n}.webp`,n,false));   // 밥 주기의 큰 상어·토끼도 눈을 깜빡여요
