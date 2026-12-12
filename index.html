@@ -503,6 +503,10 @@ body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d
   #music .songs{order:3;flex-basis:100%;justify-content:center;flex-wrap:wrap}
 }
 .songs button.sel{background:#ffd65a}
+@media (orientation:landscape){   /* v65: 가로 화면은 그림 위·이름 아래로 쌓아 좁게. 크리스마스 8곡도 한 줄에 다 들어가요 */
+  .songs button{flex-direction:column;gap:.2vmin;padding:.7vmin 1.3vmin .6vmin;border-radius:2.6vmin;font-size:clamp(13px,2.1vmin,19px);line-height:1.1}
+  .songs button img,.songs button svg{width:clamp(28px,5vmin,46px);height:clamp(28px,5vmin,46px)}
+}
 .key{position:absolute;touch-action:none}
 .key .bar{position:absolute;left:8%;right:8%;bottom:0;border-radius:2.4vmin;background:var(--c);box-shadow:inset 0 -1.4vmin 0 rgba(0,0,0,.12),0 1vmin 0 rgba(0,0,0,.08)}
 .key .bar::before,.key .bar::after{content:'';position:absolute;left:50%;width:2.2vmin;height:2.2vmin;margin-left:-1.1vmin;border-radius:50%;background:rgba(255,255,255,.7)}
@@ -527,12 +531,18 @@ body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d
 #muStars{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(14px,2.2vmin)*2 + clamp(26px,4.6vmin,44px) + 2.6vmin);z-index:59;pointer-events:none}
 .songs.pick button{animation:hint 1.2s ease-in-out infinite;box-shadow:0 0 0 .5vmin #fff,0 0 3vmin #fff8b0}
 .munight{position:absolute;inset:0;background:rgba(18,22,58,.6);pointer-events:none;animation:fadein .8s}
-.munight .lite{position:absolute;top:0;bottom:0;left:50%;width:30vmin;margin-left:-15vmin;background:linear-gradient(rgba(255,250,215,.75),rgba(255,248,200,.35) 70%,rgba(255,248,200,.1));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);transition:left .22s ease-out}   /* 위에서 내려오는 조명 */
+.munight .lite{position:absolute;top:0;bottom:0;left:50%;width:30vmin;margin-left:-15vmin;background:linear-gradient(rgba(var(--lc,255,250,215),.75),rgba(var(--lc,255,248,200),.35) 70%,rgba(var(--lc,255,248,200),.1));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);transition:left .22s ease-out}   /* 위에서 내려오는 조명 */
 .pzparty{display:flex;align-items:center;gap:.6vmin;margin-left:.8vmin;padding-left:1.2vmin;border-left:.3vmin dashed rgba(30,90,140,.25)}
 .pzparty b{width:1.7vmin;height:1.7vmin;border-radius:50%;background:rgba(30,90,140,.18)}
 .pzparty b.on{background:#ffd65a;box-shadow:0 0 0 .3vmin #fff}
 .pzProg .pzparty img.ready{opacity:1;filter:none;animation:bob 1s ease-in-out infinite}
 .mnote{position:fixed;z-index:60;pointer-events:none;font-size:clamp(26px,5vmin,48px);color:var(--c);text-shadow:0 2px 0 #fff;animation:noteUp 1.1s ease-out forwards}
+.munight.flash .lite{animation:liteFlash .45s ease-out}
+@keyframes liteFlash{0%{filter:brightness(1.6)}100%{filter:none}}
+.mnote.mw{font-weight:800;white-space:nowrap;font-size:clamp(24px,4.4vmin,42px);text-shadow:0 0 .4vmin #fff,0 0 .4vmin #fff,0 .3vmin 0 #fff,0 .5vmin .8vmin rgba(0,40,90,.25)}
+#muMode{position:relative}
+#muMode .mmn{position:absolute;right:2%;top:0;width:36%;height:auto;animation:bob 1s ease-in-out infinite}
+#muMode.on{background:#fff6d6}
 .mnote img{display:block;width:clamp(30px,6vmin,56px);height:auto;filter:drop-shadow(0 .4vmin .4vmin rgba(0,40,90,.2))}
 @keyframes noteUp{0%{transform:translate(-50%,0) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),-22vh) scale(1.2) rotate(var(--r));opacity:0}}
 /* ===== 그림자 맞추기 ===== */
@@ -773,6 +783,13 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .ftree{position:absolute;z-index:1;transform-origin:50% 95%}
 .ftree img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1.4vmin 1vmin rgba(0,60,20,.18))}
 .ftree.shake{animation:treeShake .6s ease}
+.ftsq{position:absolute;z-index:0;pointer-events:none;transform-origin:50% 100%;animation:sqUp .55s cubic-bezier(.3,1.6,.5,1) .12s both}
+.ftsq.rt{scale:-1 1}
+.ftsq img{width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;animation:sqWig .42s ease-in-out .75s 4 alternate}
+.ftsq.out{animation:sqDown .45s ease-in forwards}
+@keyframes sqUp{0%{transform:translateY(75%) scale(.85,.6);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes sqDown{0%{transform:none}100%{transform:translateY(85%) scale(.9,.6);opacity:0}}
+@keyframes sqWig{0%{rotate:-8deg}100%{rotate:8deg}}
 @keyframes treeShake{20%{transform:rotate(-2.5deg)}40%{transform:rotate(2.5deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}
 .fru{position:absolute;z-index:3;touch-action:none;transform-origin:50% 10%}
 .fru img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 .5vmin .4vmin rgba(0,50,0,.25));animation:sway 2.4s ease-in-out infinite;transform-origin:50% 0}
@@ -1043,6 +1060,9 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .trnight.lit{opacity:1}
 .trnight.lit::after{opacity:1}
 .trnight.daylight{opacity:0}
+.trfly{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity 1.6s}
+.trfly.bye{opacity:0}
+.trfly .pkfly{width:1.8vmin;height:1.8vmin;background:#f6ffb8;box-shadow:0 0 2.4vmin .8vmin rgba(214,255,110,.8),0 0 .6vmin .2vmin #fff}
 #trArea:has(.trnight) .rail{z-index:2;filter:brightness(.37);transition:filter 1s}
 #trArea:has(.trnight.lit) .rail{filter:brightness(.76)}
 #trArea:has(.trnight.daylight) .rail{filter:none}
@@ -1223,7 +1243,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 
 <section id="music" class="screen">
   <div class="area" id="muArea"></div>
-  <div class="topbar"><span class="tl"><button class="rbtn" id="muBack" aria-label="처음으로" data-ic="home"></button><button class="rbtn" id="muWorld" aria-label="친구 바꾸기"></button></span><div class="songs" id="muSongs"></div><button class="rbtn musicBtn" aria-label="음악"></button></div>
+  <div class="topbar"><span class="tl"><button class="rbtn" id="muBack" aria-label="처음으로" data-ic="home"></button><button class="rbtn" id="muWorld" aria-label="친구 바꾸기"></button><button class="rbtn" id="muMode" aria-label="소리 바꾸기"></button></span><div class="songs" id="muSongs"></div><button class="rbtn musicBtn" aria-label="음악"></button></div>
   <div class="stars" id="muStars"></div>
 </section>
 
@@ -1763,7 +1783,8 @@ function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingRel
   sweepFloats(true);
   if(id!=='game'&&id!=='bubble')document.body.classList.remove('land');
   document.body.classList.toggle('pkbg',id==='peek');if(id==='home')S.party=null;   // 집으로 가면 생일 파티 이야기도 끝
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmFor(id);bgmHoldScreen(id);FriendMotion.wake();xmasSync();winterSync();}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmFor(id);bgmHoldScreen(id);FriendMotion.wake();xmasSync();winterSync();
+  if(id==='home'&&unlocked&&typeof hiOnce==='function')setTimeout(hiOnce,900);}   // 놀이에서 돌아와도 그날 첫 인사는 해요
 function syncMusic(){document.querySelectorAll('.musicBtn').forEach(b=>{b.innerHTML=ic('music');b.classList.toggle('off',!S.music);
   b.setAttribute('aria-label',S.music?'배경음악 끄기':'배경음악 켜기');});}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800);}
@@ -1820,6 +1841,32 @@ function sceneRipple(x,y,size,color,flatten=1){
 $('title').innerHTML=[...'유주 놀이터'].map((ch,i)=>ch===' '?' ':`<span style="animation-delay:${i*.15}s">${ch}</span>`).join('');
 $('swimImg').src=CHARS[0].img||svgURL(CHARS[0].svg(false));
 FriendMotion.mount($('swimImg'),CHARS[0]);
+// 홈 숨은 재미(v65): 헤엄치는 친구를 톡 하면 폴짝 인사, 떠다니는 거품은 팡, 크리스마스엔 눈송이가 반짝. 하루 첫 만남엔 시간에 맞춰 인사해요
+let hmShT=0,hmHiT=0;
+function hiOnce(){if(S.screen!=='home'||!unlocked||document.hidden)return false;const now=new Date(),h=now.getHours(),day=now.toDateString();
+  if(store.get('yj_hi','')===day)return false;store.set('yj_hi',day);
+  if(h>=6&&h<11)say('유주야 좋은 아침! 오늘도 같이 놀자!');else if(h>=19||h<6)say('유주야 안녕! 조금만 놀고 코 자자!');else say('유주야 안녕! 오늘도 신나게 놀자!');return true;}
+function hmSpark(x,y,snow){for(let i=0;i<7;i++){const s=document.createElement('span');s.className='pt';s.textContent=snow?(i%3?'❄':'✦'):(i%2?'✦':'●');const a=Math.random()*Math.PI*2,r=36+Math.random()*44;
+    s.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;--r:${(Math.random()*240-120)|0}deg;--c:${snow?(i%2?'#8fd3ff':'#fff'):(i%2?'#ffe680':'#fff')};--s:${20+Math.random()*16}px;text-shadow:0 0 .5vmin rgba(30,110,190,.8),0 0 1.4vmin #fff`;
+    s.addEventListener('animationend',()=>s.remove());document.body.appendChild(s);}}
+function hmNear(sel,x,y,pad){let best=null,bd=1e9;document.querySelectorAll(sel).forEach(b=>{if(b.style.visibility==='hidden')return;const q=b.getBoundingClientRect();if(!q.width)return;
+    const cx=q.left+q.width/2,cy=q.top+q.height/2,d=Math.hypot(cx-x,cy-y)-q.width/2;if(d<bd){bd=d;best={b,cx,cy,w:q.width};}});return bd<pad?best:null;}
+$('home').addEventListener('pointerdown',e=>{if(S.screen!=='home'||e.target.closest('button'))return;const x=e.clientX,y=e.clientY,now=Date.now(),ua=navigator.userActivation;
+  const later=fn=>setTimeout(()=>{if(S.screen==='home')fn();},ua&&ua.hasBeenActive?0:320);   // 맨 처음 톡은 손을 뗀 뒤에야 소리가 나요
+  const sw=$('swimImg'),r=sw.getBoundingClientRect();
+  if(r.width&&x>r.left-24&&x<r.right+24&&y>r.top-24&&y<r.bottom+24){if(now-hmShT<900)return;hmShT=now;const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    FriendMotion.act(sw,'cheer');FriendMotion.wink(sw);sceneRipple(cx,cy,r.width*1.4,'rgba(255,255,255,.9)',.7);burst(cx,r.top+r.height*.3,7,70);
+    tone({f:660,f2:990,d:.14,v:.12});tone({f:990,f2:1320,t:.12,d:.14,v:.1});
+    later(()=>{if(hiOnce())return;if(now-hmHiT>10000){hmHiT=now;say('안녕 유주야! 오늘 뭐 하고 놀까?');}});return;}
+  later(hiOnce);
+  const bb=hmNear('#bubbles .bub',x,y,30);
+  if(bb){bb.b.remove();sfx.bubble();sceneRipple(bb.cx,bb.cy,Math.max(50,bb.w*1.7),'rgba(170,225,255,.95)');hmSpark(bb.cx,bb.cy,false);return;}
+  const sn=$('xsnow');
+  if(sn&&sn.classList.contains('on')){const f=hmNear('#xsnow .xsn',x,y,34);   // 떨어지는 눈송이를 잡으면 반짝 사라졌다가 다시 내려와요
+    if(f){f.b.style.visibility='hidden';f.b.addEventListener('animationiteration',()=>f.b.style.visibility='',{once:true});}
+    const px=f?f.cx:x,py=f?f.cy:y;hmSpark(px,py,true);[2093,2637,3136].forEach((h,k)=>bell(h,k*.07,f?.06:.035,.5));return;}
+  sceneRipple(x,y,90,'rgba(255,255,255,.8)');
+});
 $('goPuzzle').onclick=()=>{sfx.tap();say(PZ.world==='land'?'숲속 친구들 퍼즐이에요':'바다 친구들 퍼즐이에요');startGame();};
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{sfx.nope();b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');say('곧 만나요!');});
 
@@ -2137,7 +2184,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v64';
+const APP_VERSION='v65';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -3569,10 +3616,13 @@ const MU_SONGS=[
  {id:'plane',name:'비행기',kid:10,seq:[2,1,0,1,2,2,2, 1,1,1, 2,4,4, 2,1,0,1,2,2,2, 1,1,2,1,0]},
  {id:'bridge',name:'런던 다리',kid:10,seq:[4,5,4,3,2,3,4, 1,2,3, 2,3,4, 4,5,4,3,2,3,4, 1,4,2,0]},
  {id:'boat',name:'노 젓기',kid:10,seq:[0,0,0,1,2, 2,1,2,3,4, 7,7,7,4,4,4,2,2,2,0,0,0, 4,3,2,1,0]},
+ // v65: 퐁당퐁당(홍난파 곡, 1941년에 돌아가셔서 저작권이 끝났어요 — 조선동요백곡집 가락을 다장조로), 동물 농장(Old MacDonald, 옛 민요)
+ {id:'pond',name:'퐁당퐁당',kid:9,seq:[0,1,2,2,0,2,4,5,4, 0,1,2,2,0,2,4,5,4, 5,4,2,5,4,2, 1,1,0,1,2,4,4, 5,5,4,5,7,7,7, 4,4,2,1,0, 1,2,0,2,4,4,4, 1,2,3,2,1,0]},
+ {id:'farm',name:'동물 농장',kid:12,seq:[0,0,0,4,5,5,4, 2,2,1,1,0, 0,0,0,4,5,5,4, 2,2,1,1,0],animal:true},
 ];
 // 징글벨 (옛날부터 내려오는 캐럴, v61): 크리스마스 무렵에만 맨 앞에 나와요
 const MU_JB={id:'jbell',name:'징글벨',kid:11,seq:[2,2,2,2,2,2,2,4,0,1,2, 3,3,3,3,3,2,2,2,2,1,1,2,1,4, 2,2,2,2,2,2,2,4,0,1,2, 3,3,3,3,3,2,2,2,4,4,3,1,0]};
-const MU={song:null,pos:0,keys:[],lastNo:0,idleT:0,world:'sea',step:0,awake:[],gen:0,demo:false,nameT:0};
+const MU={song:null,pos:0,keys:[],lastNo:0,idleT:0,world:'sea',step:0,awake:[],gen:0,demo:false,nameT:0,mode:'xylo'};   // mode: xylo 실로폰 · animal 동물 합창단
 const muIcon=(c,two)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${c}" d="${two?'M22 14 L52 8 V44 a8 7 0 1 1 -5 -6.5 V20 L27 24 V50 a8 7 0 1 1 -5 -6.5 Z':'M30 8 h6 c2 8 14 10 14 22 c-4 -6 -9 -8 -14 -8 V48 a10 8.5 0 1 1 -6 -7.8 Z'}"/></svg>`);
 // 진행 그림: 깨우기 · 따라 하기 · 노래 · 공연
 const muProg=()=>stepBar('muStars',['ba_bed',muIcon('#4fc3f7'),muIcon('#ff6b9a',true),'p_star'],MU.step);
@@ -3580,10 +3630,35 @@ const muProg=()=>stepBar('muStars',['ba_bed',muIcon('#4fc3f7'),muIcon('#ff6b9a',
 let muLandBand=null;
 const muBand=()=>{if(!(MU.world==='land'&&LAND.length))return CHARS.slice(0,8);
   if(!muLandBand)muLandBand=[...shuffle(LAND.slice()).slice(0,GIRL?6:7),...(GIRL?[GIRL_PLAY]:[]),CHARS[4]];return muLandBand;};
-function muNote(i,t=0){const f=mtof(MU_NOTES[i]);tone({f,t,d:.55,v:.24});tone({f:f*2,t,d:.25,v:.06});tone({f:f*4,t,d:.06,v:.05});}
-function muStart(){muLandBand=null;show('music');document.body.classList.toggle('land',MU.world==='land');muWorldBtn();muStory0('친구 악단이에요! 쉿, 친구들이 자고 있어요. 톡톡 눌러서 깨워요');}
+function muNote(i,t=0){const f=mtof(MU_NOTES[i]);
+  if(MU.mode==='animal'){muVoice(f,t,muKind(i));return;}
+  tone({f,t,d:.55,v:.24});tone({f:f*2,t,d:.25,v:.06});tone({f:f*4,t,d:.06,v:.05});}
+/* 동물 합창단 (v65): 톱니 소리를 입 모양 필터 두 개(F1·F2)에 통과시켜 '야옹·음매' 같은 모음 느낌을 내요. 음높이는 꼭 건반 음에서 끝나서 노래가 들려요 */
+function voc({f,t=0,d=.4,v=.8,type='sawtooth',p=[[0,1]],f1=[[0,700]],f2=[[0,1200]],vib=0,vd=.03,a=.02}){const c=audio();if(!c)return;const s=c.currentTime+t;
+  const o=c.createOscillator(),g=c.createGain(),ramp=(prm,pts,m)=>pts.forEach(([x,y],k)=>k?prm.exponentialRampToValueAtTime(y*m,s+d*x):prm.setValueAtTime(y*m,s));
+  o.type=type;ramp(o.frequency,p,f);
+  if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib;lg.gain.value=f*vd;l.connect(lg);lg.connect(o.frequency);l.start(s);l.stop(s+d+.05);}
+  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+a);g.gain.setValueAtTime(v,s+d*.55);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+  [[f1,5,1],[f2,9,.7]].forEach(([pts,q,m])=>{const b=c.createBiquadFilter(),bg=c.createGain();b.type='bandpass';b.Q.value=q;ramp(b.frequency,pts,1);bg.gain.value=m;o.connect(b);b.connect(bg);bg.connect(g);});
+  g.connect(AU.master);o.start(s);o.stop(s+d+.05);AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);}
+const MU_VK={cat:'meow',tiger:'roar',lion:'roar',puppy:'woof',fox:'woof',pig:'oink',chick:'chirp',penguin:'chirp',fish:'blub',octo:'blub',crab:'blub',shark:'blub',turtle:'blub',dolphin:'blub',
+  whale:'moo',elephant:'moo',bear:'moo',panda:'moo',koala:'moo',sheep:'baa',monkey:'ooki'};
+const MU_VW={meow:'야옹',roar:'어흥',woof:'멍멍',oink:'꿀꿀',chirp:'삐약',blub:'뻐끔',moo:'우웅',baa:'메에',ooki:'우끼',la:'랄라'};
+const muKind=i=>{const ch=muBand()[i];return ch&&!ch.girl&&MU_VK[ch.id]||'la';};   // 유주와 나머지 친구는 '랄라'
+function muVoice(f,t,kind){
+  if(kind==='meow')voc({f,t,d:.5,v:.9,p:[[0,.84],[.3,1.06],[1,1]],f1:[[0,450],[.35,1000],[1,550]],f2:[[0,1600],[.35,2100],[1,900]]});
+  else if(kind==='roar')voc({f:f/2,t,d:.5,v:1,p:[[0,.9],[.3,1.05],[1,1]],f1:[[0,500],[.3,750],[1,400]],f2:[[0,900],[.3,1300],[1,800]],vib:24,vd:.05});   // 귀여운 어흥 (살짝 그르렁)
+  else if(kind==='woof')[0,.2].forEach(dt=>{voc({f,t:t+dt,d:.16,v:.9,a:.008,p:[[0,1.25],[1,1]],f1:[[0,1000],[1,550]],f2:[[0,1800],[1,1100]]});noise({t:t+dt,d:.05,v:.05,f:1500,q:1});});
+  else if(kind==='oink')[0,.17].forEach(dt=>voc({f:f/2,t:t+dt,d:.15,v:1,a:.01,type:'square',p:[[0,1.08],[1,1]],f1:[[0,420],[1,320]],f2:[[0,1000],[1,800]],vib:32,vd:.08}));
+  else if(kind==='chirp'){tone({f:f*2.4,f2:f*2,t,d:.11,v:.16,type:'triangle'});tone({f:f*1.7,f2:f*2.1,t:t+.14,d:.2,v:.16,type:'triangle'});}   // 삐 + 약
+  else if(kind==='blub'){tone({f:f*.7,f2:f*1.12,t,d:.12,v:.22});tone({f:f*.8,f2:f,t:t+.15,d:.22,v:.22});}   // 뻐 + 끔
+  else if(kind==='moo')voc({f:f/2,t,d:.65,v:1,p:[[0,.94],[.25,1],[1,1]],f1:[[0,300],[.4,600],[1,450]],f2:[[0,700],[1,900]],vib:5,vd:.02});
+  else if(kind==='baa')voc({f,t,d:.55,v:.9,f1:[[0,550],[1,650]],f2:[[0,1900],[1,1700]],vib:8,vd:.05});
+  else if(kind==='ooki')[0,.1,.2].forEach((dt,k)=>tone({f:f*2*(k?1.05:.9),f2:f*2,t:t+dt,d:.09,v:.14,type:'triangle'}));
+  else voc({f,t,d:.42,v:.75,type:'triangle',p:[[0,.97],[1,1]],f1:[[0,300],[.18,850],[1,800]],f2:[[0,1700],[.18,1250],[1,1200]],vib:5.5,vd:.015});}   // 라~
+function muStart(){muLandBand=null;show('music');document.body.classList.toggle('land',MU.world==='land');muWorldBtn();muModeBtn();muStory0('친구 악단이에요! 쉿, 친구들이 자고 있어요. 톡톡 눌러서 깨워요');}
 // 1단계: 자는 친구들을 톡톡 깨워요
-function muStory0(msg){const g=++MU.gen;MU.step=0;MU.awake=[];MU.song=null;MU.demo=false;$('muSongs').classList.remove('pick');muSongs();muBuild();muProg();MU.idleT=Date.now();
+function muStory0(msg){micQuiet();const g=++MU.gen;MU.step=0;MU.awake=[];MU.song=null;MU.demo=false;$('muSongs').classList.remove('pick');muSongs();muBuild();muProg();MU.idleT=Date.now();
   setTimeout(()=>{if(MU.gen===g&&S.screen==='music')say(msg);},500);}
 function muWake(i){if(MU.awake[i])return;MU.awake[i]=true;const k=MU.keys[i];k.classList.remove('sleep');const ch=muBand()[i],im=k.querySelector('img');
   if(im&&ch){
@@ -3604,7 +3679,9 @@ function muEcho(g,k){if(MU.gen!==g||S.screen!=='music')return;MU.step=1;muProg()
 // 3단계: 노래 고르기
 function muPick(g){if(MU.gen!==g||S.screen!=='music')return;MU.step=2;muProg();MU.idleT=Date.now();$('muSongs').classList.add('pick');say('어떤 노래 할까요? 노래를 골라요!');}
 // 4단계: 불을 끄고 친구들이 공연해요 (따라 쳐도 돼요)
-function muShow(done){const g=++MU.gen;MU.step=3;muProg();MU.song=null;muMark();cheer(`${done.name} 다 쳤어요!`);say('와! 정말 잘했어요! 이제 불을 끄고 공연해요!');
+function muShow(done){const g=++MU.gen;MU.step=3;muProg();MU.song=null;muMark();cheer(`${done.name} 다 쳤어요!`);
+  const mic=micOn();say(mic?'와! 정말 잘했어요! 불을 끄고 공연해요! 같이 노래해요!':'와! 정말 잘했어요! 이제 불을 끄고 공연해요!');
+  if(mic)micListen({rep:450,badge:false,blow:v=>{if(MU.gen===g&&MU.step===3&&S.screen==='music')muCheer(v);}});   // 유주가 노래하거나 '와~' 하면 음표 폭죽
   const A=$('muArea'),n=document.createElement('div');n.className='munight';n.innerHTML='<i class="lite"></i>';A.prepend(n);
   const seq=done.seq.slice(0,20),T=360,t0=2800;
   seq.forEach((i,j)=>setTimeout(()=>{if(MU.gen!==g)return;muHit(i);const k=MU.keys[i],l=n.querySelector('.lite');if(k&&l)l.style.left=(k.offsetLeft+k.offsetWidth/2)+'px';},t0+j*T));
@@ -3613,9 +3690,25 @@ function muShow(done){const g=++MU.gen;MU.step=3;muProg();MU.song=null;muMark();
     cheer('멋진 공연이었어요!');say('짝짝짝! 멋진 공연이었어요!');burst(innerWidth/2,innerHeight/2,50,Math.min(innerWidth,innerHeight)*.45,true);
     MU.keys.forEach((k,j)=>setTimeout(()=>{if(MU.gen!==g)return;k.querySelector('img').animate([{transform:'none'},{transform:'rotate(10deg) translateY(8%) scale(.95)'},{transform:'none'}],{duration:800});},j*90));
     n.animate([{opacity:1},{opacity:0}],{duration:1200,delay:1500,fill:'forwards'});},end);
+  setTimeout(()=>{if(MU.gen===g)micQuiet();},end+2600);
   setTimeout(()=>{if(MU.gen!==g||S.screen!=='music')return;   // 다음 이야기는 다른 악단
     if(LAND.length){MU.world=MU.world==='land'?'sea':'land';muLandBand=null;document.body.classList.toggle('land',MU.world==='land');muWorldBtn();}
     muStory0(MU.world==='land'?'이번엔 숲속 친구 악단이에요! 친구들을 깨워요':'이번엔 바다 친구 악단이에요! 친구들을 깨워요');},end+4800);}
+// 공연 중에 빈 무대를 톡: 조명 색이 바뀌고 꽃가루, 짝짝 박수와 방울 소리 (v65)
+const MU_LITE=['255,250,215','255,175,215','150,222,255','190,255,165','215,182,255','255,214,140'];
+function muStage(x,y){const n=document.querySelector('#muArea .munight');if(!n||MU.step!==3||Date.now()-(MU.stT||0)<220)return;MU.stT=Date.now();MU.idleT=Date.now();
+  MU.liteI=((MU.liteI||0)+1)%MU_LITE.length;n.style.setProperty('--lc',MU_LITE[MU.liteI]);n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash');
+  burst(x,y,14,Math.min(innerWidth,innerHeight)*.16);
+  for(let t=0;t<5;t++)noise({t:t*.07+Math.random()*.03,f:1800+Math.random()*1500,d:.06,v:.1,q:2});bell(mtof(pick([84,86,88,91])),.03,.12,.5);}
+function muCheer(v){const A=$('muArea').getBoundingClientRect(),x=A.left+A.width*(.2+Math.random()*.6),y=A.top+A.height*(.3+Math.random()*.2),N=5+Math.round(v*4);
+  for(let k=0;k<N;k++){const n=document.createElement('span');n.className='mnote';n.innerHTML=noteImg();
+    n.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.random()-.5)*40}vmin;--r:${(Math.random()*90-45)|0}deg;animation:noteUp 1.3s ease-out ${k*45}ms both`;
+    n.addEventListener('animationend',()=>n.remove());document.body.appendChild(n);}
+  tone({f:1200+Math.random()*600,f2:2400,d:.12,v:.06});}
+// 소리 바꾸기 버튼: 지금 모드 말고 '바꿀' 모드를 보여 줘요 (실로폰이면 노래하는 고양이, 동물이면 실로폰)
+function muModeBtn(){const b=$('muMode');if(!b)return;b.classList.toggle('on',MU.mode==='animal');
+  if(MU.mode==='animal')b.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true" style="width:72%;height:72%">${[0,2,4,6].map((c,k)=>`<rect x="${5+k*14.5}" y="${8+k*7}" width="11" height="${50-k*7}" rx="4" fill="${MU_COL[c]}"/>`).join('')}<path d="M4 60 L60 46" stroke="#a0773c" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+  else{const ch=LAND.find(c=>c.id==='cat')||CHARS[1];b.innerHTML=`<img src="${charSrc(ch)}" alt="" style="width:80%;height:80%;object-fit:contain"><img class="mmn" src="chars/note_pink.webp" alt="">`;}}
 function muWorldBtn(){const other=MU.world==='land'?CHARS[0]:(LAND[0]||CHARS[1]);$('muWorld').innerHTML=`<img src="${charSrc(other)}" alt="" style="width:80%;height:80%;object-fit:contain">`;}
 function muBuild(){const A=$('muArea');A.innerHTML='';MU.keys=[];const W=A.clientWidth,H=A.clientHeight,cw=W*.94/8,x0=W*.03;
   muBand().forEach((ch,i)=>{const k=document.createElement('div');k.className='key'+(MU.step===0&&!MU.awake[i]?' sleep':'');const bh=H*(.36-i*.022),fz=Math.min(cw*.98,H*.27)*(ch===GIRL_PLAY?1.3:1);
@@ -3627,18 +3720,21 @@ function muBuild(){const A=$('muArea');A.innerHTML='';MU.keys=[];const W=A.clien
   muMark();}
 function muSongs(){const g=$('muSongs');g.innerHTML='';
   const icon={star:`<img src="chars/ic_star.webp" alt="">`,bfly:`<img src="chars/st_butterfly.webp" alt="">`,plane:`<img src="chars/st_cloud.webp" alt="">`,
-    bridge:`<img src="chars/st_rainbow.webp" alt="">`,boat:`<img src="chars/fish2.webp" alt="">`,jbell:`<img src="chars/xm_bell.webp" alt="">`};
+    bridge:`<img src="chars/st_rainbow.webp" alt="">`,boat:`<img src="chars/fish2.webp" alt="">`,jbell:`<img src="chars/xm_bell.webp" alt="">`,
+    pond:`<img src="chars/p_rock.webp" alt="">`,farm:`<img src="${(()=>{const p=LAND.find(c=>c.id==='pig');return p?charSrc(p):'chars/cr_pig.webp';})()}" alt="">`};
   (xmas()?[MU_JB,...MU_SONGS]:MU_SONGS).forEach(sg=>{const b=document.createElement('button');b.className=MU.song===sg?'sel':'';b.innerHTML=icon[sg.id]+`<span>${sg.name}</span>`;
     b.onclick=()=>{if(MU.step===3)return;if(MU.demo&&MU.step>=2){MU.gen++;MU.demo=false;}
       if(MU.step<2){MU.gen++;MU.demo=false;MU.keys.forEach((k,j)=>{MU.awake[j]=true;if(k.classList.contains('sleep')){const im=k.querySelector('img');if(im){im.onerror=null;im.src=charSrc(muBand()[j]);}}k.classList.remove('sleep');});MU.step=2;muProg();}   // 먼저 노래를 고르면 바로 연주로
       $('muSongs').classList.remove('pick');
+      if(sg.animal&&MU.mode!=='animal'){MU.mode='animal';muModeBtn();}   // 동물 농장은 동물 목소리로 바로 바꿔요
       if(MU.song===sg){MU.pos=0;say('처음부터 다시 쳐요!');}else{MU.song=sg;MU.pos=0;say(`${sg.name} 같이 쳐요! 반짝이는 친구를 눌러요`);}muSongs();muMark();};g.appendChild(b);});}
 function noteImg(){return `<img src="chars/note_${pick(['pink','blue','yellow','purple'])}.webp" alt="">`;}
 function muMark(){MU.keys.forEach((k,i)=>k.classList.toggle('next',!!MU.song&&MU.song.seq[MU.pos]===i));}
 function muPop(k){k.classList.remove('hit');void k.offsetWidth;k.classList.add('hit');clearTimeout(k._ht);k._ht=setTimeout(()=>k.classList.remove('hit'),460);}   // 친 표시는 잠깐만 — 남아 있으면 반짝임을 덮어요
 function muHit(i){const k=MU.keys[i];if(!k)return;muNote(i);muPop(k);
   FriendMotion.act(k.querySelector('img'),'sing');
-  const r=k.querySelector('img').getBoundingClientRect(),n=document.createElement('span');n.className='mnote';n.innerHTML=noteImg();
+  const r=k.querySelector('img').getBoundingClientRect(),n=document.createElement('span');n.className='mnote';
+  if(MU.mode==='animal'){n.classList.add('mw');n.textContent=MU_VW[muKind(i)];}else n.innerHTML=noteImg();   // 동물 합창단이면 '야옹'처럼 울음 글자가 올라가요
   sceneRipple(r.left+r.width/2,r.bottom-r.height*.12,r.width*.75,MU_COL[i],.32);
   n.style.cssText=`left:${r.left+r.width/2}px;top:${r.top}px;--c:${MU_COL[i]};--dx:${(Math.random()-.5)*12}vmin;--r:${(Math.random()*60-30)|0}deg`;
   n.addEventListener('animationend',()=>n.remove());document.body.appendChild(n);}
@@ -3676,6 +3772,11 @@ $('muBack').onclick=()=>{sfx.tap();MU.gen++;MU.song=null;MU.demo=false;show('hom
 $('muWorld').onclick=()=>{MU.world=MU.world==='land'?'sea':'land';muLandBand=null;sfx.bubble();document.body.classList.toggle('land',MU.world==='land');muWorldBtn();
   if(MU.step===0){muStory0(MU.world==='land'?'숲속 친구 악단이에요! 친구들을 깨워요':'바다 친구 악단이에요! 친구들을 깨워요');return;}
   muRebuild();say(MU.world==='land'?'숲속 친구 악단이에요!':'바다 친구 악단이에요!');};   // 이야기는 하던 데서 이어요
+$('muMode').onclick=()=>{MU.mode=MU.mode==='animal'?'xylo':'animal';sfx.tap();muModeBtn();MU.idleT=Date.now();
+  say(MU.mode==='animal'?'동물 친구 목소리로 노래해요!':'실로폰으로 연주해요!');
+  if(MU.step===3||MU.demo)return;const g=MU.gen;   // 공연·들려주기 중이 아니면 도·미·솔로 들려줘요
+  [0,2,4].forEach((j,k)=>setTimeout(()=>{if(MU.gen!==g||S.screen!=='music'||MU.demo)return;if(MU.step>=1)muHit(j);else muNote(j);},700+k*300));};
+$('muArea').addEventListener('pointerdown',e=>{if(MU.step!==3||e.target.closest('.key'))return;muStage(e.clientX,e.clientY);});
 function muRebuild(){const n=document.querySelector('#muArea .munight');muBuild();if(n)$('muArea').prepend(n);}
 addEventListener('resize',()=>{if(S.screen==='music')muRebuild();});
 
@@ -4304,9 +4405,15 @@ function trTunnel(g){
 function trLight(){if(!TR.act)return;TR.act=false;const g=TR.gen,A=$('trArea');TR.last=Date.now();TR.eng.classList.remove('glow');
   TR.eng.insertAdjacentHTML('beforeend','<i class="beam"></i>');tone({f:880,f2:1760,d:.25,v:.15});sparkle();trTootT=0;trToot();
   TR.cars.forEach((car,i)=>setTimeout(()=>{if(TR.gen===g&&S.screen==='train')FriendMotion.act(car.rd,'cheer');},i*150));
-  TR.el.classList.remove('dim');const nt=A.querySelector('.trnight');nt&&nt.classList.add('lit');say('반짝! 불이 켜졌어요! 터널을 빠져나가요!');
-  setTimeout(()=>{if(TR.gen!==g||S.screen!=='train')return;nt?.classList.add('daylight');
-    trLeave(g,()=>{TR.eng.querySelector('.beam')?.remove();trScene('arrive',g);});},1700);}
+  TR.el.classList.remove('dim');const nt=A.querySelector('.trnight');nt&&nt.classList.add('lit');
+  const fly=!!nt&&surp();if(fly)trFlies(A,g);   // 깜짝: 터널 천장에서 반딧불이가 반짝반짝
+  say(fly?'반짝! 불이 켜졌어요! 와! 반딧불이도 인사해요!':'반짝! 불이 켜졌어요! 터널을 빠져나가요!');
+  setTimeout(()=>{if(TR.gen!==g||S.screen!=='train')return;nt?.classList.add('daylight');A.querySelector('.trfly')?.classList.add('bye');
+    trLeave(g,()=>{TR.eng.querySelector('.beam')?.remove();trScene('arrive',g);});},fly?3200:1700);}
+function trFlies(A,g){const f=document.createElement('div');f.className='trp trfly';
+  for(let i=0;i<16;i++){const s=document.createElement('i');s.className='pkfly';
+    s.style.cssText=`left:${(4+Math.random()*92).toFixed(1)}%;top:${(5+Math.random()*30).toFixed(1)}%;animation-delay:${(-Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*1.6).toFixed(2)}s`;f.appendChild(s);}
+  A.appendChild(f);[1568,2093,1760,2349,1976].forEach((h,k)=>bell(h,.5+k*.28,.07,.6));}
 // 기차역: 친구를 톡 누르면 폴짝 내려서 역으로 쏙
 function trGetOff(car){const rd=car.rd;if(!rd||!TR.act)return;car.rd=null;const sprite=FriendMotion.visual(rd);
   const g=TR.gen,G=TR.G,c=ctr(sprite),a=$('trArea').getBoundingClientRect(),d=TR.door,ch=car.ch;
@@ -4360,7 +4467,7 @@ function ftGeo(){const A=$('frArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;
     return[cx-z/2,H-z-(land?H*.11:H*.04)-(i%2?z*.06:0),z];};   // 가로: 꽃밭 뒤 풀밭에 서요
   return{W,H,land,tw,th,tx,ty,bw,bh,bx,by,ez,ex,ey,fz:tw*.16,wz,wh,wx,wy,pal};}
 function ftRound(){if(S.screen!=='fruit')return;const g=++FT.gen,A=$('frArea');A.innerHTML='';const G=ftGeo();
-  Object.assign(FT,{G,fr:[],got:0,inB:0,busy:false,last:Date.now(),stage:'pick',act:false,pe:[],wf:[],nIn:0,inW:0,scrub:0,given:0});document.body.classList.add('land');
+  Object.assign(FT,{G,fr:[],got:0,inB:0,busy:false,last:Date.now(),stage:'pick',act:false,pe:[],wf:[],nIn:0,inW:0,scrub:0,given:0,sur:surp(),surDone:false});document.body.classList.add('land');
   // 순서: 한 가지 과일 나무(다섯 개) → "빨간 사과 두 개" 찾기 → 다른 과일 나무 → …
   FT.mode=FT.round%2===0?'free':'mission';let list;
   if(FT.mode==='free'){FT.kind=FRUITS[(FT.k0+FT.round/2)%FRUITS.length];FT.target=FT.kind;FT.need=S.party?3:4;list=Array(6).fill(FT.kind);}   // 네 개 → 두 친구가 두 개씩
@@ -4500,9 +4607,15 @@ function ftLeaves(){
 }
 function ftShake(){if(FT.stage!=='pick'||Date.now()-ftShT<800)return;ftShT=Date.now();FT.last=Date.now();const t=document.querySelector('.ftree');if(!t)return;
   t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');for(let i=0;i<6;i++)noise({t:i*.07,f:3000+Math.random()*2000,d:.08,v:.06,q:1.5});
-  ftLeaves();
+  ftLeaves();if(FT.sur&&!FT.surDone){FT.surDone=true;ftPeek();}   // 깜짝: 한 판에 한 번 다람쥐가 까꿍
   FT.fr.filter(it=>!it.picked).forEach(it=>{it.el.classList.remove('no');void it.el.offsetWidth;it.el.classList.add('no');});
   if(FT.mode==='free'&&!FT.busy){const g=FT.gen;setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;const left=FT.fr.filter(it=>!it.picked);if(left.length)ftTap(pick(left));},380);}}   // 한 가지 과일 나무는 흔들면 하나 떨어져요
+function ftPeek(){const p=LAND.find(c=>c.id==='squirrel');if(!p)return;const G=FT.G,A=$('frArea'),g=FT.gen,z=G.tw*.26,rt=Math.random()<.5,cx=G.tx+G.tw*(rt?.74:.26),by=G.ty+G.th*.1;
+  const d=document.createElement('div');d.className='ftsq'+(rt?' rt':'');d.style.cssText=`left:${cx-z/2}px;top:${by-z}px;width:${z}px;height:${z}px`;
+  d.innerHTML=`<img src="${charSrc(p)}" alt="">`;A.appendChild(d);
+  tone({f:520,f2:1250,t:.12,d:.16,v:.14});tone({f:1300,t:.34,d:.07,v:.1});tone({f:1500,t:.44,d:.07,v:.1});say('까꿍! 나도 과일 좋아해!');
+  setTimeout(()=>{if(FT.gen===g&&S.screen==='fruit')popWord(A,cx,by-z*1.02,'까꿍!',5,'#d2771f');},320);
+  setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit'){d.remove();return;}d.classList.add('out');tone({f:1100,f2:400,d:.2,v:.12});setTimeout(()=>d.remove(),500);},2700);}
 setInterval(()=>{if(S.screen!=='fruit'||Date.now()-Math.max(lastTouch,FT.last)<6000)return;
   if(FT.stage!=='pick'){if(!FT.act)return;FT.last=Date.now();const min=Math.min(...FT.pe.map(p=>p.ate));
     const el=FT.stage==='wash'?$('fbask'):FT.stage==='scrub'?$('fbasin'):(FT.pe.find(p=>p.ate===min)||{}).el;if(!el)return;const c=ctr(el);
