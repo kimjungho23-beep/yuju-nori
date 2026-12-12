@@ -152,7 +152,7 @@ img.shf,img.ckfr,img.baduck,img.shd,img.xmgift{pointer-events:auto}
 .dmWand{position:absolute;right:2.5%;bottom:3%;z-index:4;width:15%;aspect-ratio:451/480;display:none;cursor:pointer;touch-action:none}
 .dmWand.on{display:block;animation:dmPop .6s cubic-bezier(.3,1.6,.5,1) both,hint 1.4s ease-in-out .6s infinite}
 .dmWand.on.used{animation:dmPop .6s cubic-bezier(.3,1.6,.5,1) both}
-.dmWand.zap{animation:dmZap .42s ease-in both}
+.dmWand.on.zap{animation:dmZap .42s ease-in both}
 .dmWand::before{content:'';position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,120,.85) 0,rgba(255,236,120,0) 66%);animation:breathe 1.1s ease-in-out infinite}
 .dmWand img{position:relative;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .6vmin .5vmin rgba(0,50,100,.3))}
 @keyframes dmPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
@@ -537,7 +537,7 @@ body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d
 .pzparty b.on{background:#ffd65a;box-shadow:0 0 0 .3vmin #fff}
 .pzProg .pzparty img.ready{opacity:1;filter:none;animation:bob 1s ease-in-out infinite}
 .mnote{position:fixed;z-index:60;pointer-events:none;font-size:clamp(26px,5vmin,48px);color:var(--c);text-shadow:0 2px 0 #fff;animation:noteUp 1.1s ease-out forwards}
-.munight.flash .lite{animation:liteFlash .45s ease-out}
+.munight.lflash .lite{animation:liteFlash .45s ease-out}
 @keyframes liteFlash{0%{filter:brightness(1.6)}100%{filter:none}}
 .mnote.mw{font-weight:800;white-space:nowrap;font-size:clamp(24px,4.4vmin,42px);text-shadow:0 0 .4vmin #fff,0 0 .4vmin #fff,0 .3vmin 0 #fff,0 .5vmin .8vmin rgba(0,40,90,.25)}
 #muMode{position:relative}
@@ -1784,7 +1784,7 @@ function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingRel
   if(id!=='game'&&id!=='bubble')document.body.classList.remove('land');
   document.body.classList.toggle('pkbg',id==='peek');if(id==='home')S.party=null;   // 집으로 가면 생일 파티 이야기도 끝
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.screen=id;S.visit=(S.visit||0)+1;bgmFor(id);bgmHoldScreen(id);FriendMotion.wake();xmasSync();winterSync();
-  if(id==='home'&&unlocked&&typeof hiOnce==='function')setTimeout(hiOnce,900);}   // 놀이에서 돌아와도 그날 첫 인사는 해요
+  if(id==='home'&&unlocked&&typeof hiOnce==='function'){const v=S.visit;setTimeout(()=>{if(S.visit===v)hiOnce();},900);}}   // 놀이에서 돌아와도 그날 첫 인사는 해요
 function syncMusic(){document.querySelectorAll('.musicBtn').forEach(b=>{b.innerHTML=ic('music');b.classList.toggle('off',!S.music);
   b.setAttribute('aria-label',S.music?'배경음악 끄기':'배경음악 켜기');});}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800);}
@@ -1852,7 +1852,7 @@ function hmSpark(x,y,snow){for(let i=0;i<7;i++){const s=document.createElement('
 function hmNear(sel,x,y,pad){let best=null,bd=1e9;document.querySelectorAll(sel).forEach(b=>{if(b.style.visibility==='hidden')return;const q=b.getBoundingClientRect();if(!q.width)return;
     const cx=q.left+q.width/2,cy=q.top+q.height/2,d=Math.hypot(cx-x,cy-y)-q.width/2;if(d<bd){bd=d;best={b,cx,cy,w:q.width};}});return bd<pad?best:null;}
 $('home').addEventListener('pointerdown',e=>{if(S.screen!=='home'||e.target.closest('button'))return;const x=e.clientX,y=e.clientY,now=Date.now(),ua=navigator.userActivation;
-  const later=fn=>setTimeout(()=>{if(S.screen==='home')fn();},ua&&ua.hasBeenActive?0:320);   // 맨 처음 톡은 손을 뗀 뒤에야 소리가 나요
+  const vis=S.visit,runH=fn=>{if(S.screen==='home'&&S.visit===vis)fn();},later=fn=>{if(ua&&ua.hasBeenActive){setTimeout(()=>runH(fn),0);return;}let k=0;const go=()=>{if(k++)return;setTimeout(()=>runH(fn),30);};addEventListener('pointerup',go,{once:true});setTimeout(go,1500);};   // 맨 처음 톡은 손을 뗀 뒤에야 소리가 나요 (뗄 때까지 기다려요)
   const sw=$('swimImg'),r=sw.getBoundingClientRect();
   if(r.width&&x>r.left-24&&x<r.right+24&&y>r.top-24&&y<r.bottom+24){if(now-hmShT<900)return;hmShT=now;const cx=r.left+r.width/2,cy=r.top+r.height/2;
     FriendMotion.act(sw,'cheer');FriendMotion.wink(sw);sceneRipple(cx,cy,r.width*1.4,'rgba(255,255,255,.9)',.7);burst(cx,r.top+r.height*.3,7,70);
@@ -2239,7 +2239,7 @@ function renderColors(){const c=$('colors');c.innerHTML='';
   COLORS.forEach(([col,name])=>{const b=document.createElement('button');b.className='cbtn'+(D.color===col?' sel':'');b.style.setProperty('--c',col);
     b.onclick=()=>{D.color=col;if(D.tool==='eraser'||D.tool==='stamp'||D.tool==='rainbow')D.tool='crayon';sfx.bubble();say(name);renderColors();renderTools();};c.appendChild(b);});}
 
-function pushUndo(){try{D.undo.push(D.scratch&&!D.scratch.done?{l:lctx.getImageData(0,0,PW,PH)}:pctx.getImageData(0,0,PW,PH));if(D.undo.length>8)D.undo.shift();}catch(e){}}
+function pushUndo(){try{const u=D.scratch&&!D.scratch.done?{l:lctx.getImageData(0,0,PW,PH)}:{p:pctx.getImageData(0,0,PW,PH)};u.f=D.fills||0;D.undo.push(u);if(D.undo.length>8)D.undo.shift();}catch(e){}}
 function toPaper(e){const r=paintCv.getBoundingClientRect();return{x:(e.clientX-r.left)*PW/r.width,y:(e.clientY-r.top)*PH/r.height};}
 function inkFor(e,d){const er=D.tool==='eraser'||(e.buttons&32);pctx.globalCompositeOperation=er?'destination-out':'source-over';
   const base=SIZES[D.size]*(er?1.8:1);pctx.lineWidth=e.pointerType==='pen'?base*(.35+Math.min(1,e.pressure||.5)*1.3):base;
@@ -2294,7 +2294,7 @@ const endStroke=e=>{const s=D.strokes.get(e.pointerId);if(!s)return;D.strokes.de
   if(s.scr){if(!D.strokes.size)scribbleOff();scrCheck();return;}
   if(s.pending){if(e.type==='pointerup'&&Date.now()-s.t0<900)floodFill(s.start,e,D.tool==='rainbow'?hsl2hex((D.hue=(D.hue+47)%360),90,62):D.color);}
   else{pctx.beginPath();pctx.moveTo(s.mid.x,s.mid.y);pctx.lineTo(s.last.x,s.last.y);pctx.stroke();}
-  pctx.globalCompositeOperation='source-over';if(!D.strokes.size){scribbleOff();setTimeout(checkColoring,300);}};
+  pctx.globalCompositeOperation='source-over';if(!D.strokes.size){scribbleOff();colorSoon();}};
 paper.addEventListener('pointerup',endStroke);paper.addEventListener('pointercancel',endStroke);
 
 // 살아있는 도장: 띠용 튀어나와 통통 흔들리다 종이에 콩 내려앉고, 친구가 소리를 내요
@@ -2307,7 +2307,7 @@ function stampAt(p,e){const i=stampCur(),ch=ALLCH[i],img=stampImg(i),s=PH*.26,x=
   if(Date.now()-stampCryAt>1200){stampCryAt=Date.now();say(STAMP_CRY[ch.name]||ch.name);}
   let done=false;const land=()=>{if(done)return;done=true;fx.remove();if(g!==D.sgen)return;
     pushUndo();pctx.globalCompositeOperation='source-over';pctx.drawImage(img,x,y,s,s);sfx.stamp();burst(cx,cy,10,70);};
-  const go=()=>{if(img.complete&&img.naturalWidth)land();else{img.addEventListener('load',land,{once:true});img.addEventListener('error',()=>{done=true;fx.remove();},{once:true});}};
+  const go=()=>{if(img.complete&&img.naturalWidth)land();else if(img.decode)img.decode().then(land,()=>{done=true;fx.remove();});else{img.addEventListener('load',land,{once:true});img.addEventListener('error',()=>{done=true;fx.remove();},{once:true});}};   // 이미 못 불러온 그림이면 기다리지 않고 치워요
   if(!fx.animate){go();return;}
   fx.animate([{transform:'scale(0) rotate(-18deg)'},{transform:'scale(1.32) rotate(7deg)',offset:.42},{transform:'scale(.86) rotate(-4deg)',offset:.66},
     {transform:'scale(1.07) rotate(2deg)',offset:.84},{transform:'scale(1) rotate(0)'}],{duration:520,easing:'ease-out'}).onfinish=go;}
@@ -2333,20 +2333,26 @@ function floodFill(p,e,col){col=col||D.color;const x0=Math.floor(p.x),y0=Math.fl
     const x=i%PW;if(x>0)visit(i-1);if(x<PW-1)visit(i+1);if(i>=PW)visit(i-PW);if(i<PW*(PH-1))visit(i+PW);}
   pctx.putImageData(img,0,0);D.fills=(D.fills||0)+1;sfx.pour();
   sceneRipple(e.clientX,e.clientY,Math.min(100,paper.clientWidth*.24),col);
-  burst(e.clientX,e.clientY,12,90);setTimeout(checkColoring,300);}
+  burst(e.clientX,e.clientY,12,90);colorSoon();}
 // 반짝이 붓: 별가루를 뿌려요
 function sprinkle(p,n){const r=pctx.lineWidth*1.1;pctx.globalCompositeOperation='source-over';
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,q=Math.random()*r,x=p.x+Math.cos(a)*q,y=p.y+Math.sin(a)*q,z=3+Math.random()*8;
     pctx.fillStyle=`hsl(${(D.hue=(D.hue+23)%360)},95%,${60+Math.random()*20}%)`;pctx.beginPath();
     if(Math.random()<.45){for(let k=0;k<8;k++){const t=k*Math.PI/4,rr=k%2?z*.35:z;pctx.lineTo(x+Math.cos(t)*rr,y+Math.sin(t)*rr);}pctx.closePath();}else pctx.arc(x,y,z*.45,0,Math.PI*2);pctx.fill();}}
 // 색칠공부를 많이 칠하면 그림 속 친구가 살아나서 고마워해요
-let colorCheckT=0;function checkColoring(){if(!D.page||D.alive||!D.sil)return;const now=Date.now();if(now-colorCheckT<700)return;colorCheckT=now;
-  const a=pctx.getImageData(0,0,PW,PH).data;let tot=0,hit=0;for(let i=0;i<D.sil.length;i+=6){if(!D.sil[i])continue;tot++;if(a[i*4+3]>40)hit++;}
-  // 세 칸 넘게 칠했거나 거의 다 칠했을 때 → 요술봉이 나와요 (누르면 내 그림이 살아나요)
-  if(tot&&((hit/tot>=.6&&(D.fills||0)>=3)||hit/tot>=.85)){D.alive=true;
-    const ch=CHARS.find(c=>c.id===D.page);if(!ch)return;const w=$('dmWand');w.classList.remove('used');dmWandShow(true);
-    sfx.fanfare();cheer('예쁘게 칠했어요!');const r=w.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24,140,true);
-    say('우와! 다 칠했어요! 요술봉을 톡 눌러 봐요!');setTimeout(()=>giveSticker('c:'+ch.id),3400);}}
+// 판정은 0.7초에 한 번 — 그사이에 칠한 건 버리지 않고 조금 뒤에 다시 봐요. 그림 화면을 나가거나 종이를 바꾸면 예약은 없던 일로 (v65 검토)
+let colorCheckT=0,colorCheckQ=0;
+function colorSoon(ms){const pg=D.pg,v=S.visit;setTimeout(()=>{if(pg===D.pg&&v===S.visit)checkColoring();},ms||300);}
+function checkColoring(re){if(!D.page||!D.sil||S.screen!=='draw'||(D.alive&&!re))return;const now=Date.now();
+  if(!re&&now-colorCheckT<700){if(!colorCheckQ){const pg=D.pg,v=S.visit;colorCheckQ=setTimeout(()=>{colorCheckQ=0;if(pg===D.pg&&v===S.visit)checkColoring();},760-(now-colorCheckT));}return;}
+  colorCheckT=now;const a=pctx.getImageData(0,0,PW,PH).data;let tot=0,hit=0;for(let i=0;i<D.sil.length;i+=6){if(!D.sil[i])continue;tot++;if(a[i*4+3]>40)hit++;}
+  // 세 칸 넘게 칠했거나 거의 다 칠했을 때 → 요술봉이 나와요 (누르면 내 그림이 살아나요). 되돌려서 덜 칠해지면 다시 숨어요
+  const ok=tot&&((hit/tot>=.6&&(D.fills||0)>=3)||hit/tot>=.85);if(!ok){if(D.alive){D.alive=false;dmWandShow(false);}return;}
+  if(D.alive)return;D.alive=true;
+  const ch=CHARS.find(c=>c.id===D.page);if(!ch)return;const w=$('dmWand');w.classList.remove('used');dmWandShow(true);
+  if(D.cheered===D.pg)return;D.cheered=D.pg;   // 되돌렸다가 다시 나올 땐 칭찬 없이 요술봉만
+  sfx.fanfare();cheer('예쁘게 칠했어요!');const r=w.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24,140,true);
+  say('우와! 다 칠했어요! 요술봉을 톡 눌러 봐요!');setTimeout(()=>giveSticker('c:'+ch.id),3400);}
 
 /* 마법 스케치북: 요술봉을 누르면 칠한 그대로 친구 모양을 오려서, 바다에서 헤엄치고 춤춰요 */
 var DM={g:0,t:0,bubT:0,anims:[],opened:0,lastTap:0,said:false};
@@ -2439,9 +2445,9 @@ function scrCheck(){const S=D.scratch;if(!S||S.done)return;const [bx,by,bw,bh]=S
   if(r>=.25&&!S.hint){S.hint=true;sfx.peek();say('어? 누가 보여요! 더 긁어 봐요!');}}
 // 친구가 많이 드러나면 덮개가 사르르 걷히고 친구가 폴짝 뛰어요. 그다음은 그 위에 마음껏 그려요
 function scrReveal(){const S=D.scratch,g=D.pg;S.done=true;D.undo=[];
-  lineCv.classList.add('lift');setTimeout(()=>{if(g===D.pg&&D.scratch===S)lctx.clearRect(0,0,PW,PH);lineCv.classList.remove('lift');},650);
+  lineCv.classList.add('lift');setTimeout(()=>{if(g===D.pg&&D.scratch===S){lctx.clearRect(0,0,PW,PH);lineCv.classList.remove('lift');}},650);
   const r=paintCv.getBoundingClientRect(),k=r.width/PW,X=r.left+S.cx*k,Y=r.top+S.cy*k;
-  sfx.fanfare();cheer('까꿍!');burst(X,Y,36,S.s*k*.7,true);setTimeout(()=>{if(g===D.pg)heartBurst(X,Y);},350);say(`까꿍! ${S.ch.name} 그림이 나왔어요!`);
+  sfx.fanfare();cheer('까꿍!');burst(X,Y,36,S.s*k*.7,true);setTimeout(()=>{if(g===D.pg&&S.screen==='draw')heartBurst(X,Y);},350);say(`까꿍! ${S.ch.name} 그림이 나왔어요!`);
   const im=document.createElement('img');im.src=charSrc(S.ch);im.alt='';im.className='scrPop';
   Object.assign(im.style,{left:(S.cx-S.s/2)/PW*100+'%',top:(S.cy-S.s/2)/PH*100+'%',width:S.s/PW*100+'%',height:S.s/PH*100+'%'});paper.appendChild(im);
   const an=im.animate([{transform:'none'},{transform:'translateY(-12%) scale(1.12) rotate(-6deg)',offset:.3},{transform:'scale(1.04)',offset:.55},{transform:'translateY(-6%) scale(1.08) rotate(5deg)',offset:.75},{transform:'none'}],{duration:1200,delay:300,easing:'ease-out'});
@@ -2461,7 +2467,7 @@ async function lineArt(ch){if(LINE[ch.id])return LINE[ch.id];const N=900,img=awa
   for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){let v=0;for(let q=-r;q<=r&&!v;q++){const Y=y+q;if(Y>=0&&Y<N&&t[Y*N+xx])v=1;}o[y*N+xx]=v;}
   const out=x.createImageData(N,N);for(let i=0;i<N*N;i++)if(o[i]){const k=i*4;out.data[k]=43;out.data[k+1]=58;out.data[k+2]=85;out.data[k+3]=255;}
   x.putImageData(out,0,0);LINE[ch.id]=c;return c;}
-async function setPage(ch){const pg=D.pg=(D.pg||0)+1;D.scratch=null;stampCancel();lineCv.classList.remove('lift');dmClose(true);dmWandShow(false);D.undo=[];D.fills=0;pctx.clearRect(0,0,PW,PH);lctx.clearRect(0,0,PW,PH);D.page=ch?ch.id:null;D.lineAlpha=null;D.alive=false;D.sil=null;
+async function setPage(ch){const pg=D.pg=(D.pg||0)+1;D.scratch=null;stampCancel();D.strokes.clear();scribbleOff();paper.querySelectorAll('.scrPop').forEach(n=>n.remove());lineCv.classList.remove('lift');dmClose(true);dmWandShow(false);D.undo=[];D.fills=0;pctx.clearRect(0,0,PW,PH);lctx.clearRect(0,0,PW,PH);D.page=ch?ch.id:null;D.lineAlpha=null;D.alive=false;D.sil=null;
   if(ch){const c=await lineArt(ch),s=PH*.94;if(pg!==D.pg)return;lctx.drawImage(c,(PW-s)/2,(PH-s)/2,s,s);
     // 칠할 수 있는 곳(캐릭터 모양) 기억해두기
     try{const im=await loadImg(svgURL(ch.lineSvg())),cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const x=cv.getContext('2d',{willReadFrequently:true});
@@ -2482,12 +2488,12 @@ async function openPagePick(){const g=$('pageGrid');g.innerHTML='';
 
 $('goDraw').onclick=()=>{sfx.tap();show('draw');renderTools();renderColors();fitPaper();requestAnimationFrame(fitPaper);
   if(!D.started){D.started=true;const ch=pick(CHARS);setPage(ch);say(`${eul(ch.name)} 예쁘게 칠해요! 톡 눌러 봐요`);}else say('그림 그려요');};
-$('drawBack').onclick=()=>{sfx.tap();show('home');};
+$('drawBack').onclick=()=>{sfx.tap();stampCancel();D.strokes.clear();scribbleOff();show('home');};   // 내려앉던 도장·긋던 획은 여기서 멈춰요
 $('pageBtn').onclick=()=>{sfx.tap();openPagePick();};
 $('pagePick').addEventListener('click',e=>{if(e.target.id==='pagePick'&&Date.now()-pageAt>700)$('pagePick').classList.remove('on');});
 $('stampPick').addEventListener('click',e=>{if(e.target.id==='stampPick'&&Date.now()-stampPickAt>700)$('stampPick').classList.remove('on');});
 $('undoBtn').onclick=()=>{if(paper.querySelector('.stampFx')){stampCancel();sfx.undo();return;}   // 아직 내려앉지 않은 도장부터 취소
-  const u=D.undo.pop();if(!u){sfx.nope();return;}if(u.l)lctx.putImageData(u.l,0,0);else pctx.putImageData(u,0,0);sfx.undo();};
+  const u=D.undo.pop();if(!u){sfx.nope();return;}if(u.l)lctx.putImageData(u.l,0,0);else{pctx.putImageData(u.p,0,0);D.fills=u.f;checkColoring(true);}sfx.undo();};
 $('clearBtn').onclick=()=>{stampCancel();if(D.scratch){sfx.whoosh();setScratch(D.scratch.kind);paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');return;}   // 긁기 종이는 새 친구로 다시 덮어요
   pushUndo();pctx.clearRect(0,0,PW,PH);D.alive=false;D.fills=0;dmWandShow(false);sfx.whoosh();paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');};
 $('saveBtn').onclick=()=>{if(Date.now()-D.lastSave<3000)return;D.lastSave=Date.now();
@@ -3697,7 +3703,7 @@ function muShow(done){const g=++MU.gen;MU.step=3;muProg();MU.song=null;muMark();
 // 공연 중에 빈 무대를 톡: 조명 색이 바뀌고 꽃가루, 짝짝 박수와 방울 소리 (v65)
 const MU_LITE=['255,250,215','255,175,215','150,222,255','190,255,165','215,182,255','255,214,140'];
 function muStage(x,y){const n=document.querySelector('#muArea .munight');if(!n||MU.step!==3||Date.now()-(MU.stT||0)<220)return;MU.stT=Date.now();MU.idleT=Date.now();
-  MU.liteI=((MU.liteI||0)+1)%MU_LITE.length;n.style.setProperty('--lc',MU_LITE[MU.liteI]);n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash');
+  MU.liteI=((MU.liteI||0)+1)%MU_LITE.length;n.style.setProperty('--lc',MU_LITE[MU.liteI]);n.classList.remove('lflash');void n.offsetWidth;n.classList.add('lflash');
   burst(x,y,14,Math.min(innerWidth,innerHeight)*.16);
   for(let t=0;t<5;t++)noise({t:t*.07+Math.random()*.03,f:1800+Math.random()*1500,d:.06,v:.1,q:2});bell(mtof(pick([84,86,88,91])),.03,.12,.5);}
 function muCheer(v){const A=$('muArea').getBoundingClientRect(),x=A.left+A.width*(.2+Math.random()*.6),y=A.top+A.height*(.3+Math.random()*.2),N=5+Math.round(v*4);
@@ -3774,8 +3780,8 @@ $('muWorld').onclick=()=>{MU.world=MU.world==='land'?'sea':'land';muLandBand=nul
   muRebuild();say(MU.world==='land'?'숲속 친구 악단이에요!':'바다 친구 악단이에요!');};   // 이야기는 하던 데서 이어요
 $('muMode').onclick=()=>{MU.mode=MU.mode==='animal'?'xylo':'animal';sfx.tap();muModeBtn();MU.idleT=Date.now();
   say(MU.mode==='animal'?'동물 친구 목소리로 노래해요!':'실로폰으로 연주해요!');
-  if(MU.step===3||MU.demo)return;const g=MU.gen;   // 공연·들려주기 중이 아니면 도·미·솔로 들려줘요
-  [0,2,4].forEach((j,k)=>setTimeout(()=>{if(MU.gen!==g||S.screen!=='music'||MU.demo)return;if(MU.step>=1)muHit(j);else muNote(j);},700+k*300));};
+  if(MU.step===3||MU.demo)return;const g=MU.gen,pv=MU.pv=(MU.pv||0)+1;   // 공연·들려주기 중이 아니면 도·미·솔로 들려줘요 (연타하면 마지막 것만)
+  [0,2,4].forEach((j,k)=>setTimeout(()=>{if(MU.gen!==g||MU.pv!==pv||S.screen!=='music'||MU.demo)return;if(MU.step>=1)muHit(j);else muNote(j);},700+k*300));};
 $('muArea').addEventListener('pointerdown',e=>{if(MU.step!==3||e.target.closest('.key'))return;muStage(e.clientX,e.clientY);});
 function muRebuild(){const n=document.querySelector('#muArea .munight');muBuild();if(n)$('muArea').prepend(n);}
 addEventListener('resize',()=>{if(S.screen==='music')muRebuild();});
@@ -4413,7 +4419,7 @@ function trLight(){if(!TR.act)return;TR.act=false;const g=TR.gen,A=$('trArea');T
 function trFlies(A,g){const f=document.createElement('div');f.className='trp trfly';
   for(let i=0;i<16;i++){const s=document.createElement('i');s.className='pkfly';
     s.style.cssText=`left:${(4+Math.random()*92).toFixed(1)}%;top:${(5+Math.random()*30).toFixed(1)}%;animation-delay:${(-Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*1.6).toFixed(2)}s`;f.appendChild(s);}
-  A.appendChild(f);[1568,2093,1760,2349,1976].forEach((h,k)=>bell(h,.5+k*.28,.07,.6));}
+  A.appendChild(f);[1568,2093,1760,2349,1976].forEach((h,k)=>setTimeout(()=>{if(g===TR.gen&&S.screen==='train')bell(h,0,.07,.6);},500+k*280));}   // 기차역을 떠나면 남은 방울 소리는 안 나요
 // 기차역: 친구를 톡 누르면 폴짝 내려서 역으로 쏙
 function trGetOff(car){const rd=car.rd;if(!rd||!TR.act)return;car.rd=null;const sprite=FriendMotion.visual(rd);
   const g=TR.gen,G=TR.G,c=ctr(sprite),a=$('trArea').getBoundingClientRect(),d=TR.door,ch=car.ch;
@@ -4486,7 +4492,7 @@ function ftRound(){if(S.screen!=='fruit')return;const g=++FT.gen,A=$('frArea');A
   const ask=document.createElement('div');ask.className='ask';ask.id='ftAsk';ask.style.fontSize='clamp(18px,3.6vmin,36px)';
   ask.innerHTML=`${`<img src="chars/${FT.target.img}.webp" alt="" style="width:clamp(40px,7vmin,70px)">`.repeat(FT.mode==='free'?1:FT.need)}<span>${t}</span>`;
   Object.assign(ask.style,G.land?{left:((G.tx+G.tw+G.W)/2)+'px',top:Math.max(100,G.H*.17)+'px',transform:'translateX(-50%)'}:{left:'50%',top:(G.ty+G.th+6)+'px',transform:'translateX(-50%)'});
-  A.appendChild(ask);FT.pals=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):friendPool(Math.floor(FT.round/2)%2===1,FT.need%3===0?3:2,true);   // 똑같이 나눠지게 (2개→2명, 3개→3명, 4개→2명)ftProg();
+  A.appendChild(ask);FT.pals=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):friendPool(Math.floor(FT.round/2)%2===1,FT.need%3===0?3:2,true);ftProg();   // 똑같이 나눠지게 (2개→2명, 3개→3명, 4개→2명)
   setTimeout(()=>{if(FT.gen===g)say(FT.mode==='free'?`${FT.kind.name} 나무예요! ${t}`:t);},400);}
 function ftTap(it){if(FT.busy||it.picked||FT.stage!=='pick')return;FT.last=Date.now();
   if(FT.mode==='mission'&&it.f!==FT.target){it.el.classList.remove('no');void it.el.offsetWidth;it.el.classList.add('no');sfx.nope();
@@ -4519,7 +4525,7 @@ function ftLift(el){const A=$('frArea'),a=A.getBoundingClientRect(),r=el.getBoun
   return{f,x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width};}
 // 2단계: 나무가 사라지고 물 대야가 나와요. 바구니를 톡 → 과일이 하나씩 퐁당
 function ftWash(g){if(FT.gen!==g||S.screen!=='fruit')return;const G=FT.G,A=$('frArea');FT.stage='wash';FT.act=false;FT.last=Date.now();ftProg();
-  [...A.querySelectorAll('.ftree,.fru,#ftAsk')].forEach(el=>{el.style.pointerEvents='none';
+  [...A.querySelectorAll('.ftree,.fru,#ftAsk,.ftsq')].forEach(el=>{el.style.pointerEvents='none';
     el.animate([{opacity:1},{opacity:0,transform:'scale(.9)'}],{duration:500,fill:'forwards'}).finished.then(()=>el.remove()).catch(()=>{});});
   const w=document.createElement('div');w.className='fbasin';w.id='fbasin';Object.assign(w.style,{left:G.wx+'px',top:G.wy+'px',width:G.wz+'px',height:G.wh+'px'});
   w.innerHTML='<img class="bk" src="chars/fr_basin.webp" alt=""><img class="fr" src="chars/fr_basin.webp" alt="">';A.appendChild(w);
@@ -4607,7 +4613,7 @@ function ftLeaves(){
 }
 function ftShake(){if(FT.stage!=='pick'||Date.now()-ftShT<800)return;ftShT=Date.now();FT.last=Date.now();const t=document.querySelector('.ftree');if(!t)return;
   t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');for(let i=0;i<6;i++)noise({t:i*.07,f:3000+Math.random()*2000,d:.08,v:.06,q:1.5});
-  ftLeaves();if(FT.sur&&!FT.surDone){FT.surDone=true;ftPeek();}   // 깜짝: 한 판에 한 번 다람쥐가 까꿍
+  ftLeaves();if(FT.sur&&!FT.surDone&&!FT.busy&&FT.fr.some(it=>!it.picked)){FT.surDone=true;ftPeek();}   // 깜짝: 한 판에 한 번 다람쥐가 까꿍
   FT.fr.filter(it=>!it.picked).forEach(it=>{it.el.classList.remove('no');void it.el.offsetWidth;it.el.classList.add('no');});
   if(FT.mode==='free'&&!FT.busy){const g=FT.gen;setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;const left=FT.fr.filter(it=>!it.picked);if(left.length)ftTap(pick(left));},380);}}   // 한 가지 과일 나무는 흔들면 하나 떨어져요
 function ftPeek(){const p=LAND.find(c=>c.id==='squirrel');if(!p)return;const G=FT.G,A=$('frArea'),g=FT.gen,z=G.tw*.26,rt=Math.random()<.5,cx=G.tx+G.tw*(rt?.74:.26),by=G.ty+G.th*.1;
