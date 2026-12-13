@@ -1,6 +1,6 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
 const MUSIC_CACHE = 'yuju-music-2';
-const VERSION = 'yuju-v69';
+const VERSION = 'yuju-v70';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './chars/tr_tunnel_inside.jpg', './voice/list.js',
   './chars/bg_land.webp', './chars/bg_land_winter.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
@@ -35,10 +35,31 @@ const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './ch
   './chars/cr_shark.webp', './chars/cr_penguin.webp', './chars/cr_whale.webp', './chars/cr_octo.webp', './chars/cr_turtle.webp', './chars/cr_crab.webp', './chars/cr_fish.webp', './chars/cr_dolphin.webp', './chars/cr_rabbit.webp', './chars/cr_deer.webp', './chars/cr_raccoon.webp', './chars/cr_tiger.webp', './chars/cr_puppy.webp', './chars/cr_giraffe.webp', './chars/cr_yuju_play.webp', './chars/cr_cat.webp', './chars/cr_bear.webp', './chars/cr_panda.webp', './chars/cr_elephant.webp', './chars/cr_lion.webp', './chars/cr_monkey.webp', './chars/cr_fox.webp', './chars/cr_squirrel.webp', './chars/cr_chick.webp', './chars/cr_pig.webp', './chars/cr_sheep.webp', './chars/cr_koala.webp',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
+// 첫 접속부터 10개 놀이의 첫말과 새 조작 안내를 오프라인에 남겨요.
+// 전체 녹음은 화면의 voiceWarm이 이어받아요. 일부 MP3 실패가 본체 설치를 막지 않게 분리해요.
+const VOICE_FIRST = '0058be84 0229e17f 02f95f36 030a2374 0343af18 05a8da0f 065f8177 06dd990f 074c45b9 09099b58 090d47cc 0abe3e31 0c75791c 0da494f5 0ddea875 0e50fbc5 0ee475e8 0ee6a376 0f37aa35 187ca5a4 18e717fc 1c17c497 1dd32774 2004ca9d 201e62df 223b7493 22a99596 22f0aaec 23290f6b 23790f78 24bed9de 2896124c 2a002195 2b63151b 2b66f31e 2d467dc8 2dfdb22b 2e78e617 2ed14ceb 30f74839 315ac0f6 31cc04fe 31f84fc4 31f8b088 34543801 351f766f 35e802e2 36edaa6f 3912725a 39556bcc 39af4a01 39ef2a01 3c7e8c00 434c0334 438d42c9 44086ba3 44208a1d 4700c17c 485fa0bc 4b3e68ed 4caf8887 4cd3dbdd 4ea7cda6 4faac515 50cc9668 50eca9a4 51013673 51286259 517567d6 530a37a1 544aa08c 54c92d2c 54efd128 55825df8 5b25e9c1 5bb2d997 5caf2ba0 5e541d52 5f728773 619f8690 643fa7c7 6473a8a1 661015e3 6629647c 673d654d 675ce950 68004364 6892b2ba 69a10d56 69fc57c4 6a677134 6a8ad9a5 6abf31fb 6adb12f6 6c34fe2f 6cb5b03d 6d3857a5 6d3f55b5 6dc6b186 6e1dd8be 6e87b064 705f45be 709ed523 70b4b680 713bc12a 720e24e6 72f81a10 7461766f 75b72e84 775bfe68 790f92f4 7a95f898 7c7738a4 7e6723ed 7f1f1697 7f2adb6d 7f45f005 7fa5bd02 806011a7 813986bf 825766fe 82b5c5d3 836d3cca 857ceebc 85ff0bde 868a37ef 877875c1 87abf02b 8a1258a7 8c64b98e 8ce1c439 8e2dadf6 8e48735a 8e91950f 9176bd54 925115ce 939f0c3c 944e7d0e 94578e78 94a83d0d 951eecae 95bf1222 9ab439cd 9ac14948 9b0244a6 9b413da6 9cae7244 9ce19f3c a233e8d8 a3f0651f a47c7357 a47fc95d aa73d39e aa75eb33 abe5c5de ac263114 ace2a7d0 ad2464e5 af0bc314 b065fbfe b10f1eab b1d2f303 b361406d b89995fb b98ef7b6 bb3fcf57 bbd28ffa bbe1eb59 bc4fcc6f bdfe5e3c be35ab59 be56257e bf71d391 c23803bb c2ea105b c67ede5f c6ac6a63 c6d349d6 ca9a3f39 cbfa4ea0 cda5b38a ce3c0b5d ceb1bf76 cebe323b cfc50c5e d0d5e90d d21b470e d3d062bc d6cd2fb9 d74323b7 d7e4082d d925180d dbcccfbb dc558227 dd4ce133 ddae04e5 df67b1c8 e18c3575 e2236e28 e78499ad e7883d89 e901e823 ea79502a eab8e51e eb7b3307 ebd066e1 ecbe1044 ed5ce967 edb03804 f0a50922 f1eac770 f3e47fa1 f4445313 f895005e f911c040 f94de8ed f97bb330 fa65d64b'.split(' ');
+async function cacheFirstVoices(){
+  const c=await caches.open('yuju-voice-g5');
+  const saved=new Set((await c.keys()).map(r=>r.url));
+  const todo=VOICE_FIRST.map(h=>new URL('./voice/g5/'+h+'.mp3',location.href).href).filter(u=>!saved.has(u));
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+  let i=0;
+  async function fill(){
+    while(i<todo.length){
+      const url=todo[i++];
+      try{
+        const res=await fetch(url,{signal:controller.signal});
+        if(res.status===200)await c.put(url,res);
+      }catch(_){return;}
+    }
+  }
+  try{await Promise.all([fill(),fill(),fill(),fill()]);}finally{clearTimeout(timeout);}
+}
 self.addEventListener('install', e => {
   // cache:'reload' = 브라우저에 남은 옛 파일 말고 서버에서 새로 받기
   e.waitUntil(caches.open(VERSION)
     .then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => cacheFirstVoices().catch(()=>{}))
     .then(() => self.skipWaiting()));
 });
 
@@ -102,9 +123,12 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open('yuju-voice-' + vm[1]).then(async c => {
       const key = new Request(url.href);
       const hit = await c.match(key);
-      if (hit) return hit;
+      if (hit) return part(req, hit);
       const res = await fetch(url.href);
-      if (res.status === 200) c.put(key, res.clone());
+      if (res.status === 200) {
+        await c.put(key, res.clone()).catch(()=>{});
+        return part(req, res);
+      }
       return res;
     }));
     return;

@@ -367,7 +367,7 @@ body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d
 .fd-cool.lift img{transform:scale(1.1) rotate(-14deg)}
 
 .fdmouth{position:absolute;z-index:14;border-radius:5vmin;overflow:hidden;background:#fff;touch-action:none;box-shadow:0 0 0 1.2vmin #fff,0 0 0 2vmin #ffc6dc,0 2vmin 4vmin rgba(0,40,90,.35);animation:mouthIn .5s cubic-bezier(.3,1.4,.5,1)}
-.fdmouth.out{animation:mouthOut .5s ease-in forwards}
+.fdmouth.out{animation:mouthOut .5s ease-in forwards;pointer-events:none} /* 사라지는 동안 새 가글 컵을 가리지 않게 */
 @keyframes mouthIn{from{transform:scale(.2);opacity:0}}@keyframes mouthOut{to{transform:scale(.2);opacity:0}}
 .fdmouth .tth,.fdmouth canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .fdmouth .fdbr{position:absolute;z-index:4;pointer-events:none;opacity:.95;transform:rotate(-8deg);filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.3))}
@@ -1247,8 +1247,10 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 }
 </style>
 <style>
+#voiceCaption{position:fixed;z-index:5000;pointer-events:none;left:50%;top:max(3vmin,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(78vw,38em);padding:.42em 1em;color:#173d66;background:#fffbea;border:3px solid #fff;box-shadow:0 .13em .5em #183b6550;border-radius:1.4em;text-align:center;font-size:clamp(18px,3.4vmin,34px);line-height:1.3;word-break:keep-all}
 </style></head>
 <body>
+<div id="voiceCaption" role="status" aria-live="polite" hidden></div>
 <div id="scene"></div>
 <div id="sceneLand"></div>
 <div id="bubbles"></div>
@@ -1834,58 +1836,139 @@ document.addEventListener('visibilitychange',()=>{if(!BGA)return;if(document.hid
   if(!bgaOn||bgmHushed())return;bgaSync();if(!bgaOn)return;
   bgaPlay(600);});
 
-// 말하기: 목소리를 너무 높이지 않고(어색한 기계음 방지) 조금 천천히. 갤럭시는 삼성 목소리, 없으면 구글 한국어 목소리를 우선 사용
+// 녹음 파일이 기본. 기기에서 직접 읽을 수 있는 한국어만 대안으로 사용해요.
 let KO_VOICE=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));
-  const want=store.get('yj_voice','');if(want){const v=vs.find(v=>v.name===want);if(v){KO_VOICE=v;return;}}   // 부모님이 고른 목소리 우선
-  KO_VOICE=vs.find(v=>/samsung/i.test(v.name))||vs.find(v=>/google/i.test(v.name))||vs.find(v=>v.localService)||vs[0]||null;}catch(e){}}
-try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}
+function localKoreanVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang)&&v.localService===true);}catch(e){return [];}}
+function pickVoice(){
+  const vs=localKoreanVoices(),want=store.get('yj_voice','');
+  KO_VOICE=vs.find(v=>v.name===want)||vs.find(v=>/samsung/i.test(v.name))||vs[0]||null;
+}
+
 // 화면 글씨의 기호(~ ♪ ★)는 소리 내어 읽지 않게 빼요. "후~"는 "후우"로 길게
 const sayText=t=>String(t).replace(/후~+/g,'후우').replace(/호~+/g,'호오').replace(/[~♪♫♬★☆♥♡…]+/g,' ').replace(/\s+/g,' ').trim();
-const SAY={busy:false,end:0,q:null,qT:0,last:'',lastAt:0,rep:0,scr:'',u:null};
+const SAY={busy:false,end:0,q:null,steps:[],qT:0,last:'',lastAt:0,rep:0,scr:'',u:null};
 // 녹음 목소리 (v46): voice/list.js에 적힌 문장은 voice/<목소리>/<문장 번호>.mp3 파일로 말해요. 문장 번호 = 문장 글자로 만든 FNV-1a 해시
 const VP=window.VOICE_PACK||null,VSET=new Set(VP&&VP.h?VP.h.split(' '):[]);
 const vHash=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16).padStart(8,'0');};
-const vOn=()=>VSET.size>0&&store.get('yj_vmode','file')!=='tts';   // 부모 메뉴에서 기기 목소리를 고르면 'tts'
+const vOn=()=>VSET.size>0&&(store.get('yj_vmode','file')!=='tts'||!KO_VOICE);   // 부모 메뉴에서 기기 목소리를 고르면 'tts'
 const vPath=h=>`voice/${VP.id}/${h}.${VP.ext||'mp3'}`;
 function vUrl(t){if(!vOn())return null;const h=vHash(t);if(VSET.has(h))return vPath(h);(window.VMISS||(window.VMISS=new Set())).add(t);return null;}
 let VA=null;
 const VRATE={'.8':.95,'.9':1.1,'1':1.25};   // 부모 메뉴 말 빠르기(천천히·보통·조금 빠르게) → 녹음 파일 재생 빠르기
-function sayNow(t){const url=vUrl(t);if(url)sayFile(t,url);else sayTTS(t);}
-function sayFile(t,url){try{speechSynthesis.cancel();}catch(e){}
-  if(!VA){VA=new Audio();VA.preload='auto';}const a=VA,tok={};try{a.pause();}catch(e){}
-  const rate=VRATE[store.get('yj_rate','.9')]||1.1;   // 말 빠르기 (음 높이는 그대로): 보통이 파일보다 조금 빠르게 (v47 사용자 요청)
-  SAY.u=tok;SAY.busy=true;SAY.file=true;SAY.scr=S.screen;SAY.end=Date.now()+900+t.length*180;
-  const back=()=>{if(SAY.u!==tok)return;SAY.u=null;sayTTS(t);};   // 파일을 못 틀면 기기 목소리로
-  a.onended=()=>{if(SAY.u!==tok)return;SAY.busy=false;sayFlush();};a.onerror=back;
-  a.onloadedmetadata=()=>{if(SAY.u===tok&&isFinite(a.duration))SAY.end=Date.now()+a.duration*1000/rate+250;};
-  a.defaultPlaybackRate=rate;a.src=url;a.playbackRate=rate;
-  try{const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='AbortError')return;back();});}catch(e){back();}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&VA){try{VA.pause();}catch(e){}}});
-// 인터넷이 될 때 녹음 파일을 조용히 미리 받아 둬요 (세 개씩). 목소리를 바꾸면 옛 목소리 저장본은 지워요
-async function voiceWarm(){if(!VSET.size||!('caches' in window)||!navigator.onLine)return;
-  try{const name='yuju-voice-'+VP.id;for(const k of await caches.keys())if(k.startsWith('yuju-voice-')&&k!==name)caches.delete(k);
-    const c=await caches.open(name),have=new Set((await c.keys()).map(r=>r.url)),todo=[];
+// 한 번에 한 문장. 재생 중에는 다음 안내 하나만 보관하고 짧은 반응은 안내를 밀어내지 않아요.
+// 기기·통신 오류로 ended가 안 와도 회복하며, 홈으로 나간 뒤의 비동기 콜백은 토큰으로 거릅니다.
+function voiceReset(){
+  const tok=SAY.u;SAY.u=null;clearTimeout(SAY.qT);SAY.busy=false;SAY.end=0;
+  if(VA){
+    VA.onended=VA.onerror=VA.onloadedmetadata=VA.onplaying=VA.ontimeupdate=null;
+    try{VA.pause();}catch(e){}
+  }
+  if(tok&&tok.tts)try{speechSynthesis.cancel();}catch(e){}
+  const c=$('voiceCaption');c.hidden=true;c.textContent='';
+}
+function sayStop(){SAY.q=null;SAY.steps=[];SAY.last='';SAY.rep=0;SAY.scr='';voiceReset();}
+function voiceTimer(tok,ms,fn){
+  if(SAY.u!==tok)return;
+  SAY.end=Date.now()+ms;clearTimeout(SAY.qT);
+  SAY.qT=setTimeout(()=>{if(SAY.u===tok)fn();},ms);
+}
+function voiceEnd(tok){
+  if(SAY.u!==tok)return;
+  voiceReset();
+  if(document.hidden)return sayStop();
+  // 먹은 맛·회복과 선물의 하나/둘/셋 등 이미 일어난 결과는 짧은 순서대로. 일반 힌트는 최신 한 문장만.
+  while(SAY.steps.length){
+    const step=SAY.steps.shift();
+    if(step.scr===S.screen&&(!step.when||step.when()))return voicePlay(step);
+  }
+  const q=SAY.q;SAY.q=null;
+  if(q&&q.scr===S.screen&&(!q.when||q.when())&&(q.kind!=='reply'||Date.now()-q.at<2000))voicePlay(q);
+}
+function voiceCaption(tok){
+  if(SAY.u!==tok)return;
+  const c=$('voiceCaption');c.textContent=tok.t;c.hidden=false;
+  voiceTimer(tok,Math.min(5500,Math.max(1750,tok.t.length*140)),()=>voiceEnd(tok));
+}
+function sayTTS(tok){
+  if(SAY.u!==tok)return;
+  // 파일 오류가 두 번 오거나 뒤늦게 재생돼도 목소리가 겹치지 않게 소유권을 교체해요.
+  voiceReset();tok={...tok};SAY.u=tok;SAY.busy=true;SAY.file=false;
+  const fail=()=>{
+    if(SAY.u!==tok||tok.failed)return;
+    tok.failed=true;
+    if(tok.tts)try{speechSynthesis.cancel();}catch(e){}
+    voiceCaption(tok);
+  };
+  try{
+    pickVoice();if(!KO_VOICE)return fail();
+    const u=new SpeechSynthesisUtterance(tok.t);u.voice=KO_VOICE;u.lang='ko-KR';u.pitch=1.12;
+    u.rate=+store.get('yj_rate','.9')||.9;u.volume=1;tok.tts=true;
+    u.onend=()=>{if(!tok.failed){tok.tts=false;voiceEnd(tok);}};u.onerror=fail;
+    u.onstart=()=>{if(!tok.failed)voiceTimer(tok,3500+tok.t.length*350/u.rate,fail);};
+    voiceTimer(tok,3500,fail);speechSynthesis.speak(u);
+  }catch(e){fail();}
+}
+function voicePlay(tok){
+  const url=vUrl(tok.t);
+  SAY.u=tok;SAY.busy=true;SAY.file=!!url;SAY.scr=tok.scr;
+  if(!url)return sayTTS(tok);
+  const back=()=>sayTTS(tok);
+  try{
+    if(!VA){VA=new Audio();VA.preload='auto';}
+    const a=VA,rate=VRATE[store.get('yj_rate','.9')]||1.1;
+    // 예상 종료 시각으로 다음 말을 강제 시작하지 않아요. 재생 진행이 끊길 때만 복구해요.
+    const tick=()=>{if(SAY.u===tok&&!a.paused)voiceTimer(tok,4700,back);};
+    a.onended=()=>{if(a.ended)voiceEnd(tok);};
+    a.onerror=()=>{if(a.error)back();};a.onplaying=a.ontimeupdate=tick;
+    a.defaultPlaybackRate=rate;a.src=url;a.playbackRate=rate;
+    voiceTimer(tok,4500,back);
+    const pr=a.play();if(pr&&pr.catch)pr.catch(back);
+  }catch(e){back();}
+}
+function sayNow(t){sayStop();say(t,'step');}
+function say(txt,kind='auto',when=null){
+  const t=sayText(txt);if(!t||document.hidden||(when&&!when()))return;
+  if(kind==='auto')kind=t.replace(/[\s!?.,]/g,'').length<=5?'reply':'line';
+  const now=Date.now(),q={t,kind,when,at:now,scr:S.screen};
+  if(kind==='intro'&&S.screen==='home')sayStop();
+  if(SAY.busy){
+    if(SAY.u?.t===t){if(when)SAY.u.when=when;return;}
+    if(kind==='step'){
+      if(SAY.steps.length<3&&!SAY.steps.some(step=>step.t===t))SAY.steps.push(q);
+      if(SAY.q?.kind==='reply')SAY.q=null;
+      return;
+    }
+    if(SAY.q?.t===t){if(when||!SAY.q.when)SAY.q=q;return;}
+    if(kind==='reply'&&SAY.q&&SAY.q.kind!=='reply')return;
+    if(kind==='line'&&SAY.q?.kind==='guide'&&(!SAY.q.when||SAY.q.when()))return;
+  }
+  let lt=0;try{lt=lastTouch;}catch(e){}
+  if(t===SAY.last&&lt<=SAY.lastAt){if(++SAY.rep>=2)return;}else SAY.rep=0;
+  SAY.last=t;SAY.lastAt=now;
+  if(SAY.busy){SAY.q=q;return;}
+  voicePlay(q);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sayStop();});
+window.addEventListener('pagehide',sayStop);
+
+// 첫 설치 때 우선 안내는 서비스 워커가 받습니다. 나머지는 인터넷이 연결된 동안 세 개씩 저장해요.
+let voiceWarming=false;
+async function voiceWarm(){
+  if(voiceWarming||!VSET.size||!('caches' in window)||!navigator.onLine)return;
+  voiceWarming=true;
+  try{
+    const c=await caches.open('yuju-voice-'+VP.id),have=new Set((await c.keys()).map(r=>r.url)),todo=[];
     for(const h of VSET){const u=new URL(vPath(h),location.href).href;if(!have.has(u))todo.push(u);}
-    let i=0;const run=async()=>{while(i<todo.length){const u=todo[i++];try{const r=await fetch(u);if(r.ok)await c.put(u,r);}catch(e){return;}}};
-    await Promise.all([run(),run(),run()]);}catch(e){}}
+    let i=0;
+    const run=async()=>{while(i<todo.length&&navigator.onLine){
+      const u=todo[i++];try{const r=await fetch(u);if(r.status===200)await c.put(u,r);}catch(e){return;}
+    }};
+    await Promise.all([run(),run(),run()]);
+  }catch(e){}finally{voiceWarming=false;}
+}
 setTimeout(voiceWarm,8000);
-function sayTTS(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);
-  u.lang='ko-KR';u.pitch=1.12;u.rate=+store.get('yj_rate','.9')||.9;u.volume=1;if(!KO_VOICE)pickVoice();if(KO_VOICE)u.voice=KO_VOICE;
-  SAY.u=u;SAY.busy=true;SAY.file=false;SAY.scr=S.screen;SAY.end=Date.now()+700+t.length*240/u.rate;   // 끝났다는 소식이 안 오는 기기도 있어서 예상 끝 시각
-  u.onend=u.onerror=()=>{if(SAY.u!==u)return;SAY.busy=false;sayFlush();};s.speak(u);}catch(e){}}
-function sayFlush(){clearTimeout(SAY.qT);const q=SAY.q;SAY.q=null;if(q&&q.scr===S.screen&&!document.hidden)sayNow(q.t);}
-function sayStop(){SAY.q=null;clearTimeout(SAY.qT);SAY.busy=false;SAY.u=null;try{speechSynthesis.cancel();}catch(e){}try{VA&&VA.pause();}catch(e){}}
-function say(txt){const t=sayText(txt);if(!t)return;let lt=0;try{lt=lastTouch;}catch(e){}
-  if(t===SAY.last&&lt<=SAY.lastAt){if(++SAY.rep>=2)return;}else SAY.rep=0;   // 가만히 있을 때 같은 말 되풀이는 두 번까지
-  SAY.last=t;SAY.lastAt=Date.now();
-  // 첫 화면에서 놀이 카드를 누르며 한 말(놀이 이름)은 놀이 화면으로 넘어가도 끝까지 해요 (v47: 퍼즐 '누구일까요?'가 앞말을 끊던 것)
-  const carry=SAY.scr==='home'&&S.screen!=='home';
-  if(SAY.busy&&Date.now()<SAY.end&&(SAY.scr===S.screen||carry)){
-    if(!carry&&t.replace(/[\s!?.,]/g,'').length<=5)return;   // 말하는 중에 짧은 반응 말(톡톡, 이름 등)은 버려요
-    const w=SAY.end-Date.now();   // 녹음 파일은 끝 시각을 정확히 알아서 끝까지 기다려요. 기기 목소리는 최대 2.5초
-    SAY.q={t,scr:S.screen};clearTimeout(SAY.qT);SAY.qT=setTimeout(sayFlush,Math.max(0,SAY.file?w+300:Math.min(2500,w)));return;}
-  sayNow(t);}
+window.addEventListener('online',voiceWarm);
+
 // 받침에 따라 조사 고르기: 문어를 / 펭귄을
 const hasBatchim=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0;};
 const eul=w=>w+(hasBatchim(w)?'을':'를');
@@ -1894,6 +1977,7 @@ const eul=w=>w+(hasBatchim(w)?'을':'를');
 const $=id=>document.getElementById(id);
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}};
+pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}
 const S={frame:store.get('yj_frame','char')==='square'?'square':'char',shape:['square','jigsaw','wave','mix'].includes(store.get('yj_shape','jigsaw'))?store.get('yj_shape','jigsaw'):'jigsaw',
   pieces:[4,6].includes(+store.get('yj_pieces',4))?+store.get('yj_pieces',4):4,music:store.get('yj_music','1')==='1',cur:0,photos:[],screen:'home'};
 try{S.photos=JSON.parse(store.get('yj_photos','[]'))||[];}catch(e){S.photos=[];}
@@ -1919,6 +2003,14 @@ function bubbleWipe(){
   sfx.pop();
 }
 function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingReload){location.reload();return;}
+  if(id==='home'||S.screen!==id){
+    // 카드 제목·파티 전환 멘트만 다음 화면으로 이어지고, 직전 게임의 힌트는 남지 않아요.
+    if(id!=='home'&&SAY.u?.kind==='intro'){
+      SAY.q=null;SAY.steps=[];SAY.scr=id;SAY.u.scr=id;
+    }else if(id!=='home'&&SAY.q?.kind==='intro'){
+      const next=SAY.q;sayStop();next.scr=id;voicePlay(next);
+    }else sayStop();
+  }
   if(S.screen==='train'&&id!=='train')trClear();
   if(S.screen==='game'&&id!=='game')pzLeave();
   micQuiet();camClose();if(id!=='draw'&&window.DM)dmClose(true);   // 화면이 바뀌면 마이크와 카메라는 닫아요 (그림 마법도)
@@ -1986,7 +2078,7 @@ $('swimImg').src=CHARS[0].img||svgURL(CHARS[0].svg(false));
 FriendMotion.mount($('swimImg'),CHARS[0]);
 // 홈 숨은 재미(v65): 헤엄치는 친구를 톡 하면 폴짝 인사, 떠다니는 거품은 팡, 크리스마스엔 눈송이가 반짝. 하루 첫 만남엔 시간에 맞춰 인사해요
 let hmShT=0,hmHiT=0;
-function hiOnce(){if(S.screen!=='home'||!unlocked||document.hidden)return false;const now=new Date(),h=now.getHours(),day=now.toDateString();
+function hiOnce(){if(S.screen!=='home'||!unlocked||document.hidden||$('sleep').classList.contains('on'))return false;const now=new Date(),h=now.getHours(),day=now.toDateString();
   if(store.get('yj_hi','')===day)return false;store.set('yj_hi',day);
   if(h>=6&&h<11)say('유주야 좋은 아침! 오늘도 같이 놀자!');else if(h>=19||h<6)say('유주야 안녕! 조금만 놀고 코 자자!');else say('유주야 안녕! 오늘도 신나게 놀자!');return true;}
 function hmSpark(x,y,snow){for(let i=0;i<7;i++){const s=document.createElement('span');s.className='pt';s.textContent=snow?(i%3?'❄':'✦'):(i%2?'✦':'●');const a=Math.random()*Math.PI*2,r=36+Math.random()*44;
@@ -2010,7 +2102,7 @@ $('home').addEventListener('pointerdown',e=>{if(S.screen!=='home'||e.target.clos
     const px=f?f.cx:x,py=f?f.cy:y;hmSpark(px,py,true);[2093,2637,3136].forEach((h,k)=>bell(h,k*.07,f?.06:.035,.5));return;}
   sceneRipple(x,y,90,'rgba(255,255,255,.8)');
 });
-$('goPuzzle').onclick=()=>{sfx.tap();say(PZ.world==='land'?'숲속 친구들 퍼즐이에요':'바다 친구들 퍼즐이에요');startGame();};
+$('goPuzzle').onclick=()=>{sfx.tap();say(PZ.world==='land'?'숲속 친구들 퍼즐이에요':'바다 친구들 퍼즐이에요','intro');startGame();};
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>{sfx.nope();b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');say('곧 만나요!');});
 
 /* ================= 그림 고르기 ================= */
@@ -2147,10 +2239,11 @@ function startGame(){
     b.onclick=()=>{sfx.tap();choose(gift);};menu.lastChild.append(b);
   }
   stage.append(menu);
+  say('친구나 선물을 톡 눌러요!','guide',()=>gen===PZ_S.gen&&menu.isConnected&&!$('album').classList.contains('on'));
   // 글을 읽지 않아도 손이 친구를 가리켜요. 도감에서는 멈춰요.
   const guide=()=>{if(gen!==PZ_S.gen||S.screen!=='game')return;
     if(document.hidden||$('album').classList.contains('on')){setTimeout(guide,3000);return;}
-    const b=menu.querySelector('button'),r=ctr(b);ghostHand(r.x,r.y+r.h*.35,r.x,r.y,null);say('친구를 톡 눌러요!');
+    const b=menu.querySelector('button'),r=ctr(b);ghostHand(r.x,r.y+r.h*.35,r.x,r.y,null);
   };
   setTimeout(guide,4800);
 }
@@ -2232,7 +2325,8 @@ async function pzBuild(it,draft){
   });
   pzDeal();$('pzPair').hidden=it.photo||draft.gift||n<=4;
   if(!it.photo&&!draft.done.size){const me=G;setTimeout(()=>{
-    if(G===me&&!me.over&&!me.hold&&(!me.aim||draft.gift)&&S.screen==='game'&&!draft.done.size&&!$('album').classList.contains('on'))say('누구일까요?');
+    const ready=()=>G===me&&!me.over&&!me.hold&&(!me.aim||draft.gift)&&S.screen==='game'&&!draft.done.size&&!$('album').classList.contains('on');
+    say(draft.gift?'반짝이는 자리에 맞는 조각을 골라요!':'조각을 톡, 반짝이는 자리도 톡!','guide',ready);
   },1400);}
 }
 function pos(p){p.el.style.left=(p.x-p.m)+'px';p.el.style.top=(p.y-p.m)+'px';}
@@ -2346,7 +2440,7 @@ function pzMiss(p){
   if(!me.draft.gift)pzMark(p);
   hint.misses=(hint.misses||0)+1;pzHelp(hint,false);
   if(!me.told||Date.now()-me.told>4000){
-    me.told=Date.now();say(me.draft.gift?'반짝이는 친구를 눌러요!':'여기에 놓아요');
+    me.told=Date.now();say(me.draft.gift?'반짝이는 자리에 맞는 조각을 골라요!':'여기에 놓아요','guide',()=>G===me&&!me.over);
   }
   if(hint.misses>=2){clearTimeout(me.helpT);me.helpT=setTimeout(()=>{
     if(G===me&&!me.over&&!me.hold&&me.aim===hint&&!$('album').classList.contains('on'))pzHelp(hint);
@@ -2538,12 +2632,14 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v69';
+const APP_VERSION='v70';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    // 등록이 차단된 WebView 등에서 등록 객체 없이 끝나도 화면 복귀를 방해하지 않아요.
+    if(typeof reg?.update!=='function')return;
     // 앱으로 돌아올 때마다 새 버전 확인
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
   }).catch(()=>{}));
@@ -2750,7 +2846,7 @@ function dmOpen(){const ch=CHARS.find(c=>c.id===D.page),cut=ch&&dmCutout();if(!c
     b.style.cssText=`left:${4+Math.random()*92}%;width:${s}px;height:${s}px;--dx:${((Math.random()-.5)*90)|0}px;animation-duration:${(5+Math.random()*4).toFixed(1)}s`;
     b.addEventListener('animationend',()=>b.remove());ov.appendChild(b);DM.bubT=setTimeout(bub,420+Math.random()*480);};bub();
   sfx.fanfare();[72,76,79,76,72,79,84].forEach((m,i)=>bell(mtof(m),.6+i*.22,.1,.35));
-  burst(R.left+R.width/2,R.top+R.height/2,40,Math.min(w,h)*.8,true);say(`우와! 내가 칠한 ${ga(ch.name)} 살아났어요!`);
+  burst(R.left+R.width/2,R.top+R.height/2,40,Math.min(w,h)*.8,true);say(`우와! 내가 칠한 ${ga(ch.name)} 살아났어요!`,'step',()=>DM.g===g);
   DM.opened=Date.now();DM.lastTap=0;DM.said=false;dmTick(g);}
 // 8초 동안 놀고 그림으로 돌아가요. 친구를 누르고 있으면 마지막으로 누른 뒤 4초까지 (최대 20초)
 function dmTick(g){clearTimeout(DM.t);DM.t=setTimeout(()=>{if(g!==DM.g)return;
@@ -3071,7 +3167,7 @@ $('dSaveBtn').onclick=async()=>{if(Date.now()-dLastSave<3000)return;dLastSave=Da
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);},'image/png');
   sfx.shutter();say('예쁘게 찍었어요');happyFace();drawDoll();setTimeout(()=>giveSticker(pick(['i:crown','i:heart']),'dress'),1200);};
 $('doll').addEventListener('pointerdown',()=>{sfx.bubble();happyFace();drawDoll();hop();say(pick(['안녕!','같이 놀자!','좋아!']));});
-$('goDress').onclick=()=>{sfx.tap();say('옷 입혀 볼까요?');show('dress');drawDoll();renderCloset();};
+$('goDress').onclick=()=>{sfx.tap();say('옷 입혀 볼까요?','intro');show('dress');drawDoll();renderCloset();};
 $('dressBack').onclick=()=>{sfx.tap();show('home');};
 
 function renderStars(id,n,total){$(id).innerHTML=Array.from({length:total},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('');}
@@ -3237,7 +3333,7 @@ function bbGiant(g){const A=$('bbArea'),H=A.clientHeight,ch=BB.giant;BB.gt=0;BB.
   b.animate([{transform:`translateY(${H*.7}px)`},{transform:'none'}],{duration:1800,easing:'ease-out'});
   setTimeout(()=>{if(BB.gen===g&&BB.gt===0)say(`어머! ${ga(ch.name)} 큰 비눗방울 안에 있어요! 톡톡 눌러요!`);},900);
   BB.hintT=setInterval(()=>{if(BB.gen!==g||S.screen!=='bubble'||BB.gt>=3){clearInterval(BB.hintT);return;}if(Date.now()-lastTouch<6000||b.classList.contains('pulling'))return;
-    const c=ctr(b);if(BB.gt===0)ghostHand(c.x,c.y,c.x+c.w*.62,c.y-c.h*.15,null);
+    const c=ctr(b);if(BB.gt===0){ghostHand(c.x,c.y,c.x+c.w*.62,c.y-c.h*.15,null);say('친구를 방울 밖으로 끌어내 봐요!','guide',()=>BB.gen===g&&BB.gt===0);}
     else{ghostHand(c.x+c.w*.3,c.y+c.h*.3,c.x,c.y,null);say('큰 방울을 톡톡 눌러요!');}},6500);}
 function bbGiantTap(g,pulled=false){const b=$('bbGiant');if(BB.gen!==g||!b||BB.gt>=3||S.screen!=='bubble')return;
   BB.gt=pulled?3:BB.gt+1;const n=BB.gt,w=b.querySelector('.bbw');
@@ -3253,16 +3349,17 @@ function bbGiantTap(g,pulled=false){const b=$('bbGiant');if(BB.gen!==g||!b||BB.g
     setTimeout(()=>{if(BB.gen!==g)return;const c=ctr(f);heartBurst(c.x,c.y-c.h*.2);sfx.giggle();say(`${ga(ch.name)} 나왔어요! 고마워요!`);cheer('구해 줬어요!');},1100);
     setTimeout(()=>{if(BB.gen!==g||S.screen!=='bubble')return;BB.step=4;bbStart();},3600);},200);}
 // 5단계: 친구가 고맙다고 무지개 방울을 불어 줘요 (마음껏, 쓱쓱 문질러도 터져요)
-function bbRain(g){const A=$('bbArea'),ch=BB.giant;BB.rn=0;
+function bbRain(g){const A=$('bbArea'),ch=BB.giant;BB.rn=0;let moved=false;
   const f=document.createElement('div');f.className='pal2';f.innerHTML=`<img src="${charSrc(ch)}" alt="">`;
   const place=x=>{const z=f.offsetWidth,w=A.clientWidth;BB.safeX=Math.max(z/2,Math.min(w-z/2,x))/w;f.style.left=(w*BB.safeX-z/2)+'px';};
   A.appendChild(f);bbLayout();
   const rest=()=>f.classList.remove('steering');
   dragTap(f,{can:()=>BB.gen===g&&S.screen==='bubble'&&!BB.party,
     down:(e,d)=>{e.stopPropagation();d.grab=e.clientX-ctr(f).x;f.classList.add('steering');},
-    move:(e,d)=>{if(BB.gen===g&&!BB.party)place(e.clientX-d.grab-A.getBoundingClientRect().left);},
+    move:(e,d)=>{if(BB.gen===g&&!BB.party){moved=true;place(e.clientX-d.grab-A.getBoundingClientRect().left);}},
     lost:rest,drop:rest,tap:()=>{rest();if(BB.gen!==g)return;f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');sfx.giggle();}});
   say(`고마워! ${ga(ch.name)} 무지개 방울을 불어요! 톡톡 터뜨려요!`);
+  setTimeout(()=>say('친구를 옆으로 움직여 봐요!','guide',()=>BB.gen===g&&S.screen==='bubble'&&!BB.party&&!moved),5500);
   const t0=Date.now(),sur=surp();let k=0;
   const iv=setInterval(()=>{if(BB.gen!==g||S.screen!=='bubble'){clearInterval(iv);return;}
     if(sur&&k===6)bbNose(g,f);
@@ -3283,7 +3380,7 @@ function bbRainEnd(g,f){if(BB.gen!==g)return;BB.party=true;cheer('비눗방울 �
   burst(innerWidth/2,innerHeight/2,50,Math.min(innerWidth,innerHeight)*.45,true);f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');
   setTimeout(()=>{if(BB.gen!==g||S.screen!=='bubble')return;if(LAND.length)BB.world=BB.world==='sea'?'land':'sea';BB.step=0;bbStart();
     say(BB.world==='land'?'이번엔 숲속 친구들 비눗방울이에요!':'다시 바다 친구들 비눗방울이에요!');},4500);}
-$('goBubble').onclick=()=>{sfx.tap();say('비눗방울 놀이해요');bbGo();};
+$('goBubble').onclick=()=>{sfx.tap();say('비눗방울 놀이해요','intro');bbGo();};
 $('bbBack').onclick=()=>{sfx.tap();BB.gen++;clearInterval(BB.timer);BB.timer=null;show('home');};
 
 /* ================= 까꿍 숨바꼭질: 물건 뒤 톡 → 모래·낙엽 속 쓱쓱 → 깜깜한 밤 손전등 → 다 같이 사진 찰칵 ================= */
@@ -3434,7 +3531,7 @@ function pkMyTurn(resize=false){
     lost:()=>{if(!live()||PK.grab!==pal)return;PK.grab=null;pal.style.transform='';pal.classList.remove('held');houses.forEach(s=>s.classList.remove('ready'));}
   });
   if(plan.slot!==null){hide(plan.slot,true);return;}
-  say('나도 숨을게!');
+  say('이번엔 친구를 숨겨 줘요! 숨을 곳을 톡 눌러요!','guide',()=>live()&&plan.slot===null);
   later(1100,()=>{
     if(plan.slot!==null||PK.grab)return;
     const p=ctr(pal),c=ctr(pick(houses));
@@ -3519,7 +3616,7 @@ function pkGuest(g){const A=$('pkArea'),spots=[...A.children].map((s,i)=>i).filt
     if(!xm)setTimeout(()=>{if(S.visit!==visit||!h.isConnected)return;FriendMotion.mount(h,guest);FriendMotion.act(h,'cheer');},950);
     if(xm){jingle(.1);say('호호호! 메리 크리스마스! 산타 할아버지도 숨어 있었지롱!');}else{sfx.giggle();say('어? 까꿍! 나도 여기 숨어 있었지롱!');}},3300);
   return true;}
-$('goPeek').onclick=()=>{sfx.tap();say('까꿍 놀이해요');pkStart();};
+$('goPeek').onclick=()=>{sfx.tap();say('까꿍 놀이해요','intro');pkStart();};
 $('pkBack').onclick=()=>{sfx.tap();sayStop();PK.gen++;PK.pid=PK.grab=PK.secret=null;PK.mode='tap';clearTimeout(PK.hintT);document.querySelector('.pk-runner')?.remove();$('pkArea').replaceChildren();show('home');};
 // 2단계: 모래(숲속은 낙엽) 속에 숨은 친구를 쓱쓱 문질러서 찾아요. 조개·별 같은 것도 같이 묻혀 있어요
 let PK_LEAF=null,PK_SANDIM=null;
@@ -3779,10 +3876,11 @@ function fdChoiceHint(){
   const m=mouthXY(),care=FD.care;
   if(care){
     if(care.done||care.drag||care.pouring)return;
-    if(care.kind==='pepper'){const c=ctr(care.tool);ghostHand(c.x,c.y,m.x,m.y,{src:'chars/fd_cup.webp',w:c.w,h:c.h});}
+    if(care.kind==='pepper'){say('매워! 물을 줘요!','guide',()=>FD.care===care&&!care.done);const c=ctr(care.tool);ghostHand(c.x,c.y,m.x,m.y,{src:'chars/fd_cup.webp',w:c.w,h:c.h});}
     else{const c=ctr(FD.shark);ghostHand(c.x-c.w*.22,c.y,c.x+c.w*.22,c.y,null);say('쓱쓱 문질러요!');}
   }else if(!FD.busy&&FD.tray){
     const f=pick(FD.fish);if(!f)return;
+    say('어떤 간식을 줄까? 하나를 골라요!','guide',()=>!!FD.tray&&!FD.busy);
     const c=ctr(f.el);ghostHand(c.x,c.y,m.x,m.y,{html:f.el.firstChild.innerHTML,w:f.w,h:f.h});
   }else return;
   FD.last=Date.now();
@@ -3798,12 +3896,12 @@ function fdCare(kind){
   function recovered(){
     if(!active())return;t.done=true;
     t.fx.remove();t.tool.remove();t.meter?.remove();
-    fdFace('full');fdChoiceText(hot?'꿀꺽, 시원해!':'따뜻해졌어!','st_heart');
+    fdFace('full');fdChoiceText(hot?'꿀꺽, 시원해!':'따뜻해졌어!','st_heart');say(hot?'꿀꺽, 시원해!':'따뜻해졌어!','step');
     if(hot)sfx.pour();else sparkle();const m=mouthXY();heartBurst(m.x,m.y);
-    fdLater(1000,()=>{FD.care=null;fdMealDone();});
+    fdLater(1000,()=>{FD.care=null;fdMealDone(true);});
   }
   if(hot){
-    fdChoiceText('매워! 물을 줘요','fd_cup');
+    fdChoiceText('매워! 물을 줘요','fd_cup');say('매워! 물을 줘요!','guide',active);
     const flame=t.fx=new Image();flame.className='fd-flame';flame.src='chars/fd_fire.webp';flame.alt='';
     flame.style.left=(FW().mouth[0]*100-34)+'%';flame.style.top=(FW().mouth[1]*100-11)+'%';sh.append(flame);
     const cup=t.tool=document.createElement('div');cup.className='fd-cool';cup.setAttribute('aria-label','물컵');
@@ -3821,7 +3919,7 @@ function fdCare(kind){
       move:(e,d)=>{cup.style.transform='translate('+(e.clientX-d.sx)+'px,'+(e.clientY-d.sy)+'px)';},
       tap:give,drop:e=>{const p=mouthXY(),c=ctr(cup);if(Math.min(Math.hypot(e.clientX-p.x,e.clientY-p.y),Math.hypot(c.x-p.x,c.y-p.y))<FD.S*.45)give();else home();},lost:home});
   }else{
-    fdChoiceText('꽁꽁! 쓱쓱 문질러요');say('쓱쓱 문질러요!');
+    fdChoiceText('꽁꽁! 쓱쓱 문질러요');say('꽁꽁! 쓱쓱 문질러요!','guide',active);
     const frost=t.fx=document.createElement('div');frost.className='fd-frost';
     frost.innerHTML='<i style="left:9%;top:18%">❄</i><i style="right:6%;top:45%">❄</i><i style="left:28%;bottom:5%">❄</i>';
     const meter=t.meter=document.createElement('div');meter.className='fd-arc';meter.innerHTML='<b></b>';
@@ -3842,7 +3940,7 @@ function fdRound(remaining){
   if(S.screen!=='feed'||FD.stage!=='eat')return;
   FD.busy=false;FD.last=Date.now();fdCleanTray();fdFace('wait');
   FD.shark.querySelector('.sb').style.transform='scale('+(1+FD.fed*.05)+')';
-  if(FD.fed>0){fdTray();if(!remaining){bell(659,0,.13,.36);bell(880,.14,.12,.32);}return;}
+  if(FD.fed>0){fdTray();if(!remaining){say('어떤 간식을 줄까? 하나를 골라요!','guide',()=>!!FD.tray&&!FD.busy);bell(659,0,.13,.36);bell(880,.14,.12,.32);}return;}
   $('fdAsk').classList.remove('fd-choice');
   if(FD.menuFor!==FD.gen||FD.menuCycle!==FD.cycles){
     const spicy=shuffle([FD_TASTES.pepper,FD_TASTES.ice]);
@@ -3931,19 +4029,19 @@ function fdEat(f,m){
   const sour=taste==='fd_lemon',sweet=taste==='fd_honey';
   if(sour||sweet){
     fdLater(740,()=>{
-      fdChoiceText(sour?'아이 셔!':'달콤해!',taste);fdFace('full');
+      fdChoiceText(sour?'아이 셔!':'달콤해!',taste);fdFace('full');say(sour?'아이 셔!':'달콤해!','step');
       if(sour){sh.animate([{transform:'none'},{transform:'scale(.82,1.08) rotate(6deg)'},{transform:'scale(1.09,.94) rotate(-5deg)'},{transform:'none'}],{duration:630});sfx.giggle();}
       else{[0,280,540].forEach((ms,i)=>fdLater(ms,()=>{heartBurst(m.x+(i-1)*FD.S*.16,m.y);bell(mtof([72,76,79][i]),0,.14,.44);}));}
     });
-    fdLater(1720,fdMealDone);return;
+    fdLater(1720,()=>fdMealDone(true));return;
   }
   fdLater(300,()=>heartBurst(m.x,m.y));fdMealDone();
 }
-function fdMealDone(){
+function fdMealDone(tasted=false){
   const sh=FD.shark;
   FD.fed++;sh.querySelector('.sb').style.transform='scale('+(1+FD.fed*.05)+')';
   if(FD.fed<FD_MEALS){
-    if(FD.need===1)say(pick(['냠냠, 맛있어요!','고마워요!','정말 맛있어요!']));
+    if(!tasted&&FD.need===1)say(pick(['냠냠, 맛있어요!','고마워요!','정말 맛있어요!']));
     fdLater(1550,fdRound);return;
   }
   FD.cycles++;const g=FD.gen;
@@ -4290,8 +4388,10 @@ function shRound(){if(S.screen!=='shadow')return;if(SH.step===2){shMagic(0);retu
   setTimeout(()=>{if(S.screen!=='shadow'||gen!==SH.gen||SH.sought||SH.sel||SH.exploring||SH.done)return;say(SH.step===0?(SH.story===0?'친구를 톡 누르고, 같은 그림자를 톡 눌러요!':'바다 친구들 그림자예요!'):!mix?'이번엔 숲속 친구들 그림자예요!':'바다 친구랑 숲속 친구가 섞였어요! 누구 그림자일까요?');},500);}
 // 첫 선택은 어느 쪽에서든 시작할 수 있어요. 그림자를 만진 곳에만 작은 색 창을 엽니다.
 function shSeek(t){
+  const changed=t&&SH.sought!==t;
   SH.sought?.shd.classList.remove('sought');SH.sought=t;
   if(t)t.shd.classList.add('sought');
+  if(changed)say('그림자랑 똑같은 친구를 찾아요!','guide',()=>SH.sought===t&&!t.ok);
 }
 function shCompare(it){
   const t=SH.sought;
@@ -4454,7 +4554,7 @@ setInterval(()=>{if(S.screen!=='shadow'||Date.now()-SH.last<6000||SH.items.some(
   const it=SH.sought||SH.sel||SH.items.find(t=>!t.ok&&t.f);if(!it||it.ok)return;
   if(SH.sought){ghostHand(it.sx+it.z/2,it.sy+it.z/2,it.x+it.z/2,it.y+it.z/2,{src:charSrc(it.ch),w:it.z,h:it.z});return;}
   ghostHand(it.x+it.z/2,it.y+it.z/2,it.sx+it.z/2,it.sy+it.z/2,{src:charSrc(it.ch),w:it.z,h:it.z});},1000);
-$('goShadow').onclick=()=>{sfx.tap();say('그림자 맞추기 해요');shStart();};
+$('goShadow').onclick=()=>{sfx.tap();say('그림자 맞추기 해요','intro');shStart();};
 $('shBack').onclick=()=>{sfx.tap();SH.gen++;SH.pid=null;SH.mg=null;SH.exploring=null;shSeek(null);clearTimeout(SH.hintT);shA.querySelectorAll('.sh-lens,.sh-carry').forEach(el=>el.remove());show('home');};
 
 /* ================= 친구 악단: 자는 친구 깨우기 → 따라 하기 → 노래 골라 연주 → 불 끄고 공연 (노래를 고르면 다음에 누를 친구가 반짝) ================= */
@@ -4836,8 +4936,8 @@ function openParent(){const P=$('parent');P.classList.add('on');renderPhotos();
     b.textContent=t;b.className=cv===v?'sel':'';b.onclick=()=>{store.set('yj_bgmvol',v);if(BGA)BGA.volume=+v;openParent();};vs2.appendChild(b);});
   const ds=$('dsndSeg');ds.innerHTML='';DRAWSND.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=drawSnd()===v?'sel':'';
     b.onclick=()=>{store.set('yj_drawsnd',v);openParent();for(let k=0;k<14;k++)setTimeout(()=>{SCR.dist=999;SCR.lastB=0;drawSound(14,false,PH*(.2+k*.05),v);},k*(v==='scratch'?35:160));};ds.appendChild(b);});
-  const vl=$('voiceList');vl.innerHTML='';let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));}catch(e){}
-  if(VSET.size){const b=document.createElement('button');b.textContent='▶ 귀여운 녹음 목소리'+(VP.name?` (${VP.name})`:'');b.className=vOn()?'sel':'';
+  const vl=$('voiceList');vl.innerHTML='';const vs=localKoreanVoices();
+  if(VSET.size){const b=document.createElement('button');b.textContent='▶ Google 녹음 목소리'+(VP.name?` (${VP.name})`:'');b.className=vOn()?'sel':'';
     b.onclick=()=>{store.set('yj_vmode','file');sayStop();SAY.last='';say('안녕! 반가워!');openParent();};vl.appendChild(b);}
   if(!vs.length&&!VSET.size)vl.innerHTML='<div class="none">탭에 한국어 목소리가 없어요. 설정 → 일반 → 텍스트 음성 변환에서 받을 수 있어요.</div>';
   vs.forEach(v=>{const b=document.createElement('button');b.textContent='▶ '+v.name.replace(/\s*\(.*?\)\s*/g,' ').trim();b.className=!vOn()&&KO_VOICE&&KO_VOICE.name===v.name?'sel':'';
@@ -4978,7 +5078,7 @@ function fgEnd(d){d.el.remove();d.tile.classList.remove('lift');if(FG===d)FG=nul
 {const old=$('doll'),nd=old.cloneNode(false);old.replaceWith(nd);
  nd.addEventListener('pointerdown',()=>{sfx.bubble();friendSquish();say(pick(['안녕!','같이 놀자!','좋아!','고마워!']));});}
 drawDoll=()=>{};renderCloset=renderFriendCloset;
-$('goDress').onclick=()=>{sfx.tap();say('친구를 꾸며 볼까요?');show('dress');document.body.classList.toggle('land',!!curFriend().land);fsRender();renderFriendCloset();};
+$('goDress').onclick=()=>{sfx.tap();say('친구를 꾸며 볼까요?','intro');show('dress');document.body.classList.toggle('land',!!curFriend().land);fsRender();renderFriendCloset();};
 $('magicBtn').onclick=()=>{const o={},pk=s=>pick(FITEMS.filter(f=>f.slot===s)).id;
   o.head=pk('head');if(Math.random()<.4)o.face=pk('face');if(Math.random()<.55)o.neck=pk('neck');if(Math.random()<.45)o.body=pk('body');
   if(Math.random()<.35)o.back=pk('back');if(Math.random()<.45)o.hand=pk('hand');FS.out[FS.friend]=o;saveFS();
@@ -5014,7 +5114,7 @@ let pzResetT=0;
 $('pzReset').onclick=()=>{const b=$('pzReset');
   if(Date.now()-pzResetT>4000){pzResetT=Date.now();b.textContent='정말요? 한 번 더 누르면 처음부터';setTimeout(()=>{if(Date.now()-pzResetT>=3900)b.textContent='처음부터 다시';},4000);return;}
   pzResetT=0;PZ_S.draft=null;PZ_S.met=[];Object.assign(PZ,{world:'sea',order:[],idx:0,solved:0});savePZ();b.textContent='처음부터 다시 시작해요 ✓';};
-if($('goSea'))$('goSea').onclick=()=>{sfx.tap();say('내 바다를 꾸며요');seaOpen();};
+if($('goSea'))$('goSea').onclick=()=>{sfx.tap();say('내 바다를 꾸며요','intro');seaOpen();};
 $('seaBack').onclick=()=>{sfx.tap();show('home');syncBadge();};
 syncBadge();
 // '내 바다' 카드 그림
@@ -5222,7 +5322,7 @@ function trRound(){
   TR.el.animate([{transform:'translateX(-110%)'},{transform:'none'}],{duration:1550,easing:'cubic-bezier(.17,.72,.28,1)'}).finished.then(()=>{
     if(!trHere(g))return;
     TR.el.classList.remove('go');trToot(true);trDrive();
-    if(!TR.hold.size)say('화면을 꾹 누르면 기차가 달려요!');
+    if(!TR.hold.size)say('화면을 꾹 누르면 기차가 달려요!','guide',()=>trHere(g)&&TR.stage==='ride'&&!TR.hold.size);
   }).catch(()=>{});
 }
 function trLandscape(){
@@ -5574,7 +5674,7 @@ function trFork(gt){
       const z=Math.min(H*.27,W*.17);
       trProp(L.dl,sea?'crab':'xm_snowman',TR.gates.at(-1).at+W*.72,H*.69,z,'gnd');
       signs.forEach(el=>el.animate([{scale:1},{scale:el===b?1.15:.7,offset:.38},{scale:.6,opacity:0}],{duration:600,fill:'forwards'}));
-      bell(sea?784:1047,0,.17,.6);say(sea?'바다로 가요!':'눈나라로 가요!');
+      bell(sea?784:1047,0,.17,.6);say(sea?'바다로 가요!':'눈나라로 가요!','step');
       trLater(650,()=>{signs.forEach(el=>el.remove());trOpen(gt);});
     };return b;
   });
@@ -5983,11 +6083,11 @@ function xmDrop(g){const A=$('ckArea'),G=CK.G,gz=G.fz*.62,gh=gz/(IMG_AR.gift||1)
     if(CK.gen!==g||CK.stage!=='blow')return;sfx.drop();gf.classList.add('ready');CK.last=Date.now();say('산타 할아버지가 선물을 주고 갔어요! 톡 눌러 열어 봐요!');});
   gf.addEventListener('animationend',()=>gf.classList.remove('shk'));
   let n=0;gf.addEventListener('pointerdown',e=>{e.preventDefault();if(!gf.classList.contains('ready')||CK.gen!==g||CK.stage!=='blow')return;CK.last=Date.now();n++;   // 톡 세 번: 하나 · 둘 · 셋 하면 열려요
-    if(n<3){gf.classList.remove('shk');void gf.offsetWidth;gf.classList.add('shk');tone({f:500+n*200,f2:900+n*200,d:.12,v:.14});SAY.q=null;clearTimeout(SAY.qT);sayNow(NUM[n-1]);return;}   // 안내 말 중에 눌러도 하나·둘이 바로 들려요
+    if(n<3){gf.classList.remove('shk');void gf.offsetWidth;gf.classList.add('shk');tone({f:500+n*200,f2:900+n*200,d:.12,v:.14});if(n===1)sayNow(NUM[0]);else say(NUM[1],'step');return;}   // 첫 탭으로 시작하고 연달아 눌러도 앞 숫자를 자르지 않아요
     xmOpen(g,gf);});}
 function xmOpen(g,gf){const A=$('ckArea'),G=CK.G,r=ctr(gf),ar=A.getBoundingClientRect();gf.classList.remove('ready','shk');gf.classList.add('open');
   CK.stage='done';ckProg();A.classList.remove('dark');const lt=A.querySelector('.candle-room-light');if(lt)lt.style.opacity=0;
-  sfx.peek();burst(r.x,r.y,40,r.h*1.6,true);heartBurst(r.x,r.y-r.h*.3);say('셋! 짠! 선물이 열렸어요!');
+  sfx.peek();burst(r.x,r.y,40,r.h*1.6,true);heartBurst(r.x,r.y-r.h*.3);say('셋! 짠! 선물이 열렸어요!','step');
   ['xm_cookie','xm_cane','xm_bell','xm_sock','st_heart'].forEach((s,i)=>{const e=document.createElement('img'),z=G.fz*.34,a=(-160+i*35)*Math.PI/180,dx=Math.cos(a)*G.fz*.85,dy=Math.sin(a)*G.fz*.85;
     e.className='xmpop';e.src=`chars/${s}.webp`;e.alt='';Object.assign(e.style,{left:(r.x-ar.left-z/2)+'px',top:(r.y-ar.top-z/2)+'px',width:z+'px',height:z+'px'});A.appendChild(e);
     e.animate([{transform:'scale(.2)',opacity:0},{transform:`translate(${dx}px,${dy}px) scale(1.1)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy+G.fz*.12}px)`,opacity:1}],{duration:900,delay:i*60,easing:'ease-out',fill:'both'});});
@@ -6046,11 +6146,11 @@ function ptStart(){S.party={n:0,pals:[]};const P=S.party;trStart(0);S.party=P;}
 // 한 놀이의 한 판이 끝날 때: 파티 중이면 다음 놀이로 넘어가고 true
 function ptNext(scr){const P=S.party;if(!P||S.screen!==scr)return false;const xm=xmas();
   const go=(title,fn)=>{cheer(title);sparkle();setTimeout(()=>{if(S.party!==P||S.screen!==scr)return;fn();S.party=P;},3000);};
-  if(scr==='train'){say('친구들이 다 모였어요! 이제 파티 간식을 준비해요!');go('파티 간식 준비!',()=>ftStart(P.n));}
-  else if(scr==='fruit'){say(xm?'간식 준비 끝! 이제 크리스마스 트리를 꾸며요!':'간식 준비 끝! 이제 생일 케이크를 꾸며요!');go(xm?'크리스마스 트리!':'생일 케이크!',()=>ckStart(P.n));}
-  else{say(xm?'즐거운 크리스마스 파티였어요! 또 놀러 와요!':'즐거운 생일 파티였어요! 다음 생일 파티에 또 가요!');go(xm?'메리 크리스마스!':'즐거운 생일 파티!',()=>{P.n++;P.pals=[];trStart(P.n);});}
+  if(scr==='train'){say('친구들이 다 모였어요! 이제 파티 간식을 준비해요!','intro');go('파티 간식 준비!',()=>ftStart(P.n));}
+  else if(scr==='fruit'){say(xm?'간식 준비 끝! 이제 크리스마스 트리를 꾸며요!':'간식 준비 끝! 이제 생일 케이크를 꾸며요!','intro');go(xm?'크리스마스 트리!':'생일 케이크!',()=>ckStart(P.n));}
+  else{say(xm?'즐거운 크리스마스 파티였어요! 또 놀러 와요!':'즐거운 생일 파티였어요! 다음 생일 파티에 또 가요!','intro');go(xm?'메리 크리스마스!':'즐거운 생일 파티!',()=>{P.n++;P.pals=[];trStart(P.n);});}
   return true;}
-$('goCake').onclick=()=>{sfx.tap();say(xmas()?'오늘은 크리스마스 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!':'오늘은 생일 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!');ptStart();};
+$('goCake').onclick=()=>{sfx.tap();say(xmas()?'오늘은 크리스마스 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!':'오늘은 생일 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!','intro');ptStart();};
 $('ckBack').onclick=()=>{sfx.tap();CK.gen++;ckHush();show('home');};
 
 /* ================= 목욕 놀이: 밖에서 진흙(물감) 놀이 → 쓱쓱 비누 거품 → 샤워기로 쏴아 → 수건으로 뽀송뽀송 → 침대에서 코~ → 아침에 깨우기 ================= */
@@ -6578,8 +6678,9 @@ function hoBag(g,resume,begin){
     if(!ice){
       wrap=document.createElement('div');wrap.className='kit-wrap';
       wrap.style.cssText='left:'+(pt.x-fz*.18)+'px;top:'+(pt.y-fz*.07)+'px;--w:'+fz*.36+'px;--h:'+fz*.14+'px';
-      layer.insertBefore(wrap,im);im.style.transition='left .27s ease,transform .32s ease';say('쓱쓱 문질러요!');
+      layer.insertBefore(wrap,im);im.style.transition='left .27s ease,transform .32s ease';
     }
+    if(!resume?.kind)say(ice?'얼음주머니를 톡톡 눌러요!':'붕대를 쓱쓱 감아 줘요!','guide',live);
     dots.className='kit-dots';dots.innerHTML='<i></i><i></i><i></i>';
     Object.assign(dots.style,{left:bx+'px',top:(land?by-z*.83:by-z*.77)+'px'});
     dots.style.setProperty('--fill',ice?'#5ed7ff':'#ff86a6');layer.appendChild(dots);
@@ -6591,6 +6692,7 @@ function hoBag(g,resume,begin){
   }
   function open(){
     if(!live()||kit.opened)return;
+    if(!resume?.kind)say('얼음주머니랑 붕대 중에 하나를 골라요!','guide',()=>live()&&!kit.kind);
     kit.opened=true;bag.src='chars/ho_bag_open.webp';bag.classList.add('opened');sfx.pick();
     bag.animate([{transform:'scale(1,.8)'},{transform:'scale(1.12)'},{transform:'rotate(-4deg)'}],{duration:370});
     for(const [i,name] of ['icepack','roll'].entries()){
@@ -6638,7 +6740,12 @@ function hoBag(g,resume,begin){
   for(const type of ['pointerup','pointercancel','lostpointercapture'])layer.addEventListener(type,e=>{
     if(e.pointerId===kit.pointer&&kit.kind){kit.pointer=null;clearInterval(progress);}
   });
-  if(resume?.opened)open();else later(2300,open);
+  if(resume?.opened)open();
+  else{
+    say('의사 가방을 톡 눌러요!','guide',()=>live()&&!kit.opened);
+    // 느린 말 빠르기에서도 가방 안내가 끝날 때까지 잠시 더 기다립니다. 직접 톡 누르면 즉시 열려요.
+    later(2900,()=>{if(SAY.u?.t==='의사 가방을 톡 눌러요!'&&!kit.opened)later(1900,open);else open();});
+  }
 }
 
 function hoStart(){show('hosp');ngMark();hoRound();}
@@ -6861,7 +6968,7 @@ function hoHint(){if(!HO.G||!HO_ASK[HO.stage])return;HO.last=Date.now();
   else if(HO.placed){const p=C(hoPt(k==='steth'?'c':'b'));ghostHand(p.x+G.fz*.12,p.y+G.fz*.12,p.x,p.y,null);say(HO_BEAT1[k]);return;}
   else{const t=document.querySelector('#hoArea .hotool:not(.deco):not(.off)');if(t){const c=ctr(t),p=C(k==='band'?hoPt(HO.spots[HO.band]||'b'):k==='thermo'?hoPt('f'):hoPt(k==='med'?'m':k==='steth'?'c':'b'));ghostHand(c.x,c.y,p.x,p.y,null);}}
   say(HO_ASK[k]);}
-$('goHosp').onclick=()=>{sfx.tap();say('병원 놀이해요');hoStart();};
+$('goHosp').onclick=()=>{sfx.tap();say('병원 놀이해요','intro');hoStart();};
 $('hoBack').onclick=()=>{sfx.tap();sayStop();HO.gen++;HO.pid=null;HO.kit=null;HO.busy=true;hoCursor(null,false);$('hoArea').replaceChildren();show('home');};
 
 // 새 놀이 카드 그림

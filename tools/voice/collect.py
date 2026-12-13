@@ -1,7 +1,7 @@
 # 1단계: index.html에서 say()/sayNow()로 말하는 고정 문장을 모아 literals.json에 저장해요.
 #   값이 바뀌는 문장(이름·색·과일 등)은 gen.js가 앱의 진짜 표로 펼쳐요 → run_gen.mjs
 #   python tools/voice/collect.py
-import re, json, os
+import re, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 s = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
@@ -37,6 +37,14 @@ for a in calls:
 for m in re.finditer(r"muStory0\(([^;]*?)\);", s):   # 악단 첫말은 변수로 넘어가요
     lits += [k.group(1) for k in PAT.finditer(m.group(1))]
 # 템플릿 조각(앞뒤 빈칸, 조사만 붙은 말)은 빼요 — 완성 문장은 gen.js가 만들어요
-lits = [x for x in lits if x == x.strip() and x not in ('진흙 놀이를', '물감 놀이를', '섞기')]
-json.dump(sorted(set(lits)), open(os.path.join(HERE, 'literals.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+lits = [x for x in lits if x == x.strip() and '`' not in x and x not in ('진흙 놀이를', '물감 놀이를', '섞기')]
+path = os.path.join(HERE, 'literals.json')
+data = json.dumps(sorted(set(lits)), ensure_ascii=False, indent=0)
+if '--check' in sys.argv:
+    with open(path, encoding='utf8') as f:
+        if f.read() != data:
+            raise SystemExit('literals.json differs from the current say() calls')
+else:
+    with open(path, 'w', encoding='utf8') as f:
+        f.write(data)
 print('say calls', len(calls), 'literals', len(set(lits)))
