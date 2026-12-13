@@ -1,6 +1,7 @@
-"""유주 놀이터 v70 음성 재생 검증 (Python 3 · Playwright · Chrome, 임시 프로필).
+"""유주 놀이터 음성 재생 검증 (Python 3 · Playwright · Chrome, 임시 프로필).
 python tools/check_voice.py [inventory clips games quick fallback offline]
 python tools/check_voice.py --live games quick offline
+python tools/check_voice.py fork_fast fork_normal
 python tools/check_voice.py guides visibility paint music shadow bubble food bath birthday xmas
 python tools/check_voice.py warm   # 로컬에서 연결 복구·전체 저장 후 실제 오프라인 28개
 python tools/check_voice.py device # 선택: 설치된 로컬 한국어가 있을 때만 무음 합성 시험
@@ -24,7 +25,7 @@ parser.add_argument('--live', action='store_true')
 parser.add_argument('cases', nargs='*')
 args=parser.parse_args()
 cases=['inventory','clips','games','quick','fallback','offline']
-extra=['guides','visibility','device','warm','paint','music','shadow','bubble','food','bath','birthday','xmas']
+extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','food','bath','birthday','xmas']
 if not set(args.cases)<=set(cases+extra):parser.error(', '.join(cases+extra))
 version=re.search(r"const APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -619,9 +620,17 @@ def test_xmas():
     go_party(True)
 def test_birthday():
     go_party(False)
-def go_party(christmas):
+def test_fork_fast():
+    go_party(False,'fast')
+def test_fork_normal():
+    go_party(True,'normal')
+def go_party(christmas,pace=None):
     # Only season, surprise and the two route events are fixed. All scored steps are real taps or drags.
-    e("xm=>{window.__xmas=xm;window.__sur=true;trEvents=()=>xm?['cow','tunnel']:['tree','coal']}",christmas)
+    route=['signal','duck'] if pace else (['cow','tunnel'] if christmas else ['tree','coal'])
+    e("([xm,route])=>{window.__xmas=xm;window.__sur=true;trEvents=()=>route}",[christmas,route])
+    if pace=='fast':
+        # Leave the duck announcement audible until the fork; use the slow setting offered in the parent menu.
+        e("store.set('yj_rate','.8')")
     tap('#goCake')
     def stage(t):
         wait("TR.stage==="+repr(t),timeout=21000)
@@ -646,9 +655,17 @@ def go_party(christmas):
     wait("vmEvents.some(x=>x[0]==='playing'&&x[1]==='675ce950')")
     sleep(620)
     tap('[data-cargo=gift]' if christmas else '[data-cargo=basket]')
-    for action in (['cow','tunnel'] if christmas else ['tree','coal']):
+    for action in route:
         next_stop(action)
-        if action=='tunnel':
+        if action=='signal':
+            for _ in range(3):
+                hit('trNow().items[0]')
+                sleep(270)
+        elif action=='duck':
+            for i in range(3):
+                hit('trNow().items['+str(i)+']')
+                sleep(120)
+        elif action=='tunnel':
             hit('TR.eng')
             wait("!!document.querySelector('.trnight.lit')")
         elif action=='cow':
@@ -664,8 +681,21 @@ def go_party(christmas):
             wait("vmEvents.some(x=>x[0]==='playing'&&x[1]==='3c7e8c00')")
             swipe(point("trNow().items[0]"),point('TR.eng'))
     next_stop('fork')
-    wait("vmEvents.some(x=>x[0]==='playing'&&x[1]==='bbe1eb59')")
+    if pace=='fast':
+        print('before fast tap',e("[SAY.u?.t,SAY.q?.t]"),flush=True)
+        assert e("SAY.q&&vHash(SAY.q.t)==='bbe1eb59'")
+    else:
+        wait("vmEvents.some(x=>x[0]==='"+('ended' if pace else 'playing')+"'&&x[1]==='bbe1eb59')")
     tap('.trsign.snow' if christmas else '.trsign.sea')
+    if pace:
+        dest='6dc6b186' if christmas else '22f0aaec'
+        wait("h=>vmEvents.some(z=>z[0]==='ended'&&z[1]===h)",arg=dest)
+        sleep(620)
+        events=e("vmEvents.filter(z=>z[0]==='playing'&&['bbe1eb59','6dc6b186','22f0aaec'].includes(z[1])).map(z=>z[1])")
+        print('fork',pace,events,flush=True)
+        assert events==([dest] if pace=='fast' else ['bbe1eb59',dest]),events
+        go_home('trBack')
+        return
     next_stop('arrive')
     sleep(720)
     for i in (2,0,1):
