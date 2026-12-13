@@ -1,6 +1,6 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
 const MUSIC_CACHE = 'yuju-music-2';
-const VERSION = 'yuju-v66';
+const VERSION = 'yuju-v67';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './chars/tr_tunnel_inside.jpg', './voice/list.js',
   './chars/bg_land.webp', './chars/bg_land_winter.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
@@ -27,9 +27,11 @@ const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './ch
   './chars/ba_whale.webp', './chars/ba_boat.webp',
   './chars/fr_basin.webp', './chars/ba_towel.webp', './chars/ba_bed.webp', './chars/ba_puddle.webp', './chars/ba_paints.webp',
   './chars/fd_tray.webp', './chars/fd_fire.webp', './chars/fd_lemon.webp', './chars/fd_honey.webp', './chars/fd_icecream.webp', './chars/fd_pepper.webp',
-  './chars/fd_brush.webp', './chars/fd_cup.webp', './chars/pk_camera.webp', './chars/fd_mirror.webp',
+  './chars/fd_brush.webp', './chars/fd_cup.webp', './chars/pk_box.webp', './chars/pk_box_open.webp', './chars/pk_bucket.webp', './chars/pk_clam.webp', './chars/pk_clam_open.webp', './chars/pk_log.webp',
+  './chars/pk_camera.webp', './chars/fd_mirror.webp',
   './chars/zz_turtle.webp', './chars/zz_shark.webp', './chars/zz_fish.webp', './chars/zz_whale.webp', './chars/zz_penguin.webp', './chars/zz_octo.webp', './chars/zz_crab.webp', './chars/zz_dolphin.webp', './chars/zz_rabbit.webp', './chars/zz_deer.webp', './chars/zz_raccoon.webp', './chars/zz_tiger.webp', './chars/zz_puppy.webp', './chars/zz_giraffe.webp', './chars/zz_yuju.webp', './chars/zz_yuju_play.webp', './chars/zz_cat.webp', './chars/zz_bear.webp', './chars/zz_panda.webp', './chars/zz_elephant.webp', './chars/zz_lion.webp', './chars/zz_monkey.webp', './chars/zz_fox.webp', './chars/zz_squirrel.webp', './chars/zz_chick.webp', './chars/zz_pig.webp', './chars/zz_sheep.webp', './chars/zz_koala.webp', './chars/acc_crown.webp', './chars/acc_bow.webp', './chars/acc_flower.webp', './chars/acc_ears.webp', './chars/acc_hat.webp', './chars/acc_hglass.webp', './chars/acc_rglass.webp', './chars/acc_pearl.webp', './chars/acc_heartn.webp', './chars/acc_bowtie.webp', './chars/acc_tutu.webp', './chars/acc_tutup.webp', './chars/acc_wings.webp', './chars/acc_wand.webp', './chars/acc_bag.webp', './chars/acc_balloon.webp', './chars/note_pink.webp', './chars/note_blue.webp', './chars/note_yellow.webp', './chars/note_purple.webp', './chars/ic_star.webp', './chars/ba_paint1.webp', './chars/ba_paint2.webp', './chars/ba_paint3.webp', './chars/ba_paint4.webp', './chars/ba_paint5.webp', './chars/teeth_sea.webp', './chars/teeth_land.webp', './chars/fd_dirt1.webp', './chars/fd_dirt2.webp', './chars/fd_dirt3.webp', './chars/fd_dirt4.webp',
-  './chars/bg_hosp.webp', './chars/ic_hospital.webp', './chars/ho_bed.webp', './chars/ho_cart.webp', './chars/ho_steth.webp', './chars/ho_thermo.webp', './chars/ho_syrup.webp', './chars/ho_spoon.webp', './chars/ho_spoon0.webp', './chars/ho_cream.webp', './chars/ho_band.webp', './chars/ho_band2.webp', './chars/ho_band3.webp', './chars/ho_tbox.webp', './chars/ho_tissue.webp', './chars/ho_scrape.webp', './chars/ho_drip.webp', './chars/ho_swirl.webp', './chars/ho_badge.webp',
+  './chars/bg_hosp.webp', './chars/ic_hospital.webp', './chars/ho_bag.webp', './chars/ho_bag_open.webp', './chars/ho_icepack.webp', './chars/ho_roll.webp',
+  './chars/ho_bed.webp', './chars/ho_cart.webp', './chars/ho_steth.webp', './chars/ho_thermo.webp', './chars/ho_syrup.webp', './chars/ho_spoon.webp', './chars/ho_spoon0.webp', './chars/ho_cream.webp', './chars/ho_band.webp', './chars/ho_band2.webp', './chars/ho_band3.webp', './chars/ho_tbox.webp', './chars/ho_tissue.webp', './chars/ho_scrape.webp', './chars/ho_drip.webp', './chars/ho_swirl.webp', './chars/ho_badge.webp',
   './chars/cr_shark.webp', './chars/cr_penguin.webp', './chars/cr_whale.webp', './chars/cr_octo.webp', './chars/cr_turtle.webp', './chars/cr_crab.webp', './chars/cr_fish.webp', './chars/cr_dolphin.webp', './chars/cr_rabbit.webp', './chars/cr_deer.webp', './chars/cr_raccoon.webp', './chars/cr_tiger.webp', './chars/cr_puppy.webp', './chars/cr_giraffe.webp', './chars/cr_yuju_play.webp', './chars/cr_cat.webp', './chars/cr_bear.webp', './chars/cr_panda.webp', './chars/cr_elephant.webp', './chars/cr_lion.webp', './chars/cr_monkey.webp', './chars/cr_fox.webp', './chars/cr_squirrel.webp', './chars/cr_chick.webp', './chars/cr_pig.webp', './chars/cr_sheep.webp', './chars/cr_koala.webp',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -40,9 +42,10 @@ self.addEventListener('install', e => {
     .then(() => self.skipWaiting()));
 });
 
+// 같은 출처에 있는 다른 앱, 음성, 배경음악은 보존하고 이 앱의 구버전만 정리해요.
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== MUSIC_CACHE && !k.startsWith('yuju-voice-')).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && /^yuju-v[0-9]+$/.test(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
