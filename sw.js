@@ -1,6 +1,6 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
 const MUSIC_CACHE = 'yuju-music-2';
-const VERSION = 'yuju-v65';
+const VERSION = 'yuju-v66';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './chars/tr_tunnel_inside.jpg', './voice/list.js',
   './chars/bg_land.webp', './chars/bg_land_winter.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
@@ -20,6 +20,7 @@ const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './ch
   './chars/sleep_shark.webp', './chars/st_apple.webp', './chars/st_butterfly.webp', './chars/st_carrot.webp', './chars/st_cloud.webp',
   './chars/st_crown.webp', './chars/st_flower.webp', './chars/st_heart.webp', './chars/st_mushroom.webp', './chars/st_rainbow.webp',
   './chars/st_sun.webp', './chars/tiger.webp', './chars/turtle.webp', './chars/whale.webp', './chars/yuju.webp',
+  './chars/tr_balloons.webp', './chars/tr_coal.webp', './chars/tr_cow_sleep.webp', './chars/tr_cow_up.webp', './chars/tr_face_hard.webp', './chars/tr_face_wow.webp', './chars/tr_face_yum.webp', './chars/tr_fallen.webp', './chars/tr_sign_sea.webp', './chars/tr_sign_snow.webp', './chars/tr_signal_green.webp', './chars/tr_signal_red.webp', './chars/tr_stop.webp',
   './chars/tr_engine.webp', './chars/tr_car.webp', './chars/tree.webp', './chars/basket.webp', './chars/cake.webp', './chars/cake2.webp', './chars/cake3.webp', './chars/candle.webp',
   './chars/fr_strawberry.webp', './chars/gift.webp', './chars/ba_tub.webp', './chars/sponge.webp', './chars/shower.webp', './chars/duck.webp',
   './chars/tr_signal.webp', './chars/tr_tunnel.webp', './chars/tr_station.webp',
