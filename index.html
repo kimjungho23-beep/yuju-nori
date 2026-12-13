@@ -2632,7 +2632,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v70';
+const APP_VERSION='v71';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -5656,7 +5656,9 @@ function trFlies(A){const f=document.createElement('div');f.className='trp trfly
   A.appendChild(f);[1568,2093,1760,2349,1976].forEach((h,k)=>trLater(500+k*280,()=>bell(h,0,.07,.6)));}   // 기차역을 떠나면 남은 방울 소리는 안 나요
 function trFork(gt){
   const A=$('trArea'),{G,L}=TR,{W,H}=G,h=Math.min(H*.36,W*.33),w=h*IMG_AR.tr_sign_sea;
-  say('바다로 갈까요? 눈나라로 갈까요?');
+  // 앞말을 기다리던 질문은 고르기 전에만 유효해요. 대답이 끝난 뒤 다시 묻지 않아요.
+  const ask=()=>say('바다로 갈까요? 눈나라로 갈까요?','guide',()=>S.screen==='train'&&trNow()===gt&&TR.stage==='fork'&&!TR.dest);
+  ask();
   const signs=['sea','snow'].map((place,i)=>{
     const b=trProp(A,'tr_sign_'+place,W*(.33+i*.34)-w/2,H*.41+h/2,h,'trsign '+place);
     b.animate([{opacity:0,scale:.6},{opacity:1,scale:1.06,offset:.78},{opacity:1,scale:1}],{duration:420,fill:'backwards'});
@@ -5678,7 +5680,7 @@ function trFork(gt){
       trLater(650,()=>{signs.forEach(el=>el.remove());trOpen(gt);});
     };return b;
   });
-  gt.hint=()=>{signs.forEach(el=>el.animate([{scale:1},{scale:1.1},{scale:1}],{duration:500}));say('바다로 갈까요? 눈나라로 갈까요?');};
+  gt.hint=()=>{signs.forEach(el=>el.animate([{scale:1},{scale:1.1},{scale:1}],{duration:500}));ask();};
 }
 // 기차역: 친구가 한 줄로 내리고, 고른 짐을 실제로 풀어 봐요.
 function trGetOff(car){

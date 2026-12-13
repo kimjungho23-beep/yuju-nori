@@ -2,6 +2,16 @@
 
 기준: [v69 공개본](https://github.com/kimjungho23-beep/yuju-nori/commit/6d12e2940429b68ee8767db23c16a683ab7ac100). 시험은 새 Chrome 프로필과 Playwright 터치로 진행했다. 표에서 **재생 완료**는 파일 존재가 아니라 브라우저에서 `playing`과 `ended`가 순서대로 발생하고 실제 재생 시간이 진행된 경우다.
 
+## v71 후속 확인 · 기차 갈림길
+
+v70의 신호등→오리 경로에서 이전 안내가 끝나기 전에 바다를 고르면, 이미 선택한 뒤에 ‘바다로 갈까요? 눈나라로 갈까요?’를 다시 물었다. 갈림길 질문과 반복 힌트를 **같은 정류장에서 아직 목적지를 고르지 않은 동안**에만 대기시킨다. 다른 놀이의 재생 규칙·파일은 바꾸지 않았다.
+
+| 실제 터치 | 재생 시작 순서 |
+|---|---|
+| v70, 오리가 건넜다는 말을 듣는 도중 바다 선택 | 바다로 가요! → 바다로 갈까요? 눈나라로 갈까요? (역순) |
+| v71, 같은 시점에 바다 선택 | 바다로 가요! (끝) |
+| v71, 질문을 끝까지 듣고 눈나라 선택 | 바다로 갈까요? 눈나라로 갈까요? → 눈나라로 가요! (각 한 번) |
+
 ## 무엇이 달라졌나
 
 - **녹음 연결:** [대사 원장](../tools/voice/lines.json)의 고정·조합 문장을 앱의 `sayText → vHash`와 독립적인 UTF-16 FNV-1a 계산으로 교차 검사했다. [재생 목록](../voice/list.js)은 실제로 쓰는 키만 포함한다.
@@ -96,5 +106,6 @@ python tools/check_voice.py device
 python tools/check_puzzle.py classic gift advanced party offline
 python tools/check_care_peek.py care peek portrait skip rounds edges snacks offline
 python tools/check_replay.py shadow bubble portrait rotate offline
+python tools/check_voice.py fork_fast fork_normal
 python tools/check_voice.py --live games quick offline clips
 ```
