@@ -125,7 +125,7 @@ def maptest(page,w,h):
         wait(page,'S.screen==='+repr(screen))
         if key=='goCake': assert page.evaluate('S.party!==null&&TR.gates.length>=5&&typeof trStart === "function"')
         back(page,key)
-    old=None
+    old='draw'  # The last entry above was deliberate, not a gift.
     for _ in range(12):
         tap(page,'#gift')
         screen=page.evaluate('S.screen')

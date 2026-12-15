@@ -7067,8 +7067,9 @@ xmasSync();winterSync();
 {
   const destinations=[...document.querySelectorAll('#home [data-zone]')];
   let last=null;
+  for(const landmark of destinations)landmark.addEventListener('click',()=>{last=landmark;});
   $('gift').onclick=()=>{
-    const next=pick(destinations.filter(b=>b!==last));last=next;
+    const next=pick(destinations.filter(b=>b!==last));
     sfx.pop();next.click();
   };
   for(const id of ['islandShell','islandStar'])$(id).onclick=()=>{
