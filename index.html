@@ -1039,6 +1039,41 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .babg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .baprop{position:absolute;object-fit:contain;filter:drop-shadow(0 .8vmin .6vmin rgba(0,40,0,.16))}
 .bablob{position:absolute;z-index:3;border-radius:50% 50% 46% 54%/56% 48% 52% 44%;pointer-events:none;box-shadow:inset -.3vmin -.4vmin 0 rgba(0,0,0,.18),inset .3vmin .3vmin 0 rgba(255,255,255,.35)}
+/* v74 outdoor sandbox only; bathroom and other game styles are unchanged. */
+#baArea .ba74-controls{position:absolute;inset:0;z-index:13;pointer-events:none}
+#baArea .ba74-controls button{pointer-events:auto;touch-action:none}
+#baArea .ba74-controls button[hidden]{display:none}
+#baArea .ba74-fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+#baArea .ba74-puddle{pointer-events:auto;touch-action:none}
+#ba74Bath{position:absolute;right:max(14px,3.4vw,env(safe-area-inset-right,0px));bottom:max(15px,4vh,env(safe-area-inset-bottom,0px));
+  width:clamp(84px,15vmin,134px);height:clamp(84px,15vmin,134px);min-width:72px;min-height:72px;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:0;padding:5px 5px .3em;
+  border:4px solid white;border-radius:30%;background:linear-gradient(#ffffdf,#ffdd6f);color:#644020;
+  font-size:clamp(17px,3.2vmin,30px);line-height:1;box-shadow:0 5px #c58b3d,0 6px 18px #75513455;isolation:isolate}
+#ba74Bath img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;animation:ba74BathBob 1.7s ease-in-out infinite}
+#ba74Bath b{font-weight:400}
+#ba74Bath::before,#ba74Bath::after{content:'✦';position:absolute;color:#fff4aa;pointer-events:none;text-shadow:0 1px 2px #97601d;animation:ba74Shine 1.6s ease-in-out infinite}
+#ba74Bath::before{top:-19%;left:-11%}#ba74Bath::after{top:8%;right:-14%;font-size:.66em;animation-delay:-.65s}
+#ba74Bath:active{scale:.94}
+#ba74Palette{position:absolute;right:max(21px,7.3vw);top:38%;display:flex;gap:clamp(5px,1.1vmin,12px);
+  padding:5px 8px;border:3px solid #fffef1;border-radius:999px;background:linear-gradient(#fff8d9,#ffe1a6);box-shadow:0 5px #98703a99,0 8px 16px #30572444}
+#ba74Palette button{width:clamp(55px,9.8vmin,86px);min-height:56px;aspect-ratio:1;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;
+  gap:2px;padding:3px 2px 5px;border:0;border-radius:38%;background:none;color:#422f25;font-size:clamp(12px,1.95vmin,19px);line-height:1}
+#ba74Palette i{display:block;width:68%;height:100%;max-width:54px;max-height:54px;aspect-ratio:1;border-radius:50%;border:2px solid #ffffffce;
+  background:radial-gradient(circle at 30% 25%,#fff8 0 8%,transparent 14%),radial-gradient(circle at 34% 24%,color-mix(in srgb,var(--paint) 63%,#fff),var(--paint) 54%,color-mix(in srgb,var(--paint) 75%,#381822));box-shadow:0 2px 4px #7b5c3f6a}
+#ba74Palette button[aria-pressed=true] i{scale:1.14;outline:2px solid #755149;outline-offset:1px;animation:ba74Ring 1.65s ease-in-out infinite}
+#baArea .ba74-frog{position:absolute;min-width:58px;min-height:58px;bottom:6%;left:max(12px,var(--left));width:clamp(58px,11vmin,104px);aspect-ratio:1;
+  border:3px solid white;border-radius:50%;background:radial-gradient(#faffe0,#9ee0a8);color:#26593b;
+  font-size:clamp(32px,6.3vmin,56px);box-shadow:0 4px #4aaf6a,0 5px 15px #304a3166;line-height:1.1}
+#baArea .ba74-frog img{width:36%;height:32%;position:absolute;right:-15%;top:-5%;object-fit:contain;filter:drop-shadow(0 0 5px white);pointer-events:none}
+@keyframes ba74BathBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7%) rotate(-4deg)}}
+@keyframes ba74Shine{0%,100%{opacity:.45;scale:.74}50%{opacity:1;scale:1.15}}
+@keyframes ba74Ring{50%{box-shadow:0 0 0 4px #ffffffaf,0 0 9px #ffb83c}}
+@media(orientation:portrait){
+  #ba74Palette{top:max(130px,18%);right:auto;left:50%;translate:-50% 0}
+  #ba74Bath{right:max(10px,env(safe-area-inset-right,0px));bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px))}
+}
+@media(prefers-reduced-motion:reduce){#ba74Bath img,#ba74Bath::before,#ba74Bath::after,#ba74Palette [aria-pressed=true] i{animation:none}}
 .bafoam{position:absolute;z-index:5;border-radius:50%;pointer-events:none;opacity:.95;   /* 욕조 테두리의 작은 비누 거품 */
   background:radial-gradient(circle at 32% 28%,#fff 0 22%,rgba(255,255,255,.92) 45%,rgba(220,240,255,.85) 80%,rgba(190,225,255,.7));box-shadow:inset 0 0 .6vmin rgba(150,200,240,.6)}
 .bamorn{position:absolute;inset:0;z-index:1;background:linear-gradient(#86cfff,#c4eaff 55%,#fff1cf);animation:fadein 1.2s}   /* 아침 하늘 */
@@ -2711,7 +2746,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v73';
+const APP_VERSION='v74';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -5289,7 +5324,7 @@ function stepBar(id,icons,k){const el=$(id);el.classList.add('steps');
 let ngRT=0,ngWH=[innerWidth,innerHeight];
 const ngMark=()=>{ngWH=[innerWidth,innerHeight];};
 addEventListener('resize',()=>{clearTimeout(ngRT);ngRT=setTimeout(()=>{const [w,h]=ngWH;if((innerWidth>=innerHeight)===(w>=h))return;ngMark();
-  if(S.screen==='train'){if(TR.stage!=='done')trRound();}else if(S.screen==='fruit')ftRound();else if(S.screen==='cake')ckRound();else if(S.screen==='bath')baRound();else if(S.screen==='hosp')hoRound(true);},300);});
+  if(S.screen==='train'){if(TR.stage!=='done')trRound();}else if(S.screen==='fruit')ftRound();else if(S.screen==='cake')ckRound();else if(S.screen==='bath')baRound(undefined,BA.stage==='play'?BA.yard?.snapshot():null);else if(S.screen==='hosp')hoRound(true);},300);});
 
 /* ================= 유주가 기관사: 정류장 → 짐 → 길에서 두 사건 → 갈림길 → 기차역 ================= */
 const TR={round:0,gen:0,lastEv:[],raf:0,hold:new Map(),timers:new Set()};
@@ -6252,9 +6287,9 @@ function baGeo(){const A=$('baArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H,
   const vis=.8,fz=Math.min((rim-hy-H*.015)/vis,tw*.62),fy=rim-fz*vis,fx=W/2-fz/2;
   const pz=land?H*.52:W*.6,feet=H*.89;   // 밖에서 놀 때: 풀밭 위에 크게
   return{W,H,land,tw,th,tx,ty,rim,fz,fx,fy,vis,sz,sh,sx,sy,hx,hy,dz:tw*.14,pz,feet};}
-function baRound(jump){if(S.screen!=='bath')return;busHush('ba');bgmHold('lullaby',false);baSponge(null,false);const g=++BA.gen,A=$('baArea'),G=baGeo();A.style.removeProperty('--bub');A.style.removeProperty('--bubs');   // 문지르던 손가락은 놓아요
+function baRound(jump,keep){if(S.screen!=='bath')return;busHush('ba');bgmHold('lullaby',false);baSponge(null,false);const g=++BA.gen,A=$('baArea'),G=baGeo();A.style.removeProperty('--bub');A.style.removeProperty('--bubs');   // 문지르던 손가락은 놓아요
   Object.assign(BA,{G,stage:'load',last:Date.now(),lp:null,pid:null,st:0,taps:0,kind:BA.round%2?'paint':'mud',sur:surp(),surDone:false});
-  const ch=pick(friendPool(Math.floor(BA.round/2)%2===1,4,'raw').filter(c=>c!==BA.who))||CHARS[0];BA.who=ch;
+  const ch=keep?.who||pick(friendPool(Math.floor(BA.round/2)%2===1,4,'raw').filter(c=>c!==BA.who))||CHARS[0];BA.who=ch;
   // 욕실은 처음에 숨겨 두었다가, 목욕하러 들어오면 나타나요
   A.innerHTML=`<div class="bafloor bahid" style="top:${G.ty+G.th*.72}px"></div>`;
   const tub=document.createElement('img');tub.className='batub bahid';tub.src='chars/ba_tub.webp';tub.alt='';Object.assign(tub.style,{left:G.tx+'px',top:G.ty+'px',width:G.tw+'px',height:G.th+'px'});A.appendChild(tub);
@@ -6275,13 +6310,15 @@ function baRound(jump){if(S.screen!=='bath')return;busHush('ba');bgmHold('lullab
   Object.assign(f.style,{left:(G.W/2-G.pz/2)+'px',top:(G.feet-G.pz*.95)+'px',width:G.pz+'px',height:G.pz+'px'});
   f.innerHTML=`<img src="${src}" alt=""><canvas></canvas>`;A.appendChild(f);
   baProg();
-  const cv=f.querySelector('canvas'),N=Math.round(Math.min(480,Math.max(G.fz,G.pz)));cv.width=cv.height=N;BA.cv=cv;BA.cx=cv.getContext('2d',{willReadFrequently:true});BA.N=N;
+  const cv=f.querySelector('canvas'),N=keep?.N??Math.round(Math.min(480,Math.max(G.fz,G.pz)));cv.width=cv.height=N;BA.cv=cv;BA.cx=cv.getContext('2d',{willReadFrequently:true});BA.N=N;
+  if(keep){Object.assign(BA,{mask:keep.mask,im:keep.im,alpha:keep.alpha,taps:keep.taps});
+    baPaintCv();baKind(g,keep.kind,keep);return;}
   baPrep(src,g).then(()=>{if(BA.gen!==g)return;if(jump){jump(g);return;}BA.stage='pick';BA.last=Date.now();const z=Math.min(G.H*.3,G.W*.2);
     chzShow(A,[{src:'chars/ba_puddle.webp'},{src:'chars/ba_paints.webp'}],{pos:[[G.W*.17,G.H*.42],[G.W*.83,G.H*.42]],z,
       can:()=>BA.gen===g&&BA.stage==='pick',pick:i=>baKind(g,i?'paint':'mud')});
     say('뭐 하고 놀까요? 진흙 놀이? 물감 놀이? 톡 골라요!');});}
 // 고른 놀이 차리기: 웅덩이(또는 물감 통)가 풀밭에 퐁 나오고, 친구가 폴짝 그 자리로 가요
-function baKind(g,kind){if(BA.gen!==g)return;const G=BA.G,out=$('baOut'),f=$('baF'),mud=kind==='mud',ch=BA.who;BA.kind=kind;BA.stage='go';BA.last=Date.now();baProg();
+function baKind(g,kind,keep){if(BA.gen!==g)return;const G=BA.G,out=$('baOut'),f=$('baF'),mud=kind==='mud',ch=BA.who;BA.kind=kind;BA.stage='go';BA.last=Date.now();baProg();
   const pr=document.createElement('img');pr.className='baprop';pr.id='baProp';pr.alt='';pr.src=mud?'chars/ba_puddle.webp':'chars/ba_paints.webp';
   const pcx=G.W*(mud?.42:.35);let pw,ph,pt,pl;
   if(mud){pw=G.pz*1.15;ph=pw/IMG_AR.ba_puddle;pl=pcx-pw/2;pt=G.feet-ph*.6;}   // 친구가 웅덩이 한가운데에 서 있어요
@@ -6290,8 +6327,8 @@ function baKind(g,kind){if(BA.gen!==g)return;const G=BA.G,out=$('baOut'),f=$('ba
   pr.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:450,easing:'ease-out'});sfx.pop();
   const fl=parseFloat(f.style.left),fw=parseFloat(f.style.width);
   hopTo(f,pcx-(fl+fw/2),0,1,650,Math.min(G.H*.12,80)).then(()=>{if(BA.gen!==g)return;f.style.left=(pcx-G.pz/2)+'px';f.getAnimations().forEach(x=>x.cancel());
-    BA.stage='play';BA.last=Date.now();
-    say(mud?`${ga(ch.name)} 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!`:`${ga(ch.name)} 물감 놀이를 해요! 물감 통을 톡톡 눌러 봐요!`);});}
+    BA.stage='play';BA.last=Date.now();ba74Yard(g,keep);
+    if(!keep)say(mud?`${ga(ch.name)} 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!`:'쓱쓱 문질러요!');});}
 // 친구 그림과 얼룩 그림을 불러 두고, 얼룩을 모아 둘 빈 판(mask)을 만들어요
 let BA_SPLAT=null,BA_PAINT=null;   // 진흙 자국 3장 · 물감 자국 5장 (못 불러오면 둥근 점으로)
 async function baPrep(src,g){let im=null;try{im=await loadImg(src);}catch(e){}
@@ -6326,26 +6363,202 @@ function baBlob(A,x0,y0,x1,y1,col,s,dur){const b=document.createElement('i');b.c
   const up=Math.max(40,Math.abs(x1-x0)*.25+(y0-y1)*.35),fr=[];
   for(let i=0;i<=10;i++){const t=i/10;fr.push({transform:`translate(${(x1-x0)*t}px,${(y1-y0)*t-4*up*t*(1-t)}px) scale(${.6+.5*Math.sin(Math.PI*t)})`});}
   return b.animate(fr,{duration:dur,easing:'linear',fill:'forwards'}).finished.then(()=>b.remove());}
-// 밖 놀이: 톡 하면 진흙이 첨벙! (물감은 누른 통 색이 휙!) — 세 번이면 목욕하러 가요
-function baPlay(e){const now=Date.now();if(now-BA.st<420||!BA.mask)return;BA.st=now;BA.last=now;
-  const G=BA.G,A=$('baArea'),a=A.getBoundingClientRect(),pr=$('baProp'),f=$('baF'),mud=BA.kind==='mud',g=BA.gen,n=++BA.taps;
-  if(n>=3)BA.stage='go';
-  const pb=pr.getBoundingClientRect(),fl=parseFloat(f.style.left),ft=parseFloat(f.style.top),fw=parseFloat(f.style.width);
-  f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');
-  let k=Math.floor(Math.random()*3),ox,oy;
-  if(mud){noise({f:420,f2:150,d:.32,v:.24,q:.7,out:busOut('ba')});tone({f:200,f2:80,d:.22,v:.16,type:'triangle'});
-    if(n===1)say('첨벙!');ox=fl+fw/2;oy=G.feet;}
-  else{const u=(e.clientX-pb.left)/pb.width,inP=u>=0&&u<=1&&e.clientY>=pb.top&&e.clientY<=pb.bottom;if(inP)k=u<.36?0:u<.65?1:2;
-    ox=pb.left-a.left+pb.width*[.19,.5,.81][k];oy=pb.top-a.top+pb.height*.42;
-    pr.animate([{transform:'none'},{transform:'scale(1.05,.94)'},{transform:'none'}],{duration:300});tone({f:520,f2:880,d:.12,v:.16});}
-  const col=mud?'#8a5a2e':BA_PCOL[k],z=G.pz*.07;
-  for(let i=0;i<3;i++){const s=mud&&i===2&&Math.random()<.6?baSpot(.72,.9):baSpot(.12,G.vis-.05);
-    setTimeout(()=>{if(BA.gen!==g)return;
-      baBlob(A,ox+(Math.random()-.5)*z,oy,fl+s.x*fw,ft+s.y*fw,col,z*(.8+Math.random()*.4),430+i*60).then(()=>{if(BA.gen!==g)return;
-        baSplat(s,k);baPaintCv();tone({f:mud?160:300,f2:mud?90:170,d:.08,v:.1,type:'triangle'});});},i*70);}
-  if(n>=3)setTimeout(()=>baGoBath(g),900);}
-function baGoBath(g){if(BA.gen!==g||S.screen!=='bath')return;const G=BA.G,A=$('baArea'),f=$('baF'),mud=BA.kind==='mud',N=BA.N;
-  for(let i=0;i<6&&baCount()<N*N*.012;i++)baSplat(baSpot(.12,G.vis-.05),Math.floor(Math.random()*3));   // 덜 묻었으면 조금 더
+// v74 outdoor only. BA.mask belongs to the whole bath round, not the yard.
+const BA74_COLORS=['#ec3434','#f5c400','#13a8f0','#48c774'];
+const BA74_NAMES=['빨강','노랑','파랑','초록'];
+function ba74Yard(g,keep){
+  const A=$('baArea'),f=$('baF'),prop=$('baProp'),mask=BA.mask,N=BA.N,mx=mask.getContext('2d');
+  const mud=BA.kind==='mud',start=keep?.start??performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const active=()=>S.screen==='bath'&&BA.gen===g&&BA.stage==='play'&&BA.mask===mask;
+  const controls=document.createElement('div'),fx=document.createElement('div');
+  controls.className='ba74-controls';fx.className='ba74-fx';fx.setAttribute('aria-hidden','true');A.append(fx,controls);
+  if(mud){prop.classList.add('ba74-puddle');prop.setAttribute('aria-label','진흙 웅덩이');}
+  const bath=document.createElement('button');bath.type='button';bath.id='ba74Bath';bath.hidden=!keep?.bath;
+  bath.setAttribute('aria-label','목욕하러 가기');bath.innerHTML='<img src="chars/ba_tub.webp" alt=""><b>목욕!</b>';controls.append(bath);
+  let color=keep?.color??0,pointer=null,ended=false,frog=null,splashes=keep?.splashes??0;
+  let nextSurprise=keep?.nextSurprise??(3+Math.floor(Math.random()*2));
+  let lastSound=0,lastWiggle=0,lastCoverage=0,lastHop=0,coverage=0;
+  const queued=new Set(),tints=[];
+  function target(e){
+    const r=BA.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    const px=Math.floor(x*N),py=Math.floor(y*N);
+    const body=px>=0&&px<N&&py>=0&&py<N&&(!BA.alpha||BA.alpha[py*N+px]>40);
+    return {x,y,body};
+  }
+  function puddle(e){
+    const r=prop.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    return x>=0&&x<=1&&y>=0&&y<=1;
+  }
+  function gate(){
+    if(!active()||!bath.hidden||BA.taps<1)return;
+    const now=performance.now(),elapsed=now-start;
+    if(elapsed<1850)return;
+    if(elapsed<7800&&BA.taps<4){
+      if(now-lastCoverage>=160){coverage=baCount();lastCoverage=now;}
+      if(coverage<Math.max(180,Math.round(N*N*.023)))return;
+    }
+    bath.hidden=false;
+    if(!reduced)bath.animate([{scale:'.72',opacity:0},{scale:'1.09',opacity:1,offset:.72},{scale:'1',opacity:1}],{duration:300});
+    sfx.tap();
+  }
+  const elapsed=performance.now()-start;
+  const timers=[setTimeout(gate,Math.max(1,1900-elapsed)),setTimeout(gate,Math.max(1,7850-elapsed))];
+  function act(){BA.taps++;BA.last=Date.now();gate();}
+  function hop(big){
+    if(reduced)return;
+    if(big){f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');}
+    else if(performance.now()-lastWiggle>310){
+      lastWiggle=performance.now();
+      f.animate([{scale:'1'},{scale:'1.022 .984'},{scale:'1'}],{duration:270});
+    }
+  }
+  function dotburst(x,y,col,n=7){
+    if(reduced)return;
+    const a=A.getBoundingClientRect();
+    for(let i=0;i<n;i++){
+      if(fx.childElementCount>=40)break;
+      const b=document.createElement('i'),size=4+Math.random()*9;
+      b.className='bablob';b.style.cssText='left:'+(x-a.left)+'px;top:'+(y-a.top)+'px;width:'+size+'px;height:'+size+'px;background:'+col;
+      fx.append(b);
+      b.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+((Math.random()-.5)*100)+'px,'+(-28-Math.random()*40)+'px)',opacity:0}],{duration:400+i*32,easing:'ease-out'}).onfinish=()=>b.remove();
+    }
+  }
+  function tint(k){
+    if(tints[k])return tints[k];
+    const img=BA_PAINT?.[k];
+    if(!img)return null;
+    const shape=document.createElement('canvas');shape.width=img.naturalWidth||img.width;shape.height=img.naturalHeight||img.height;
+    const ctx=shape.getContext('2d');ctx.drawImage(img,0,0);
+    ctx.globalCompositeOperation='source-in';ctx.fillStyle=BA74_COLORS[k];ctx.fillRect(0,0,shape.width,shape.height);
+    return tints[k]=shape;
+  }
+  function stamp(p,e,k){
+    const im=tint(k),z=N*.224;
+    mx.fillStyle=BA74_COLORS[k];mx.beginPath();mx.arc(p.x*N,p.y*N,N*.035,0,6.283);mx.fill();
+    mx.save();mx.translate(p.x*N,p.y*N);mx.rotate((Math.random()-.5)*.85);
+    if(im){const r=im.width/im.height;mx.drawImage(im,-z*Math.min(1,r)/2,-z*Math.min(1,1/r)/2,z*Math.min(1,r),z*Math.min(1,1/r));}
+    else{mx.beginPath();for(let i=0;i<10;i++){const a=(i/10)*6.283-1.57,r=i%2?z*.24:z*.50;mx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}mx.fill();}
+    mx.restore();baPaintCv();act();hop(false);dotburst(e.clientX,e.clientY,BA74_COLORS[k]);sfx.pop();
+  }
+  function paint(a,b,k){
+    mx.strokeStyle=BA74_COLORS[k];mx.lineWidth=N*.079;mx.lineCap='round';mx.lineJoin='round';
+    mx.beginPath();mx.moveTo(a.x*N,a.y*N);mx.lineTo(b.x*N,b.y*N);mx.stroke();
+    baPaintCv();BA.last=Date.now();hop(false);
+    const now=performance.now();
+    if(now-lastSound>=120){lastSound=now;noise({f:2300,d:.06,v:.065,q:1});sfx.bubble();gate();}
+  }
+  if(!mud){
+    const palette=document.createElement('div');palette.id='ba74Palette';palette.setAttribute('role','group');palette.setAttribute('aria-label','물감 색깔');
+    BA74_COLORS.forEach((c,k)=>{
+      const button=document.createElement('button');button.type='button';button.style.setProperty('--paint',c);
+      button.setAttribute('aria-pressed',k===color);button.innerHTML='<i></i><span>'+BA74_NAMES[k]+'</span>';
+      button.onclick=()=>{if(!active())return;color=k;BA.last=Date.now();for(const b of palette.children)b.setAttribute('aria-pressed',b===button);sfx.pick();};
+      palette.append(button);
+    });
+    controls.append(palette);
+  }
+  function land(impact){
+    if(!queued.delete(impact))return;
+    baSplat(impact.p,0);baPaintCv();gate();
+    if(impact.face){hop(true);sfx.giggle();}
+    if(impact.direct)sfx.pop();
+  }
+  function toss(p,direct=false,dur=360){
+    if(queued.size>=16)land(queued.values().next().value);
+    const a=A.getBoundingClientRect(),b=prop.getBoundingClientRect(),r=BA.cv.getBoundingClientRect();
+    const impact={p,face:direct&&p.y<.54,direct};queued.add(impact);
+    const x=r.x-a.x+r.width*p.x,y=r.y-a.y+r.height*p.y;
+    if(reduced){land(impact);return;}
+    baBlob(fx,b.x-a.x+b.width*.51,b.y-a.y+b.height*.43,x,y,'#87592e',Math.max(16,BA.G.pz*.067),dur)
+      .then(()=>{if(active())land(impact);else queued.delete(impact);},()=>{if(active())land(impact);else queued.delete(impact);});
+  }
+  function revealFrog(){
+    if(frog){
+      if(!reduced)frog.animate([{translate:'0'},{translate:'0 -38%'},{translate:'0'}],{duration:340});
+      sfx.pick();return;
+    }
+    const pr=prop.getBoundingClientRect(),a=A.getBoundingClientRect();
+    const b=document.createElement('button');frog=b;b.type='button';b.className='ba74-frog';b.setAttribute('aria-label','깜짝 개구리');
+    b.style.setProperty('--left',Math.max(9,pr.left-a.left-28)+'px');b.innerHTML='<span aria-hidden="true">🐸</span><img src="chars/fx_drop.webp" alt="">';
+    controls.append(b);
+    if(!reduced)b.animate([{translate:'0 55%',scale:'.4'},{translate:'0 -22%',scale:'1.1',offset:.68},{translate:'0',scale:'1'}],{duration:460});
+    sfx.pick();
+    let tapped=false;
+    b.onclick=()=>{
+      if(tapped||!active())return;tapped=true;
+      if(!reduced)b.animate([{translate:'0',scale:'1'},{translate:'0 -75%',scale:'1.13',offset:.47},{translate:'0 15%',opacity:0}],{duration:530});
+      splash(false);
+      setTimeout(()=>{b.remove();if(frog===b)frog=null;},reduced?100:530);
+    };
+  }
+  function splash(discover=true){
+    const now=performance.now();
+    if(discover&&now-lastHop<115)return;
+    lastHop=now;
+    const r=prop.getBoundingClientRect();
+    act();hop(true);noise({f:420,f2:155,d:.28,v:.22,q:.64,out:busOut('ba')});tone({f:245,f2:105,d:.16,v:.12,type:'triangle'});
+    dotburst(r.x+r.width*.55,r.y+r.height*.49,'#895b32',13);
+    if(discover&&splashes===0)say('첨벙!');
+    toss(baSpot(.48,.72),false,270);toss(baSpot(.66,.9),false,370);
+    if(discover&&++splashes>=nextSurprise){nextSurprise=splashes+3+Math.floor(Math.random()*2);revealFrog();}
+    if(!discover)toss(baSpot(.52,.77),false,460);
+  }
+  if(keep?.frog)revealFrog();
+  function leaveYard(){
+    ended=true;timers.forEach(clearTimeout);
+    for(const impact of queued)land(impact);
+    const id=pointer?.id;pointer=null;
+    if(id!=null&&A.hasPointerCapture(id))A.releasePointerCapture(id);
+    controls.remove();fx.remove();prop.classList.remove('ba74-puddle');BA.yard=null;
+  }
+  bath.onclick=()=>{
+    if(!active()||ended||bath.hidden)return;
+    leaveYard();
+    BA.stage='go';baGoBath(g);
+  };
+  BA.yard={
+    snapshot(){
+      // Refit an in-progress yard on rotation; keep the same bitmap and selection.
+      const frogVisible=!!frog;
+      leaveYard();
+      return {who:BA.who,kind:BA.kind,mask,im:BA.im,alpha:BA.alpha,N,taps:BA.taps,color,start,bath:!bath.hidden,
+        frog:frogVisible,splashes,nextSurprise};
+    },
+    down(e){
+      if(!active()||pointer||e.button>0||e.target.closest('.ba74-controls'))return;
+      const p=target(e),wet=mud&&puddle(e);
+      if(!p.body&&!wet)return;
+      e.preventDefault();try{A.setPointerCapture(e.pointerId);}catch(_){}
+      pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,last:p,
+        from:wet&&!p.body?'puddle':'body',moved:false,h:0,k:color};
+    },
+    move(e){
+      const d=pointer;
+      if(!active()||!d||d.id!==e.pointerId)return;
+      const dx=e.clientX-d.lastX,dy=e.clientY-d.lastY,was=d.moved,p=target(e);
+      d.moved||=Math.hypot(e.clientX-d.x,e.clientY-d.y)>8;
+      if(!mud&&d.moved){if(!was)act();paint(d.last,p,d.k);}
+      if(mud&&d.from==='puddle'&&Math.abs(dx)>Math.abs(dy)*1.16&&puddle(e)&&!p.body){
+        d.h+=Math.abs(dx);
+        if(d.h>=25){splash();d.h=0;}
+      }
+      if(d.moved)d.last=p;d.lastX=e.clientX;d.lastY=e.clientY;
+    },
+    up(e){
+      const d=pointer;
+      if(!d||d.id!==e.pointerId)return;
+      pointer=null;
+      if(!active()||e.type!=='pointerup')return;
+      const p=target(e),moved=d.moved||Math.hypot(e.clientX-d.x,e.clientY-d.y)>8;
+      if(mud){
+        if(p.body&&(d.from==='puddle'||!moved)){act();toss(p,true);}
+        else if(d.from==='puddle'&&!moved&&puddle(e))splash();
+      }else if(!moved&&p.body)stamp(p,e,d.k);
+    }
+  };
+}
+function baGoBath(g){if(BA.gen!==g||S.screen!=='bath')return;const G=BA.G,A=$('baArea'),f=$('baF'),mud=BA.kind==='mud';
+  // Do not add, replace or clear a single bit of the child's painted mask.
   baPaintCv();BA.last=Date.now();f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();
   say(mud?'어머나, 진흙투성이가 됐어요! 목욕하러 가요!':'어머나, 물감투성이가 됐어요! 목욕하러 가요!');
   setTimeout(()=>{if(BA.gen!==g||S.screen!=='bath')return;const out=$('baOut');
@@ -6520,14 +6733,15 @@ function baCheck(){if(BA.stage!=='rub'&&BA.stage!=='dry')return;const left=baCou
   BA.stage='rinse';baProg();BA.cv.style.transition='opacity .5s';BA.cv.style.opacity=0;sparkle();BA.last=Date.now();
   say('뽀득뽀득! 이제 샤워기를 톡 눌러요! 쏴아~');$('baShow').classList.add('glow');}
 const baA=$('baArea');
-baA.addEventListener('pointerdown',e=>{if(S.screen!=='bath'||BA.pid!=null||e.target.closest('.bashow,.baduck,.ba-toy,.chz'))return;e.preventDefault();
-  if(BA.stage==='play'){baPlay(e);return;}   // 밖 놀이: 어디를 눌러도 첨벙
+baA.addEventListener('pointerdown',e=>{
+  if(BA.stage==='play'&&S.screen==='bath'){BA.yard?.down(e);return;}
+  if(S.screen!=='bath'||BA.pid!=null||e.target.closest('.bashow,.baduck,.ba-toy,.chz'))return;e.preventDefault();
   if(BA.stage==='morning'){baWake();return;}
   if(BA.stage==='sleep'||BA.stage==='night'){baPat();return;}   // 잠자기: 어디를 눌러도 토닥토닥
   if(BA.stage!=='rub'&&BA.stage!=='dry'){if(e.target.closest('.baf')){const f=$('baF');f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}return;}
   try{baA.setPointerCapture(e.pointerId);}catch(_){}BA.pid=e.pointerId;BA.lp=null;baSponge(e,true);baRub(e);});
-baA.addEventListener('pointermove',e=>{if(BA.pid!==e.pointerId)return;baSponge(e,true);baRub(e);});
-const baUp=e=>{if(BA.pid!==e.pointerId)return;BA.pid=null;BA.lp=null;baSponge(e,false);baCheck();};
+baA.addEventListener('pointermove',e=>{if(BA.stage==='play'){BA.yard?.move(e);return;}if(BA.pid!==e.pointerId)return;baSponge(e,true);baRub(e);});
+const baUp=e=>{if(BA.stage==='play'){BA.yard?.up(e);return;}if(BA.pid!==e.pointerId)return;BA.pid=null;BA.lp=null;baSponge(e,false);baCheck();};
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>baA.addEventListener(t,baUp));
 let baShT=0;
 // 샤워 물줄기: 샤워기 판에서 똑바로 아래로 — 일부는 머리에 톡, 나머지는 욕조까지 쏴아
@@ -6643,7 +6857,9 @@ function baLullaby(){const o=busOut('ba'),b=.46;let t=.05;
   return t;}
 setInterval(()=>{if(S.screen!=='bath'||BA.pid!=null||!BA.G||Date.now()-Math.max(lastTouch,BA.last)<6000)return;BA.last=Date.now();const G=BA.G;
   if(BA.stage==='pick'||BA.stage==='bomb'){const b=$('baArea').querySelector('.chz');if(b){const c=ctr(b);ghostHand(c.x+c.w*.6,c.y+c.h*.6,c.x,c.y,null);say(BA.stage==='pick'?'진흙 놀이? 물감 놀이? 톡 골라요!':'입욕제를 하나 톡 골라요!');}}
-  else if(BA.stage==='play'){const p=$('baProp');if(p){const c=ctr(p);ghostHand(c.x,c.y+c.h*.1,c.x,c.y,null);say(BA.kind==='mud'?'웅덩이를 톡톡 눌러 봐요!':'물감 통을 톡톡 눌러 봐요!');}}
+  else if(BA.stage==='play'){
+    if(BA.kind==='mud'){const p=$('baProp');if(p){const c=ctr(p);ghostHand(c.x,c.y+c.h*.1,c.x,c.y,null);say('웅덩이를 톡톡 눌러 봐요!');}}
+    else{const c=ctr($('baF'));ghostHand(c.x-c.w*.17,c.y,c.x+c.w*.17,c.y+c.h*.08,null);say('쓱쓱 문질러요!');}}
   else if(BA.stage==='rub'||BA.stage==='dry'){const y=G.fy+G.fz*.32,t=BA.stage==='dry';
     ghostHand(G.fx+G.fz*.25,y,G.fx+G.fz*.75,y+G.fz*.06,{src:t?'chars/ba_towel.webp':'chars/sponge.webp',w:G.fz*(t?.36:.3),h:G.fz*(t?.26:.26)});say(t?'수건으로 쓱쓱 닦아요!':'쓱쓱 문질러요!');}
   else if(BA.stage==='rinse'){const c=ctr($('baShow'));ghostHand(c.x-c.w,c.y+c.h*.4,c.x,c.y,null);say('샤워기를 톡 눌러요!');}
