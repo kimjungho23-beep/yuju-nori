@@ -1,0 +1,60 @@
+#island{background:#afe7ff url(../chars/bg_land.webp) center top/100% 78% no-repeat}
+.beach,.surf,.grove,.track{position:absolute;pointer-events:none}
+.beach{inset:60% -10% -10%;background:radial-gradient(ellipse at 60% 24%,#ffeeb9 24%,#ffda88);border-top:1.2vmin solid #dcf190;border-radius:50% 32% 0 0/20% 14% 0 0;rotate:-2deg}
+.surf{inset:78% -12% -9%;background:#51dfef url(../chars/bg_sea.webp) center 73%/100% 200%;border-top:1vmin solid #fffcf1;box-shadow:0 -1.1vmin #fff8da94,inset 0 1.6vmin #c3fffc94;border-radius:32% 46% 0 0/40% 46% 0 0;rotate:3deg}
+.track{width:100%;top:49%;height:8%;background:url(../chars/tr_rail.webp) repeat-x left center/auto 100%}
+.grove{left:42%;width:16%;top:56%;height:12%}
+.grove img+img{position:absolute;inset:34% 8%;width:87%}
+.land,.toy,#guests button{position:absolute;filter:drop-shadow(0 .9vmin .6vmin #4e260a38)}
+.land{width:var(--size);height:var(--size);--size:min(28vw,30vh);transform:translate(-50%,-50%);border-radius:46%}
+.house{position:absolute;inset:0 0 11%;transform-origin:50% 90%;transition:transform .2s}
+.house:before{content:"";position:absolute;inset:84% 0 -6%;background:#463d7222;border-radius:50%;filter:blur(.36vmin)}
+.house img,.house i{position:absolute;inset:0}
+.land:active .house{transform:scale(1.07,.98)}
+.land b,#gift b{position:absolute;top:86%;border-radius:999px;font-size:clamp(14px,2.55vmin,28px);letter-spacing:-.03em;color:#653c32;background:linear-gradient(white,#ffefc8);white-space:nowrap;padding:.34em .94em;border:.29vmin solid white;box-shadow:0 .4vmin 0 #d09057,0 .6vmin .6vmin #63321f45}
+#party{left:23%;top:65%}
+#party .tr_station{width:89%;left:-4%;filter:hue-rotate(-14deg)}
+.ic_cake{width:65%;left:44%!important;top:10%!important;animation:wiggle 5s ease-in-out infinite}
+.ck_pot{width:40%;left:-10%!important;top:30%!important}
+#care{left:76%;top:66%}
+#care .tr_station{width:86%;left:18%;filter:hue-rotate(134deg)}
+.st_cloud{width:68%;top:-26%!important;left:26%!important}
+.ic_bath{width:78%;left:-10%!important;top:9%!important;animation:breathe 3.5s ease-in-out infinite}
+#train{left:50%;top:42%;--size:min(39vw,32vh)}
+#train .house{left:-18%;right:-18%}
+.tr_tunnel{width:70%;left:-3%!important;top:12%!important}
+#train .tr_station{width:64%;left:42%}
+.ic_train{width:70%;left:12%!important;top:14%!important;animation:ride 5s ease-in-out infinite}
+@keyframes ride{0%,100%{translate:-5% 0}50%{translate:12% 0}}
+#choir{left:20%;top:28%}
+#choir .l_bush{object-fit:fill;height:74%;top:23%;width:125%;left:-12%}
+.st_rainbow{width:96%;left:2%!important;top:-26%!important}
+.ic_music{width:78%;left:11%!important;top:10%!important;animation:breathe 3s infinite}
+#magic{left:80%;top:28%}
+#magic i{top:26%;left:3%;width:29%;height:64%;border-radius:16%;background:linear-gradient(90deg,#a08afb,#eddcff 35%,#bb92e9 82%,#9262d2);box-shadow:0 .75vmin #8457ba}
+#magic i:nth-child(2){left:68%}
+#magic i:before{content:"";position:absolute;border-radius:40%;clip-path:polygon(50% 0%,100% 100%,0% 100%);background:linear-gradient(85deg,#f77aba,#ffd5de 30%,#fc5385);inset:-47% -15% 92%}
+#magic i:after{content:"";position:absolute;inset:22% 26% 46%;background:#7d55af;border-radius:50% 50% 15% 15%;box-shadow:inset 0 .48vmin #633393,0 .4vmin #fff}
+.ic_draw{width:80%;left:10%!important;top:6%!important}
+.sh_wand{width:45%;left:69%!important;top:-24%!important;animation:wiggle 2s ease-in-out infinite}
+.toy,#guests button{width:min(12vw,12vh);aspect-ratio:1;border-radius:48%}
+#shark{width:min(18vw,17vh);bottom:1%;left:2%;animation:swim 14s ease-in-out infinite}
+@keyframes swim{0%,100%{left:2%}50%{left:33%}0%,49%{transform:scaleX(-1)}50%,99%{transform:scaleX(1)}}
+#star{left:3%;bottom:21%;rotate:-16deg}
+#shell{left:56%;bottom:3%}
+#shell img{position:absolute;inset:0}#shell img:first-child{width:58%;left:18%;top:-15%}
+#gift{width:min(23vw,18vh);right:3%;bottom:5.5%;background:radial-gradient(closest-side,#ffec8a,#ffef8077 67%,transparent)}
+#gift b{font-size:clamp(13px,2vmin,22px);background:#fff5af;top:91%}
+#guests button{bottom:20%;left:50%;translate:-50% 0;width:min(16vw,15vh)}
+#guests button:nth-child(2){left:8%;bottom:53%}
+#guests button:nth-child(3){left:92%;bottom:53%}
+@media(max-aspect-ratio:1/1){
+  #island{background-size:auto 77%}
+  .land{--size:min(36vw,23vh)}
+  #choir{left:24%;top:23%}#magic{left:76%;top:23%}
+  #train{--size:min(44vw,23vh);top:45%}
+  #party{left:24%;top:67%}#care{left:75%;top:67%}
+  #star{left:3%;bottom:17%}
+  .land b{font-size:clamp(14px,3vmin,23px)}
+}
+@media(prefers-reduced-motion:reduce){#island *{animation:none}}
