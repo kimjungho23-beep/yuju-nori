@@ -1,7 +1,7 @@
 {
   "name": "유주 놀이터",
   "short_name": "유주 놀이터",
-  "description": "요리와 파티, 돌봄, 모험 기차, 동물 합창단, 마법 아틀리에",
+  "description": "퍼즐, 그림 그리기, 옷입히기 놀이",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

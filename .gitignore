@@ -1,7 +1,3 @@
 .claude/
 chars/원본/
 voice/g4/
-# Local backup made before the 72 migration, never included in Pages.
-archive/
-.v71-pre.zip
-.qa/
