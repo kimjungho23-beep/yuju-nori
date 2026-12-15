@@ -496,9 +496,13 @@ def test_bath():
     sleep(750)
     tap('#baArea .chz')
     wait("BA.stage==='play'")
-    for _ in range(3):
+    for _ in range(4 if version=='v74' else 3):
         tap('#baProp')
         sleep(510)
+    if version=='v74':
+        assert e("BA.stage==='play'")
+        wait("!$('ba74Bath').hidden")
+        tap('#ba74Bath')
     wait("BA.stage==='bomb'")
     sleep(600)
     tap('#baArea .chz')
