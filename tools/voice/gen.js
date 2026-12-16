@@ -68,4 +68,6 @@ NAMES.forEach(n=>{add(`${ga(n)} 진흙 웅덩이를 찾았어요! 톡톡 눌러 
 NAMES.forEach(n=>{HO_STORY.forEach(st=>add(st.intro(n),'ho'));add(`와! ${ga(n)} 다 나았어요! 고마워요!`,'ho');});
 Object.values(HO_ASK).forEach(t=>add(t,'ho'));Object.values(HO_RUBSAY).forEach(t=>add(t,'ho'));Object.values(HO_BEAT1).forEach(t=>add(t,'ho'));
 HO_STORY.forEach(st=>st.steps.forEach((k,i)=>{const nx=st.steps[i+1];if(nx)add(`${HO_DONE[k]} ${HO_ASK[nx]}`,'ho');}));
+// 자아 있는 친구들 (v75, js/ego.js)
+if(window.EgoEngine&&EgoEngine.voiceLines)EgoEngine.voiceLines().forEach(t=>add(t,'ego'));
 return [...L].map(([t,tag])=>({t,tag}));}

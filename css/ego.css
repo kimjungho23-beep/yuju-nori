@@ -1,0 +1,57 @@
+/* 유주놀이터 v75: 친구들의 작은 장난과 살아 있는 몸짓(js/ego.js)
+   - !important를 쓰지 않아요. v74 친구 그림에 클래스를 남기지 않아요.
+   - 움직임은 js/ego.js가 개별 속성(translate·scale·rotate)으로만 줘서, v74의 transform 움직임(숨쉬기·흔들기·폴짝)과 함께 돌아요. */
+
+.ego-actor{position:fixed;left:0;top:0;z-index:70;margin:0;padding:0;border:0;background:none;cursor:pointer;
+  touch-action:none;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%;user-select:none;-webkit-user-select:none}
+.ego-actor:focus{outline:none}
+.ego-actor>img.ego-body{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;transform-origin:50% 100%;
+  filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25))}
+.ego-actor.ego-giant>img.ego-body{filter:drop-shadow(0 2vmin 2vmin rgba(0,40,90,.28))}
+
+/* 유리창 너머 똑똑똑: 화면 앞으로 크게 다가온 친구 위로 비치는 유리 */
+.ego-actor .ego-glass{position:absolute;inset:-4% -8%;pointer-events:none;border-radius:8%;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.34) 38%,rgba(255,255,255,0) 46%,rgba(255,255,255,0) 58%,rgba(255,255,255,.22) 63%,rgba(255,255,255,0) 68%)}
+
+/* 말풍선: 녹음이 아직 없는 대사도 글자로 보여 줘요(로봇 목소리를 섞지 않게) */
+.ego-bubble{position:fixed;left:0;top:0;z-index:4900;pointer-events:none;max-width:min(70vw,22em);width:max-content;
+  padding:.36em .9em;color:#173d66;background:#fffbea;border:3px solid #fff;border-radius:1.2em;
+  box-shadow:0 .13em .5em #183b6550;font-size:clamp(16px,3.1vmin,30px);font-weight:800;line-height:1.25;text-align:center;word-break:keep-all}
+.ego-bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-.62em;width:.9em;height:.9em;margin-left:-.45em;
+  background:#fffbea;border-right:3px solid #fff;border-bottom:3px solid #fff;rotate:45deg}
+.ego-bubble.ego-below::after{bottom:auto;top:-.62em;rotate:225deg}
+
+/* 볼 빨개짐(머리 쓰다듬기) */
+.ego-blush{position:fixed;z-index:71;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,110,150,.55),rgba(255,110,150,0))}
+
+/* 정답 자리·고른 음식 가리키기 */
+.ego-point{position:fixed;z-index:72;pointer-events:none;width:7vmin;height:7vmin;margin:-7vmin 0 0 -3.5vmin;
+  color:#ff5d8f;font-size:7vmin;line-height:1;text-align:center;text-shadow:0 .4vmin 0 #fff,0 0 1vmin #fff;
+  animation:egoPoint .7s ease-in-out infinite alternate}
+@keyframes egoPoint{from{translate:0 0}to{translate:0 -1.6vmin}}
+
+/* 놀이터 친구에게 남은 거품·물감(목욕 놀이를 하다 나왔을 때) */
+.ego-actor .ego-foam{position:absolute;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 30%,#eaf6ff 55%,#cfe9ff 100%);box-shadow:inset 0 -.4vmin .6vmin rgba(120,170,220,.35)}
+.ego-actor .ego-paint{position:absolute;pointer-events:none;border-radius:50% 46% 54% 48%;opacity:.9}
+
+/* 그림 놀이: 친구가 놓고 간 반짝 스티커(그림 위가 아니라 종이 가장자리에 따로 놓여요) */
+#paper .ego-sticker{position:absolute;z-index:6;width:11%;aspect-ratio:1;object-fit:contain;cursor:pointer;touch-action:none;
+  filter:drop-shadow(0 .5vmin .5vmin rgba(0,40,90,.25))}
+
+/* 그림 놀이: 친구 몸이 고른 색으로 물들어요(그림 모양대로 덮는 색 막) */
+.ego-actor .ego-tint{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:multiply;
+  -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center}
+
+/* 짧은 글자 튀어 오르기(짝짝, !) */
+.ego-word{position:fixed;z-index:4800;pointer-events:none;font-weight:900;color:#ff5d8f;white-space:nowrap;
+  text-shadow:0 .35vmin 0 #fff,0 0 .8vmin #fff;translate:-50% -50%}
+
+/* 기차 길 위에서 자는 큰 곰 */
+.trp.bear .trzzz{position:absolute;left:58%;top:2%;color:#566a9e;font-size:5.4vmin;animation:bob 2s ease-in-out infinite;text-shadow:0 .25vmin #fff}
+
+@media (prefers-reduced-motion: reduce){
+  .ego-point{animation:none}
+}

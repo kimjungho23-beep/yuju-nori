@@ -134,8 +134,18 @@ window.FriendMotion = (() => {
   // 지금 바로 눈 깜빡(톡 했을 때 등)
   function wink(img) { const a = img && actor(img); if (a && a.face.state === 'ready' && a.face.urls[1]) blink(a, false); return !!a; }
 
+  // 눈을 조금 오래 감기(쓰다듬으면 기분 좋아서 눈을 감아요). ms가 지나면 다시 떠요
+  function squint(img, ms) {
+    const a = img && actor(img);
+    if (!a || !a.face || a.face.state !== 'ready' || !a.face.urls[1]) return false;
+    a.blink = true; show(a);
+    clearTimeout(a.sqT);
+    a.sqT = setTimeout(() => { a.blink = false; show(a); }, ms || 900);
+    return true;
+  }
+
   const visual = img => img;   // 예전에는 따로 그린 캔버스를 돌려줬어요. 이제는 그림 그대로
 
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', wake); else wake();
-  return { mount, act, visual, wake, know, wink };
+  return { mount, act, visual, wake, know, wink, squint };
 })();
