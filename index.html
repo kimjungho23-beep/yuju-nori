@@ -2681,7 +2681,7 @@ function pzParty(list,next){G=null;const g=++PZ_S.gen;PZ_S.tapped=0;PZ_S.ending=
   list.forEach((it,i)=>{const d=document.createElement('div');d.className='pal2';d.innerHTML=`<img src="${charSrc(it)}" alt="" style="animation-delay:-${(i*.5).toFixed(1)}s">`;
     pzSeat(d,i);
     d.animate([{transform:`translateY(${H*.7}px)`},{transform:'translateY(-10%)',offset:.75},{transform:'none'}],{duration:700,delay:300+i*220,easing:'ease-out',fill:'backwards'});
-    d.addEventListener('pointerdown',e=>{e.preventDefault();if(PZ_S.gen!==g||PZ_S.ending)return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();
+    d.addEventListener('pointerdown',e=>{e.preventDefault();if(PZ_S.gen!==g||PZ_S.ending)return;if(egoHook('mine',e))return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();
       const c=ctr(d);heartBurst(c.x,c.y-c.h*.3);say(INTRO[it.id]||'안녕! 반가워!');if(!d.dataset.t){d.dataset.t=1;if(++PZ_S.tapped>=list.length)pzPartyEnd(g,next,4300);}});
     stage.appendChild(d);});
   clearTimeout(PZ_S.endT);PZ_S.endT=setTimeout(()=>pzPartyEnd(g,next,0),16000);}
@@ -2751,7 +2751,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v75';
+const APP_VERSION='v76';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -3865,7 +3865,7 @@ function pkPhoto(){if(S.screen!=='peek')return;clearTimeout(PK.hintT);const g=++
   const list=PK.cast.filter(Boolean),me=camOn();PK.me=null;
   list.forEach((ch,i)=>{const d=document.createElement('div');d.className='pal2';d.innerHTML=`<img src="${charSrc(ch)}" alt="" style="animation-delay:-${(i*.4).toFixed(1)}s">`;
     d.animate([{transform:`translateY(${H*.8}px)`},{transform:'translateY(-10%)',offset:.75},{transform:'none'}],{duration:700,delay:i*180,easing:'ease-out',fill:'backwards'});
-    d.addEventListener('pointerdown',e=>{e.preventDefault();d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say(ch.name);});A.appendChild(d);});
+    d.addEventListener('pointerdown',e=>{e.preventDefault();if(egoHook('mine',e))return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say(ch.name);});A.appendChild(d);});
   if(me){const d=document.createElement('div');d.className='pal2 me';d.innerHTML='<div class="camface"></div>';
     d.animate([{transform:'scale(0)'},{transform:'scale(1.15)',offset:.7},{transform:'none'}],{duration:600,delay:list.length*180+250,easing:'ease-out',fill:'backwards'});
     d.addEventListener('pointerdown',e=>{e.preventDefault();d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say('나도 같이 찍어요!');});A.appendChild(d);
@@ -3956,7 +3956,7 @@ function fdBuild(){const A=$('fdArea');A.innerHTML='';FD.tool=null;FD.mouth=null
   const sh=document.createElement('div');sh.className='shark open';
   sh.innerHTML=`<div class="sb"><img class="sc" src="chars/${w.chew}.webp" alt=""><img class="so" src="chars/${w.wait}.webp" alt=""><i class="mHit" style="left:${w.mouth[0]*100}%;top:${w.mouth[1]*100}%"></i></div>`;
   A.appendChild(sh);FD.shark=sh;
-  sh.addEventListener('pointerdown',()=>{if(FD.stage!=='eat'){fdPoke();return;}if(FD.busy)return;sh.classList.remove('squish');void sh.offsetWidth;sh.classList.add('squish');sfx.giggle();FD.last=Date.now();});
+  sh.addEventListener('pointerdown',e=>{if(FD.stage!=='eat'){fdPoke();return;}if(FD.busy)return;if(egoHook('mine',e)){FD.last=Date.now();return;}sh.classList.remove('squish');void sh.offsetWidth;sh.classList.add('squish');sfx.giggle();FD.last=Date.now();});
   const ask=document.createElement('div');ask.className='ask';ask.id='fdAsk';A.appendChild(ask);
   fdPlace();}
 // 첫 간식은 색깔과 수, 다음 두 번은 직접 고르기. 네 가지 맛을 한 판에 한 번씩만 쟁반에 올린다.
@@ -4648,7 +4648,7 @@ function shMagicCheck(up){const M=SH.mg;if(!M||!M.cv||M.busy||SH.mode!=='magic')
   setTimeout(()=>{if(S.screen!=='shadow'||SH.gen!==g)return;const sz=Math.min(W*.13,H*.22),tx=W*.09+k*sz*1.1,ty=H*.97-sz,r=box.getBoundingClientRect(),a=A.getBoundingClientRect();
     if(last)return;
     const d=document.createElement('div');d.className='pal2';d.innerHTML=`<img src="${charSrc(ch)}" alt="">`;Object.assign(d.style,{left:tx+'px',top:ty+'px',width:sz+'px',height:sz+'px'});
-    d.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say(ch.name);});A.appendChild(d);
+    d.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(egoHook('mine',ev))return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say(ch.name);});A.appendChild(d);
     d.animate([{transform:`translate(${r.left-a.left+r.width/2-tx-sz/2}px,${r.top-a.top+r.height/2-ty-sz/2}px) scale(${r.width/sz})`},{transform:'none'}],{duration:520,easing:'ease-in-out'});
     box.remove();setTimeout(()=>{if(S.screen==='shadow'&&SH.gen===g)shMagic(k+1);},560);},1900);
   if(last)setTimeout(()=>{if(S.screen!=='shadow'||SH.gen!==g)return;SH.step=3;shParade();},4600);}
@@ -7263,7 +7263,7 @@ hoA.addEventListener('pointerdown',e=>{if(S.screen!=='hosp'||HO.pid!=null||e.tar
     try{hoA.setPointerCapture(e.pointerId);}catch(_){}HO.pid=e.pointerId;HO.lp=null;hoCursor(e,true);hoRub(e);return;}
   if(k==='blow'&&!HO.busy){hoBlow();return;}
   if(HO.placed){hoBeat(false);return;}
-  if(e.target.closest('.hof')){const f=$('hoF');if(HO.stage==='well'){f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}
+  if(e.target.closest('.hof')){const f=$('hoF');if(HO.stage==='well'){if(egoHook('mine',e))return;f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}
     else{f.classList.remove('shiver');void f.offsetWidth;f.classList.add('shiver');hoWhimper();}}});
 hoA.addEventListener('pointermove',e=>{if(HO.pid!==e.pointerId)return;hoCursor(e,true);hoRub(e);});
 const hoUp=e=>{if(HO.pid!==e.pointerId)return;HO.pid=null;HO.lp=null;hoCheck();};   // 손가락을 떼도 도구는 그 자리에 들고 있어요

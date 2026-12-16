@@ -9,17 +9,17 @@
   if (window.EgoEngine) return;
 
   const CFG = {
-    deckSize: 20, deckYes: 9,      // 한 판에 장난이 나올 확률 9/20 = 45% (기획서 40~50%). 카드 20장을 섞어 한 장씩 뽑아요(한쪽으로 몰리지 않게)
-    minRound: 2,                   // 놀이 장난은 2판째부터
+    deckSize: 20, deckYes: 13,     // v76: 한 판에 장난이 나올 확률 13/20 = 65% (v75 45%는 너무 드물었어요). 카드 20장을 섞어 한 장씩 뽑아요(한쪽으로 몰리지 않게)
+    minRound: 1,                   // v76: 첫 판부터. 앱을 열고 놀이마다 첫 장난은 꼭 나와요(firstDone)
     autoMin: 2500, autoMax: 3000,  // 아무것도 안 하면 2.5~3초 뒤 저절로 제자리
     debounce: 500,                 // 장난이 시작되고 0.5초 동안은 누름을 받지 않아요
     gap: 1500,                     // 장난이 끝나고 다음 장난까지 최소 간격
     tapPx: 24, rubPx: 45,          // 톡(24px 미만) / 쓱쓱(누적 45px 이상)
     dizzyTaps: 5, dizzyWin: 1800, dizzyCool: 4000,
-    homeIdle: [5000, 6000],        // 놀이터 화면: 마지막으로 만진 뒤 5~6초
+    homeIdle: [3000, 4000],        // 놀이터 화면: 마지막으로 만진 뒤 3~4초(v76). 놀이터에 올 때마다 한 번은 꼭
     peekIdle: [8000, 9000],        // 까꿍: 힌트(5초) 뒤에 겹치지 않게
     drawIdle: [6000, 8000],        // 그림: 칠하다 멈추고 6~8초
-    lifeEvery: [10000, 15000],     // 귀 쫑긋·꼬리 살랑·작은 하품
+    lifeEvery: [6000, 9000],       // 귀 쫑긋·꼬리 살랑·작은 하품(v76: 더 자주, 더 크게)
     messMs: 30 * 60 * 1000         // 목욕하다 나온 거품·물감은 30분 동안 기억
   };
 
@@ -27,7 +27,7 @@
   const LN = {
     joke: '히히, 장난이야!', eh: '어?', hehe: '히히!', achoo: '에취!',
     headRub: '음~ 좋아!', bellyRub: '히히히, 간지러워!', feet: '어라? 누가 만졌지?', dizzy: '으아~ 간지러워! 빙글빙글~',
-    hello: '유주야! 또 만났네!', knock: '똑똑똑!', knockTap: '깜짝이야, 히히!', nag: '유주야! 나랑 놀자!',
+    hello: '유주야! 또 만났네!', back: '유주야, 왔구나!', back2: '재밌었어? 또 놀자!', knock: '똑똑똑!', knockTap: '깜짝이야, 히히!', nag: '유주야! 나랑 놀자!',
     foam: '거품이 아직 남았어!', paint: '물감이 아직 묻었어!', clean: '뽀득! 깨끗해졌다!', choo: '칙칙폭폭! 안녕!',
     caught: '들켰다!', fdNo: '이거 말고~ 저거 줘!', fdYes: '에잇, 알았어 냠냠!',
     baRun: '으악, 차가워!', baTap: '히히, 잡혔다!',
@@ -242,12 +242,14 @@
   }
 
   // ── 살아 있는 친구 (LivingCharController): 숨쉬기·눈 깜빡임은 FriendMotion, 여기서는 부위 반응·빙글빙글·가끔 몸짓 ──
-  const living = new Map();   // 누르는 곳 → {img, rubOnly}
+  const living = new Map();   // 누르는 곳 → {img, v74Tap}
   let dizzyUntil = 0;
-  function live(host, img, rubOnly) {
-    if (!host || !img) return;
-    const L = living.get(host) || { next: nowMs() + rnd(...CFG.lifeEvery) };
-    L.img = img; L.rubOnly = !!rubOnly; living.set(host, L);
+  // v74Tap: v74가 이미 톡 반응(웃음·꾹)을 하는 친구(병원·상어). 코·발만 새 반응, 배·머리는 v74 그대로
+  function live(host, img, v74Tap) {
+    if (!host || !img) return null;
+    const L = living.get(host) || { next: nowMs() + rnd(1500, 4000) };   // 처음 몸짓은 금방
+    L.img = img; L.v74Tap = !!v74Tap; living.set(host, L);
+    return L;
   }
   function zoneAt(img, x, y) {   // 기획서 4.2 부위
     const r = img.getBoundingClientRect();
@@ -296,7 +298,8 @@
         setTimeout(() => SND.giggle(), 900);
         return;
       }
-      if (L.rubOnly || n - (L.lastT || 0) < 700) return;   // v74가 이미 톡 반응을 하는 친구에게는 겹치지 않게
+      if (L.v74Tap && zone !== 'nose' && zone !== 'feet') return;   // 배·머리 톡은 v74 반응 그대로(겹치지 않게)
+      if (n - (L.lastT || 0) < 700) return;
       L.lastT = n;
       if (zone === 'nose') {
         squint(img, 450); wiggle(img, 4, 360); SND.achoo(); talk(LN.achoo, img);
@@ -320,21 +323,33 @@
       talk(LN.headRub, img);
     }
   }
-  function idleLife(img) {   // 10~15초마다 하나: 귀 쫑긋 / 꼬리 살랑 / 작은 하품
+  function idleLife(img) {   // 6~9초마다 하나: 깡충 / 몸 흔들기 / 하품 (v76: v75보다 두 배쯤 크게)
     if (still()) return;
     const k = rint(0, 2);
-    if (k === 0) anim(img, [{ translate: '0 0', scale: '1 1' }, { translate: '0 -3%', scale: '.98 1.03', offset: .3 }, { translate: '0 0', scale: '1 1' }], { duration: 420, easing: 'ease-out' });
-    else if (k === 1) wiggle(img, 3, 900);
-    else { anim(img, [{ scale: '1 1' }, { scale: '1.04 .97', offset: .4 }, { scale: '1.04 .97', offset: .7 }, { scale: '1 1' }], { duration: 1300, easing: 'ease-in-out' }); squint(img, 700); }
+    if (k === 0) anim(img, [{ translate: '0 0', scale: '1 1' }, { translate: '0 0', scale: '1.06 .94', offset: .18 }, { translate: '0 -8%', scale: '.95 1.06', offset: .45 }, { translate: '0 0', scale: '1.04 .96', offset: .75 }, { translate: '0 0', scale: '1 1' }], { duration: 620, easing: 'ease-out' });
+    else if (k === 1) wiggle(img, 7, 1000);
+    else { anim(img, [{ scale: '1 1' }, { scale: '1.08 .93', offset: .4 }, { scale: '1.08 .93', offset: .7 }, { scale: '1 1' }], { duration: 1400, easing: 'ease-in-out' }); squint(img, 800); }
   }
-  function v74Friends() {   // v74 친구들은 쓰다듬기·빙글빙글만(톡 반응은 v74 그대로)
+  // 주인공 친구들: 쓰다듬기·빙글빙글, 코·발을 톡 하면 에취·깜짝(v76). 조건이 끝난 친구는 빼요
+  const visImg = el => el && [...el.querySelectorAll('img')].find(i => i.getClientRects().length > 0);
+  function v74Friends() {
+    const want = new Map();   // 누르는 곳 → [그림, v74Tap]
     try {
       const s = screenNow();
-      if (s === 'cake') { const w = byId('ckWho'); if (w && ['cakepick', 'deco', 'candle'].includes(CK.stage)) live(w, w, true); }
-      else if (s === 'hosp') { const f = byId('hoF'), im = f && f.querySelector('img.who'); if (im && HO.stage === 'well') live(f, im, true); }
-      else if (s === 'feed') { const sh = FD.shark, im = sh && sh.querySelector('.sb img'); if (im && FD.stage === 'eat') live(sh, im, true); }
-      document.querySelectorAll('.screen.on .pal2 img').forEach(im => live(im, im, true));
+      if (s === 'cake') { const w = byId('ckWho'); if (w && ['cakepick', 'deco', 'candle'].includes(CK.stage)) want.set(w, [w, false]); }
+      else if (s === 'hosp') { const f = byId('hoF'), im = f && f.querySelector('img.who'); if (im && HO.stage === 'well') want.set(f, [im, true]); }
+      else if (s === 'feed') { const sh = FD.shark, im = visImg(sh && sh.querySelector('.sb')); if (im && FD.stage === 'eat' && !FD.busy) want.set(sh, [im, true]); }
+      document.querySelectorAll('.screen.on .pal2 img').forEach(im => want.set(im.closest('.pal2') || im, [im, true]));   // 퍼즐 파티·까꿍 사진·그림자 친구는 톡하면 이름을 말해요: 코·발만 새 반응. 손가락은 그림 둘레 칸(.pal2)에 닿아요
     } catch (e) {}
+    for (const [h, L] of [...living]) if (L.main && !want.has(h)) living.delete(h);
+    for (const [h, [im, v]] of want) { const L = live(h, im, v); if (L) L.main = true; }
+  }
+  // v74 톡 반응보다 코·발 새 반응이 먼저예요(병원·상어·.pal2 친구). true면 v74는 이번 톡을 쉬어요
+  function mine(e) {
+    const g = gest; if (!g || !e || g.id !== e.pointerId || !g.L.v74Tap) return false;
+    if (g.zone !== 'nose' && g.zone !== 'feet') return false;
+    const n = nowMs();
+    return !(cur || n - lastEnd < 400 || overlayOpen() || n < dizzyUntil || n - (g.L.lastT || 0) < 700 || !g.L.img.isConnected);
   }
 
   // ── 장난 관리 (EgoEventManager) ──
@@ -359,7 +374,7 @@
   function roundOf(s) {
     const k = roundKey(s);
     let r = rounds[s];
-    if (!r) r = rounds[s] = { key: k, n: 1, dec: null, used: false, c: 0, at: 1 };
+    if (!r) r = rounds[s] = { s, key: k, n: 1, dec: null, used: false, c: 0, at: 1 };
     else if (r.key !== k) Object.assign(r, { key: k, n: r.n + 1, dec: null, used: false, c: 0, at: 1 });
     return r;
   }
@@ -376,14 +391,16 @@
       if (r.n < (o.minRound || CFG.minRound)) return null;
       if (o.sur) return null;                        // 그 판에 v74 깜짝 놀람이 있으면 쉬어요
     }
-    if (r.dec === null) { r.dec = f === true ? true : drawCard(); r.at = o.at ? rint(o.at[0], o.at[1]) : 1; }
+    // v76: 앱을 열고 그 놀이에서 아직 장난이 없었으면(또는 놀이터처럼 always면) 이번 판은 꼭 해요. 못 하고 판이 끝나면 다음 판에 또 꼭
+    if (r.dec === null) { r.dec = f === true || o.always || !firstDone.has(r.s) ? true : drawCard(); r.at = o.at ? rint(o.at[0], o.at[1]) : 1; }
     if (!r.dec) return null;
     r.c++;
     if (f !== true && r.c < r.at) return null;
     return r;
   }
+  const firstDone = new Set();   // 이번에 앱을 열고 장난이 한 번이라도 나온 화면
   function begin(type, r, ev) {
-    r.used = true; lastType = type;
+    r.used = true; lastType = type; firstDone.add(r.s);
     Object.assign(ev, { type, t0: nowMs(), timers: [], offs: [], done: false });
     cur = ev;
     ev.autoT = setTimeout(() => finishEv('auto'), rnd(CFG.autoMin, CFG.autoMax));
@@ -850,22 +867,25 @@
     };
     return true;
   }
-  // 앱을 열면 제일 좋아하는 친구가 먼저 달려 나와요 "유주야! 또 만났네!"
-  let greeted = false, homeShownAt = 0, homeIdleAt = 6000, homeBusyUntil = 0, homePropUsed = false, messShown = false;
-  function greet() {
+  // 앱을 열면 제일 좋아하는 친구(아직 없으면 아무 친구)가 먼저 달려 나와요 "유주야! 또 만났네!"
+  // v76: 놀이를 마치고 놀이터로 돌아오면 두 번에 한 번 "유주야, 왔구나!"
+  let greeted = false, backN = 0, homeShownAt = 0, homeIdleAt = 3500, homeBusyUntil = 0, homePropUsed = false, messShown = false;
+  function greet(back) {
+    if (screenNow() !== 'home' || overlayOpen() || cur) return false;
+    const ch = favChar() || randChar(); if (!ch) return false;
     greeted = true;
-    const ch = favChar(); if (!ch || screenNow() !== 'home' || overlayOpen()) return;
     const v = vmin(), z = v * 22, x = innerWidth * .62, y = innerHeight - z * 1.02 - v * 2;
     const b = actor(ch, { w: z, h: z }); place(b, x, y);
     const off = innerWidth - x + z;
     anim(b, [{ translate: `${off}px 0` }, { translate: `${off * .5}px -6%`, offset: .35 }, { translate: `${off * .25}px 0`, offset: .6 }, { translate: '0 -4%', offset: .85 }, { translate: '0 0' }], { duration: 950, easing: 'ease-out' });
     homeBusyUntil = nowMs() + 6500;
-    setTimeout(() => { if (!b.isConnected) return; jelly(b._img); talk(LN.hello, b, true); live(b, b._img, false); }, 980);
+    setTimeout(() => { if (!b.isConnected) return; jelly(b._img); talk(back ? pickOne([LN.back, LN.back2]) : LN.hello, b, true); live(b, b._img, false); }, 980);
     setTimeout(() => {
       if (!b.isConnected) return;
       living.delete(b);
       leaveAndRemove(b, [{ translate: '0 0' }, { translate: `${off}px 0` }], 800);
     }, 5600);
+    return true;
   }
   // 목욕하다 나온 친구: 거품·물감을 묻힌 채 놀이터를 걸어요 → 톡 하면 뽀득!
   function messPal(m) {
@@ -938,7 +958,7 @@
     const n = nowMs();
     if (n < homeBusyUntil || n - homeShownAt < 2500) return;
     if (n - lastInput() < homeIdleAt) return;
-    const r = allow(lastType === 'knock' ? 'nag' : 'knock', { minRound: 1 }); if (!r) return;
+    const r = allow(lastType === 'knock' ? 'nag' : 'knock', { minRound: 1, always: true }); if (!r) return;   // 놀이터에 올 때마다 한 번은 꼭
     const useNag = lastType === 'knock' || (lastType !== 'nag' && Math.random() < .5);
     if (!(useNag ? nagEv(r) : knockEv(r, favChar() || randChar()))) r.used = true;   // 못 하면 이번 방문은 쉬어요
   }
@@ -983,10 +1003,11 @@
     if (id === 'home') {
       homeShownAt = nowMs(); homeIdleAt = rnd(...CFG.homeIdle); homePropUsed = false; messShown = false;
       const v = (() => { try { return S.visit; } catch (e) { return 0; } })();
+      const back = greeted && !!prev && prev !== 'home' && (backN++ % 2 === 0);   // 놀이에서 돌아올 때 1·3·5번째
       setTimeout(() => {
         if (screenNow() !== 'home' || (() => { try { return S.visit !== v; } catch (e) { return true; } })()) return;
         let wait = 0;
-        if (!greeted && isUnlocked()) { greet(); wait = 2400; }
+        if (isUnlocked() && (!greeted || back) && greet(greeted)) wait = 2400;
         const m = getMess();
         if (m) setTimeout(() => { if (screenNow() === 'home' && !messShown && !cur) messPal(m); }, wait + 400);
       }, 1500);
@@ -1006,8 +1027,7 @@
     }
     // 처음 열었을 때: 소리가 켜지면(첫 터치) 인사
     if (!greeted && screenNow() === 'home' && isUnlocked() && homeShownAt && n - homeShownAt > 1500 && !cur) {
-      greet();
-      const m = getMess(); if (m && !messShown) setTimeout(() => { if (screenNow() === 'home' && !messShown && !cur) messPal(m); }, 2800);
+      const m = greet(false) && getMess(); if (m && !messShown) setTimeout(() => { if (screenNow() === 'home' && !messShown && !cur) messPal(m); }, 2800);
     }
     safe(homeTick); safe(peekTick); safe(drawTick); safe(trTick); safe(cookTick);
   }
@@ -1026,6 +1046,7 @@
       case 'trEvents': return trEvents(a[0]);
       case 'trBear': return trBear(a[0], a[1]);
       case 'pkMiss': return pkMiss(a[0], a[1]);
+      case 'mine': return mine(a[0]);
     }
     return undefined;
   }

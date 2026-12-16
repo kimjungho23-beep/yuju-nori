@@ -66,7 +66,7 @@ window.FriendMotion = (() => {
   function breathe(a) {
     if (still.matches || a.breath && a.breath.playState === 'running') return;
     try {
-      a.breath = a.img.animate([{ scale: '1 1' }, { scale: '1.014 .984' }, { scale: '1 1' }],
+      a.breath = a.img.animate([{ scale: '1 1' }, { scale: '1.03 .97' }, { scale: '1 1' }],   // v76: 기획서 3%(v75 1.4%는 거의 안 보였어요)
         { duration: 2500 + Math.random() * 900, delay: -Math.random() * 2500, iterations: Infinity, easing: 'ease-in-out' });
     } catch (e) { a.breath = null; }
   }
