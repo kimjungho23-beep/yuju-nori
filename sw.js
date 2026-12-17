@@ -19,6 +19,7 @@ const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './ch
   './chars/rabbit_open.webp', './chars/raccoon.webp', './chars/shark.webp', './chars/shark_closed.webp', './chars/shark_open.webp',
   './chars/sleep_shark.webp', './chars/st_apple.webp', './chars/st_butterfly.webp', './chars/st_carrot.webp', './chars/st_cloud.webp',
   './chars/st_crown.webp', './chars/st_flower.webp', './chars/st_heart.webp', './chars/st_mushroom.webp', './chars/st_rainbow.webp',
+  './chars/rd_rain.webp', './chars/rd_night.webp', './chars/rd_snow.webp', './chars/rd_wind.webp', './chars/rd_rainbow.webp',
   './chars/st_sun.webp', './chars/tiger.webp', './chars/turtle.webp', './chars/whale.webp', './chars/yuju.webp',
   './chars/tr_balloons.webp', './chars/tr_coal.webp', './chars/tr_cow_sleep.webp', './chars/tr_cow_up.webp', './chars/tr_face_hard.webp', './chars/tr_face_wow.webp', './chars/tr_face_yum.webp', './chars/tr_fallen.webp', './chars/tr_sign_sea.webp', './chars/tr_sign_snow.webp', './chars/tr_signal_green.webp', './chars/tr_signal_red.webp', './chars/tr_stop.webp',
   './chars/tr_engine.webp', './chars/tr_car.webp', './chars/tree.webp', './chars/basket.webp', './chars/cake.webp', './chars/cake2.webp', './chars/cake3.webp', './chars/candle.webp',

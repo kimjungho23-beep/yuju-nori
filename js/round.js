@@ -14,17 +14,16 @@
 
   // ── 조절하는 곳 ──
   const CFG = {
-    // 무대 비율. 지금은 꺼 둠(보통만): 코드로 그린 무대가 기존 그림보다 밋밋할 수 있어서, 같은 그림체 무대 그림이 오면 다시 켜요.
-    // 켤 때 값: stageOdds { normal: 40, rain: 15, night: 15, snow: 10, wind: 10, rainbow: 10 }
-    //          stageOddsDec { normal: 30, snow: 25, rain: 10, night: 15, wind: 10, rainbow: 10 }
-    // 꺼져 있어도 시험 스위치 window.__round = {stage:'rain'} 으로는 볼 수 있어요.
-    stageOdds:    { normal: 100, rain: 0, night: 0, snow: 0, wind: 0, rainbow: 0 },
-    stageOddsDec: { normal: 100, snow: 0, rain: 0, night: 0, wind: 0, rainbow: 0 },
-    diffRate: .4,                  // 구성이 바뀐 판에 "어? 오늘은 뭔가 달라요!"를 말할 비율(무대를 끄기 전과 비슷하게)
-    guestRate: .5,                 // 손님 판 비율
+    // 무대 비율. 기존 그림체 무대 그림(chars/rd_*.webp)이 와서 다시 켰어요.
+    // 끄려면 normal: 100, 나머지 0. 꺼져 있어도 시험 스위치 window.__round = {stage:'rain'} 으로는 볼 수 있어요.
+    // v77 보완: 보통 무대를 40 → 18(12월 30 → 15)로 줄이고 나머지 무대에 고르게 나눴어요
+    stageOdds:    { normal: 18, rain: 17, night: 17, snow: 16, wind: 16, rainbow: 16 },
+    stageOddsDec: { normal: 15, snow: 28, rain: 13, night: 18, wind: 13, rainbow: 13 },   // 12월
+    diffRate: 1,                   // 보통 무대인데 구성이 바뀐 판에 "어? 오늘은 뭔가 달라요!"를 말할 비율(무대를 끌 때는 .4쯤)
+    guestRate: .65,                // 손님 판 비율
     guestDelay: [5000, 10000],     // 판 시작 뒤 손님이 나오는 때(ms)
     variantBase: 1 / 3,            // 기본 구성이 나올 비율
-    surDeck: { ego: 6, orig: 4, new: 5, none: 5 },   // 깜짝 덱 20장 (75%는 깜짝이 있어요)
+    surDeck: { ego: 6, orig: 4, new: 7, none: 3 },   // 깜짝 덱 20장 (85%는 깜짝이 있어요)
     autoMin: 2500, autoMax: 3000,  // 안 누르면 손가락 힌트 뒤 이만큼 있다가 저절로 지나가요(ego.js와 같게)
     hintAt: 2000,                  // 누르는 깜짝의 손가락 힌트
     debounce: 500,                 // 나오자마자 누른 건 세지 않아요(연타 막기)
@@ -82,7 +81,8 @@
     const arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(-6) : [];
     return {
       v: 1,
-      deck: Array.isArray(o.deck) ? o.deck.filter(t => t in CFG.surDeck) : [],
+      deckSig: JSON.stringify(CFG.surDeck),
+      deck: Array.isArray(o.deck) && o.deckSig === JSON.stringify(CFG.surDeck) ? o.deck.filter(t => t in CFG.surDeck) : [],   // 덱 비율이 바뀌면 새로 섞어요
       recentSur: arr(o.recentSur), recentGuests: arr(o.recentGuests),
       lastStage: typeof o.lastStage === 'string' ? o.lastStage : '',
       hist: o.hist && typeof o.hist === 'object' ? o.hist : {}
@@ -93,7 +93,7 @@
   const keep = (list, v, n) => { list.push(v); while (list.length > n) list.shift(); return list; };
   function recordSur(kind) { if (kind) { keep(LOG.recentSur, kind, 3); save(); } }
 
-  // ── 깜짝 덱: 장난 6 · 원래 깜짝 4 · 새 깜짝 5 · 없음 5. 다 쓰면 다시 섞어요 ──
+  // ── 깜짝 덱: 장난 6 · 원래 깜짝 4 · 새 깜짝 7 · 없음 3. 다 쓰면 다시 섞어요 ──
   function drawToken() {
     if (!LOG.deck.length) {
       const d = []; for (const [t, n] of Object.entries(CFG.surDeck)) for (let i = 0; i < n; i++) d.push(t);
@@ -105,6 +105,7 @@
   const bearOk = () => { try { return !!IMG_AR.zz_bear; } catch (e) { return false; } };
   const EGO_KINDS = new Set(['trBear', 'ckDeco', 'pkEgo']);
   const egoSeen = new Set();   // 앱을 열고 장난이 한 번이라도 나온 놀이(ego.js firstDone과 같은 뜻)
+  const firstPick = new Map(); // 앱을 열고 그 놀이 첫 판에 장난(ego)과 새 깜짝(new) 중 무엇이 나왔는지
   // 놀이마다 쓸 수 있는 깜짝 종류
   function kindsFor(s, r) {
     switch (s) {
@@ -125,9 +126,20 @@
       return null;
     }
     if (s === 'peek' && isXmas()) return 'pkGuest';   // 12월 까꿍은 v74처럼 산타가 늘 숨어 있어요
-    if ((K.ego || []).length && !egoSeen.has(s)) return K.ego[0];   // 앱을 열고 그 놀이 첫 장난은 꼭(v76 그대로)
-    const token = drawToken();
-    if (token === 'none') return null;
+    // 앱을 열고 그 놀이 첫 판: 장난과 새 깜짝을 반반. 첫 판이 새 깜짝이었으면 장난이 나올 때까지 다음 판은 장난(번갈아)
+    if ((K.ego || []).length && !egoSeen.has(s)) {
+      const was = firstPick.get(s);
+      const pick = was === undefined ? (Math.random() < .5 || !(K.new || []).length ? 'ego' : 'new') : 'ego';
+      if (was === undefined) firstPick.set(s, pick);
+      if (pick === 'ego') return K.ego[0];
+      const fresh = mix(K.new).filter(k => !LOG.recentSur.includes(k));
+      return fresh[0] || K.new[0];
+    }
+    let token = drawToken();
+    if (token === 'none') {   // 보통 무대에 손님도 없는 판이면 '없음' 대신 깜짝을 꼭 하나 넣어요(맹탕 판 0%)
+      if (!(r && r.needSur)) return null;
+      token = one(['new', 'orig', 'ego'].filter(t => (K[t] || []).length)) || 'new';
+    }
     const order = [token, ...['new', 'orig', 'ego'].filter(t => t !== token)];   // 그 놀이에 없는 종류면 새 깜짝으로 채워요
     let first = null;
     for (const t of order) for (const k of mix(K[t] || [])) { if (!first) first = k; if (!LOG.recentSur.includes(k)) return k; }
@@ -140,38 +152,50 @@
     const f = force('stage'); if (f !== undefined) return STAGES.includes(f) ? f : 'normal';
     const odds = isDec() ? CFG.stageOddsDec : CFG.stageOdds;
     const ex = new Set((hist(game).stages || []).slice(-2)); if (LOG.lastStage) ex.add(LOG.lastStage); ex.delete('normal');
-    const pool = Object.entries(odds).filter(([k, w]) => w > 0 && !ex.has(k));
+    // 최근 무대를 빼도 보통 무대 몫은 처음 정한 비율(약 15~18%) 그대로: 남은 무대 무게에 맞춰 보통 무게를 다시 정해요
+    const tot = Object.values(odds).reduce((a, w) => a + Math.max(0, w), 0) || 1, pN = Math.max(0, odds.normal || 0) / tot;
+    const pool = Object.entries(odds).filter(([k, w]) => w > 0 && k !== 'normal' && !ex.has(k));
     if (!pool.length) return 'normal';
+    if (pN > 0) pool.push(['normal', pN >= 1 ? 1 : pN * pool.reduce((a, [, w]) => a + w, 0) / (1 - pN)]);
     let x = Math.random() * pool.reduce((a, [, w]) => a + w, 0);
     for (const [k, w] of pool) if ((x -= w) < 0) return k;
     return pool[pool.length - 1][0];
   }
   function chooseVariant(game, all, linked) {
     const f = force('variant'); if (f !== undefined && all.includes(f)) return f;
+    if (R && R.stage === 'normal') all = all.filter(v => v !== 'base');   // 보통 무대 판은 구성이라도 꼭 달라요
     const last = hist(game).variant;
     if (linked && linked !== last) return linked;   // 무대와 이어진 구성(밤 → 손전등 먼저, 바람 → 낙엽 파기 먼저)
     const cand = all.filter(v => v !== last);
     if (cand.includes('base') && Math.random() < CFG.variantBase) return 'base';
     const other = cand.filter(v => v !== 'base');
-    return other.length ? one(other) : (cand[0] || 'base');
+    return other.length ? one(other) : (cand[0] || all[0] || 'base');
   }
+  // 무대 그림: chars/rd_*.webp (v77 그림 — 비구름·잠자는 달·눈송이·바람 부는 구름·무지개)
+  const rr = (a, b, d = 1) => (a + Math.random() * (b - a)).toFixed(d);
   function stageHTML(st) {
     const h = [];
     if (st === 'rain') {
       h.push('<i class="rd-tint"></i>');
+      h.push('<img class="rd-cloud rd-c1" src="chars/rd_rain.webp" alt=""><img class="rd-cloud rd-c2" src="chars/rd_rain.webp" alt="">');
       for (let i = 0; i < 38; i++) h.push(`<i class="rd-drop" style="left:${(Math.random() * 108).toFixed(1)}%;height:${(4 + Math.random() * 4).toFixed(1)}vmin;opacity:${(.45 + Math.random() * .45).toFixed(2)};animation-duration:${(.7 + Math.random() * .5).toFixed(2)}s;animation-delay:-${(Math.random() * 1.2).toFixed(2)}s"></i>`);
     } else if (st === 'night') {
-      h.push('<i class="rd-tint"></i><i class="rd-moon"></i>');
+      h.push('<i class="rd-sunhide"></i><i class="rd-tint"></i><img class="rd-moon" src="chars/rd_night.webp" alt="">');
       for (let i = 0; i < 26; i++) { const z = (.5 + Math.random() * .8).toFixed(2); h.push(`<i class="rd-star" style="left:${(Math.random() * 96).toFixed(1)}%;top:${(Math.random() * 52).toFixed(1)}%;width:${z}vmin;height:${z}vmin;animation-delay:-${(Math.random() * 2.4).toFixed(2)}s"></i>`); }
     } else if (st === 'snow') {
       h.push('<i class="rd-tint"></i>');
-      h.push(safe(() => xsnHTML(36)) || '');
+      h.push(safe(() => xsnHTML(16)) || '');                     // 멀리 작은 눈(동그라미)
+      for (let i = 0; i < 16; i++) {                               // 가까이 큰 눈송이 그림
+        const z = rr(3, 7.5);
+        h.push(`<img class="rd-flake" src="chars/rd_snow.webp" alt="" style="left:${rr(-2, 98)}%;width:${z}vmin;height:${z}vmin;opacity:${rr(.75, 1, 2)};animation-duration:${rr(8, 14)}s;animation-delay:-${rr(0, 14)}s">`);
+      }
     } else if (st === 'wind') {
+      h.push('<img class="rd-blow" src="chars/rd_wind.webp" alt="">');
       const lv = ['pk_leaf1', 'pk_leaf2', 'pk_leaf3', 'fx_leaf'];
       for (let i = 0; i < 10; i++) h.push(`<img class="rd-leaf" src="chars/${lv[i % lv.length]}.webp" alt="" style="top:${(6 + Math.random() * 78).toFixed(1)}%;animation-duration:${(5 + Math.random() * 4).toFixed(1)}s;animation-delay:-${(Math.random() * 9).toFixed(1)}s">`);
       for (let i = 0; i < 5; i++) h.push(`<i class="rd-gust" style="top:${(10 + Math.random() * 70).toFixed(1)}%;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(1)}s;animation-delay:-${(Math.random() * 3).toFixed(1)}s"></i>`);
     } else if (st === 'rainbow') {
-      h.push('<i class="rd-bow"></i>');
+      h.push('<img class="rd-bow" src="chars/rd_rainbow.webp" alt="">');
     }
     return h.join('');
   }
@@ -189,6 +213,7 @@
     const st = R && R.screens.includes(scr()) ? R.stage : 'normal';
     const b = document.body.classList;
     b.toggle('rd-wind', st === 'wind'); b.toggle('rd-night', st === 'night');
+    b.toggle('rd-rain', st === 'rain'); b.toggle('rd-rainbow', st === 'rainbow'); b.toggle('rd-snow', st === 'snow');
     const el = byId('rdStage');
     if (st === 'normal') {
       if (el && el.classList.contains('on')) {
@@ -226,7 +251,11 @@
     if (!R || !R.screens.includes(s)) return null;
     return R.game === 'party' ? (R.subs[s] || null) : R.u;
   }
-  function newUnit(s, r) { const u = { s, kind: null, fired: false, t0: nowMs() }; u.kind = chooseSur(s, r); return u; }
+  function newUnit(s, r) {
+    const u = { s, kind: null, fired: false, t0: nowMs() }; u.kind = chooseSur(s, r);
+    if (u.kind && r) r.needSur = false;   // 파티는 첫 놀이에서 깜짝이 정해지면 뒤 놀이는 덱 그대로
+    return u;
+  }
   // 깜짝을 실제로 내요. fn이 false면 이번엔 못 한 거라 다음 기회를 기다려요
   function fire(u, fn) {
     if (!u || u.fired || !R) return false;
@@ -242,7 +271,10 @@
   // ── 손님 (구경 친구) ──
   function guestPlan(r) {
     const f = force('guest');
-    if (f !== undefined ? !!f : Math.random() < CFG.guestRate) laterR(rint(CFG.guestDelay[0], CFG.guestDelay[1]), guestShow);
+    r.guestOn = f !== undefined ? !!f : Math.random() < CFG.guestRate;
+    if (r.guestOn) laterR(rint(CFG.guestDelay[0], CFG.guestDelay[1]), guestShow);
+    r.needSur = r.stage === 'normal' && !r.guestOn;   // 보통 무대 + 손님 없음 → 깜짝은 꼭
+    return r.guestOn;
   }
   function screenEl() { return byId(scr()); }
   function shownSrcs() {
@@ -523,6 +555,8 @@
     const h = gr.height * info.k * (info.ar < 1 ? 1 : .8), w = info.ar < 1 ? h * info.ar : Math.max(gr.width * 1.05, h * info.ar);
     const hh = w / info.ar;
     const im = new Image(); im.className = 'rd-giftin'; im.alt = ''; im.draggable = false; im.src = `chars/${info.src}.webp`;
+    G.openAt = nowMs();
+    im.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); safe(giftTap, u, im); });
     Object.assign(im.style, { left: (gr.left - ar.left + gr.width / 2 - w / 2) + 'px', top: (gr.top - ar.top - hh * .92) + 'px', width: w + 'px', height: hh + 'px' });
     A.appendChild(im);
     anim(G.el, [{ scale: '1', rotate: '0deg' }, { scale: '1.12 .9', rotate: '-6deg', offset: .3 }, { scale: '.96 1.06', rotate: '5deg', offset: .6 }, { scale: '1', rotate: '0deg' }], { duration: 520 });
@@ -531,6 +565,172 @@
     const c = center(G.el); safe(() => burst(c.x, c.r.top, 24, c.w * 1.4, true)); safe(() => sparkle()); sfxSafe('peek');
     talk(LN.gift[G.kind]);
     if (!auto) safe(() => heartBurst(c.x, c.r.top));
+  }
+
+  // ── 작은 효과: 물방울·반짝이 (burst 알갱이 색만 바꿔요) ──
+  function recolor(n, chars, colors, size) {
+    const all = document.querySelectorAll('body > .pt');
+    for (let i = Math.max(0, all.length - n); i < all.length; i++) {
+      const p = all[i]; p.textContent = one(chars); p.style.setProperty('--c', one(colors));
+      if (size) p.style.setProperty('--s', rnd(size[0], size[1]).toFixed(0) + 'px');
+    }
+  }
+  function drops(x, y, n, spread) {   // 아래로 흩어지는 물방울
+    if (safe(() => burst(x, y, n, spread, true)) === undefined && !document.querySelector('body > .pt')) return;
+    recolor(n, ['●', '●', '•'], ['#7ec8ff', '#a8dcff', '#5bb4f0', '#cfeeff'], [9, 20]);
+  }
+  function twinkles(x, y, n, spread) {   // 노란 반짝이
+    safe(() => burst(x, y, n, spread));
+    recolor(n, ['✦', '★', '✦'], ['#ffe066', '#ffd23f', '#fff3a8'], null);
+  }
+
+  // ── 하늘 그림 톡: 비구름·달님·바람 구름·무지개를 누르면 반응해요 ──
+  // 놀이 화면 배경을 누른 손가락만 봐요. 막지도(preventDefault) 가로채지도 않아서 놀이·상단 바 터치는 그대로예요
+  const SKY = { 'rd-cloud': 'cloud', 'rd-moon': 'moon', 'rd-blow': 'blow', 'rd-bow': 'bow' };
+  const skyLast = new WeakMap(), AMASK = new Map();
+  function alphaMask(img) {
+    const k = img.currentSrc || img.src; if (AMASK.has(k)) return AMASK.get(k);
+    let m = null;
+    try {
+      if (img.complete && img.naturalWidth) {
+        const w = 80, h = Math.max(1, Math.round(80 * img.naturalHeight / img.naturalWidth));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+        m = { w, h, d: g.getImageData(0, 0, w, h).data };
+        AMASK.set(k, m);
+      }
+    } catch (e) { m = null; }
+    return m;
+  }
+  function onArt(el, x, y) {   // 그림의 칠해진 곳(투명한 곳 말고)을 눌렀나요? 손가락 여유 3vmin
+    const b = el.getBoundingClientRect(), pad = vm() * 3;
+    if (!b.width || x < b.left - pad || x > b.right + pad || y < b.top - pad || y > b.bottom + pad) return false;
+    const m = alphaMask(el); if (!m) return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    const ox = pad / b.width * m.w, oy = pad / b.height * m.h;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) {
+      const px = Math.floor((x - b.left) / b.width * m.w + dx * ox), py = Math.floor((y - b.top) / b.height * m.h + dy * oy);
+      if (px < 0 || py < 0 || px >= m.w || py >= m.h) continue;
+      if (m.d[(py * m.w + px) * 4 + 3] > 60) return true;
+    }
+    return false;
+  }
+  function skyTarget(t, s) {   // 놀이 화면의 바탕을 눌렀을 때만(방울·친구·버튼 위는 아니에요)
+    if (!t || !s || !s.contains(t)) return false;
+    if (t.closest('button,a,input,.rbtn,.topbar,.rd-guest,.rd-sur,.rd-giftin,.bb,.ghand')) return false;
+    if (t === s || t.classList.contains('area')) return true;
+    const b = t.getBoundingClientRect();
+    return b.width >= innerWidth * .6 && b.height >= innerHeight * .5;   // 화면을 덮는 배경 층
+  }
+  function skyTap(e) {
+    if (off() || !R || !e.isPrimary || e.button > 0) return;
+    const sc = scr(); if (!R.screens.includes(sc) || !['rain', 'night', 'wind', 'rainbow'].includes(R.stage)) return;
+    if (!skyTarget(e.target, screenEl())) return;
+    const st = byId('rdStage'); if (!st || !st.classList.contains('on')) return;
+    let hit = null;
+    for (const el of st.querySelectorAll('.rd-cloud,.rd-moon,.rd-blow,.rd-bow')) if (onArt(el, e.clientX, e.clientY)) { hit = el; break; }
+    if (!hit) return;
+    const t = nowMs(); if (t - (skyLast.get(hit) || 0) < CFG.debounce) return;
+    skyLast.set(hit, t);
+    const kind = SKY[[...hit.classList].find(c => SKY[c])];
+    skyReact(hit, kind, e.clientX, e.clientY);
+  }
+  function skyReact(el, kind, x, y) {
+    const c = center(el);
+    if (kind === 'cloud') {   // 말랑 통통 + 킥킥 + 아래로 물방울
+      anim(el, [{ scale: '1' }, { scale: '1.14 .86', offset: .22 }, { scale: '.92 1.1', offset: .5 }, { scale: '1.04 .97', offset: .76 }, { scale: '1' }], { duration: 640, easing: 'ease-out' });
+      sfxSafe('giggle');
+      drops(c.x, c.r.bottom - c.h * .18, 12, c.w * .55);
+    } else if (kind === 'moon') {   // 기지개 쭉 + 꼼지락 + 반짝
+      anim(el, [{ scale: '1', rotate: '0deg' }, { scale: '.94 1.14', rotate: '-9deg', offset: .25 }, { scale: '1.08 .94', rotate: '8deg', offset: .5 }, { scale: '1.02', rotate: '-4deg', offset: .75 }, { scale: '1', rotate: '0deg' }], { duration: 900, easing: 'ease-in-out' });
+      safe(() => sparkle()); ding(rint(3, 5));
+      twinkles(c.x, c.y, 10, c.w * .8);
+    } else if (kind === 'blow') {   // 움찔 뒤로 → 후! + 나뭇잎 2~3장 더
+      anim(el, [{ translate: '0 0', scale: '1' }, { translate: '-2.4vmin 0', scale: '.9 1.06', offset: .28 }, { translate: '1.4vmin 0', scale: '1.14 .92', offset: .58 }, { translate: '0 0', scale: '1' }], { duration: 700, easing: 'ease-out' });
+      sfxSafe('whoosh');
+      const lv = ['pk_leaf1', 'pk_leaf2', 'pk_leaf3', 'fx_leaf'], st = byId('rdStage');
+      for (let i = 0, n = rint(2, 3); i < n && st; i++) {
+        const lf = new Image(); lf.className = 'rd-leafx'; lf.alt = ''; lf.draggable = false; lf.src = `chars/${one(lv)}.webp`;
+        lf.style.left = (c.r.right - c.w * .12) + 'px'; lf.style.top = (c.y + rnd(-.15, .25) * c.h) + 'px';
+        st.appendChild(lf);
+        const dx = innerWidth - c.r.right + vm() * 18, dy = rnd(-10, 26) * vm();
+        const a = anim(lf, [{ translate: '0 0', rotate: '0deg', opacity: 0 }, { translate: `${dx * .12}px ${dy * .1}px`, rotate: '60deg', opacity: 1, offset: .08 },
+          { translate: `${dx * .55}px ${dy * .8 - 4 * vm()}px`, rotate: '330deg', opacity: 1, offset: .55 }, { translate: `${dx}px ${dy}px`, rotate: '640deg', opacity: 1 }],
+          { duration: rint(1500, 2100), delay: i * 140, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'both' });
+        if (a) a.onfinish = () => lf.remove(); else setTimeout(() => lf.remove(), 2500);
+      }
+    } else if (kind === 'bow') {   // 무지개가 통! + 올라가는 도레미 4개 + 반짝
+      anim(el, [{ translate: '0 0', scale: '1' }, { translate: '0 -1.6vmin', scale: '1.03 .97', offset: .3 }, { translate: '0 .6vmin', scale: '.99 1.02', offset: .62 }, { translate: '0 0', scale: '1' }], { duration: 720, easing: 'ease-out' });
+      for (let i = 0; i < 4; i++) setTimeout(() => ding(i + 1), i * 120);
+      setTimeout(() => safe(() => sparkle()), 480);
+      safe(() => burst(x, y, 12, vm() * 12));
+    }
+  }
+  document.addEventListener('pointerdown', e => safe(skyTap, e), true);
+
+  // ── 선물 소품 톡: 풍선은 둥실 올라가 펑, 왕관은 생일 친구 머리 위로, 꽃은 쑥쑥 ──
+  function headSpot(who) {   // 생일 친구 그림의 머리 꼭대기(투명한 여백 빼고)
+    const b = who.getBoundingClientRect();
+    let dw = b.width, dh = b.height;
+    if (who.naturalWidth && who.naturalHeight) { const k = Math.min(b.width / who.naturalWidth, b.height / who.naturalHeight); dw = who.naturalWidth * k; dh = who.naturalHeight * k; }
+    return { x: b.left + b.width / 2, top: b.top + (b.height - dh) / 2, w: dw };
+  }
+  function giftTap(u, im) {
+    const G = u && u.gift; if (!G || G.gone || !im.isConnected) return;
+    const t = nowMs(); if (t - (G.openAt || 0) < 800 || t - (G.tapAt || 0) < CFG.debounce) return;
+    G.tapAt = t;
+    const c = center(im);
+    if (G.kind === 'balloon') {
+      G.gone = true; im.style.pointerEvents = 'none';
+      im.getAnimations().forEach(a => a.cancel());
+      const up = Math.max(vm() * 12, c.r.top - vm() * 12);
+      anim(im, [{ translate: '0 0', rotate: '0deg' }, { translate: `${vm() * 3}px ${-up * .45}px`, rotate: '7deg', offset: .45 }, { translate: `${-vm() * 2}px ${-up}px`, rotate: '-5deg' }], { duration: 1300, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => {
+        if (!im.isConnected) return;
+        const b = im.getBoundingClientRect();
+        safe(() => burst(b.left + b.width / 2, b.top + b.height * .28, 18, vm() * 14)); sfxSafe('pop');
+        const a = anim(im, [{ scale: '1', opacity: 1 }, { scale: '1.5', opacity: 0 }], { duration: 160, fill: 'forwards' });
+        if (a) a.onfinish = () => im.remove(); else im.remove();
+      }, 1250);
+    } else if (G.kind === 'crown') {
+      const who = byId('ckWho');
+      if (!G.worn && who && who.isConnected) {
+        G.worn = true;
+        im.getAnimations().forEach(a => a.cancel());
+        const A = im.offsetParent || byId('ckArea'), ar = A.getBoundingClientRect();
+        const place = () => {   // 머리 위 자리(ckArea 기준)
+          const h = headSpot(who), w = Math.min(h.w * .5, c.w * 1.1), hh = w * (c.h / c.w);
+          return { l: h.x - w / 2 - ar.left, t: h.top - hh * .62 - ar.top, w, hh };
+        };
+        const p = place(), s = p.w / c.w;
+        const tx = p.l + p.w / 2 - (c.x - ar.left), ty = p.t + p.hh / 2 - (c.y - ar.top);
+        const a = anim(im, [{ translate: '0 0', scale: '1', rotate: '0deg' }, { translate: `${tx * .5}px ${ty * .5 - vm() * 9}px`, scale: String((1 + s) / 2), rotate: '-14deg', offset: .5 }, { translate: `${tx}px ${ty}px`, scale: String(s), rotate: '0deg' }],
+          { duration: 900, easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'forwards' });
+        const land = () => {
+          if (!im.isConnected) return;
+          const q = place();
+          Object.assign(im.style, { left: q.l + 'px', top: q.t + 'px', width: q.w + 'px', height: q.hh + 'px' });
+          if (a) a.cancel();
+          const h0 = headSpot(who);
+          const follow = () => {   // 친구가 살랑거려도 왕관이 머리에 붙어 있어요
+            if (!im.isConnected || !who.isConnected || scr() !== 'cake') return;
+            const h = headSpot(who); im.style.translate = `${(h.x - h0.x).toFixed(1)}px ${(h.top - h0.top).toFixed(1)}px`;
+            requestAnimationFrame(follow);
+          };
+          requestAnimationFrame(follow);
+          const hc = headSpot(who); twinkles(hc.x, hc.top, 12, hc.w * .5); safe(() => sparkle()); sfxSafe('giggle');
+        };
+        if (a) a.onfinish = land; else land();
+      } else {
+        anim(im, [{ scale: '1' }, { scale: '1.15 .9', offset: .35 }, { scale: '.96 1.06', offset: .7 }, { scale: '1' }], { duration: 480, easing: 'ease-out' });
+        twinkles(c.x, c.y, 8, c.w); safe(() => sparkle());
+      }
+    } else {   // 꽃: 누를 때마다 조금씩 더 커지며 통통
+      const from = G.grow || 1, to = Math.min(1.6, from + .15); G.grow = to; G.taps = (G.taps || 0) + 1;
+      im.getAnimations().forEach(a => a.cancel());
+      anim(im, [{ scale: String(from), rotate: '0deg' }, { scale: String(to * 1.12), rotate: '-7deg', offset: .4 }, { scale: String(to * .96), rotate: '5deg', offset: .7 }, { scale: String(to), rotate: '0deg' }],
+        { duration: 620, easing: 'ease-out', fill: 'forwards' });
+      safe(() => heartBurst(c.x, c.r.top + c.h * .2)); ding(1 + Math.min(G.taps, 5));
+    }
   }
 
   // ── 시계: 손님 응원, 새 깜짝 때 보기, 안전망 ──
@@ -582,8 +782,8 @@
       let world = 'sea'; try { world = BB.world; } catch (e) {}
       const r = beginRound('bubble', { world });
       r.variant = chooseVariant('bubble', ['base', 'big', 'count', 'friend']); hist('bubble').variant = r.variant;
-      r.u = newUnit('bubble', r); r.surStep = rint(1, 2);
-      save(); openingLine(r, true); guestPlan(r);
+      guestPlan(r); r.u = newUnit('bubble', r); r.surStep = rint(1, 2);
+      save(); openingLine(r, true);
     },
     bbStep(step, g) {
       const r = R; if (!r || r.game !== 'bubble') return;
@@ -604,6 +804,7 @@
       const r = R; if (!r || r.game !== 'bubble' || !b) return;
       let step = 0; try { step = BB.step; } catch (e) {}
       if (r.stage === 'wind') { b.classList.add('rd-w'); b.style.setProperty('--rdx', rnd(8, 22).toFixed(1) + 'vw'); b.style.left = (parseFloat(b.style.left) * .72) + 'px'; }
+      if (r.stage === 'rainbow' && step === 1 && !b.classList.contains('rainbow')) b.classList.add('rd-rbw');   // 무지개 무대: 은은한 무지개 테두리
       if (step !== 1 || b.classList.contains('rainbow')) return;
       const A = byId('bbArea');
       if (r.variant === 'big' && A) {
@@ -618,6 +819,7 @@
     bbPop(b, rect) {
       const r = R; if (!r || r.game !== 'bubble' || !b) return undefined;
       let step = 0; try { step = BB.step; } catch (e) {}
+      if (r.stage === 'rain' && rect) drops(rect.left + rect.width / 2, rect.top + rect.height / 2, 8, Math.max(rect.width * .8, vm() * 8));   // 비 무대: 물방울이 톡톡 더
       if (step !== 1) return undefined;
       if (r.variant === 'friend' && !b.querySelector('img')) return true;   // 빈 방울은 펑! 하고 세지 않아요
       if (r.variant === 'big' && b.classList.contains('rd-big') && rect) bigMinis(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -674,6 +876,7 @@
       const r = beginRound('peek');
       const link = r.stage === 'night' ? 'torch' : r.stage === 'wind' ? 'dig' : null;
       r.variant = chooseVariant('peek', ['base', 'torch', 'dig'], link); hist('peek').variant = r.variant;
+      r.needSur = r.stage === 'normal';   // 까꿍엔 손님이 없어서 보통 무대면 깜짝을 꼭
       r.u = newUnit('peek', r);
       save(); openingLine(r, true);
       return { base: [0, 1, 2], torch: [2, 0, 1], dig: [1, 0, 2] }[r.variant].slice();   // 단체 사진은 늘 마지막
@@ -689,13 +892,15 @@
       if (yes && !u.fired) { u.fired = true; recordSur(k); }
       return yes;
     },
-    // 단계 점프: 무대·손님·깜짝을 바로 정리해요
+    // 단계 점프: 한 번뿐인 깜짝과 타이머만 정리해요. 무대와 손님은 그대로(판 전체 정리는 endRound에서만)
     jump() {
       const r = R; if (!r) return;
       r.timers.forEach(clearTimeout); r.timers = [];
-      guestRemove(r); r.els.forEach(e => e.remove()); r.els = [];
+      r.els.forEach(e => e.remove()); r.els = [];
       Object.values(r.subs).concat(r.u ? [r.u] : []).forEach(u => { if (!u.fired) u.kind = null; u.poll = false; });
-      r.stage = 'normal'; applyStage();
+      r.ending = false;
+      if (r.guestOn && !r.guestEl) laterR(rint(CFG.guestDelay[0], CFG.guestDelay[1]), guestShow);   // 손님이 아직이었으면 다시 불러요
+      applyStage();
     }
   };
   function on(k, ...a) {
@@ -723,17 +928,38 @@
 #rdStage.rd-snow .rd-tint{background:linear-gradient(180deg,rgba(214,228,250,.32),rgba(255,255,255,.06))}
 #rdStage .rd-drop{position:absolute;top:-14vmin;width:.32vmin;border-radius:.3vmin;background:linear-gradient(rgba(255,255,255,0),rgba(232,246,255,.95));animation:rdDrop .9s linear infinite}
 @keyframes rdDrop{from{transform:translate(0,0)}to{transform:translate(-6vmin,calc(100vh + 22vmin))}}
-#rdStage .rd-moon{position:absolute;right:9%;top:13%;width:10vmin;height:10vmin;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#ffeeb0 62%,#f3d98a);box-shadow:0 0 3vmin rgba(255,240,180,.75),0 0 8vmin rgba(255,240,180,.3)}
+#rdStage img{position:absolute;object-fit:contain;-webkit-user-drag:none}
+#rdStage .rd-cloud{top:10%;animation:rdCloud 9s ease-in-out infinite alternate}
+#rdStage .rd-c1{left:7%;width:23vmin}
+#rdStage .rd-c2{right:9%;top:11%;width:15vmin;animation-duration:11s;animation-delay:-5s}
+@keyframes rdCloud{from{transform:translate(-3vmin,0)}to{transform:translate(3vmin,1vmin)}}
+#rdStage .rd-moon{right:9%;top:9%;width:18vmin;filter:drop-shadow(0 0 2.6vmin rgba(255,236,160,.7));transform-origin:50% 40%;animation:rdMoon 6s ease-in-out infinite alternate}
+@keyframes rdMoon{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(1.4vmin) rotate(5deg)}}
+#rdStage .rd-flake{top:-10vmin;animation:rdFlake 10s linear infinite}
+@keyframes rdFlake{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(4vmin,55vh) rotate(150deg)}100%{transform:translate(-2vmin,calc(100vh + 16vmin)) rotate(300deg)}}
+/* 땅 배경 해님은 그림에 박혀 있어서, 밤에는 하늘색 조각으로 덮고 그 자리에 달님을 띄워요(해님이 달님으로 바뀐 것처럼).
+   --s 는 배경 그림 1px 이 화면에서 몇 px 인지(object-fit:cover, 아래 가운데 맞춤), --sy 는 그림마다 해님 높이예요. */
+#rdStage{--s:max(100vw / 1600, 100vh / 1000);--sy:118}
+body.pkbg #rdStage{--sy:88}
+body.winter #rdStage{--sy:120}
+#rdStage .rd-sunhide{display:none;position:absolute;width:calc(240 * var(--s));height:calc(240 * var(--s));
+  left:calc((100vw - 1600 * var(--s)) / 2 + 1100 * var(--s));top:calc(100vh - 1000 * var(--s) + (var(--sy) - 120) * var(--s));
+  background:linear-gradient(180deg,#3dbbfc,#64d1fd);-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
+body.land #rdStage .rd-sunhide{display:block}
+body.land #rdStage .rd-moon{right:auto;left:calc((100vw - 1600 * var(--s)) / 2 + 1220 * var(--s) - 9vmin);top:calc(100vh - 1000 * var(--s) + var(--sy) * var(--s) - 9vmin)}
+body.rd-night :is(#scene,#sceneLand)::after{opacity:0;animation:none}
+#rdStage .rd-blow{left:2%;top:13%;width:24vmin;transform-origin:20% 60%;animation:rdPuff 1.8s ease-in-out infinite}
+@keyframes rdPuff{0%,100%{transform:scale(1)}45%{transform:scale(1.07,.95)}}
 #rdStage .rd-star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 1.2vmin #fff;animation:rdTw 2.4s ease-in-out infinite alternate}
 @keyframes rdTw{from{opacity:.25;transform:scale(.6)}to{opacity:1;transform:scale(1.15)}}
 #rdStage .rd-leaf{position:absolute;left:-12vmin;width:6vmin;height:6vmin;object-fit:contain;animation:rdLeaf 7s linear infinite}
 @keyframes rdLeaf{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(60vw,7vh) rotate(300deg)}100%{transform:translate(calc(100vw + 26vmin),-5vh) rotate(620deg)}}
 #rdStage .rd-gust{position:absolute;left:-30vmin;width:26vmin;height:.6vmin;border-radius:1vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.8),rgba(255,255,255,0));animation:rdGust 3s linear infinite}
 @keyframes rdGust{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 60vmin))}}
-#rdStage .rd-bow{position:absolute;left:50%;top:7%;width:min(92vw,130vh);aspect-ratio:2/1;margin-left:calc(min(92vw,130vh) / -2);opacity:.62;
-  background:radial-gradient(ellipse 50% 100% at 50% 100%,transparent 0 66%,#ff6b6b 66% 70%,#ffa94d 70% 74%,#ffe066 74% 78%,#69db7c 78% 82%,#4dabf7 82% 86%,#9775fa 86% 90%,transparent 90%);
-  animation:rdBow 1.8s ease-out both}
-@keyframes rdBow{from{opacity:0;transform:scale(.86)}to{opacity:.62;transform:none}}
+#rdStage .rd-bow{left:50%;top:3%;width:min(62vw,90vh);margin-left:calc(min(62vw,90vh) / -2);opacity:.92;transform-origin:50% 100%;
+  animation:rdBow 1.8s ease-out both,rdBowBob 5s ease-in-out 1.8s infinite alternate}
+@keyframes rdBow{from{opacity:0;transform:scale(.86)}to{opacity:.92;transform:none}}
+@keyframes rdBowBob{from{transform:none}to{transform:translateY(1vmin)}}
 body.rd-night #bbArea .bbw{box-shadow:inset 0 0 2vmin rgba(255,255,255,.85),0 0 1.4vmin rgba(255,255,255,.6),0 0 4vmin rgba(150,215,255,.85)}
 body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
 @keyframes rdBbWind{from{transform:translateY(100%)}to{transform:translate(var(--rdx,16vw),calc(-1 * var(--rise)))}}
@@ -749,7 +975,12 @@ body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
 .rd-sur.rd-whale{pointer-events:none;z-index:64}
 .rd-sur.rd-balloon{transform-origin:50% 100%}
 .rd-puff{position:fixed;left:0;top:0;z-index:67;width:3.2vmin;height:3.2vmin;margin:-1.6vmin 0 0 -1.6vmin;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 1.2vmin #fff;pointer-events:none}
-#ckArea .rd-giftin{position:absolute;z-index:40;pointer-events:none;object-fit:contain;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,0,.18))}
+#ckArea .rd-giftin{position:absolute;z-index:40;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;object-fit:contain;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,0,.18))}
+#rdStage .rd-leafx{width:6vmin;height:6vmin}
+#bbArea .bb.rd-rbw .bbw::after{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;opacity:.6;
+  background:conic-gradient(from 20deg,#ff8fb1,#ffd65a,#8ee08a,#7ec8ff,#b8a6ff,#ff8fb1);
+  -webkit-mask:radial-gradient(closest-side,transparent 82%,#000 90%,#000 96%,transparent 100%);mask:radial-gradient(closest-side,transparent 82%,#000 90%,#000 96%,transparent 100%)}
+body.rd-night #ckArea .ckn:not(.out) .flame::after{inset:-140%;background:radial-gradient(ellipse,#ffd27a99 0,#ffb54a40 40%,transparent 70%)}
 `;
   safe(() => { const st = document.createElement('style'); st.id = 'rdCss'; st.textContent = css; document.head.appendChild(st); });
 
@@ -760,7 +991,7 @@ body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
     on, egoGate, egoDone, voiceLines,
     cfg: CFG, lines: LN,
     state: () => ({
-      round: R ? { game: R.game, stage: R.stage, variant: R.variant, guest: R.guestCh ? R.guestCh.id : null, surStep: R.surStep || null,
+      round: R ? { game: R.game, stage: R.stage, variant: R.variant, guest: R.guestCh ? R.guestCh.id : null, guestOn: !!R.guestOn, surStep: R.surStep || null,
         sur: R.game === 'party' ? Object.fromEntries(Object.entries(R.subs).map(([k, u]) => [k, { kind: u.kind, fired: u.fired, mode: u.mode, candles: u.candles, gift: u.gift && u.gift.kind }])) : (R.u ? { kind: R.u.kind, fired: R.u.fired } : null) } : null,
       log: JSON.parse(JSON.stringify(LOG)), egoSeen: [...egoSeen]
     }),
