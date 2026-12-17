@@ -387,20 +387,25 @@
     if (nowMs() - lastEnd < CFG.gap) return null;
     const r = roundOf(screenNow());
     if (r.used) return null;
+    const gt = f === true ? undefined : gate(r.s);   // v77: 판 감독(round.js)이 이 판 깜짝 카드를 정했으면 그대로 따라요
+    if (gt === false) return null;
     if (f !== true) {
       if (r.n < (o.minRound || CFG.minRound)) return null;
       if (o.sur) return null;                        // 그 판에 v74 깜짝 놀람이 있으면 쉬어요
     }
     // v76: 앱을 열고 그 놀이에서 아직 장난이 없었으면(또는 놀이터처럼 always면) 이번 판은 꼭 해요. 못 하고 판이 끝나면 다음 판에 또 꼭
-    if (r.dec === null) { r.dec = f === true || o.always || !firstDone.has(r.s) ? true : drawCard(); r.at = o.at ? rint(o.at[0], o.at[1]) : 1; }
+    if (r.dec === null || (gt === true && !r.dec)) { r.dec = gt === true || f === true || o.always || !firstDone.has(r.s) ? true : drawCard(); r.at = o.at ? rint(o.at[0], o.at[1]) : 1; }
     if (!r.dec) return null;
     r.c++;
     if (f !== true && r.c < r.at) return null;
     return r;
   }
   const firstDone = new Set();   // 이번에 앱을 열고 장난이 한 번이라도 나온 화면
+  // v77 판 감독(js/round.js)과 나눠 쓰기: true(이 판은 장난 카드) / false(이 판은 다른 깜짝이나 없음) / undefined(판 감독이 안 맡은 놀이)
+  function gate(s) { try { const R = window.RoundEngine; return R && R.egoGate ? R.egoGate(s) : undefined; } catch (e) { return undefined; } }
+  function told(s) { try { const R = window.RoundEngine; if (R && R.egoDone) R.egoDone(s); } catch (e) {} }
   function begin(type, r, ev) {
-    r.used = true; lastType = type; firstDone.add(r.s);
+    r.used = true; lastType = type; firstDone.add(r.s); told(r.s);
     Object.assign(ev, { type, t0: nowMs(), timers: [], offs: [], done: false });
     cur = ev;
     ev.autoT = setTimeout(() => finishEv('auto'), rnd(CFG.autoMin, CFG.autoMax));
@@ -732,7 +737,7 @@
     if (screenNow() !== 'train' || !Array.isArray(evs) || !evs.length) return null;
     try { if (!IMG_AR.zz_bear) return null; } catch (e) { return null; }
     const r = allow('train', {}); if (!r) return null;
-    r.used = true; lastType = 'train';
+    r.used = true; lastType = 'train'; told('train');
     const out = evs.slice(); out[out.length - 1] = 'bear';
     return out;
   }

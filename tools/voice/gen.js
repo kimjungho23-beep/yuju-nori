@@ -70,4 +70,6 @@ Object.values(HO_ASK).forEach(t=>add(t,'ho'));Object.values(HO_RUBSAY).forEach(t
 HO_STORY.forEach(st=>st.steps.forEach((k,i)=>{const nx=st.steps[i+1];if(nx)add(`${HO_DONE[k]} ${HO_ASK[nx]}`,'ho');}));
 // 자아 있는 친구들 (v75, js/ego.js)
 if(window.EgoEngine&&EgoEngine.voiceLines)EgoEngine.voiceLines().forEach(t=>add(t,'ego'));
+// 판 감독 (v77, js/round.js)
+if(window.RoundEngine&&RoundEngine.voiceLines)RoundEngine.voiceLines().forEach(t=>add(t,'round'));
 return [...L].map(([t,tag])=>({t,tag}));}
