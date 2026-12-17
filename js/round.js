@@ -14,8 +14,13 @@
 
   // ── 조절하는 곳 ──
   const CFG = {
-    stageOdds:    { normal: 40, rain: 15, night: 15, snow: 10, wind: 10, rainbow: 10 },   // 무대 비율
-    stageOddsDec: { normal: 30, snow: 25, rain: 10, night: 15, wind: 10, rainbow: 10 },   // 12월 무대 비율
+    // 무대 비율. 지금은 꺼 둠(보통만): 코드로 그린 무대가 기존 그림보다 밋밋할 수 있어서, 같은 그림체 무대 그림이 오면 다시 켜요.
+    // 켤 때 값: stageOdds { normal: 40, rain: 15, night: 15, snow: 10, wind: 10, rainbow: 10 }
+    //          stageOddsDec { normal: 30, snow: 25, rain: 10, night: 15, wind: 10, rainbow: 10 }
+    // 꺼져 있어도 시험 스위치 window.__round = {stage:'rain'} 으로는 볼 수 있어요.
+    stageOdds:    { normal: 100, rain: 0, night: 0, snow: 0, wind: 0, rainbow: 0 },
+    stageOddsDec: { normal: 100, snow: 0, rain: 0, night: 0, wind: 0, rainbow: 0 },
+    diffRate: .4,                  // 구성이 바뀐 판에 "어? 오늘은 뭔가 달라요!"를 말할 비율(무대를 끄기 전과 비슷하게)
     guestRate: .5,                 // 손님 판 비율
     guestDelay: [5000, 10000],     // 판 시작 뒤 손님이 나오는 때(ms)
     variantBase: 1 / 3,            // 기본 구성이 나올 비율
@@ -231,7 +236,7 @@
   }
   function openingLine(r, withDiff) {
     if (r.stage !== 'normal') talk(LN.stage[r.stage]);
-    else if (withDiff && r.variant !== 'base') talk(LN.different);
+    else if (withDiff && r.variant !== 'base' && Math.random() < CFG.diffRate) talk(LN.different);
   }
 
   // ── 손님 (구경 친구) ──
