@@ -333,7 +333,16 @@ function drawImgSprite(s, sp, def, o, k) {
 
 // 하늘과 먼 산
 const stars = Array.from({ length: 70 }, () => [rnd(), rnd() * 0.9, rnd() < 0.2 ? 2 : 1.2]);
-const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i / 6 + rnd() * 0.1, y: 0.15 + rnd() * 0.45, s: 0.6 + rnd() * 0.6 }));
+// 하늘 물건(구름·열기구·새)은 깊이 z를 가짐: 기차가 앞으로 가면 z가 줄어 커지면서 화면 가장자리로 벌어짐
+// 화면 위치 = 가운데 + wx/z, 높이 = 지평선 위 wy/z, 크기 ∝ 1/z (z=3일 때 원래 크기)
+const SKY_K = 0.00009;        // 기차 1단위 갈 때 z가 줄어드는 양 (최고 속도에서 구름 하나가 20초쯤 걸려 지나감)
+const SKY_FAR = 6;
+const newCloud = (z) => ({ z, wx: (rnd() * 2 - 1) * z * 1.1, wy: 0.25 + rnd() * 0.55, s: 0.6 + rnd() * 0.6 });
+const clouds = Array.from({ length: 8 }, (_, i) => newCloud(1.2 + (SKY_FAR - 1.2) * (i + rnd() * 0.5) / 8));
+const balloon = { z: 4, wx: -1.2, wy: 0.5 };
+const bird = { z: 0, wx: 0, wy: 0, t: 0 };
+const skyPt = (o) => [W / 2 + o.wx * W * 0.5 / o.z, HZ - o.wy * HZ / o.z];
+const farFade = (z) => Math.min(1, (SKY_FAR - z) / 0.8); // 멀리서 생길 때 갑자기 튀어나오지 않게
 const frac = x => x - Math.floor(x);
 function layer(offPx, by, h, per, c) {
   ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -362,26 +371,32 @@ function drawSky() {
   } else {
     ctx.fillStyle = 'rgba(255,240,170,.35)'; ctx.beginPath(); ctx.arc(W * 0.8, HZ * 0.32, m * 0.09, 0, 6.2832); ctx.fill();
     ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.arc(W * 0.8, HZ * 0.32, m * 0.06, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.92)';
-    for (const c of clouds) {
-      const x = (frac(c.x - skyX * 0.12 + clock * 0.004) * 1.4 - 0.2) * W, y = c.y * HZ, r = m * 0.05 * c.s;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.arc(x + r * 1.1, y + r * 0.2, r * 0.8, 0, 6.2832); ctx.arc(x - r * 1.1, y + r * 0.25, r * 0.7, 0, 6.2832); ctx.fill();
+    // 먼 것부터 그림
+    const items = clouds.map(c => [c.z, 0, c]);
+    if (IMG.tn_balloon && IMG.tn_balloon.ok) items.push([balloon.z, 1, balloon]);
+    if (bird.z > 0) items.push([bird.z, 2, bird]);
+    items.sort((p, q) => q[0] - p[0]);
+    for (const [z, kind, o] of items) {
+      const [x, y] = skyPt(o);
+      ctx.globalAlpha = farFade(z);
+      if (kind === 0) {
+        const r = m * 0.05 * o.s * 3 / z;
+        ctx.fillStyle = 'rgba(255,255,255,.92)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.arc(x + r * 1.1, y + r * 0.2, r * 0.8, 0, 6.2832); ctx.arc(x - r * 1.1, y + r * 0.25, r * 0.7, 0, 6.2832); ctx.fill();
+      } else if (kind === 1) {
+        // 열기구: 살짝 오르내림
+        const bl = IMG.tn_balloon, bw = m * 0.13 * 3 / z, yy = y + Math.sin(clock * 0.6) * m * 0.012 * 3 / z;
+        ctx.drawImage(bl.mid, x - bw / 2, yy - bw * bl.ar / 2, bw, bw * bl.ar);
+      } else {
+        // 새: 날개 위·중간·아래 그림 3장을 번갈아 (위→중간→아래→중간)
+        const ph = Math.floor(clock * 8) % 4, bd = IMG['tn_bird' + [1, 2, 3, 2][ph]];
+        if (bd && bd.ok) {
+          const ww = m * 0.075 * 3 / z, lift = [0, 0.5, 1, 0.5][ph] * ww * 0.05; // 날개를 내리칠 때 몸이 살짝 떠오름
+          ctx.drawImage(bd.mid, x - ww / 2, y - lift - ww * bd.ar / 2, ww, ww * bd.ar);
+        }
+      }
     }
-    // 열기구: 구름처럼 천천히 흘러가며 살짝 오르내림
-    const bl = IMG.tn_balloon;
-    if (bl && bl.ok) {
-      const bw = m * 0.13, bx = (frac(0.35 - skyX * 0.1 + clock * 0.003) * 1.4 - 0.2) * W;
-      const by = HZ * 0.42 + Math.sin(clock * 0.6) * m * 0.012;
-      ctx.drawImage(bl.mid, bx - bw / 2, by - bw * bl.ar / 2, bw, bw * bl.ar);
-    }
-    // 새: 22초마다 왼쪽에서 오른쪽으로 날아감, 날개 위·중간·아래 그림 3장을 번갈아 (위→중간→아래→중간)
-    const bt = (clock % 22) / 7;
-    const ph = Math.floor(clock * 8) % 4, bd = IMG['tn_bird' + [1, 2, 3, 2][ph]];
-    if (bd && bd.ok && bt < 1) {
-      const ww = m * 0.075, lift = [0, 0.5, 1, 0.5][ph] * ww * 0.05; // 날개를 내리칠 때 몸이 살짝 떠오름
-      const x = -ww + bt * (W + ww * 2), y = HZ * (0.22 + 0.08 * Math.sin(bt * 3.1)) - lift;
-      ctx.drawImage(bd.mid, x - ww / 2, y - ww * bd.ar / 2, ww, ww * bd.ar);
-    }
+    ctx.globalAlpha = 1;
   }
   layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, sky.far);
   layer(skyX * W * 0.5, HZ + 4, VH * 0.085, W * 0.34, sky.near);
@@ -434,6 +449,30 @@ function drawCab() {
 let pos = STOP_SEG * SEG, v = 0, lever = 'up', locked = false, arriving = false, armed = false;
 let traveled = 0, idle = 0, running = false, lastSegIdx = STOP_SEG;
 
+// 하늘 물건 움직이기: 앞으로 가면 다가오고(z 감소), 굽은 길에선 옆으로 밀리고, 바람에 조금씩 흘러감
+function moveSky(dt, step, dSky) {
+  const dz = step * SKY_K;
+  const side = (o) => { o.wx -= dSky * 0.24 * o.z; };   // 굽은 길: 화면에서 같은 만큼 옆으로
+  const gone = (o, r) => { const [x, y] = skyPt(o); return o.z < 0.7 || x < -r || x > W + r || y < -r; };
+  for (let i = 0; i < clouds.length; i++) {
+    const c = clouds[i];
+    c.z -= dz; c.wx += dt * 0.012 * c.z; side(c);
+    if (gone(c, m0() * 0.2 * c.s * 3 / Math.max(c.z, 0.1))) clouds[i] = newCloud(SKY_FAR - rnd() * 0.3);
+  }
+  balloon.z -= dz * 0.8; balloon.wx += dt * 0.01 * balloon.z; side(balloon);
+  if (gone(balloon, m0() * 0.4 * 3 / Math.max(balloon.z, 0.1))) Object.assign(balloon, { z: SKY_FAR - 0.2, wx: (rnd() * 2 - 1) * 4, wy: 0.4 + rnd() * 0.3 });
+  // 새: 22초마다 왼쪽 앞쪽에서 나와 오른쪽으로 가로질러 날아감
+  bird.t += dt;
+  if (bird.z === 0 && bird.t > 15) Object.assign(bird, { z: 3.2, wx: -3.4, wy: 0.6, t: 0 });
+  if (bird.z > 0) {
+    bird.z = Math.max(0.9, bird.z - dz); side(bird);
+    bird.wx += dt * 1.0 * bird.z / 3;            // 화면에서 7초쯤 걸려 가로지름
+    bird.wy = 0.6 + 0.12 * Math.sin(bird.t * 0.45);
+    if (gone(bird, m0() * 0.3 * 3 / bird.z)) { bird.z = 0; bird.t = 0; }
+  }
+}
+const m0 = () => Math.min(W, VH);
+
 function update(dt) {
   clock += dt;
   let d = STOP_SEG * SEG - pos; if (d < 0) d += LEN;   // 역 정차 자리까지 남은 거리
@@ -450,7 +489,9 @@ function update(dt) {
   else pos = (pos + step) % LEN;
   traveled += step;
   const segIdx = Math.floor(pos / SEG);
-  skyX += segs[segIdx].curve * (step / SEG) * 0.0016;
+  const dSky = segs[segIdx].curve * (step / SEG) * 0.0016;
+  skyX += dSky;
+  moveSky(dt, step, dSky);
 
   // 터널 앞 안내
   const cueAt = T0 - 26;
