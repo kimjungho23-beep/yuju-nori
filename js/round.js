@@ -171,12 +171,15 @@
     const other = cand.filter(v => v !== 'base');
     return other.length ? one(other) : (cand[0] || all[0] || 'base');
   }
-  // 무대 그림: chars/rd_*.webp (v77 그림 — 비구름·잠자는 달·눈송이·바람 부는 구름·무지개)
+  // 무대 그림: chars/rd_*.webp (v78 그림 — 구름·초승달과 별·눈송이·바람 줄기·무지개, 얼굴 없음)
+  // 새 구름 그림엔 빗방울이 없어서, 비 무대에선 구름을 조금 어둡게 하고 그 밑에 물방울 그림(fx_drop)을 똑똑 떨어뜨려요
   const rr = (a, b, d = 1) => (a + Math.random() * (b - a)).toFixed(d);
   function stageHTML(st) {
     const h = [];
     if (st === 'rain') {
       h.push('<i class="rd-tint"></i>');
+      const drip = '<img src="chars/fx_drop.webp" alt="">'.repeat(3);
+      h.push(`<span class="rd-drips rd-c1">${drip}</span><span class="rd-drips rd-c2">${drip}</span>`);
       h.push('<img class="rd-cloud rd-c1" src="chars/rd_rain.webp" alt=""><img class="rd-cloud rd-c2" src="chars/rd_rain.webp" alt="">');
       for (let i = 0; i < 38; i++) h.push(`<i class="rd-drop" style="left:${(Math.random() * 108).toFixed(1)}%;height:${(4 + Math.random() * 4).toFixed(1)}vmin;opacity:${(.45 + Math.random() * .45).toFixed(2)};animation-duration:${(.7 + Math.random() * .5).toFixed(2)}s;animation-delay:-${(Math.random() * 1.2).toFixed(2)}s"></i>`);
     } else if (st === 'night') {
@@ -584,7 +587,7 @@
     recolor(n, ['✦', '★', '✦'], ['#ffe066', '#ffd23f', '#fff3a8'], null);
   }
 
-  // ── 하늘 그림 톡: 비구름·달님·바람 구름·무지개를 누르면 반응해요 ──
+  // ── 하늘 그림 톡: 비구름·달·바람·무지개를 누르면 반응해요 ──
   // 놀이 화면 배경을 누른 손가락만 봐요. 막지도(preventDefault) 가로채지도 않아서 놀이·상단 바 터치는 그대로예요
   const SKY = { 'rd-cloud': 'cloud', 'rd-moon': 'moon', 'rd-blow': 'blow', 'rd-bow': 'bow' };
   const skyLast = new WeakMap(), AMASK = new Map();
@@ -929,11 +932,17 @@
 #rdStage .rd-drop{position:absolute;top:-14vmin;width:.32vmin;border-radius:.3vmin;background:linear-gradient(rgba(255,255,255,0),rgba(232,246,255,.95));animation:rdDrop .9s linear infinite}
 @keyframes rdDrop{from{transform:translate(0,0)}to{transform:translate(-6vmin,calc(100vh + 22vmin))}}
 #rdStage img{position:absolute;object-fit:contain;-webkit-user-drag:none}
-#rdStage .rd-cloud{top:10%;animation:rdCloud 9s ease-in-out infinite alternate}
+#rdStage .rd-cloud{top:10%;filter:brightness(.88) saturate(1.15);animation:rdCloud 9s ease-in-out infinite alternate}
+#rdStage .rd-drips{position:absolute;top:10%;aspect-ratio:440/302;animation:rdCloud 9s ease-in-out infinite alternate}
+#rdStage .rd-drips img{top:78%;width:13%;height:auto;aspect-ratio:71/96;opacity:0;animation:rdDrip 1.8s ease-in infinite}
+#rdStage .rd-drips img:nth-child(1){left:20%}
+#rdStage .rd-drips img:nth-child(2){left:44%;animation-delay:-.6s}
+#rdStage .rd-drips img:nth-child(3){left:66%;animation-delay:-1.2s}
+@keyframes rdDrip{0%{transform:translateY(-40%) scale(.4);opacity:0}18%{transform:translateY(0) scale(1);opacity:1}70%{opacity:1}100%{transform:translateY(320%) scale(1);opacity:0}}
 #rdStage .rd-c1{left:7%;width:23vmin}
 #rdStage .rd-c2{right:9%;top:11%;width:15vmin;animation-duration:11s;animation-delay:-5s}
 @keyframes rdCloud{from{transform:translate(-3vmin,0)}to{transform:translate(3vmin,1vmin)}}
-#rdStage .rd-moon{right:9%;top:9%;width:18vmin;filter:drop-shadow(0 0 2.6vmin rgba(255,236,160,.7));transform-origin:50% 40%;animation:rdMoon 6s ease-in-out infinite alternate}
+#rdStage .rd-moon{right:9%;top:9%;width:24vmin;filter:drop-shadow(0 0 2.6vmin rgba(255,236,160,.7));transform-origin:33% 50%;animation:rdMoon 6s ease-in-out infinite alternate}
 @keyframes rdMoon{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(1.4vmin) rotate(5deg)}}
 #rdStage .rd-flake{top:-10vmin;animation:rdFlake 10s linear infinite}
 @keyframes rdFlake{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(4vmin,55vh) rotate(150deg)}100%{transform:translate(-2vmin,calc(100vh + 16vmin)) rotate(300deg)}}
@@ -946,9 +955,9 @@ body.winter #rdStage{--sy:120}
   left:calc((100vw - 1600 * var(--s)) / 2 + 1100 * var(--s));top:calc(100vh - 1000 * var(--s) + (var(--sy) - 120) * var(--s));
   background:linear-gradient(180deg,#3dbbfc,#64d1fd);-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
 body.land #rdStage .rd-sunhide{display:block}
-body.land #rdStage .rd-moon{right:auto;left:calc((100vw - 1600 * var(--s)) / 2 + 1220 * var(--s) - 9vmin);top:calc(100vh - 1000 * var(--s) + var(--sy) * var(--s) - 9vmin)}
+body.land #rdStage .rd-moon{right:auto;left:calc((100vw - 1600 * var(--s)) / 2 + 1220 * var(--s) - 7.9vmin);top:calc(100vh - 1000 * var(--s) + var(--sy) * var(--s) - 10.1vmin)}   /* 그림 왼쪽 달 한가운데(가로 33%·세로 51%)가 해님 자리에 와요 */
 body.rd-night :is(#scene,#sceneLand)::after{opacity:0;animation:none}
-#rdStage .rd-blow{left:2%;top:13%;width:24vmin;transform-origin:20% 60%;animation:rdPuff 1.8s ease-in-out infinite}
+#rdStage .rd-blow{left:2%;top:13%;width:26vmin;transform-origin:20% 60%;animation:rdPuff 1.8s ease-in-out infinite}
 @keyframes rdPuff{0%,100%{transform:scale(1)}45%{transform:scale(1.07,.95)}}
 #rdStage .rd-star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 1.2vmin #fff;animation:rdTw 2.4s ease-in-out infinite alternate}
 @keyframes rdTw{from{opacity:.25;transform:scale(.6)}to{opacity:1;transform:scale(1.15)}}
@@ -956,7 +965,7 @@ body.rd-night :is(#scene,#sceneLand)::after{opacity:0;animation:none}
 @keyframes rdLeaf{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(60vw,7vh) rotate(300deg)}100%{transform:translate(calc(100vw + 26vmin),-5vh) rotate(620deg)}}
 #rdStage .rd-gust{position:absolute;left:-30vmin;width:26vmin;height:.6vmin;border-radius:1vmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.8),rgba(255,255,255,0));animation:rdGust 3s linear infinite}
 @keyframes rdGust{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 60vmin))}}
-#rdStage .rd-bow{left:50%;top:3%;width:min(62vw,90vh);margin-left:calc(min(62vw,90vh) / -2);opacity:.92;transform-origin:50% 100%;
+#rdStage .rd-bow{left:50%;top:3%;width:min(52vw,75vh);margin-left:calc(min(52vw,75vh) / -2);opacity:.92;transform-origin:50% 100%;
   animation:rdBow 1.8s ease-out both,rdBowBob 5s ease-in-out 1.8s infinite alternate}
 @keyframes rdBow{from{opacity:0;transform:scale(.86)}to{opacity:.92;transform:none}}
 @keyframes rdBowBob{from{transform:none}to{transform:translateY(1vmin)}}
