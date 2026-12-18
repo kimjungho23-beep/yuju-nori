@@ -12,32 +12,13 @@
 <div id="app">
   <canvas id="world" aria-label="기차 앞 풍경"></canvas>
 
-  <button id="light" class="pad" type="button" aria-label="전조등">
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <g class="rays" stroke-width="7" stroke-linecap="round">
-        <line x1="50" y1="8" x2="50" y2="18"/><line x1="20" y1="20" x2="27" y2="27"/><line x1="80" y1="20" x2="73" y2="27"/>
-        <line x1="8" y1="50" x2="18" y2="50"/><line x1="92" y1="50" x2="82" y2="50"/>
-      </g>
-      <circle class="lamp" cx="50" cy="56" r="24"/>
-      <rect class="base" x="36" y="78" width="28" height="12" rx="5"/>
-    </svg>
-  </button>
+  <button id="light" class="pad" type="button" aria-label="전조등"></button>
 
   <div id="dash">
-    <button id="horn" class="pad" type="button" aria-label="경적">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path class="hornbody" d="M16 40 h16 l30 -20 v60 l-30 -20 h-16 z"/>
-        <path class="wave" d="M72 36 q8 14 0 28" fill="none" stroke-width="7" stroke-linecap="round"/>
-        <path class="wave" d="M82 26 q16 24 0 48" fill="none" stroke-width="7" stroke-linecap="round"/>
-      </svg>
-    </button>
+    <button id="horn" class="pad" type="button" aria-label="경적"></button>
 
     <div id="gauge" aria-hidden="true">
       <svg viewBox="0 0 100 100">
-        <circle cx="50" cy="54" r="44" class="face"/>
-        <path d="M18 72 A36 36 0 0 1 22 34" class="arc a1"/>
-        <path d="M24 31 A36 36 0 0 1 76 31" class="arc a2"/>
-        <path d="M78 34 A36 36 0 0 1 82 72" class="arc a3"/>
         <g id="needle"><path d="M48 56 L50 24 L52 56 Z" class="nd"/></g>
         <circle cx="50" cy="56" r="7" class="cap"/>
       </svg>
@@ -60,7 +41,7 @@
 
   <div id="start">
     <button id="go" type="button">눌러서 시작</button>
-    <p>새 기차 1단계 시험판 · 임시 도형 · 소리가 나요</p>
+    <p>새 기차 1단계 시험판 · 정호님 그림 · 소리가 나요</p>
   </div>
 </div>
 <script src="train.js"></script>

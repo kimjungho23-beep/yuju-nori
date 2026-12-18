@@ -104,7 +104,8 @@ for (const s of segs) {
 }
 [62, 78, 95, 104, 121].forEach((i, n) => put(i, 'cow', (n % 2 ? 1 : -1) * (2000 + n * 300)));
 put(T0 - 8, 'rock', -1500); put(T0 - 14, 'rock', 1750, { s: 1.3 });
-put(42, 'station', 1950);
+put(42, 'station', 2950);
+[60, 226, 392, 600].forEach(i => { if (i < segs.length - 50) put(i, 'gate', 0); });
 
 // ---------- 3) 그리기 ----------
 const app = document.getElementById('app');
@@ -209,7 +210,38 @@ function drawRing(s) {
   if (clip) ctx.restore();
 }
 
-// 임시 도형 (나중에 점토 그림으로 바꿀 자리). 단위는 세계 단위, 원점은 땅 위 가운데.
+// 점토 그림: 불러오면 작은 사본(먼 곳용)과 검은 그림자판(밤·터널 어둡게)을 미리 만들어 둠
+const IMG = {};
+function bake(src, w, h, black) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  if (black) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); }
+  return c;
+}
+function loadImg(name) {
+  if (IMG[name]) return IMG[name];
+  const o = IMG[name] = { ok: false, ar: 1 };
+  const im = new Image();
+  im.onload = () => {
+    const w = im.naturalWidth, h = im.naturalHeight, sw = 160, sh = sw * h / w;
+    o.ar = h / w; o.big = im; o.bigSil = bake(im, w / 2, h / 2, true);
+    o.mid = bake(im, sw * 2, sh * 2); o.small = bake(im, sw, sh); o.smallSil = bake(im, sw, sh, true);
+    o.ok = true;
+  };
+  im.src = 'img/' + name + '.webp';
+  return o;
+}
+// 화면 크기에 맞는 사본으로 그림. 안개는 투명도로, 어둠은 검은 판을 덮어서.
+function drawImg(o, x, y, w, h, pxW) {
+  const src = pxW < 150 ? o.small : pxW < 300 ? o.mid : o.big;
+  const sil = pxW < 150 ? o.smallSil : o.bigSil;
+  ctx.globalAlpha = 1 - F; ctx.drawImage(src, x, y, w, h);
+  const d = (1 - Math.min(1, LT)) * (1 - F);
+  if (d > 0.02) { ctx.globalAlpha = d; ctx.drawImage(sil, x, y, w, h); }
+  ctx.globalAlpha = 1;
+}
+
+// 도형 도우미 (그림이 아직 안 왔을 때). 단위는 세계 단위, 원점은 땅 위 가운데.
 function circ(x, y, r, c) { ctx.fillStyle = col(c); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
 function ell(x, y, rx, ry, c) { ctx.fillStyle = col(c); ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.2832); ctx.fill(); }
 function box(x, y, w, h, r, c) { ctx.fillStyle = col(c); ctx.beginPath(); rrPath(x, y, w, h, r); ctx.fill(); }
@@ -217,35 +249,35 @@ function shadow(rx) { ctx.fillStyle = `rgba(0,0,0,${0.16 * (1 - F)})`; ctx.begin
 function shine(x, y, r) { ctx.fillStyle = `rgba(255,255,255,${0.3 * (1 - F) * Math.min(1, LT)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
 
 const SPR = {
-  tree: { w: 640, h: 1500, draw() {
+  tree: { img: 'tree', iw: 1250, sh: 0.3, w: 640, h: 1500, draw() {
     shadow(340); box(-60, -600, 120, 600, 40, C.trunk);
     circ(-220, -840, 250, C.leaf); circ(220, -870, 260, C.leaf); circ(0, -1120, 320, C.leaf2); shine(-100, -1240, 110);
   } },
-  bush: { w: 360, h: 320, draw() {
+  bush: { img: 'l_bush', iw: 520, sh: 0.42, w: 360, h: 320, draw() {
     shadow(230); circ(-110, -110, 120, C.bush); circ(110, -110, 120, C.bush); circ(0, -180, 150, C.leaf2); shine(-40, -240, 50);
   } },
-  flower: { w: 120, h: 260, draw(o) {
+  flower: { img: 'l_flowers', iw: 400, sh: 0, w: 120, h: 260, draw(o) {
     box(-10, -200, 20, 200, 8, C.stem); circ(0, -220, 60, C.flower[o.v]); circ(0, -220, 24, [255, 200, 60]);
   } },
-  pole: { w: 240, h: 1700, draw() {
+  pole: { img: 'tn_pole', iw: 820, sh: 0.1, w: 240, h: 1700, draw() {
     shadow(80); box(-28, -1700, 56, 1700, 20, C.pole); box(-120, -1580, 240, 44, 16, C.pole);
   } },
-  house: { w: 1000, h: 1250, draw(o) {
+  house: { img: o => (o.v % 2 ? 'tn_house2' : 'tn_house1'), iw: 1300, sh: 0.44, w: 1000, h: 1250, draw(o) {
     shadow(560); box(-420, -720, 840, 720, 50, C.house[o.v]);
     ctx.fillStyle = col(C.roof[o.v]); ctx.beginPath();
     ctx.moveTo(-520, -700); ctx.quadraticCurveTo(0, -1320, 520, -700); ctx.closePath(); ctx.fill();
     box(-90, -340, 180, 340, 80, C.door); circ(-250, -470, 80, C.win); circ(250, -470, 80, C.win); shine(-260, -650, 70);
   } },
-  cow: { w: 760, h: 720, flip: true, draw() {
+  cow: { img: 'tr_cow_up', iw: 900, sh: 0.36, w: 760, h: 720, flip: true, draw() {
     shadow(330);
     for (const lx of [-190, -80, 90, 190]) box(lx - 34, -260, 68, 260, 30, C.cow);
     ell(0, -360, 300, 190, C.cow); circ(-90, -400, 70, C.cowSpot); circ(110, -300, 55, C.cowSpot);
     circ(280, -470, 140, C.cow); ell(330, -420, 90, 62, C.nose); circ(250, -500, 18, C.ink); shine(-120, -470, 60);
   } },
-  rock: { w: 560, h: 380, draw() {
+  rock: { img: 'l_rock', iw: 700, sh: 0.4, w: 560, h: 380, draw() {
     shadow(300); ell(0, -170, 280, 190, C.rock); ell(-140, -120, 160, 120, C.rock); shine(-60, -260, 70);
   } },
-  station: { w: 1800, h: 1650, draw() {
+  station: { img: 'tn_st_sea', iw: 2600, sh: 0.46, w: 1800, h: 1650, draw() {
     shadow(900);
     box(-700, -1000, 1400, 1000, 90, C.station);
     box(-820, -1260, 1640, 340, 160, C.stRoof);
@@ -253,11 +285,22 @@ const SPR = {
     box(-170, -580, 340, 580, 150, C.door);
     circ(-430, -620, 120, C.win); circ(430, -620, 120, C.win); shine(-480, -1180, 90);
   } },
+  gate: { img: 'tn_bridge', iw: 2500, sh: 0, w: 2500, h: 2300 },   // 선로 위 아치 문
 };
+for (const k in SPR) {
+  const d = SPR[k];
+  if (!d.img) continue;
+  const names = typeof d.img === 'function' ? [d.img({ v: 0 }), d.img({ v: 1 })] : [d.img];
+  names.forEach(loadImg);
+}
+loadImg('tn_balloon'); loadImg('tn_bird');
 
 function drawSprite(s, sp) {
   const def = SPR[sp.k], p = s.p1;
   const k = p.ss * U * sp.s;
+  const io = def.img && IMG[typeof def.img === 'function' ? def.img(sp) : def.img];
+  if (io && io.ok) return drawImgSprite(s, sp, def, io, k);
+  if (!def.draw) return;
   const wpx = def.w * k;
   if (wpx < 1.4) return;
   const sx = p.sx + sp.x * p.ss * U, sy = p.sy;
@@ -268,6 +311,22 @@ function drawSprite(s, sp) {
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
   ctx.save(); ctx.translate(sx, sy); ctx.scale(def.flip && sp.x > 0 ? -k : k, k);
   def.draw(sp);
+  ctx.restore();
+  if (clip) ctx.restore();
+}
+
+function drawImgSprite(s, sp, def, o, k) {
+  const p = s.p1, w = def.iw, h = w * o.ar, wpx = w * k;
+  if (wpx < 1.4) return;
+  const sx = p.sx + sp.x * p.ss * U, sy = p.sy;
+  if (sx + wpx < 0 || sx - wpx > W) return;
+  if (sy - h * k > s.clip) return;
+  setShade(s.n, false, s.fog);
+  const clip = s.clip < sy;
+  if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(def.flip && sp.x > 0 ? -k : k, k);
+  if (def.sh) shadow(w * def.sh);
+  drawImg(o, -w / 2, -h * 0.97, w, h, wpx);
   ctx.restore();
   if (clip) ctx.restore();
 }
@@ -307,6 +366,20 @@ function drawSky() {
     for (const c of clouds) {
       const x = (frac(c.x - skyX * 0.12 + clock * 0.004) * 1.4 - 0.2) * W, y = c.y * HZ, r = m * 0.05 * c.s;
       ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.arc(x + r * 1.1, y + r * 0.2, r * 0.8, 0, 6.2832); ctx.arc(x - r * 1.1, y + r * 0.25, r * 0.7, 0, 6.2832); ctx.fill();
+    }
+    // 열기구: 구름처럼 천천히 흘러가며 살짝 오르내림
+    const bl = IMG.tn_balloon;
+    if (bl && bl.ok) {
+      const bw = m * 0.13, bx = (frac(0.35 - skyX * 0.1 + clock * 0.003) * 1.4 - 0.2) * W;
+      const by = HZ * 0.42 + Math.sin(clock * 0.6) * m * 0.012;
+      ctx.drawImage(bl.mid, bx - bw / 2, by - bw * bl.ar / 2, bw, bw * bl.ar);
+    }
+    // 새: 22초마다 왼쪽에서 오른쪽으로 날아감, 날갯짓은 위아래 눌림으로
+    const bd = IMG.tn_bird, bt = (clock % 22) / 7;
+    if (bd && bd.ok && bt < 1) {
+      const ww = m * 0.075, fl = 0.82 + 0.18 * Math.sin(clock * 14);
+      const x = -ww + bt * (W + ww * 2), y = HZ * (0.22 + 0.08 * Math.sin(bt * 3.1)) ;
+      ctx.drawImage(bd.mid, x - ww / 2, y - ww * bd.ar * fl / 2, ww, ww * bd.ar * fl);
     }
   }
   layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, sky.far);
@@ -493,7 +566,7 @@ const knob = leverEl.querySelector('.knob');
 const hornBtn = document.getElementById('horn');
 const lightBtn = document.getElementById('light');
 const needle = document.getElementById('needle');
-let lvRange = 100, drag = null, needleA = -120;
+let lvRange = 100, drag = null, needleA = -95;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* 안 되는 폰 */ } };
 
@@ -615,7 +688,7 @@ function frame(ts) {
   const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
   if (running) update(dt);
   render();
-  const target = -120 + 240 * (v / MAX_V);
+  const target = -95 + 185 * (v / MAX_V);
   needleA += (target - needleA) * Math.min(1, dt * 8);
   needle.setAttribute('transform', `rotate(${needleA.toFixed(1)} 50 56)`);
   audioTick(dt);
