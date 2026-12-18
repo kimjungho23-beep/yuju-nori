@@ -93,17 +93,95 @@ function put(i, k, x, o) {
   if (s.plat && x > 0 && x < 2700 && k !== 'station') return;
   s.spr.push(Object.assign({ k, x, s: 1, v: 0 }, o));
 }
-for (const s of segs) {
-  const i = s.i;
-  const forest = i >= 400 && i < 530, village = i >= 230 && i < 330;
-  if (i % 8 === 0 && !s.plat) put(i, 'pole', -860);
-  if (rnd() < (forest ? 0.55 : 0.22)) put(i, 'tree', sideOf() * (1500 + rnd() * (forest ? 2600 : 4200)), { s: 0.8 + rnd() * 0.5 });
-  if (rnd() < 0.14) put(i, 'bush', sideOf() * (950 + rnd() * 700), { s: 0.8 + rnd() * 0.5 });
-  if (rnd() < 0.12) put(i, 'flower', sideOf() * (720 + rnd() * 380), { v: (rnd() * 3) | 0 });
-  if (village && i % 11 === 0) put(i, 'house', sideOf() * (1900 + rnd() * 1400), { v: (rnd() * 3) | 0 });
+// 동네: 구간마다 땅색·산색·나무·동물이 다름 (2단계 갈림길에서 동네 하나씩 고르게 바꾸기 쉽게)
+const ZONES = [
+  { to: 50, name: 'station', g: [156, 214, 112], m: [126, 196, 120] },
+  { to: 130, name: 'farm', g: [160, 216, 108], m: [132, 200, 118] },
+  { to: 230, name: 'hill', g: [182, 218, 104], m: [150, 204, 112] },
+  { to: 330, name: 'village', g: [150, 212, 116], m: [128, 194, 126] },
+  { to: 400, name: 'autumn', g: [184, 200, 102], m: [178, 168, 104] },
+  { to: T1, name: 'forest', g: [112, 178, 92], m: [84, 150, 96] },
+  { to: 765, name: 'dino', g: [196, 204, 112], m: [170, 150, 110] },
+  { to: segs.length, name: 'home', g: [158, 216, 110], m: [126, 196, 120] },
+];
+const zoneAt = i => ZONES.findIndex(z => i < z.to);
+const mixc = (a, b, t) => [0, 1, 2].map(n => Math.round(a[n] + (b[n] - a[n]) * t));
+for (const s of segs) {             // 경계 20구간 동안 땅색이 천천히 바뀜
+  const zi = zoneAt(s.i), z = ZONES[zi], nz = ZONES[(zi + 1) % ZONES.length];
+  const t = Math.max(0, (s.i - (z.to - 20)) / 20) * 0.5;
+  const pz = ZONES[(zi + ZONES.length - 1) % ZONES.length], from = zi ? pz.to : 0;
+  const t0 = Math.max(0, 1 - (s.i - from) / 20) * 0.5;
+  let g = mixc(z.g, nz.g, t); if (t0 > 0) g = mixc(g, pz.g, t0);
+  s.g1 = g; s.g2 = g.map(v => v - 12); s.zone = zi;
 }
-[62, 78, 95, 104, 121].forEach((i, n) => put(i, 'cow', (n % 2 ? 1 : -1) * (2000 + n * 300)));
+const pick = a => a[(rnd() * a.length) | 0];
+const sz = (a, b) => ({ s: a + rnd() * (b - a) });
+// 나무 한 그루: 색·크기·좌우뒤집기가 다 다르게
+const tree = (i, x, tints, a = 0.75, b = 1.35) => put(i, 'tree', x, { t: pick(tints), f: rnd() < 0.5, ...sz(a, b) });
+// 무리: 한 자리에 몇 개를 모아 둠 (똑같은 간격으로 하나씩 나오지 않게)
+function clump(i, side, x0, n, fn) {
+  for (let k = 0; k < n; k++) fn(i + ((rnd() * 6) | 0), side * (x0 + rnd() * 900));
+}
+const animal = (i, k, x) => put(i, k, x, { f: rnd() < 0.5, ...sz(0.85, 1.15) });
+let nextBig = 0;
+for (const s of segs) {
+  const i = s.i, z = ZONES[s.zone].name, side = sideOf();
+  if (z === 'station') {
+    if (rnd() < 0.12) tree(i, -(1500 + rnd() * 3000), ['', 'lime']);
+    if (rnd() < 0.12) put(i, 'flower', -(720 + rnd() * 400), { v: (rnd() * 3) | 0 });
+  } else if (z === 'farm') {
+    if (i % 9 === 0) put(i, 'pole', -860);
+    if (rnd() < 0.08) tree(i, side * (2200 + rnd() * 3500), ['', '', 'lime']);
+    if (rnd() < 0.1) put(i, 'flower', side * (720 + rnd() * 380), { v: (rnd() * 3) | 0 });
+    if (rnd() < 0.05) put(i, 'hay', side * (1300 + rnd() * 1600), { f: rnd() < 0.5, ...sz(0.8, 1.2) });
+    if (i === 64 || i === 88 || i === 112) {       // 소 떼: 서 있는 소·누운 소가 섞여 2~3마리, 왼쪽·오른쪽 번갈아
+      const sd = i === 88 ? 1 : -1, n = i === 88 ? 3 : 2;
+      for (let k = 0; k < n; k++) animal(i + k * 3, (k + i) % 3 === 1 ? 'cowz' : 'cow', sd * (1500 + k * 700 + rnd() * 300));
+    }
+  } else if (z === 'hill') {
+    if (rnd() < 0.16) tree(i, side * (1500 + rnd() * 3800), ['lime', 'gold', '']);
+    if (rnd() < 0.28) put(i, 'flower', side * (700 + rnd() * 900), { v: (rnd() * 3) | 0, ...sz(0.8, 1.3) });
+    if (rnd() < 0.08) put(i, 'bush', side * (950 + rnd() * 900), sz(0.7, 1.3));
+    if (i >= nextBig && rnd() < 0.05) { animal(i, 'rabbit', side * (1000 + rnd() * 600)); if (rnd() < 0.5) animal(i + 2, 'rabbit', side * (1600 + rnd() * 400)); nextBig = i + 25; }
+  } else if (z === 'village') {
+    if (i % 10 === 0) put(i, 'pole', 860);
+    if (i % 12 === 0) put(i, 'house', side * (1900 + rnd() * 1400), { v: (rnd() * 3) | 0, f: rnd() < 0.5 });
+    if (rnd() < 0.14) tree(i, side * (1500 + rnd() * 3600), ['pink', 'pink', '', 'lime']);
+    if (rnd() < 0.12) put(i, 'bush', side * (950 + rnd() * 700), sz(0.8, 1.3));
+    if (rnd() < 0.12) put(i, 'flower', side * (720 + rnd() * 380), { v: (rnd() * 3) | 0 });
+  } else if (z === 'autumn') {
+    if (rnd() < 0.3) tree(i, side * (1500 + rnd() * 3400), ['autumn', 'gold', 'autumn']);
+    if (rnd() < 0.06) put(i, 'stump', side * (1000 + rnd() * 800), { f: rnd() < 0.5, ...sz(0.8, 1.2) });
+    if (rnd() < 0.08) put(i, 'mush', side * (850 + rnd() * 500), sz(0.7, 1.3));
+    if (rnd() < 0.04) put(i, 'hay', side * (1500 + rnd() * 1500), sz(0.8, 1.2));
+  } else if (z === 'forest' && !s.tun) {
+    if (rnd() < 0.6) tree(i, side * (1400 + rnd() * 2600), ['deep', 'deep', '', 'lime'], 0.8, 1.6);
+    if (rnd() < 0.16) put(i, 'fern', side * (900 + rnd() * 700), { f: rnd() < 0.5, ...sz(0.7, 1.3) });
+    if (rnd() < 0.06) put(i, 'stump', side * (1000 + rnd() * 900), sz(0.8, 1.2));
+    if (rnd() < 0.1) clump(i, side, 800, 2, (j, x) => put(j, 'mush', x, sz(0.6, 1.2)));
+    if (i >= nextBig && rnd() < 0.05) { animal(i, 'deer', side * (1500 + rnd() * 800)); nextBig = i + 30; }
+  } else if (z === 'dino') {
+    if (rnd() < 0.2) put(i, 'palm', side * (1500 + rnd() * 3200), { f: rnd() < 0.5, ...sz(0.8, 1.4) });
+    if (rnd() < 0.18) put(i, 'fern', side * (900 + rnd() * 1400), { f: rnd() < 0.5, ...sz(0.8, 1.6) });
+    if (rnd() < 0.04) put(i, 'rock', side * (1300 + rnd() * 1500), sz(0.8, 1.6));
+    if (i >= nextBig && rnd() < 0.07) {
+      if (rnd() < 0.6) { animal(i, 'dino', side * (1700 + rnd() * 900)); if (rnd() < 0.5) put(i + 3, 'egg', side * (1200 + rnd() * 300), sz(0.8, 1.1)); }
+      else put(i, 'egg', side * (1200 + rnd() * 600), sz(0.9, 1.2));
+      nextBig = i + 24;
+    }
+  } else if (z === 'home') {
+    if (i % 8 === 0) put(i, 'pole', -860);
+    if (rnd() < 0.12) tree(i, side * (1600 + rnd() * 3800), ['', 'lime', 'pink']);
+    if (rnd() < 0.2) put(i, 'flower', side * (720 + rnd() * 700), { v: (rnd() * 3) | 0, ...sz(0.8, 1.2) });
+    if (rnd() < 0.06) put(i, 'bush', side * (950 + rnd() * 700), sz(0.8, 1.3));
+    if (i >= nextBig && rnd() < 0.05) { animal(i, pick(['rabbit', 'cowz', 'cow']), side * (1400 + rnd() * 1200)); nextBig = i + 26; }
+  }
+}
+// 동네마다 하나씩 있는 큰 것들
 put(T0 - 8, 'rock', -1500); put(T0 - 14, 'rock', 1750, { s: 1.3 });
+put(T1 + 6, 'sign', 1100);                                   // 터널 나오면 공룡 나라 표지판
+[[T1 + 30, -9000], [T1 + 70, 11000], [T1 + 120, -12000]].forEach(([i, x]) => put(i, 'volcano', x, { f: x > 0 }));
+put(770, 'sign', -1100, { v: 1 });                           // 들판으로 돌아오는 표지판
 put(42, 'station', 2950);
 [60, 226, 392, 600].forEach(i => { if (i < segs.length - 50) put(i, 'gate', 0); });
 
@@ -112,6 +190,7 @@ const app = document.getElementById('app');
 const cv = document.getElementById('world');
 const ctx = cv.getContext('2d', { alpha: false });
 let W = 0, H = 0, VH = 0, U = 0, W2 = 0, HZ = 0, dpr = 1;
+const mNear = DAY.near.slice();
 let sky = DAY, skyGrad = null, F = 0, FC = DAY.fog, LT = 1;
 let night = false, headOn = false, inTunnel = false, skyX = 0, clock = 0;
 
@@ -158,7 +237,7 @@ function drawSeg(s, maxy) {
   const alt = Math.floor(s.i / RUMBLE) % 2;
   // 터널 구간을 밖에서 볼 때: 양옆은 풀밭(언덕 뒤라 안 보임), 가운데만 어두운 바닥
   setShade(s.n, s.tun && inTunnel, s.fog);
-  ctx.fillStyle = col(s.tun && inTunnel ? C.tunFloor : alt ? C.grass1 : C.grass2);
+  ctx.fillStyle = col(s.tun && inTunnel ? C.tunFloor : alt ? s.g1 : s.g2);
   ctx.fillRect(0, p2.sy, W, p1.sy - p2.sy + 1);
   if (s.tun && !inTunnel) { setShade(s.n, true, s.fog); band(p1, p2, -TUN_W * 3, TUN_W * 3, col(C.tunFloor), 1.2); }
   band(p1, p2, -BALLAST, BALLAST, col(s.tun ? C.tunBallast : alt ? C.ballast1 : C.ballast2));
@@ -218,17 +297,44 @@ function bake(src, w, h, black) {
   if (black) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); }
   return c;
 }
+// 같은 나무 그림을 잎 색만 바꿔 여러 그루로: 초록 잎(g가 r보다 큰 곳)만 바꾸고 줄기는 그대로
+const TINT = {
+  deep: (r, g, b) => [r * 0.42, g * 0.68, b * 0.64 + 8],                         // 짙은 숲
+  lime: (r, g, b) => [Math.min(255, r * 1.25 + 30), Math.min(255, g * 1.06), b * 0.7], // 연두
+  gold: (r, g, b) => [Math.min(255, g * 1.08), g * 0.86, b * 0.45],          // 노란 잎
+  autumn: (r, g, b) => [Math.min(255, g * 1.12 + 20), g * 0.58 + r * 0.1, b * 0.4], // 단풍
+  pink: (r, g, b) => [Math.min(255, g * 1.05 + 50), g * 0.72 + 40, Math.min(255, g * 0.82 + 40)], // 꽃나무
+};
+function tinted(im, fn) {
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  try {
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const r = a[i], gg = a[i + 1], b = a[i + 2];
+      const leaf = Math.max(0, Math.min(1, (gg - r) / 40));   // 잎일수록 1
+      if (!leaf || !a[i + 3]) continue;
+      const t = fn(r, gg, b);
+      a[i] = r + (t[0] - r) * leaf; a[i + 1] = gg + (t[1] - gg) * leaf; a[i + 2] = b + (t[2] - b) * leaf;
+    }
+    g.putImageData(d, 0, 0);
+  } catch (e) { /* 파일로 열면 막힐 수 있음: 원래 색 그대로 */ }
+  c.naturalWidth = c.width; c.naturalHeight = c.height;
+  return c;
+}
 function loadImg(name) {
   if (IMG[name]) return IMG[name];
   const o = IMG[name] = { ok: false, ar: 1 };
-  const im = new Image();
-  im.onload = () => {
-    const w = im.naturalWidth, h = im.naturalHeight, sw = 160, sh = sw * h / w;
+  const [file, tint] = name.split(':');
+  const im0 = new Image();
+  im0.onload = () => {
+    const im = tint ? tinted(im0, TINT[tint]) : im0;
+    const w = im0.naturalWidth, h = im0.naturalHeight, sw = 160, sh = sw * h / w;
     o.ar = h / w; o.big = im; o.bigSil = bake(im, w / 2, h / 2, true);
     o.mid = bake(im, sw * 2, sh * 2); o.small = bake(im, sw, sh); o.smallSil = bake(im, sw, sh, true);
     o.ok = true;
   };
-  im.src = 'img/' + name + '.webp';
+  im0.src = 'img/' + file + '.webp';
   return o;
 }
 // 화면 크기에 맞는 사본으로 그림. 안개는 투명도로, 어둠은 검은 판을 덮어서.
@@ -249,7 +355,7 @@ function shadow(rx) { ctx.fillStyle = `rgba(0,0,0,${0.16 * (1 - F)})`; ctx.begin
 function shine(x, y, r) { ctx.fillStyle = `rgba(255,255,255,${0.3 * (1 - F) * Math.min(1, LT)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
 
 const SPR = {
-  tree: { img: 'tree', iw: 1250, sh: 0.3, w: 640, h: 1500, draw() {
+  tree: { img: o => (o.t ? 'tree:' + o.t : 'tree'), iw: 1250, sh: 0.3, w: 640, h: 1500, draw() {
     shadow(340); box(-60, -600, 120, 600, 40, C.trunk);
     circ(-220, -840, 250, C.leaf); circ(220, -870, 260, C.leaf); circ(0, -1120, 320, C.leaf2); shine(-100, -1240, 110);
   } },
@@ -286,6 +392,19 @@ const SPR = {
     circ(-430, -620, 120, C.win); circ(430, -620, 120, C.win); shine(-480, -1180, 90);
   } },
   gate: { img: 'tn_bridge', iw: 2500, sh: 0, w: 2500, h: 2300 },   // 선로 위 아치 문
+  // 그림만 있는 것들 (안 오면 안 그림)
+  cowz: { img: 'tr_cow_sleep', iw: 1050, sh: 0.38, flip: true },     // 누워 쉬는 소
+  hay: { img: 'l_hay', iw: 620, sh: 0.4 },
+  stump: { img: 'l_stump', iw: 520, sh: 0.4 },
+  mush: { img: 'l_mushroom', iw: 380, sh: 0.36 },
+  deer: { img: 'deer', iw: 820, sh: 0.32, flip: true },
+  rabbit: { img: 'rabbit', iw: 460, sh: 0.3, flip: true },
+  fern: { img: 'tn_fern', iw: 760, sh: 0.3 },
+  palm: { img: 'tn_palm', iw: 1300, sh: 0.22 },
+  dino: { img: 'tn_dino', iw: 1150, sh: 0.32, flip: true },
+  egg: { img: 'tn_dino_egg', iw: 640, sh: 0.38 },
+  volcano: { img: 'tn_volcano', iw: 5200, sh: 0 },
+  sign: { img: o => (o.v ? 'tn_sign_field' : 'tn_sign_dino'), iw: 560, sh: 0.15 },
 };
 for (const k in SPR) {
   const d = SPR[k];
@@ -293,6 +412,7 @@ for (const k in SPR) {
   const names = typeof d.img === 'function' ? [d.img({ v: 0 }), d.img({ v: 1 })] : [d.img];
   names.forEach(loadImg);
 }
+Object.keys(TINT).forEach(t => loadImg('tree:' + t));
 loadImg('tn_balloon'); ['tn_bird1', 'tn_bird2', 'tn_bird3'].forEach(loadImg);
 
 function drawSprite(s, sp) {
@@ -309,7 +429,7 @@ function drawSprite(s, sp) {
   setShade(s.n, false, s.fog);
   const clip = s.clip < sy;
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(def.flip && sp.x > 0 ? -k : k, k);
+  ctx.save(); ctx.translate(sx, sy); ctx.scale((def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
   def.draw(sp);
   ctx.restore();
   if (clip) ctx.restore();
@@ -324,7 +444,7 @@ function drawImgSprite(s, sp, def, o, k) {
   setShade(s.n, false, s.fog);
   const clip = s.clip < sy;
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(def.flip && sp.x > 0 ? -k : k, k);
+  ctx.save(); ctx.translate(sx, sy); ctx.scale((def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
   if (def.sh) shadow(w * def.sh);
   drawImg(o, -w / 2, -h * 0.97, w, h, wpx);
   ctx.restore();
@@ -398,8 +518,13 @@ function drawSky() {
     }
     ctx.globalAlpha = 1;
   }
-  layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, sky.far);
-  layer(skyX * W * 0.5, HZ + 4, VH * 0.085, W * 0.34, sky.near);
+  // 산 색: 앞으로 갈 동네 색으로 천천히 물듦 (공룡 나라는 갈색 산)
+  const want = ZONES[segs[(Math.floor(pos / SEG) + 25) % segs.length].zone].m;
+  for (let n = 0; n < 3; n++) mNear[n] += (want[n] - mNear[n]) * 0.02;
+  const nc = night ? mNear.map((v, n) => v * NIGHT.near[n] / DAY.near[n]) : mNear;
+  const fc = sky.far.map((v, n) => v + (nc[n] - sky.near[n]) * 0.25);
+  layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, fc.map(Math.round));
+  layer(skyX * W * 0.5, HZ + 4, VH * 0.085, W * 0.34, nc.map(Math.round));
 }
 
 function render() {
