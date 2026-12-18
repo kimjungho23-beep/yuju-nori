@@ -293,7 +293,7 @@ for (const k in SPR) {
   const names = typeof d.img === 'function' ? [d.img({ v: 0 }), d.img({ v: 1 })] : [d.img];
   names.forEach(loadImg);
 }
-loadImg('tn_balloon'); loadImg('tn_bird');
+loadImg('tn_balloon'); ['tn_bird1', 'tn_bird2', 'tn_bird3'].forEach(loadImg);
 
 function drawSprite(s, sp) {
   const def = SPR[sp.k], p = s.p1;
@@ -374,12 +374,13 @@ function drawSky() {
       const by = HZ * 0.42 + Math.sin(clock * 0.6) * m * 0.012;
       ctx.drawImage(bl.mid, bx - bw / 2, by - bw * bl.ar / 2, bw, bw * bl.ar);
     }
-    // 새: 22초마다 왼쪽에서 오른쪽으로 날아감, 날갯짓은 위아래 눌림으로
-    const bd = IMG.tn_bird, bt = (clock % 22) / 7;
+    // 새: 22초마다 왼쪽에서 오른쪽으로 날아감, 날개 위·중간·아래 그림 3장을 번갈아 (위→중간→아래→중간)
+    const bt = (clock % 22) / 7;
+    const ph = Math.floor(clock * 8) % 4, bd = IMG['tn_bird' + [1, 2, 3, 2][ph]];
     if (bd && bd.ok && bt < 1) {
-      const ww = m * 0.075, fl = 0.82 + 0.18 * Math.sin(clock * 14);
-      const x = -ww + bt * (W + ww * 2), y = HZ * (0.22 + 0.08 * Math.sin(bt * 3.1)) ;
-      ctx.drawImage(bd.mid, x - ww / 2, y - ww * bd.ar * fl / 2, ww, ww * bd.ar * fl);
+      const ww = m * 0.075, lift = [0, 0.5, 1, 0.5][ph] * ww * 0.05; // 날개를 내리칠 때 몸이 살짝 떠오름
+      const x = -ww + bt * (W + ww * 2), y = HZ * (0.22 + 0.08 * Math.sin(bt * 3.1)) - lift;
+      ctx.drawImage(bd.mid, x - ww / 2, y - ww * bd.ar / 2, ww, ww * bd.ar);
     }
   }
   layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, sky.far);
