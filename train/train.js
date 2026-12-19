@@ -1,6 +1,6 @@
-/* 새 기차 2단계 시험판 — Canvas 2D 원근 선로
-   1) 설정  2) 선로 만들기(여행·갈림길)  3) 그리기(하늘·선로·풍경·터널)  4) 운전(레버·속도·정차)
-   5) 소리·목소리  6) 갈림길 화면·도착  7) 화면 연결 */
+/* 새 기차 3단계 시험판 — Canvas 2D 원근 선로
+   1) 설정  2) 선로 만들기(여행·갈림길·사건 자리)  3) 그리기(하늘·날씨·선로·풍경·터널)  4) 운전(레버·속도·정차)
+   5) 소리·목소리  6) 갈림길 화면·도착  7) 사건·날씨·친구  8) 화면 연결 */
 {
 'use strict';
 
@@ -37,11 +37,17 @@ const C = {
   mound: [120, 196, 96], stone: [178, 172, 168], rock: [170, 164, 160],
   flower: [[255, 140, 180], [255, 220, 80], [255, 255, 255]], stem: [90, 160, 80],
   water1: [70, 160, 220], water2: [80, 170, 228], foam: [240, 250, 255],
+  deck1: [214, 160, 104], deck2: [200, 146, 92], deckEdge: [150, 98, 60], railing: [236, 84, 66], railKnob: [255, 206, 70],
+  snowy: [240, 246, 252],
 };
 const DAY = { top: [110, 196, 250], hz: [214, 240, 255], fog: [214, 240, 255], light: 1,
   far: [150, 190, 222], near: [126, 196, 120] };
 const NIGHT = { top: [10, 18, 56], hz: [46, 60, 112], fog: [38, 50, 98], light: 0.42,
   far: [42, 54, 96], near: [34, 62, 56] };
+const RAINY = { top: [122, 152, 184], hz: [200, 214, 226], fog: [198, 212, 224], light: 0.9,
+  far: [138, 164, 188], near: [108, 168, 116] };
+const SNOWY = { top: [150, 192, 230], hz: [230, 240, 250], fog: [232, 241, 250], light: 1,
+  far: [176, 200, 224], near: [168, 206, 184] };
 const TUN_FOG = [16, 14, 14];
 
 // ---------- 2) 선로 만들기 ----------
@@ -56,7 +62,7 @@ function addSeg(curve, y) {
     p1: { y: lastY(), z: i * SEG, sx: 0, sy: 0, ss: 0, cz: 0 },
     p2: { y, z: (i + 1) * SEG, sx: 0, sy: 0, ss: 0, cz: 0 },
     spr: [], tun: false, ring: 0, plat: false, zone: zoneNow, g1: null, g2: null,
-    stn: false, nospr: false, camTun: false, dark: false, br: null, br2: 0, water: 0, w2: 0 });
+    stn: false, nospr: false, clr: 0, riv: 0, camTun: false, dark: false, br: null, br2: 0, water: 0, w2: 0 });
 }
 const easeIn = (a, b, p) => a + (b - a) * p * p;
 const easeInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
@@ -100,7 +106,14 @@ const NAME = { sea: '바다', snow: '눈나라', dino: '공룡나라', field: '�
 // 역 친구 [큰 친구, 크기, 작은 친구, 크기] — 역 건물이 다 보이도록 큰 친구는 건물 왼쪽, 작은 친구는 앞쪽
 const FRIENDS = { sea: ['deer', 1, 'rabbit', 1], snow: ['deer', 1, 'rabbit', 1], dino: ['dino', 0.6, 'egg', 0.85], field: ['cow', 0.95, 'rabbit', 1], home: ['cow', 0.95, 'rabbit', 1] };
 
+// 사건 열 가지: 할 일 다섯, 구경 다섯. 한 여행에 3~4개, 지난 여행에 나온 것은 뺌
+const DO = ['cow', 'red', 'tunnel', 'tree', 'duck'], SEE = ['balloon', 'whale', 'wave', 'birds', 'bridge'];
+const NOT_IN = { cow: ['sea', 'snow', 'dino'], tree: ['sea'], bridge: ['sea'] };   // 안 어울리는 동네
+const PALS = ['rabbit', 'puppy', 'tiger', 'giraffe', 'raccoon', 'penguin'];        // 같이 타는 친구
+const WX = ['sunny', 'rain', 'snow', 'night', 'rainbow'];
+
 let tunnels = [], stops = [], forks = [], stopIdx = 0, trip = {};
+let evs = [], lastEvs = [], lastWx = 'sunny', lastPal = '', palSp = null;
 
 // 안 고른 갈래: 고른 길에서 옆으로 얼마나 벌어지나 (왼쪽으로 굽는 길과 곧은 길의 차이)
 const BR_LEN = 100;
@@ -115,7 +128,7 @@ const BR_X = [];
 // 풍경 하나 놓기: 터널 안·터널 입구·플랫폼 위·안 고른 갈래 위·바닷물 속엔 안 놓음 (일부러 놓는 것만 예외)
 function put(i, k, x, o) {
   const s = segs[i];
-  if (!s || s.tun || s.nospr) return;
+  if (!s || s.tun || s.nospr || Math.abs(x) < s.clr) return;
   if (s.plat && x > 0 && x < 2700 && k !== 'station' && !(o && o.onPlat)) return;
   if (s.br !== null && Math.abs(x - s.br) < 1300 && !(o && o.onBr)) return;
   if (s.water && x < s.water + 300 && !(o && o.wet)) return;
@@ -137,8 +150,9 @@ function herd(i, side) {
   nextBig = i + 30;
 }
 
-// 역 하나(50구간): 30번째 구간에 서고, 46번째에 역 건물, 그 앞 플랫폼에 친구 둘
-function stationBlock(kind) {
+// 역 하나(50구간): 30번째 구간에 서고, 46번째에 역 건물, 그 앞 플랫폼에 친구 둘.
+// 출발역이면 앞쪽 친구가 이번에 같이 탈 친구(pal)
+function stationBlock(kind, pal) {
   zoneNow = kind === 'home' ? 'station' : kind;
   const b = segs.length;
   road(0, 50, 0, 0, 0);
@@ -147,7 +161,9 @@ function stationBlock(kind) {
   put(b + 46, 'station', 2750, { v: kind });
   const [big, bs, small, ss] = FRIENDS[kind];
   put(b + 40, big, 1100, { onPlat: true, hop: true, ph: 0, s: bs });
-  put(b + 37, small, 1420, { onPlat: true, hop: true, ph: 1.3, s: ss });
+  if (pal) palSp = actor(b + 37, 'friend', 1420, { who: pal, hop: true, ph: 1.3 });
+  else if (small === trip.pal) actor(b + 37, 'friend', 1420, { who: small === 'puppy' ? 'tiger' : 'puppy', hop: true, ph: 1.3 });
+  else put(b + 37, small, 1420, { onPlat: true, hop: true, ph: 1.3, s: ss });
   return b;
 }
 // 굽이굽이 오르내리는 길 n구간 (20~50구간마다 굽이·언덕이 바뀜)
@@ -177,6 +193,70 @@ function tunnel() {
   put(a - 8, 'rock', -1500); put(a - 14, 'rock', 1750, { s: 1.3 });
   tunnels.push({ a, b });
 }
+// 사건의 주인공: 놓는 규칙과 상관없이 그 자리에 바로 세움
+function actor(i, k, x, o) { const sp = Object.assign({ k, x, s: 1, v: 0, ev: true }, o); segs[i].spr.push(sp); return sp; }
+function clearSide(a, b, w) { for (let i = a; i <= b; i++) segs[i].clr = w; }
+function canEv(k, zone, pre) {
+  if (evs.some(e => e.k === k)) return false;
+  if (k === 'tunnel') return pre;                      // 터널은 갈림길 앞 숲에만
+  if (k === 'whale') return zone === 'sea';
+  if (k === 'birds' && trip.wx === 'night') return false;
+  return !(NOT_IN[k] && NOT_IN[k].includes(zone));
+}
+const fresh = zone => [...DO, ...SEE].filter(k => canEv(k, zone, false) && !lastEvs.includes(k)).length;
+function firstTwo(types) {
+  let ks = [];
+  for (let n = 0; n < 80; n++) {
+    if (n === 40) trip.nJ = 1;                          // 새 사건이 모자라는 드문 날은 갈림길을 하나만
+    evs = []; ks = types.map(t => { const k = chooseEv(t, '', true); evs.push({ k }); return k; });
+    if (KINDS.every(z => z === trip.from || fresh(z) >= trip.nJ)) break;
+  }
+  evs = []; return ks;
+}
+function chooseEv(kind, zone, pre) {
+  const want = trip.force && trip.force[evs.length];
+  if (want && canEv(want, zone, pre)) return want;
+  const a = kind === 'do' ? DO : SEE, b = kind === 'do' ? SEE : DO;
+  for (const [list, strict] of [[a, true], [b, true], [a, false], [b, false]]) {
+    const c = list.filter(k => canEv(k, zone, pre) && !(strict && lastEvs.includes(k)));
+    if (c.length) return c.includes('whale') && rnd() < 0.5 ? 'whale' : pick(c);   // 고래는 바다에서만 나오니 더 자주
+  }
+  return 'red';
+}
+// 사건 자리 만들기. 멈추는 사건은 20번째 구간에 서고 주인공은 7구간 앞, 구경은 천천히 지나가며 봄
+function evBlock(k) {
+  const b = segs.length, e = { k, at: b, seg: b, end: b, on: false, over: false, ok: false, wait: false, rel: false, t: 0, wt: 0, n: 0, nag: 0, nagT: 0, act: [] };
+  if (k === 'tunnel') {
+    tunnel();
+    const t = tunnels[tunnels.length - 1]; e.at = t.a - 26; e.seg = t.a; e.end = t.b;
+  } else if (DO.includes(k)) {
+    road(0, 36, 0, 0, 0);
+    const q = b + 20; e.at = e.seg = q; e.end = b + 32;
+    clearSide(b + 18, b + 33, 2300);
+    if (k === 'cow') e.act.push(actor(q + 7, 'cowz', 1, { f: true, s: 1.1 }));
+    else if (k === 'red') { e.act.push(actor(q + 8, 'signal', 820)); }
+    else if (k === 'tree') e.act.push(actor(q + 7, 'fallen', 0));
+    else for (let n = 0; n < 5; n++) e.act.push(actor(q + 7 - (n % 2), 'duck', 2100 + (n ? 250 : 0) + n * 400, { s: n ? 0.55 : 1, ph: n * 1.7 }));
+    stops.push({ seg: q, kind: 'event', e });
+  } else if (k === 'bridge') {
+    road(0, 66, 0, 0, 0);
+    for (let i = b + 22; i < b + 54; i++) { segs[i].riv = i === b + 22 || i === b + 53 ? 2 : 1; segs[i].nospr = true; }
+    for (let n = 0; n < 9; n++) e.act.push(actor(b + 25 + n * 3, 'fish', (n % 2 ? -1 : 1) * (1150 + rnd() * 900), { v: n % 4, wet: true, y: -9999, ph: rnd(), sp: 0.5 + rnd() * 0.2 }));
+    e.end = b + 52;
+  } else {
+    road(0, 70, 0, 0, 0);
+    e.end = b + 56;
+    if (k === 'balloon') {
+      e.act.push(actor(b + 50, 'hab', -2500, { y: 300, glow: true, ph: 0 }), actor(b + 58, 'hab', 2700, { y: 700, glow: true, s: 1.2, ph: 2 }), actor(b + 66, 'hab', -900, { y: 2300, glow: true, s: 0.9, ph: 4 }));
+    } else if (k === 'whale') {
+      e.act.push(actor(b + 56, 'whale', -3500, { wet: true, y: -9999, ph: 0 }), actor(b + 64, 'whale', -5600, { wet: true, y: -9999, s: 0.6, ph: 1.6 }));
+    } else if (k === 'wave') {
+      clearSide(b + 46, b + 62, 2000);
+      e.act.push(actor(b + 57, 'friend', 1100, { who: pick(['puppy', 'tiger', 'rabbit', 'penguin'].filter(p => p !== trip.pal)), s: 1.5, ph: 0 }));
+    } else e.at = b + 6;                                 // 새 떼는 하늘에 따로 그림
+  }
+  evs.push(e);
+}
 function gate() { road(0, 12, 0, 0, 0); put(segs.length - 6, 'gate', 0); }   // 선로 위 아치 문
 // 동네 들머리의 큰 것들: 공룡나라는 표지판과 화산, 들판은 표지판
 function landmarks(kind, at) {
@@ -186,24 +266,33 @@ function landmarks(kind, at) {
   } else if (kind === 'field') put(at + 6, 'sign', -1100, { v: 1 });
 }
 
-// 새 여행. from = 출발역('home'은 집 앞 역), nJ = 갈림길 수, first = 처음 여행(터널 있는 숲을 꼭 지나감)
-function buildTrip(from, nJ, first) {
+// 새 여행. from = 출발역('home'은 집 앞 역), nJ = 갈림길 수, first = 맨 처음 여행(맑은 날, 열기구와 터널), test = 시험 여행
+function buildTrip(from, nJ, first, test) {
+  if (evs.length) lastEvs = evs.map(e => e.k);
+  evs = [];
   segs.length = 0; tunnels = []; stops = []; forks = []; stopIdx = 0; nextBig = 0;
-  trip = { from, nJ, seed: seedOf(Date.now() + Math.random() * 1e9) };
+  trip = { from, nJ, seed: seedOf(Date.now() + Math.random() * 1e9), bowAt: 0, wxOn: false };
   seed = trip.seed;
-  stationBlock(from);
+  trip.force = test ? test.force : first ? ['balloon', 'tunnel', 'cow'] : null;
+  trip.pal = first ? 'rabbit' : pick(PALS.filter(p => p !== lastPal)); lastPal = trip.pal;
+  trip.wx = test ? test.wx : first ? 'sunny' : pick(WX.filter(w => w !== lastWx)); lastWx = trip.wx;
+  trip.legs = first ? ['do', 'see'] : shuffle(['do', 'see']);
+  stationBlock(from, trip.pal);
   zoneNow = from === 'home' ? 'home' : from;
   road(0, 30, 0, 0, 0);
-  const zones = first ? [pick(['farm', 'hill', 'village']), 'forest'] : shuffle(SCENIC).slice(0, 2);
-  for (const z of zones) {
-    zoneNow = z;
-    wander(range(35, 60));
-    if (z === 'forest' && (first || rnd() < 0.6)) tunnel();
-    else if (rnd() < 0.5) gate();
-    wander(range(35, 60));
+  const ks = firstTwo(shuffle(['do', 'see'])); let z0 = '';
+  for (let n = 0; n < 2; n++) {                        // 동네 두 곳, 동네마다 사건 하나 (할 일 하나·구경 하나)
+    const k = ks[n];
+    zoneNow = k === 'tunnel' ? 'forest' : pick(SCENIC.filter(z => z !== z0 && (n || z !== 'forest')));
+    z0 = zoneNow;
+    wander(n ? range(50, 62) : range(62, 72));         // 첫 동네는 날씨 말이 끝날 만큼 길게
+    evBlock(k);
+    if (!n) trip.bowAt = segs.length + 4;              // 무지개 날: 비가 오다 첫 사건을 지나면 갬
+    if (rnd() < 0.35) gate();
+    wander(range(30, 44));
   }
   road(0, 40, 0, 0, 0);                                // 갈림길 앞 곧은 길
-  const J = segs.length, [a, b] = shuffle(KINDS.filter(k => k !== from));
+  const J = segs.length, [a, b] = test && test.a ? [test.a, pick(KINDS.filter(k => k !== test.a))] : shuffle(KINDS.filter(k => k !== from));
   forks.push({ J, a, b, choice: 'A' });
   stops.push({ seg: J - 8, kind: 'fork', fi: 0 });
   paint(0); dress(0, J);
@@ -214,19 +303,21 @@ function buildAfter(fi, choice) {
   const J = forks[fi].J;
   forks[fi].choice = choice;
   segs.length = J; forks.length = fi + 1;
-  stops = stops.filter(s => s.seg < J); tunnels = tunnels.filter(t => t.a < J);
-  seed = seedOf(trip.seed * 7 + fi * 101 + (choice === 'B' ? 13 : 0));
+  stops = stops.filter(s => s.seg < J); tunnels = tunnels.filter(t => t.a < J); evs = evs.filter(e => e.seg < J);
   nextBig = J;
   const marks = [];
   let B = choice === 'B';
   for (;;) {
     const f = forks[forks.length - 1], kind = B ? f.b : f.a;
+    seed = seedOf(trip.seed * 7 + (forks.length - 1) * 101 + (B ? 13 : 0));
     zoneNow = kind;
     if (B) { road(15, 30, 15, -2.6, 0); road(0, 10, 0, 0, 0); } else road(0, 70, 0, 0, 0);
     marks.push([f.J, B]);
     road(0, 30, 0, 0, 0);
     const leg = segs.length;
-    wander(range(110, 130));
+    wander(range(40, 54));
+    evBlock(chooseEv(trip.legs[(forks.length - 1) % 2], kind, false));
+    wander(range(38, 50));
     landmarks(kind, leg);
     if (forks.length < trip.nJ) {                      // 갈림길 하나 더: 그대로 가거나 다른 곳으로
       road(0, 40, 0, 0, 0);
@@ -358,12 +449,18 @@ buildTrip('home', 1, true);
 // ---------- 3) 그리기 ----------
 const app = document.getElementById('app');
 const cv = document.getElementById('world');
+const leverEl = document.getElementById('lever'), hornBtn = document.getElementById('horn');
+const testBtn = document.getElementById('testbtn'), testPanel = document.getElementById('test'), fpsEl = document.getElementById('fps');
 const ctx = cv.getContext('2d', { alpha: false });
 let W = 0, H = 0, VH = 0, U = 0, W2 = 0, HZ = 0, dpr = 1;
 const mNear = DAY.near.slice();
-let sky = DAY, skyGrad = null, F = 0, FC = DAY.fog, LT = 1;
+const sky = JSON.parse(JSON.stringify(DAY));           // 지금 하늘색 (날씨가 바뀌면 천천히 옮겨 감)
+let skyGrad = null, F = 0, FC = sky.fog, LT = 1;
 let night = false, headOn = false, inTunnel = false, skyX = 0, clock = 0;
 let cheer = false;                       // 역 친구들이 폴짝폴짝 반기는 중
+// 날씨 세기(0~1): 해·별·비·눈·무지개·큰 구름·땅에 쌓인 눈. here = 눈나라 안에 있는 정도
+const wx = { now: 'sunny', sun: 1, star: 0, rain: 0, snow: 0, bow: 0, cloud: 0, cover: 0, here: 0 };
+const hits = [];                         // 이번 장면에서 누를 수 있는 것들 (화면 네모)
 
 function col(c, a) {
   const l = LT, f = F;
@@ -408,7 +505,10 @@ function drawSeg(s, maxy) {
   const alt = Math.floor(s.i / RUMBLE) % 2;
   // 터널 구간을 밖에서 볼 때: 양옆은 풀밭(언덕 뒤라 안 보임), 가운데만 어두운 바닥
   setShade(s.n, s.tun && inTunnel, s.fog);
-  ctx.fillStyle = col(s.tun && inTunnel ? C.tunFloor : alt ? s.g1 : s.g2);
+  let gc = s.tun && inTunnel ? C.tunFloor : alt ? s.g1 : s.g2;
+  if (s.riv) gc = s.riv === 2 ? C.foam : alt ? C.water1 : C.water2;                 // 다리 밑 강물
+  else if (wx.cover > 0.01 && !s.tun && s.zone !== 'snow') gc = gc.map((c, i) => c + (C.snowy[i] - c) * wx.cover);   // 눈이 쌓임
+  ctx.fillStyle = col(gc);
   ctx.fillRect(0, p2.sy, W, p1.sy - p2.sy + 1);
   if (s.water && !s.tun) {                             // 바다: 왼쪽은 물, 물가엔 하얀 거품
     band(p1, p2, -60000, 0, col(alt ? C.water1 : C.water2), 0.5, s.water, s.w2);
@@ -417,7 +517,8 @@ function drawSeg(s, maxy) {
   const br = s.br !== null && !s.tun;                  // 안 고른 갈래
   if (br) band(p1, p2, -BALLAST, BALLAST, col(alt ? C.ballast1 : C.ballast2), 0.5, s.br, s.br2);
   if (s.tun && !inTunnel) { setShade(s.n, true, s.fog); band(p1, p2, -TUN_W * 3, TUN_W * 3, col(C.tunFloor), 1.2); }
-  band(p1, p2, -BALLAST, BALLAST, col(s.tun ? C.tunBallast : alt ? C.ballast1 : C.ballast2));
+  if (s.riv) { band(p1, p2, -DECK, DECK, col(C.deckEdge)); band(p1, p2, -DECK + 50, DECK - 50, col(s.i % 2 ? C.deck1 : C.deck2)); }
+  else band(p1, p2, -BALLAST, BALLAST, col(s.tun ? C.tunBallast : alt ? C.ballast1 : C.ballast2));
   if (s.plat) {
     band(p1, p2, 760, 1800, col(C.plat));
     band(p1, p2, 760, 800, col(C.platSide));
@@ -438,6 +539,21 @@ function drawSeg(s, maxy) {
   rail(p1, p2, -RAIL, RAIL_W, rc); rail(p1, p2, RAIL, RAIL_W, rc);
   if (s.n < 40) { const rh = col(C.railHi); rail(p1, p2, -RAIL, RAIL_W * 0.3, rh); rail(p1, p2, RAIL, RAIL_W * 0.3, rh); }
   if (clip) ctx.restore();
+}
+
+// 다리 난간: 양쪽에 빨간 손잡이 줄과 기둥
+const DECK = 800;
+function drawRailing(s) {
+  const a = s.p1, b = s.p2, ka = a.ss * U, kb = b.ss * U;
+  if (a.sy > s.clip + 2) return;
+  setShade(s.n, false, s.fog);
+  for (const x of [-DECK + 30, DECK - 30]) {
+    const xa = a.sx + x * ka, xb = b.sx + x * kb;
+    ctx.fillStyle = col(C.railing);
+    if (s.i % 2 === 0) ctx.fillRect(xa - 22 * ka, a.sy - 330 * ka, 44 * ka, 330 * ka);
+    for (const h of [330, 180]) poly(xa, a.sy - h * ka, xa, a.sy - (h - 48) * ka, xb, b.sy - (h - 48) * kb, xb, b.sy - h * kb, col(C.railing));
+    if (s.i % 2 === 0 && ka > 0.03) circ(xa, a.sy - 350 * ka, 42 * ka, C.railKnob);
+  }
 }
 
 // 터널: 언덕 모양 판에 아치 구멍. 입구는 풀 언덕, 안쪽은 3구간마다 벽 고리.
@@ -525,18 +641,32 @@ function recolored(im, rgb) {
   return c;
 }
 const STATION_IMG = { sea: 'tn_st_sea', snow: 'tn_st_snow', dino: 'tn_st_dino', field: 'tn_st_sea:field', home: 'tn_st_sea:home' };
+// 꼭 눌러야 하는 쓰러진 나무는 그림이 오기 전에도 보이게 임시로 그려 둠
+const STAND_IN = { tr_fallen() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.naturalWidth = 640; c.height = c.naturalHeight = 360;
+  g.fillStyle = '#9a6238'; g.beginPath(); g.ellipse(210, 250, 200, 44, 0, 0, 6.2832); g.fill();
+  for (const [x, y, r, f] of [[400, 230, 105, '#4c9a46'], [500, 160, 110, '#62b458'], [520, 250, 100, '#4c9a46'], [410, 140, 90, '#7ac664']]) { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+  return c;
+} };
+const lost = new Set();
+function findLost() { const l = [...lost]; lost.clear(); l.forEach(f => f()); }
+window.addEventListener('online', findLost);
 function loadImg(name) {
   if (IMG[name]) return IMG[name];
   const o = IMG[name] = { ok: false, ar: 1 };
   const [file, tint] = name.split(':');
   const im0 = new Image();
-  im0.onload = () => {
-    const im = tint ? (RECOL[tint] ? recolored(im0, RECOL[tint]) : tinted(im0, TINT[tint])) : im0;
-    const w = im0.naturalWidth, h = im0.naturalHeight, sw = 160, sh = sw * h / w;
+  const use = im => {
+    const w = im.naturalWidth, h = im.naturalHeight, sw = 160, sh = sw * h / w;
     o.ar = h / w; o.big = im; o.bigSil = bake(im, w / 2, h / 2, true);
     o.mid = bake(im, sw * 2, sh * 2); o.small = bake(im, sw, sh); o.smallSil = bake(im, sw, sh, true);
     o.ok = true;
   };
+  if (STAND_IN[name]) use(STAND_IN[name]());
+  im0.onload = () => use(tint ? (RECOL[tint] ? recolored(im0, RECOL[tint]) : tinted(im0, TINT[tint])) : im0);
+  let tries = 0;                                       // 못 받으면 조금 뒤 다시 다섯 번, 그래도 안 되면 다음 여행 때나 인터넷이 돌아왔을 때
+  const again = () => { im0.src = 'img/' + file + '.webp?r=' + tries; };
+  im0.onerror = () => { if (++tries % 6) setTimeout(again, 800 * (tries % 6)); else lost.add(again); };
   im0.src = 'img/' + file + '.webp';
   return o;
 }
@@ -609,7 +739,17 @@ const SPR = {
   egg: { img: 'tn_dino_egg', iw: 640, sh: 0.38 },
   volcano: { img: 'tn_volcano', iw: 5200, sh: 0 },
   sign: { img: o => (o.v ? 'tn_sign_field' : 'tn_sign_dino'), iw: 560, sh: 0.15 },
+  // 사건 주인공들과 친구
+  signal: { img: o => (o.v ? 'tr_signal_green' : 'tr_signal_red'), iw: 430, sh: 0.4 },
+  fallen: { img: 'tr_fallen', iw: 1700, sh: 0.4 },
+  duck: { img: 'duck', iw: 620, sh: 0.34 },
+  hab: { img: 'tn_balloon', iw: 1500, sh: 0 },
+  whale: { img: 'whale', iw: 2200, sh: 0 },
+  fish: { img: o => 'fish' + [0, 1, 2, 5][o.v], iw: 640, sh: 0 },
+  friend: { img: o => o.who || 'puppy', iw: 600, sh: 0.28 },
 };
+// 톡 누르면 폴짝 뛰며 소리 내는 것들
+const TAP = { cow: 'moo', cowz: 'moo', duck: 'quack', whale: 'spout', fish: 'plop', hab: 'boing', deer: 'yip', rabbit: 'yip', friend: 'yip', dino: 'roar', egg: 'boing' };
 for (const k in SPR) {
   const d = SPR[k];
   if (!d.img) continue;
@@ -620,6 +760,7 @@ Object.keys(TINT).forEach(t => loadImg('tree:' + t));
 loadImg('tn_balloon'); ['tn_bird1', 'tn_bird2', 'tn_bird3'].forEach(loadImg);
 Object.values(STATION_IMG).forEach(loadImg);
 ['tn_board', 'tn_piece_straight', 'tn_piece_curve', 'tree'].forEach(loadImg);   // 갈림길 화면
+[...PALS, 'fish2', 'fish5', 'rd_rain', 'rd_snow', 'rd_rainbow', 'rd_night'].forEach(loadImg);       // 친구·물고기·날씨
 
 function drawSprite(s, sp) {
   const def = SPR[sp.k], p = s.p1;
@@ -635,27 +776,46 @@ function drawSprite(s, sp) {
   setShade(s.n, false, s.fog);
   const clip = s.clip < sy;
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
-  ctx.save(); ctx.translate(sx, sy); ctx.scale((def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(!!(def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
   def.draw(sp);
   ctx.restore();
   if (clip) ctx.restore();
 }
 
+// sp.y = 떠 있는 높이, sp.r = 기울기, sp.wet = 물에 잠긴 아래쪽은 안 보임, sp.jt = 폴짝 뛴 때, sp.ring = 눌러 보라는 고리
 function drawImgSprite(s, sp, def, o, k) {
   const p = s.p1, w = def.iw, h = w * o.ar, wpx = w * k;
-  if (wpx < 1.4) return;
+  if (wpx < 1.4 || sp.hide) return;
   const sx = p.sx + sp.x * p.ss * U, sy = p.sy;
   if (sx + wpx < 0 || sx - wpx > W) return;
-  if (sy - h * k > s.clip) return;
+  let up = sp.y || 0;
+  if (sp.jt) { const q = (clock - sp.jt) / 0.55; if (q < 1) up += Math.sin(q * Math.PI) * h * 0.3; else sp.jt = 0; }
+  if (sp.hop && cheer) up += Math.abs(Math.sin(clock * 7 + sp.ph)) * h * 0.14;
+  if (sp.wet && up < -h) return;
+  if (sy - (h + up) * k > s.clip) return;
   setShade(s.n, false, s.fog);
-  const clip = s.clip < sy;
-  if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
-  ctx.save(); ctx.translate(sx, sy); ctx.scale((def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
-  if (def.sh) shadow(w * def.sh);
-  if (sp.hop && cheer) ctx.translate(0, -Math.abs(Math.sin(clock * 7 + sp.ph)) * h * 0.14);
+  if (sp.glow) LT = 1; else if (sp.ev && LT < 0.72) LT = 0.72;      // 밤에도 사건 주인공은 잘 보이게
+  const cut = sp.wet ? Math.min(s.clip, sy) : s.clip, clip = cut < sy || sp.wet;
+  if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, cut); ctx.clip(); }
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(!!(def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
+  if (def.sh && !sp.wet) shadow(w * def.sh * Math.max(0.4, 1 - up / h * 0.5));
+  if (up) ctx.translate(0, -up);
+  if (sp.r) { const c = -h * (sp.pv || 0); ctx.translate(0, c); ctx.rotate(sp.r); ctx.translate(0, -c); }
   drawImg(o, -w / 2, -h * 0.97, w, h, wpx);
   ctx.restore();
+  if (sp.k === 'whale' && up < 0) {                    // 물에 잠긴 자리에 하얀 물거품
+    ctx.fillStyle = col(C.foam, 0.75 * (1 - F));
+    for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.ellipse(sx + i * wpx * 0.125, sy - wpx * 0.004, wpx * 0.085, wpx * (0.026 + 0.008 * Math.sin(clock * 3 + i)), 0, 0, 6.2832); ctx.fill(); }
+  }
   if (clip) ctx.restore();
+  if (TAP[sp.k] || sp.ev) {
+    sp.box = { x: sx - wpx / 2, y: sy - (h * 0.97 + up) * k, w: wpx, h: h * k, at: clock };
+    if (wpx > 28) hits.push(sp);
+  }
+  if (sp.ring) {
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(4, wpx * 0.035);
+    ctx.beginPath(); ctx.arc(sx, sy - (h * 0.5 + up) * k, Math.max(wpx, h * k) * (0.56 + 0.05 * Math.sin(clock * 5)), 0, 6.2832); ctx.stroke();
+  }
 }
 
 // 하늘과 먼 산
@@ -690,14 +850,23 @@ function drawSky() {
   }
   ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, VH);
   const m = Math.min(W, VH);
-  if (night) {
-    ctx.fillStyle = 'rgba(255,255,240,.85)';
+  if (wx.star > 0.02) {
+    ctx.globalAlpha = wx.star; ctx.fillStyle = 'rgba(255,255,240,.85)';
     for (const [x, y, r] of stars) ctx.fillRect(frac(x - skyX * 0.05) * W, y * HZ, r, r);
-    ctx.fillStyle = '#fff4c2'; ctx.beginPath(); ctx.arc(W * 0.22, HZ * 0.3, m * 0.05, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = `rgb(${sky.top})`; ctx.beginPath(); ctx.arc(W * 0.22 + m * 0.022, HZ * 0.3 - m * 0.012, m * 0.044, 0, 6.2832); ctx.fill();
-  } else {
-    ctx.fillStyle = 'rgba(255,240,170,.35)'; ctx.beginPath(); ctx.arc(W * 0.8, HZ * 0.32, m * 0.09, 0, 6.2832); ctx.fill();
+    const mo = IMG.rd_night, mw = m * 0.2;             // 달과 별 그림
+    if (mo.ok) ctx.drawImage(mo.big, W * 0.2 - mw / 2, HZ * 0.34 - mw * mo.ar / 2, mw, mw * mo.ar);
+    ctx.globalAlpha = 1;
+  }
+  const day = 1 - wx.star;
+  if (day > 0.02) {
+    ctx.globalAlpha = day * wx.sun; ctx.fillStyle = 'rgba(255,240,170,.35)'; ctx.beginPath(); ctx.arc(W * 0.8, HZ * 0.32, m * 0.09, 0, 6.2832); ctx.fill();
     ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.arc(W * 0.8, HZ * 0.32, m * 0.06, 0, 6.2832); ctx.fill();
+    const bow = IMG.rd_rainbow;
+    if (wx.bow > 0.02 && bow.ok) {                     // 무지개: 양 끝은 산 뒤로 숨음
+      const bw = HZ * 2.5 * (0.8 + 0.2 * wx.bow), bh = bw * bow.ar;
+      ctx.globalAlpha = wx.bow * day; ctx.drawImage(bow.big, W * 0.36 - bw / 2, HZ + bh * 0.26 - bh, bw, bh);
+    }
+    const gray = wx.cloud * 34 | 0;
     // 먼 것부터 그림
     const items = clouds.map(c => [c.z, 0, c]);
     if (IMG.tn_balloon && IMG.tn_balloon.ok) items.push([balloon.z, 1, balloon]);
@@ -705,10 +874,10 @@ function drawSky() {
     items.sort((p, q) => q[0] - p[0]);
     for (const [z, kind, o] of items) {
       const [x, y] = skyPt(o);
-      ctx.globalAlpha = farFade(z);
+      ctx.globalAlpha = farFade(z) * day;
       if (kind === 0) {
         const r = m * 0.05 * o.s * 3 / z;
-        ctx.fillStyle = 'rgba(255,255,255,.92)';
+        ctx.fillStyle = `rgba(${255 - gray},${255 - gray * 0.8 | 0},${255 - gray * 0.5 | 0},.92)`;
         ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.arc(x + r * 1.1, y + r * 0.2, r * 0.8, 0, 6.2832); ctx.arc(x - r * 1.1, y + r * 0.25, r * 0.7, 0, 6.2832); ctx.fill();
       } else if (kind === 1) {
         // 열기구: 살짝 오르내림
@@ -725,10 +894,17 @@ function drawSky() {
     }
     ctx.globalAlpha = 1;
   }
+  const rc = IMG.rd_rain;
+  if (wx.cloud > 0.02 && rc.ok) {                      // 비·눈 오는 날 위쪽을 덮는 큰 구름
+    const cw = Math.max(W * 0.3, HZ * 1.1), ch = cw * rc.ar, span = W + cw;
+    ctx.globalAlpha = wx.cloud * 0.95;
+    for (let i = 0; i < 5; i++) ctx.drawImage(rc.big, frac(i * 0.2 + clock * 0.004 - skyX * 0.04) * span - cw, -ch * (0.42 - (i % 2) * 0.16) - (1 - wx.cloud) * ch, cw, ch);
+    ctx.globalAlpha = 1;
+  }
   // 산 색: 앞으로 갈 동네 색으로 천천히 물듦 (공룡 나라는 갈색 산)
   const want = ZT[segs[Math.min(segs.length - 1, Math.floor(pos / SEG) + 25)].zone].m;
   for (let n = 0; n < 3; n++) mNear[n] += (want[n] - mNear[n]) * 0.02;
-  const nc = night ? mNear.map((v, n) => v * NIGHT.near[n] / DAY.near[n]) : mNear;
+  const nc = mNear.map((v, n) => v * sky.near[n] / DAY.near[n]);
   const fc = sky.far.map((v, n) => v + (nc[n] - sky.near[n]) * 0.25);
   layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, fc.map(Math.round));
   layer(skyX * W * 0.5, HZ + 4, VH * 0.085, W * 0.34, nc.map(Math.round));
@@ -739,7 +915,7 @@ function render() {
   const base = segs[Math.min(Math.floor(pos / SEG), L - 1)];
   const pct = Math.min(1, (pos - base.i * SEG) / SEG);
   const camY = CAM_H + base.p1.y + (base.p2.y - base.p1.y) * pct;
-  inTunnel = base.tun || base.camTun;
+  inTunnel = base.tun || base.camTun; hits.length = 0;
   drawSky();
   let x = 0, dx = -base.curve * pct, maxy = VH;
   for (let n = 0; n < DRAW; n++) {
@@ -756,6 +932,7 @@ function render() {
     const s = segs[base.i + n];
     if (!s || s.p1.cz < NEAR * 3) continue;
     if (s.ring) drawRing(s);
+    if (s.riv) drawRailing(s);
     for (const sp of s.spr) drawSprite(s, sp);
   }
   if (headOn && (night || inTunnel)) {
@@ -764,6 +941,8 @@ function render() {
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, HZ, W, VH - HZ);
     ctx.globalCompositeOperation = 'source-over';
   }
+  if (!inTunnel) { drawFlock(); drawFall(); }
+  drawFx(); drawGlass();
   drawCab();
 }
 // 앞유리 테두리
@@ -813,8 +992,10 @@ function update(dt) {
   if (arriving) {
     const vt = Math.min(Math.sqrt(2 * A_ST * Math.max(d - 2, 0)), MAX_V * 0.6);
     v = v > vt ? Math.max(vt, v - A_ST * 2 * dt) : Math.min(vt, v + ACC * dt);
-  } else if (lever === 'down') v = Math.min(MAX_V, v + ACC * dt);
-  else v = Math.max(0, v - BRAKE * dt);
+  } else if (lever === 'down') {
+    const top = MAX_V * (evs.some(e => e.on && (e.k === 'tunnel' || !DO.includes(e.k))) ? 0.6 : 1);   // 구경할 때와 터널은 천천히
+    v = v > top ? Math.max(top, v - BRAKE * 0.5 * dt) : Math.min(top, v + ACC * dt);
+  } else v = Math.max(0, v - BRAKE * dt);
 
   const step = v * dt;
   if (arriving && (step >= d || d < 3)) { pos = st.seg * SEG; v = 0; arrive(st); }
@@ -827,10 +1008,11 @@ function update(dt) {
   const dSky = segs[segIdx].curve * (step / SEG) * 0.0016;
   skyX += dSky;
   moveSky(dt, step, dSky);
+  wxTick(dt, segIdx); evTick(dt, segIdx); palTick(dt); fxTick(dt, step);
 
   // 터널 앞·나온 뒤 안내
   for (const t of tunnels) {
-    if (lastSegIdx < t.a - 26 && segIdx >= t.a - 26) { cue('tunnel'); say(600, 'tunnel_in', headOn ? null : 'light'); }
+    if (lastSegIdx < t.a - 26 && segIdx >= t.a - 26) { cue('tunnel'); nightAt = 0; say(600, 'tunnel_in', headOn ? null : 'light'); }
     if (lastSegIdx < t.b && segIdx >= t.b) say('tunnel_out');
   }
   lastSegIdx = segIdx;
@@ -844,28 +1026,35 @@ function update(dt) {
   lightBtn.classList.toggle('on', headOn);
 
   // 갈림길에서 잠깐 잠근 레버 풀기
-  if (locked && !arriving && clock >= unlockAt) { locked = false; leverEl.classList.remove('locked'); }
+  if (locked && !arriving && clock >= unlockAt) unlock();
   // 멈춘 채 가만히 있으면 레버 힌트 (갈림길에서 아직 안 골랐으면 조각 고르기 안내가 먼저)
   const waiting = v === 0 && lever === 'up' && !locked && !(fork.open && !fork.pick && fork.nag < 3);
   if (waiting) idle += dt; else { idle = 0; nextHint = 12; }
   leverEl.classList.toggle('hint', idle > HINT_IDLE);
   if (idle > nextHint && nextHint < 60 && !voice.busy) {
-    say(pos > STOP_SEG * SEG + 1 ? 'lever_again' : 'lever');
+    say(pos > STOP_SEG * SEG + 1 ? 'lever_again' : pal.st === 'wait' && nextHint < 20 ? 'ride' : 'lever');
     nextHint = idle + 16;
   }
   if (cheer && pos > cheerOff * SEG) cheer = false;
   forkTick(dt); askTick(dt);
 }
+function unlock() {                                     // 잠긴 동안 레버를 쥐고 있던 손은 없던 걸로 (다른 손가락으로 바로 당길 수 있게)
+  locked = false; unlockAt = 0; leverEl.classList.remove('locked');
+  if (drag && drag.dead) { drag = null; knobTo(lever === 'down' ? 1 : 0, true); }
+}
 function startArrive(st) {
   arriving = true; locked = true; unlockAt = Infinity;
   drag = null;                                         // 레버를 쥔 채 도착해도 손을 놓은 걸로 침 (저절로 다시 출발하지 않게)
   setLever('up', true); leverEl.classList.add('locked');
-  if (st.kind === 'station') { cue('arrive'); say(700, 'next_' + st.st); } else say('stop');
+  if (st.kind === 'station') { cue('arrive'); say(700, 'next_' + st.st); }
+  else if (st.kind === 'event') evStart(st.e);
+  else say('stop');
 }
 function arrive(st) {
   stopIdx++; arriving = false; v = 0;
   snd.hiss();
   if (st.kind === 'fork') { unlockAt = clock + 3; openFork(st.fi); }   // 화면이 열리자마자 레버가 당겨지지 않게 3초 잠금
+  else if (st.kind === 'event') { unlockAt = Infinity; st.e.wait = true; }             // 사건이 풀리면 잠금도 풀림
   else { unlockAt = Infinity; arriveStation(st.st); }                  // 역에선 다음 여행을 고를 때까지 잠금
 }
 // 출발역 정차 자리로 되돌리기
@@ -873,10 +1062,12 @@ function restart() {
   pos = STOP_SEG * SEG; v = 0; arriving = false; locked = false; unlockAt = 0; headOn = false;
   idle = 0; nextHint = 12; lastSegIdx = STOP_SEG; cheer = false; cheerOff = Infinity;
   drag = null; leverEl.classList.remove('locked'); setLever('up', true);
+  setWx('sunny', true); flock.on = false; fx.length = 0; glass.length = 0; glassT = 0; wipe.t = 0; rubs.clear(); soon = null; fastT = 0; fastSaid = false;
+  palReset(); findLost();
 }
-function reset() {
+function reset(test) {
   closeFork(true); hideAsk(); ask.tok++; fadeEl.classList.remove('on'); say();
-  buildTrip('home', 1, true); restart();
+  buildTrip('home', 1, !test, test); restart();
 }
 
 // ---------- 5) 소리·목소리 (Web Audio 효과음 + 녹음 대사) ----------
@@ -910,8 +1101,31 @@ const snd = (() => {
     const g = ac.createGain(); env(g, t, 0.006, peak, dec);
     o.connect(g); g.connect(out); o.start(t); o.stop(t + dec + 0.05);
   }
+  // 미끄러지는 소리: f0에서 f1로. lp를 주면 뭉툭하게
+  function glide(type, f0, f1, peak, dec, off, lp) {
+    if (!ac || muted) return; const t = ac.currentTime + (off || 0);
+    const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec);
+    const g = ac.createGain(); env(g, t, 0.02, peak, dec);
+    if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); f.connect(g); } else o.connect(g);
+    g.connect(out); o.start(t); o.stop(t + dec + 0.08);
+  }
+  // 동물·물건 소리
+  const cry = {
+    moo() { glide('sawtooth', 150, 185, 0.3, 0.35, 0, 700); glide('sawtooth', 185, 118, 0.34, 0.8, 0.3, 620); },
+    quack() { for (const o of [0, 0.19]) { glide('sawtooth', 620, 380, 0.2, 0.13, o, 1900); } },
+    yip(f = 880) { glide('triangle', f, f * 1.5, 0.22, 0.11); glide('triangle', f * 1.2, f * 1.8, 0.22, 0.14, 0.14); },
+    roar() { glide('sawtooth', 130, 80, 0.3, 0.6, 0, 520); burst(300, 1, 'lowpass', 0.25, 0.5); },
+    boing() { glide('sine', 240, 620, 0.3, 0.18); glide('sine', 560, 380, 0.2, 0.2, 0.16); },
+    plop() { glide('sine', 420, 1100, 0.2, 0.09); burst(1400, 1.5, 'bandpass', 0.1, 0.12, 0.05); },
+    spout() { burst(2600, 0.6, 'bandpass', 0.3, 0.9); glide('sine', 300, 520, 0.16, 0.5); },
+    leaves() { burst(3800, 0.8, 'bandpass', 0.24, 0.16); burst(2900, 0.8, 'bandpass', 0.2, 0.18, 0.1); },
+    roll() { for (let i = 0; i < 5; i++) burst(260, 1, 'lowpass', 0.34, 0.12, i * 0.15); },
+    chirp() { for (const o of [0, 0.12, 0.3, 0.42]) glide('sine', 2300, 3100, 0.1, 0.07, o); },
+    pop() { glide('sine', 380, 900, 0.28, 0.1); },
+    tada() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'triangle', 0.2, 0.22, i * 0.09)); },
+  };
   return {
-    init,
+    init, cry,
     get on() { return !!ac && !muted; },
     get muted() { return muted; },
     mute(m) { muted = m; if (out) out.gain.value = m ? 0 : 0.9; },
@@ -948,25 +1162,38 @@ function cue(kind) {
 // 녹음 대사: voice_lines.json(키→글)의 글을 FNV-1a로 바꾼 이름의 mp3를 차례로 들려줌. 숫자는 쉼(ms)
 const voice = (() => {
   const BASES = location.pathname.includes('/train/') ? ['../voice/g5/', 'voice/g5/'] : ['voice/g5/', '../voice/g5/'];
-  let lines = null, base = null, gen = 0, busy = false, cur = null, curFin = null, vg = null;
-  const bytes = {}, loading = {}, buf = new Map();
+  let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curFin = null, curKey = '', curP = null, vg = null;
+  const bytes = {}, loading = {}, opening = {}, buf = new Map();
   const fnv = s => {
     let h = 0x811c9dc5;
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return h.toString(16).padStart(8, '0');
   };
-  const ready = fetch('voice_lines.json').then(r => r.json()).then(j => { lines = j; }).catch(() => { lines = {}; });
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const get = u => fetch(u, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : undefined);   // 받다 멈추면 20초 뒤 그만두고 다음에 다시
+  // 친구 태우기 말: 앱의 다른 놀이에서 이미 녹음해 둔 것을 그대로 씀 (voice_lines.json은 그대로 둠)
+  const MORE = { ride: '기차에 태워 줘요!', quack: '꽥꽥!', bye: '안녕!', on_rabbit: '토끼가 탔어요!', on_puppy: '강아지가 탔어요!',
+    on_tiger: '호랑이가 탔어요!', on_giraffe: '기린이 탔어요!', on_raccoon: '라쿤이 탔어요!', on_penguin: '펭귄이 탔어요!' };
+  lines = MORE;
+  const ready = new Promise(done => {                  // 못 받으면 여러 번 다시, 내내 안 되면 뒤에서 천천히 계속
+    (async () => {
+      for (let n = 1;; n++) {
+        try { const r = await get('voice_lines.json'); if (r.ok) { lines = Object.assign({}, MORE, await r.json()); done(); return; } } catch (e) { /* 다시 */ }
+        if (n === 8) done();
+        await sleep(n < 8 ? 700 * n : 20000);
+      }
+    })();
+  });
   function getBytes(key) {
     if (bytes[key]) return Promise.resolve(bytes[key]);
     if (loading[key]) return loading[key];
     const p = (async () => {
-      await ready;
+      if (!MORE[key]) await ready;
       const text = lines[key]; if (!text) throw new Error('no line: ' + key);
       const name = fnv(text) + '.mp3';
       for (const b of base ? [base, ...BASES.filter(x => x !== base)] : BASES) {
         try {
-          const r = await fetch(b + name);
+          const r = await get(b + name);
           if (r.ok) { const ab = await r.arrayBuffer(); base = b; bytes[key] = ab; return ab; }
         } catch (e) { /* 다음 자리에서 찾음 */ }
       }
@@ -985,9 +1212,11 @@ const voice = (() => {
   }
   async function getBuf(key) {   // 풀어 둔 소리는 16개까지만 기억
     if (buf.has(key)) { const b = buf.get(key); buf.delete(key); buf.set(key, b); return b; }
-    const b = await decode(await getBytes(key));
-    if (b) { buf.set(key, b); if (buf.size > 16) buf.delete(buf.keys().next().value); }
-    return b;
+    if (!opening[key]) opening[key] = getBytes(key).then(decode).then(b => {
+      if (b) { buf.set(key, b); if (buf.size > 16) buf.delete(buf.keys().next().value); }
+      return b;
+    }).finally(() => { delete opening[key]; });
+    return opening[key];
   }
   function stop() {
     if (cur) { cur.onended = null; try { cur.stop(); } catch (e) { /* 이미 끝남 */ } }
@@ -1018,18 +1247,25 @@ const voice = (() => {
       src.start();
     });
   }
-  async function say(...keys) {   // 새 말이 오면 하던 말은 멈춤
-    const my = ++gen; stop();
+  // 새 말이 오면 하던 말은 멈춤. 맨 앞에 정규식을 주면 거기 맞는 중요한 말은 안 버림: 하던 중이면 끝까지, 아직 못 했으면 이어서
+  async function say(...keys) {
+    const re = keys[0] instanceof RegExp ? keys.shift() : null;
     keys = keys.flat().filter(Boolean);
-    if (!keys.length || snd.muted) { busy = false; return; }
-    busy = true;
+    const hold = re && cur && re.test(curKey) ? curP : null;
+    if (re && busy) keys.splice(typeof keys[0] === 'number' ? 1 : 0, 0, ...left.filter(k => re.test(k)));
+    const my = ++gen; if (!hold || snd.muted) stop();
+    if (!keys.length || snd.muted) { busy = false; left = []; return; }
+    busy = true; left = keys.filter(k => typeof k === 'string');
     const items = keys.map(k => typeof k === 'number' ? k : Promise.race([getBuf(k).catch(() => null), sleep(8000)]));   // 8초 안에 못 받으면 건너뜀
     try {
+      if (hold) { await hold; await sleep(150); if (my !== gen) return; }
       for (let i = 0; i < items.length; i++) {
         const b = await items[i]; if (my !== gen) return;
         if (typeof b === 'number') { await sleep(b); if (my !== gen) return; continue; }
-        if (!b) continue;
-        await play(b); if (my !== gen) return;
+        left = left.slice(1);
+        if (!b || (keys[i] === 'light_on' && !headOn)) continue;   // 그새 전조등을 껐으면 켰다는 말은 안 함
+        curKey = keys[i]; curP = play(b);
+        await curP; if (my !== gen) return;
         if (i < items.length - 1) { await sleep(150); if (my !== gen) return; }
       }
     } finally { if (my === gen) busy = false; }
@@ -1226,7 +1462,7 @@ function pickFork(opt) {
     const a = Math.random() * Math.PI * 2, sp = 160 + Math.random() * 140;
     fork.spark.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, life: 0.8, c: i % 2 ? '#fff' : '#ffe14a' });
   }
-  if (locked && !arriving) { locked = false; unlockAt = 0; leverEl.classList.remove('locked'); }
+  if (locked && !arriving) unlock();
   idle = HINT_IDLE - 2; nextHint = HINT_IDLE + 4;   // 조금 뒤 레버 힌트
 }
 function forkTick(dt) {
@@ -1250,7 +1486,7 @@ function closeFork(instant) {
 // 레버를 당겨 떠나기. 안 골랐으면 곧은 길로 그냥 감
 function leaveFork() {
   cue('depart');
-  if (!fork.pick) { fork.pick = 'A'; say(550, 'straight', 'to_' + forks[fork.fi].a); } else say(550, 'go');
+  if (!fork.pick) { fork.pick = 'A'; say(550, 'straight', 'to_' + forks[fork.fi].a); } else say(/^to_/, 550, 'go');
   closeFork();
 }
 
@@ -1259,6 +1495,7 @@ const askEl = document.getElementById('ask'), fadeEl = document.getElementById('
 const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0 };
 function arriveStation(k) {
   ask.kind = k; ask.wait = true; ask.t = 0; ask.nag = 0; cheer = true; cheerOff = Infinity;
+  pal.offAt = clock + 0.9;                             // 같이 온 친구가 내려서 함께 반김
   say('arrive_' + k, 'look_' + k, 'greet', 'good');
 }
 function askTick(dt) {
@@ -1274,23 +1511,337 @@ function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; }
 function pickAgain(other) {
   if (!ask.open) return;
   hideAsk(); snd.click(); buzz(15);
-  say(other ? 'again_other' : 'again_start', 'lever_again');
+  say(other ? 'again_other' : 'again_start', 'ride');
   fadeEl.classList.add('on');
   const tok = ++ask.tok;
   setTimeout(() => {
     if (tok !== ask.tok) return;
-    if (other) buildTrip(ask.kind, Math.random() < 0.5 ? 1 : 2, false); else buildTrip('home', 1, true);
-    restart(); cheer = true; cheerOff = 70; idle = HINT_IDLE; nextHint = HINT_IDLE + 14;
+    if (other) buildTrip(ask.kind, Math.random() < 0.5 ? 1 : 2, false); else buildTrip('home', 1, false);
+    restart(); cheer = true; cheerOff = 70;
     fadeEl.classList.remove('on');
   }, 380);
 }
 document.getElementById('ask-other').addEventListener('click', () => pickAgain(true));
 document.getElementById('ask-home').addEventListener('click', () => pickAgain(false));
 
-// ---------- 7) 화면 연결 ----------
-const leverEl = document.getElementById('lever');
+// ---------- 7) 사건·날씨·친구 ----------
+// 말이 겹치지 않게: 하던 말이 끝나면 하고, ttl초 안에 틈이 없으면 그냥 넘김
+let soon = null;
+function saySoon(ttl, ...keys) { if (voice.busy) soon = { keys, until: clock + ttl }; else say(...keys); }
+
+// 반짝이·나뭇잎·물방울·하트
+const fx = [];
+function burstFx(x, y, n, colors, o = {}) {
+  for (let i = 0; i < n && fx.length < 160; i++) {
+    const a = Math.random() * 6.2832, sp = (o.sp || 220) * (0.5 + Math.random() * 0.8);
+    fx.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.up || 100), r: (o.r || 8) * (0.6 + Math.random() * 0.8), g: o.g === undefined ? 420 : o.g, life: 1, d: o.d || 0.9, k: o.k || 'star', c: colors[i % colors.length], a });
+  }
+}
+const GOLD = ['#ffe14a', '#fff', '#ffb13d'], LEAF = ['#62b458', '#7ac664', '#4c9a46'], DROP = ['#bfe6ff', '#fff', '#8fd0f5'], HEART = ['#ff7d9c', '#ffb3c6'];
+const mid = sp => sp.box ? [sp.box.x + sp.box.w / 2, sp.box.y + sp.box.h / 2] : [W2, HZ];
+let fastT = 0, fastSaid = false;
+function fxTick(dt, step) {
+  for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt / p.d; p.a += dt * 4; }
+  for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
+  if (soon) { if (clock > soon.until) soon = null; else if (!voice.busy) { const k = soon.keys; soon = null; say(...k); } }
+  // 비·눈: 기차가 달리는 만큼 다가옴
+  const rain = wx.rain * (1 - wx.here), snow = Math.max(wx.snow, wx.here);
+  if (rain > 0.02 || snow > 0.02) for (const f of falls) {
+    f.z -= step + 60 * dt; f.y -= (rain > snow ? 3400 : 520) * f.s * dt; f.x += Math.sin(clock * 1.3 + f.p) * 60 * dt * (rain > snow ? 0 : 1);
+    if (f.z < 160) { f.z += 4800; f.x = (Math.random() * 2 - 1) * 4200; }
+    if (f.y < 0) f.y += 3000;
+  }
+  // 앞유리 빗방울과 와이퍼
+  if (rain > 0.4 && !inTunnel) { glassT += dt * 9 * rain; while (glassT > 1) { glassT--; if (glass.length >= 40) glass.shift(); glass.push({ x: Math.random() * W, y: Math.random() * VH * 0.92, r: 3 + Math.random() * 6 }); } }
+  if (rain > 0.3 || wipe.t > 0) {
+    const a0 = wipeA(wipe.t); wipe.t += dt; if (wipe.t > 4.2) wipe.t = 0;
+    const a1 = wipeA(wipe.t), lo = Math.min(a0, a1), hi = Math.max(a0, a1), len = wipeLen();
+    if (hi > lo) for (let i = glass.length - 1; i >= 0; i--) {
+      const dx = glass[i].x - W2, dy = VH + 10 - glass[i].y, a = Math.atan2(dx, dy);
+      if (a >= lo - 0.03 && a <= hi + 0.03 && Math.hypot(dx, dy) < len) glass.splice(i, 1);
+    }
+  }
+  if (rain < 0.1 && glass.length) glass.shift();
+  // 쌩쌩 달릴 때 한 여행에 한 번
+  fastT = v > MAX_V * 0.97 ? fastT + dt : 0;
+  const st = stops[stopIdx];
+  if (!fastSaid && fastT > 2 && !voice.busy && st && st.seg * SEG - pos > SEG * 90 && !evs.some(e => !e.over && e.at * SEG > pos && e.at * SEG - pos < SEG * 45)) { fastSaid = true; say('fast'); }
+}
+function drawFx() {
+  for (const p of fx) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.c; ctx.beginPath();
+    if (p.k === 'star') { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + p.a, r = i % 2 ? p.r * 0.45 : p.r * 1.3; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } ctx.closePath(); }
+    else if (p.k === 'leaf') ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.6, p.a, 0, 6.2832);
+    else if (p.k === 'heart') { const r = p.r; ctx.moveTo(p.x, p.y + r); ctx.bezierCurveTo(p.x - r * 2, p.y - r * 0.5, p.x - r * 0.7, p.y - r * 1.7, p.x, p.y - r * 0.5); ctx.bezierCurveTo(p.x + r * 0.7, p.y - r * 1.7, p.x + r * 2, p.y - r * 0.5, p.x, p.y + r); }
+    else ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// 날씨
+const SKIES = { sunny: DAY, rainbow: DAY, rain: RAINY, snow: SNOWY, night: NIGHT };
+const WXT = { sunny: { sun: 1 }, rain: { rain: 1, cloud: 1 }, snow: { snow: 1, cloud: 0.75, cover: 0.72, sun: 0.2 }, night: { star: 1 }, rainbow: { sun: 1, bow: 1 } };
+const WXN = { sunny: '맑음', rain: '비', snow: '눈', night: '밤', rainbow: '무지개' };
+const falls = Array.from({ length: 240 }, () => ({ x: (Math.random() * 2 - 1) * 4200, y: Math.random() * 3000, z: 160 + Math.random() * 4800, s: 0.7 + Math.random() * 0.6, p: Math.random() * 6 }));
+const glass = [], wipe = { t: 0 };
+let glassT = 0, skyMove = false, nightAt = 0;
+const wipeLen = () => Math.min(VH * 0.86, W * 0.45);
+const wipeA = t => { const q = t < 0.75 ? t / 0.75 : t < 1.5 ? (1.5 - t) / 0.75 : 0; return -1.62 + 3.0 * (0.5 - Math.cos(q * Math.PI) / 2); };
+function setWx(w, instant) {
+  wx.now = w; night = w === 'night'; skyMove = true; app.classList.toggle('night', night);
+  testPanel.querySelector('[data-t=wx]').textContent = '날씨: ' + WXN[w];
+  if (instant) {
+    const t = WXT[w]; for (const n of ['sun', 'star', 'rain', 'snow', 'bow', 'cloud', 'cover']) wx[n] = t[n] || 0;
+    wx.here = segs[Math.min(segs.length - 1, Math.floor(pos / SEG))].zone === 'snow' ? 1 : 0; skyLerp(1);
+  }
+}
+function skyLerp(k) {
+  const to = SKIES[wx.now]; let far = 0;
+  for (const n of ['top', 'hz', 'fog', 'far', 'near']) for (let i = 0; i < 3; i++) {
+    const d = to[n][i] - sky[n][i]; far = Math.max(far, Math.abs(d)); sky[n][i] = k >= 1 || Math.abs(d) < 0.6 ? to[n][i] : sky[n][i] + d * k;
+  }
+  sky.light += (to.light - sky.light) * k; skyGrad = null;
+  if (far < 0.6) { sky.light = to.light; skyMove = false; }
+}
+function wxTick(dt, seg) {
+  const t = WXT[wx.now], k = Math.min(1, dt * 1.1);
+  for (const n of ['sun', 'star', 'rain', 'snow', 'bow', 'cloud', 'cover']) { const d = (t[n] || 0) - wx[n]; wx[n] = Math.abs(d) < 0.004 ? t[n] || 0 : wx[n] + d * k; }
+  wx.here += ((segs[seg].zone === 'snow' ? 1 : 0) - wx.here) * k;      // 눈나라에선 언제나 눈이 내림
+  if (skyMove) skyLerp(k);
+  if (!trip.wxOn && seg >= 45) {                       // 역을 떠나면 오늘 날씨가 찾아옴
+    trip.wxOn = true; const w = trip.wx === 'rainbow' ? 'rain' : trip.wx;
+    if (w !== 'sunny') setWx(w);
+    saySoon(4, w === 'sunny' ? 'sunny' : 'w_' + w); nightAt = w === 'night' ? clock + 9 : 0;
+  }
+  if (trip.wx === 'rainbow' && wx.now === 'rain' && trip.wxOn && seg >= trip.bowAt) { setWx('rainbow'); snd.cry.tada(); saySoon(5, 'w_rainbow'); }
+  if (nightAt && clock > nightAt && !voice.busy && v > 0 && !arriving) { nightAt = 0; if (night && !headOn) say('light'); }
+}
+// 떨어지는 비·눈 (세계 자리에서 화면으로)
+function drawFall() {
+  const rain = wx.rain * (1 - wx.here), snow = Math.max(wx.snow, wx.here);
+  if (rain > 0.02) {
+    ctx.strokeStyle = `rgba(225,240,255,${0.6 * rain})`; ctx.lineCap = 'round';
+    for (const [lo, hi, lw] of [[160, 1500, 3], [1500, 5000, 1.4]]) {
+      ctx.lineWidth = lw; ctx.beginPath();
+      for (const f of falls) {
+        if (f.z < lo || f.z >= hi || f.p > 3.4) continue;   // 비는 눈의 절반만
+        const a = DEPTH / f.z * U, b = DEPTH / (f.z + 30 + v * 0.02) * U;
+        ctx.moveTo(W2 + f.x * a, HZ - (f.y - CAM_H) * a); ctx.lineTo(W2 + f.x * b, HZ - (f.y + 190 - CAM_H) * b);
+      }
+      ctx.stroke();
+    }
+  }
+  if (snow > 0.02) {
+    const im = IMG.rd_snow; ctx.globalAlpha = 0.92 * snow; ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    for (const f of falls) {
+      const a = DEPTH / f.z * U, x = W2 + f.x * a, y = HZ - (f.y - CAM_H) * a, r = Math.max(1.7, 17 * f.s * a);
+      if (x < -20 || x > W + 20 || y > VH || y < -20) continue;
+      if (r > 8 && im.ok) { const q = Math.min(r * 2.6, 46); ctx.drawImage(im.small, x - q / 2, y - q / 2, q, q * im.ar); }
+      else { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); }
+    }
+    ctx.fill(); ctx.globalAlpha = 1;
+  }
+}
+function drawGlass() {
+  for (const g of glass) {
+    ctx.fillStyle = 'rgba(190,220,245,.5)'; ctx.beginPath(); ctx.ellipse(g.x, g.y, g.r * 0.85, g.r * 1.1, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(g.x - g.r * 0.25, g.y - g.r * 0.35, g.r * 0.28, 0, 6.2832); ctx.fill();
+  }
+  if (wipe.t > 0 && wipe.t < 1.5) {
+    const len = wipeLen();
+    ctx.save(); ctx.translate(W2, VH + 10); ctx.rotate(wipeA(wipe.t)); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#5a3a33'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -len * 0.6); ctx.stroke();
+    ctx.strokeStyle = '#3a2a28'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, -len * 0.35); ctx.lineTo(0, -len); ctx.stroke();
+    ctx.restore();
+  }
+}
+// 손가락으로 유리를 문질러도 빗방울이 닦임
+function rubGlass(x, y) { for (let i = glass.length - 1; i >= 0; i--) if (Math.hypot(glass[i].x - x, glass[i].y - y) < 55) glass.splice(i, 1); }
+
+// 새 떼: V자로 하늘을 가로지름
+const flock = { on: false, t: 0, jt: 0 };
+const VEE = [[0, 0], [-1, -0.55], [-1, 0.55], [-2, -1.05], [-2, 1.05], [-3, -1.5], [-3, 1.5]];
+const flockLead = () => { const z = Math.min(W, VH) * 0.15; return [flock.t / 8.5 * (W + z * 5) - z, HZ * 0.62 + Math.sin(flock.t * 1.1) * HZ * 0.1, z]; };
+function drawFlock() {
+  if (!flock.on) return;
+  const [x, y, z] = flockLead(), q = flock.jt ? (clock - flock.jt) / 0.9 : 1;
+  VEE.forEach(([a, b], i) => {
+    const ph = Math.floor(clock * 8 + i * 1.3) % 4, im = IMG['tn_bird' + [1, 2, 3, 2][ph]]; if (!im.ok) return;
+    const px = x + a * z * 0.85, py = y + b * z * 0.62 + Math.sin(clock * 2 + i) * z * 0.05 - (q < 1 ? Math.sin(q * Math.PI) * z * 0.7 : 0);
+    ctx.drawImage(im.mid, px - z / 2, py - z * im.ar / 2, z, z * im.ar);
+  });
+}
+
+// 사건마다: on = 시작, tick = 움직임, horn = 경적을 들었을 때, tap = 눌렀을 때
+const wakeCow = e => { const c = e.act[0]; c.k = 'cow'; c.jt = clock; snd.cry.moo(); };
+const treeHit = e => {
+  const c = e.act[0]; if (c.roll || e.ok) return;
+  e.n++; c.sh = clock; snd.cry.leaves(); buzz(15); const [x, y] = mid(c); burstFx(x, y, 12, LEAF, { k: 'leaf', r: 11 });
+  if (e.n >= 3) { c.roll = true; snd.cry.roll(); }
+};
+const jiggle = sp => { const q = sp.sh ? (clock - sp.sh) / 0.4 : 1; return q < 1 ? Math.sin(q * 25) * 0.09 * (1 - q) : 0; };
+const bye = (e, n) => { for (const a of e.act) a.jt = clock + Math.random() * 0.1; const [x, y] = mid(e.act[0]); burstFx(x, y, n || 12, HEART, { k: 'heart', r: 11, g: -60, up: 60 }); };
+const EV = {
+  cow: { say: 'cow', nag: ['horn', 'cow'], ok: ['cow_ok', 'lever_again'],
+    tick(e, dt) {                                      // 첫 경적에 벌떡, 두 번째에 옆으로 비켜 줌
+      const c = e.act[0]; if (e.n < 2 || e.ok) return;
+      c.x += 820 * dt; c.r = Math.sin(clock * 13) * 0.05; c.y = Math.abs(Math.sin(clock * 9)) * 45;
+      if (c.x > 1300) { c.r = c.y = 0; e.ok = true; }
+    },
+    horn(e) { if (e.n >= 2) return; if (!e.n) { e.n = 1; wakeCow(e); } else if (clock - e.act[0].hAt > 0.45) { e.n = 2; snd.cry.moo(); } e.act[0].hAt = e.act[0].hAt || clock; },
+    help(e) { if (!e.n) wakeCow(e); e.n = 2; } },
+  red: { say: 'red', nag: ['red'], ok: ['green'],
+    tick(e) {
+      const c = e.act[0]; c.r = jiggle(c);
+      if (!e.ok && e.wait && e.wt > 4.5 && (!voice.busy || e.wt > 9)) { c.v = 1; c.jt = clock; e.ok = true; snd.chime([988, 1319]); }
+    },
+    horn(e) { e.act[0].sh = clock; } },
+  tree: { say: 'tree', nag: ['tree'], ok: ['tree_ok', 'lever_again'],
+    tick(e, dt) {
+      const c = e.act[0]; c.pv = 0.5; c.ring = e.wait && !c.roll && !e.ok;
+      if (!c.roll) { c.r = jiggle(c); return; }
+      if (e.ok) return;
+      c.x += 1500 * dt; c.r += 3.4 * dt; c.y = Math.abs(Math.sin(c.x / 260)) * 110;
+      if (c.x > 2000) { c.y = 0; c.r = 6.2832; e.ok = true; }
+    },
+    horn(e) { if (!e.act[0].roll) { e.act[0].sh = clock; snd.cry.leaves(); } },
+    help(e) { e.n = 2; treeHit(e); } },
+  duck: { say: 'duck', nag: ['duck'], ok: ['duck_ok'],
+    on() { snd.cry.quack(); },
+    tick(e, dt) {
+      for (const a of e.act) { a.x -= 440 * dt; a.y = Math.abs(Math.sin(clock * 8 + a.ph)) * 34; a.r = Math.sin(clock * 8 + a.ph) * 0.07; if (a.x < -3200) a.hide = true; }
+      if (!e.ok && e.act[4].x < -850) e.ok = true;
+    },
+    horn(e) { for (const a of e.act) a.jt = clock; snd.cry.quack(); } },
+  balloon: { say: 'balloon',
+    tick(e, dt) { for (const a of e.act) { a.y += 150 * dt; a.r = Math.sin(clock * 0.9 + a.ph) * 0.06; a.x += Math.sin(clock * 0.5 + a.ph) * 60 * dt; } },
+    horn(e) { for (const a of e.act) a.jt = clock; } },
+  whale: { say: 'whale',
+    on(e) { for (const a of e.act) a.up = 0; snd.cry.spout(); },
+    tick(e, dt) { for (const a of e.act) { a.up = Math.min(1, a.up + dt * 0.8); a.y = -2200 + 1950 * (1 - (1 - a.up) ** 3) + Math.sin(clock * 1.8 + a.ph) * 90; a.r = Math.sin(clock * 1.2 + a.ph) * 0.05; } },
+    horn(e) { for (const a of e.act) a.jt = clock; snd.cry.spout(); } },
+  wave: { say: 'wave',
+    tick(e) { e.act[0].r = Math.sin(clock * 6) * 0.09; },
+    horn(e) { if (e.n++) { e.act[0].jt = clock; return; } bye(e); saySoon(2, 'wave_ok'); } },
+  birds: { say: 'birds', on() { flock.on = true; flock.t = 0; flock.jt = 0; snd.cry.chirp(); }, tick() {}, horn() { flock.jt = clock; snd.cry.chirp(); } },
+  bridge: { say: 'bridge',
+    tick(e, dt) {
+      for (const a of e.act) {
+        const p0 = a.ph; a.ph = (a.ph + dt * a.sp) % 1; const q = a.ph * 1.6;   // 뛰었다가 잠깐 쉼
+        a.y = q < 1 ? 4 * q * (1 - q) * 1500 - 560 : -9999; a.r = (q - 0.5) * 2.2 * (a.x < 0 ? -1 : 1);
+        if (a.ph < p0 && a.box && clock - a.box.at < 2 && a.box.w > 60) { snd.cry.plop(); burstFx(a.box.x + a.box.w / 2, a.box.y + a.box.h, 5, DROP, { k: 'dot', r: 5, sp: 120, up: 150 }); }
+      }
+    } },
+};
+function evStart(e) { e.on = true; const d = EV[e.k]; if (d.on) d.on(e); say(d.say); }
+function evTick(dt, seg) {
+  if (flock.on) { flock.t += dt; if (flock.t > 12) flock.on = false; }
+  let horn = false;
+  for (const e of evs) {
+    if (e.over) continue;
+    if (e.k === 'tunnel') { e.on = seg >= e.at && seg <= e.end; if (seg > e.end) e.over = true; continue; }       // 터널 안내는 운전 쪽에서
+    if (!e.on) {
+      if (DO.includes(e.k) || seg < e.at) continue;
+      e.on = true; const d = EV[e.k]; if (d.on) d.on(e); saySoon(3, d.say);
+    }
+    const d = EV[e.k]; e.t += dt; d.tick(e, dt);
+    if (e.wait && !e.rel) {
+      e.wt += dt; e.nagT += dt;
+      if (e.ok) evDone(e);
+      else if (e.wt > 40 && d.help) { if (!e.helped) { e.helped = true; d.help(e); } }      // 오래 못 하면 저절로 풀림
+      else if (e.nagT > 9 && !voice.busy && e.nag < 4) { e.nagT = 0; say(d.nag[e.nag++ % d.nag.length]); }
+    }
+    if ((e.k === 'cow' && e.n < 2 && e.wait) || (e.k === 'wave' && !e.n)) horn = true;
+    if (seg > e.end) { e.on = false; e.over = true; }
+  }
+  hornBtn.classList.toggle('hint', horn);
+}
+function evDone(e) {
+  e.rel = true; unlock();
+  say(...EV[e.k].ok); palHop(); if (e.k !== 'red') snd.cry.tada();
+  burstFx(W2, HZ + (VH - HZ) * 0.35, 14, GOLD, { r: 11, sp: 320 });
+  idle = HINT_IDLE - 2.5; nextHint = HINT_IDLE + 8;
+}
+function evHorn() { for (const e of evs) if (e.on && !e.over && EV[e.k] && EV[e.k].horn) EV[e.k].horn(e); }
+
+// 같이 타는 친구: 출발역에서 톡 누르면(또는 출발하면) 운전석 옆에 탐
+const palEl = document.getElementById('pal'), palIn = palEl.firstElementChild;
+const PITCH = { rabbit: 1180, puppy: 620, tiger: 480, giraffe: 720, raccoon: 860, penguin: 980 };
+const pal = { who: 'rabbit', st: 'wait', t: 0, offAt: 0, x0: 1420 };
+function palReset() { pal.who = trip.pal; pal.st = 'wait'; pal.t = 0; pal.offAt = 0; pal.x0 = palSp.x; palEl.classList.remove('in', 'hop'); }
+function palBoard() {
+  if (pal.st !== 'wait') return false;
+  pal.st = 'board'; pal.t = 0; palSp.ring = false; palSp.hop = false; palSp.jt = 0; snd.cry.boing();
+  palIn.style.backgroundImage = `url(img/${pal.who}.webp)`;
+  return true;
+}
+function palHop() { if (pal.st !== 'in') return; palEl.classList.remove('hop'); void palEl.offsetWidth; palEl.classList.add('hop'); }
+palIn.addEventListener('animationend', () => palEl.classList.remove('hop'));
+function palTick(dt) {
+  if (pal.st === 'wait') { palSp.ring = v === 0; if (v > SEG * 0.4) palBoard(); }
+  else if (pal.st === 'board') {
+    pal.t += dt / 0.6; const q = Math.min(1, pal.t);
+    palSp.x = pal.x0 + (-260 - pal.x0) * q; palSp.y = Math.sin(q * Math.PI) * 520 + q * 240; palSp.r = -q * 0.35;
+    if (q >= 1) { palSp.hide = true; pal.st = 'in'; palEl.classList.add('in'); snd.cry.yip(PITCH[pal.who]); if (v === 0) { idle = HINT_IDLE - 1; nextHint = HINT_IDLE + 9; } }
+  }
+  if (pal.offAt && clock > pal.offAt) {                // 도착: 내려서 플랫폼 친구들과 함께 폴짝
+    pal.offAt = 0;
+    if (pal.st === 'in') {
+      pal.st = 'off'; palEl.classList.remove('in', 'hop'); snd.cry.boing();
+      const sp = actor(Math.min(segs.length - 1, Math.floor(pos / SEG) + 6), 'friend', 800, { who: pal.who, hop: true, ph: 0.7 }); sp.jt = clock;
+    }
+  }
+  palEl.classList.toggle('run', v > SEG * 2);
+}
+palEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (pal.st !== 'in') return;
+  palHop(); snd.cry.yip(PITCH[pal.who]); buzz(10);
+  const r = palEl.getBoundingClientRect(), q = app.getBoundingClientRect();
+  burstFx(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.3, 8, HEART, { k: 'heart', r: 10, g: -80, up: 120, sp: 130 });
+});
+
+// 풍경 누르기: 친구 태우기, 쓰러진 나무 치우기, 동물·열기구·물고기는 폴짝. 문지르면 빗방울이 닦임
+const rubs = new Map();
+const onTree = (tr, x, y) => tr && near(tr.act[0].box, x, y, 60);
+const near = (b, x, y, m) => !!b && clock - b.at < 0.3 && x > b.x - m && x < b.x + b.w + m && y > b.y - m && y < b.y + b.h + m;
+const treeOn = () => evs.find(e => e.k === 'tree' && e.on && !e.over && !e.ok);
+cv.addEventListener('pointerdown', e => {
+  if (!running) return;
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  rubs.set(e.pointerId, { x, y, d: 0 }); rubGlass(x, y);
+  const tr = treeOn();
+  if (onTree(tr, x, y)) { if (clock - (tr.act[0].sh || -1) > 0.16) treeHit(tr); return; }
+  if (pal.st === 'wait' && near(palSp.box, x, y, 40)) { if (palBoard()) { buzz(15); say('on_' + pal.who, 'lever'); } return; }
+  if (flock.on) { const [fx0, fy0, z] = flockLead(); if (x > fx0 - z * 3.4 && x < fx0 + z && Math.abs(y - fy0) < z * 1.6) { flock.jt = clock; snd.cry.chirp(); burstFx(x, y, 8, GOLD); return; } }
+  for (let i = hits.length - 1; i >= 0; i--) {
+    const sp = hits[i]; if (!TAP[sp.k] || !near(sp.box, x, y, 14)) continue;
+    const c = TAP[sp.k]; sp.jt = clock; buzz(10);
+    if (c === 'yip') snd.cry.yip(PITCH[sp.who || 'rabbit']); else snd.cry[c]();
+    burstFx(x, y, 8, c === 'spout' || c === 'plop' ? DROP : GOLD, { k: c === 'spout' || c === 'plop' ? 'dot' : 'star' });
+    return;
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const rub = rubs.get(e.pointerId); if (!rub) return;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  rub.d += Math.hypot(x - rub.x, y - rub.y); rub.x = x; rub.y = y; rubGlass(x, y);
+  const tr = treeOn();                                 // 톡톡 대신 문질러도 나무가 치워짐
+  if (rub.d > 130) { rub.d = 0; if (onTree(tr, x, y)) treeHit(tr); }
+});
+for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) cv.addEventListener(n, e => rubs.delete(e.pointerId));
+
+// 시험 여행: 네 번이면 사건 열 가지와 날씨를 다 볼 수 있음
+const TOUR = [
+  { force: ['cow', 'balloon', 'red'], wx: 'rain' }, { force: ['tree', 'wave', 'duck'], wx: 'snow' },
+  { force: ['tunnel', 'bridge', 'whale'], wx: 'night', a: 'sea' }, { force: ['birds', 'duck', 'cow'], wx: 'rainbow', a: 'field' },
+];
+let tourN = 0;
+
+// ---------- 8) 화면 연결 ----------
 const knob = leverEl.querySelector('.knob');
-const hornBtn = document.getElementById('horn');
 const lightBtn = document.getElementById('light');
 const needle = document.getElementById('needle');
 let lvRange = 100, drag = null, needleA = -95;
@@ -1307,7 +1858,7 @@ function setLever(s, auto) {
   const wasStopped = v < 5;
   lever = s; leverEl.classList.toggle('go', s === 'down');
   if (!auto) { snd.clunk(); buzz(15); }
-  if (s === 'down' && !auto) { if (fork.open) leaveFork(); else if (wasStopped) { cue('depart'); say(550, 'go'); } }
+  if (s === 'down' && !auto) { if (fork.open) leaveFork(); else if (wasStopped) { cue('depart'); if (palBoard()) say(550, 'on_' + pal.who, 'go'); else say(/^on_/, 550, 'go'); } }
   if (!drag) knobTo(s === 'down' ? 1 : 0, true);
   idle = 0;
 }
@@ -1334,6 +1885,9 @@ function leverEnd(e) {
   drag = null;
   if (tap && !locked && !dead) setLever(lever === 'up' ? 'down' : 'up');
   else if (tap && ask.open && !voice.busy) say('again_ask');   // 도착해선 먼저 다음 여행을 골라야 함
+  else if (tap) {                                      // 사건이 풀리기 전엔 무엇을 할지 다시 알려 줌
+    const w = evs.find(q => q.wait && !q.ok); if (w) { w.act[0].sh = clock; if (!voice.busy) { w.nagT = 0; say(EV[w.k].say); } }
+  }
   knobTo(lever === 'down' ? 1 : 0, true);
 }
 leverEl.addEventListener('pointerup', leverEnd);
@@ -1353,28 +1907,27 @@ hornBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!running) return;
   const now = performance.now(); if (now - hornAt < 250) return; hornAt = now;
-  snd.horn(); buzz(10);
+  snd.horn(); buzz(10); evHorn(); palHop();
   hornBtn.classList.add('on'); setTimeout(() => hornBtn.classList.remove('on'), 260);
 });
 lightBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!running || !lightBtn.classList.contains('show')) return;
   headOn = !headOn; snd.click(); buzz(10);
-  if (headOn && !arriving && !ask.wait && !ask.open) say('light_on');   // 도착 인사는 끊지 않음
+  if (headOn && !arriving && !ask.wait && !ask.open) say(/^tunnel_in$/, 'light_on');   // 도착 인사는 끊지 않음
 });
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 // 시험용 패널
-const testBtn = document.getElementById('testbtn'), testPanel = document.getElementById('test'), fpsEl = document.getElementById('fps');
 testBtn.addEventListener('click', () => { testPanel.hidden = !testPanel.hidden; });
-function setNight(b) {
-  night = b; sky = b ? NIGHT : DAY; skyGrad = null; app.classList.toggle('night', b);
-  testPanel.querySelector('[data-t=night]').textContent = b ? '밤 끄기' : '밤 켜기';
-}
 testPanel.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.t === 'night') setNight(!night);
+  if (t.dataset.t === 'wx') { trip.wxOn = true; trip.wx = WX[(WX.indexOf(wx.now) + 1) % WX.length]; setWx(trip.wx); }
+  else if (t.dataset.t === 'tour') {
+    if (!running) return;
+    reset(TOUR[tourN]); tourN = (tourN + 1) % TOUR.length; t.textContent = `시험 여행 ${tourN + 1}/4`; testPanel.hidden = true; say('ride');
+  }
   else if (t.dataset.t === 'reset') reset();
   else if (t.dataset.t === 'mute') { snd.mute(!snd.muted); if (snd.muted) say(); t.textContent = snd.muted ? '소리 켜기' : '소리 끄기'; }
 });
@@ -1383,7 +1936,7 @@ document.getElementById('go').addEventListener('click', () => {
   snd.init();
   try { const fs = app.requestFullscreen && app.requestFullscreen(); if (fs && fs.catch) fs.catch(() => {}); } catch (e) { /* 안 되면 그대로 */ }
   document.getElementById('start').hidden = true;
-  say('hello', 'lever'); voice.pre().catch(() => {});
+  say('hello', 'ride'); voice.pre().catch(() => {});
   running = true; idle = 0; cheer = true; cheerOff = 70;
 });
 
@@ -1393,7 +1946,7 @@ function resize() {
   const land = W > H;
   const d = clamp(land ? H * 0.36 : H * 0.3, land ? 120 : 170, land ? 190 : 260);
   document.documentElement.style.setProperty('--d', d + 'px');
-  VH = Math.ceil(H - d + 26);
+  VH = Math.max(80, Math.ceil(H - d + 26));            // 화면이 잠깐 아주 작아져도 그림이 깨지지 않게
   dpr = Math.min(window.devicePixelRatio || 1, dprCap);
   cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr);
   cv.style.width = W + 'px'; cv.style.height = VH + 'px';
@@ -1416,10 +1969,12 @@ function lowerQuality() {
   resize();
 }
 function frame(ts) {
+  raf = requestAnimationFrame(frame);      // 먼저 다음 장면을 예약: 한 장면이 잘못돼도 멈추지 않음
   const real = last ? (ts - last) / 1000 : 0.016, dt = Math.min(0.05, real); last = ts;
   if (running) update(dt);
-  if (!fork.open) render();                // 갈림길 화면이 덮고 있을 땐 바깥은 안 그림
-  if (fork.open || fork.closing) drawFork();
+  const seen = W > 40 && H > 40;           // 화면이 잠깐 거의 없어지면 그리기는 쉼
+  if (seen && !fork.open) render();        // 갈림길 화면이 덮고 있을 땐 바깥은 안 그림
+  if (seen && (fork.open || fork.closing)) drawFork();
   const target = -95 + 185 * (v / MAX_V);
   needleA += (target - needleA) * Math.min(1, dt * 8);
   needle.setAttribute('transform', `rotate(${needleA.toFixed(1)} 50 56)`);
@@ -1431,11 +1986,10 @@ function frame(ts) {
     if (slow >= 3 && quality < 2) { slow = 0; lowerQuality(); }
     fpsN = 0; fpsT = 0;
   }
-  raf = requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange', () => {
   cancelAnimationFrame(raf);
-  if (document.hidden) { drag = null; knobTo(lever === 'down' ? 1 : 0, false); snd.suspend(); }
+  if (document.hidden) { drag = null; rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); snd.suspend(); }
   else { last = 0; snd.resume(); raf = requestAnimationFrame(frame); }
 });
 
@@ -1444,8 +1998,9 @@ raf = requestAnimationFrame(frame);
 
 // 시험 도구용 (화면에는 영향 없음)
 window.__train = {
-  update, render, reset, setLever, setNight, buildTrip, openFork, chooseFork: pickFork, pickAgain, say,
-  jump: (n, sp) => { pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
+  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palBoard, TOUR, wx, fx, glass, flock, pal,
+  get evs() { return evs; }, get hits() { return hits; }, get palSp() { return palSp; },
+  jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; pal.offAt = 0; if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
   state: () => ({ pos, v, lever, arriving, locked, headOn, inTunnel, seg: Math.floor(pos / SEG), len: segs.length, trip, stops, stopIdx, forks, tunnels, forkOpen: fork.open, pick: fork.pick, ask: ask.open, cheer, voiceBusy: voice.busy }),
 };
 }
