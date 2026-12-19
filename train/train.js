@@ -48,7 +48,7 @@ const RAINY = { top: [122, 152, 184], hz: [200, 214, 226], fog: [198, 212, 224],
   far: [138, 164, 188], near: [108, 168, 116] };
 const SNOWY = { top: [150, 192, 230], hz: [230, 240, 250], fog: [232, 241, 250], light: 1,
   far: [176, 200, 224], near: [168, 206, 184] };
-const TUN_FOG = [16, 14, 14];
+const TUN_FOG = [16, 14, 14], TUN_FAR = [58, 62, 58];   // 터널 안에서 먼 곳, 밖에서 본 먼 터널 속
 
 // ---------- 2) 선로 만들기 ----------
 // 한 번 여행 = 출발역 → 동네 두 곳(숲엔 터널) → 갈림길 1~2번 → 도착역.
@@ -58,11 +58,11 @@ const lastY = () => segs.length ? segs[segs.length - 1].p2.y : 0;
 let zoneNow = 'station';
 function addSeg(curve, y) {
   const i = segs.length;
-  segs.push({ i, curve, n: 0, fog: 0, clip: 0,
+  segs.push({ i, curve, n: 0, d: 0, fog: 0, clip: 0,
     p1: { y: lastY(), z: i * SEG, sx: 0, sy: 0, ss: 0, cz: 0 },
     p2: { y, z: (i + 1) * SEG, sx: 0, sy: 0, ss: 0, cz: 0 },
-    spr: [], tun: false, ring: 0, plat: false, zone: zoneNow, g1: null, g2: null,
-    stn: false, nospr: false, clr: 0, riv: 0, camTun: false, dark: false, br: null, br2: 0, water: 0, w2: 0 });
+    spr: [], tun: false, ring: 0, plat: false, zone: zoneNow, g1: null,
+    stn: false, nospr: false, clr: 0, riv: 0, camTun: false, dark: false, calm: false, br: null, br2: 0, water: 0, w2: 0 });
 }
 const easeIn = (a, b, p) => a + (b - a) * p * p;
 const easeInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
@@ -104,7 +104,7 @@ const KINDS = ['sea', 'snow', 'dino', 'field'];
 const SCENIC = ['farm', 'hill', 'village', 'autumn', 'forest'];
 const NAME = { sea: '바다', snow: '눈나라', dino: '공룡나라', field: '들판' };
 // 역 친구 [큰 친구, 크기, 작은 친구, 크기] — 역 건물이 다 보이도록 큰 친구는 건물 왼쪽, 작은 친구는 앞쪽
-const FRIENDS = { sea: ['deer', 1, 'rabbit', 1], snow: ['deer', 1, 'rabbit', 1], dino: ['dino', 0.6, 'egg', 0.85], field: ['cow', 0.95, 'rabbit', 1], home: ['cow', 0.95, 'rabbit', 1] };
+const FRIENDS = { sea: ['deer', 1, 'rabbit', 1], snow: ['deer', 1, 'rabbit', 1], dino: ['dino', 0.6, 'egg', 0.85], field: ['cow', 0.95, 'rabbit', 1] };
 
 // 사건 열 가지: 할 일 다섯, 구경 다섯. 한 여행에 3~4개, 지난 여행에 나온 것은 뺌
 const DO = ['cow', 'red', 'tunnel', 'tree', 'duck'], SEE = ['balloon', 'whale', 'wave', 'birds', 'bridge'];
@@ -113,7 +113,7 @@ const PALS = ['rabbit', 'puppy', 'tiger', 'giraffe', 'raccoon', 'penguin'];     
 const WX = ['sunny', 'rain', 'snow', 'night', 'rainbow'];
 
 let tunnels = [], stops = [], forks = [], stopIdx = 0, trip = {};
-let evs = [], lastEvs = [], lastWx = 'sunny', lastPal = '', palSp = null;
+let evs = [], lastEvs = [], lastWx = 'sunny', lastPals = [], palSps = [];
 
 // 안 고른 갈래: 고른 길에서 옆으로 얼마나 벌어지나 (왼쪽으로 굽는 길과 곧은 길의 차이)
 const BR_LEN = 100;
@@ -132,6 +132,7 @@ function put(i, k, x, o) {
   if (s.plat && x > 0 && x < 2700 && k !== 'station' && !(o && o.onPlat)) return;
   if (s.br !== null && Math.abs(x - s.br) < 1300 && !(o && o.onBr)) return;
   if (s.water && x < s.water + 300 && !(o && o.wet)) return;
+  if (s.calm && o && o.wet) return;                    // 고래가 나오는 바다엔 바위를 안 놓음 (얼굴을 가리지 않게)
   s.spr.push(Object.assign({ k, x, s: 1, v: 0 }, o));
 }
 // 나무 한 그루: 색·크기·좌우뒤집기가 다 다르게
@@ -151,28 +152,29 @@ function herd(i, side) {
 }
 
 // 역 하나(50구간): 30번째 구간에 서고, 46번째에 역 건물, 그 앞 플랫폼에 친구 둘.
-// 출발역이면 앞쪽 친구가 이번에 같이 탈 친구(pal)
-function stationBlock(kind, pal) {
+// 출발역(going)이면 둘 다 이번에 태울 수 있는 친구, 도착역이면 반겨 주는 친구
+function stationBlock(kind, going) {
   zoneNow = kind === 'home' ? 'station' : kind;
   const b = segs.length;
   road(0, 50, 0, 0, 0);
   for (let i = b; i < b + 50; i++) segs[i].stn = true;
   for (let i = b + 4; i <= b + 48; i++) segs[i].plat = true;
   put(b + 46, 'station', 2750, { v: kind });
+  if (going) { palSps = trip.pals.map((who, k) => actor(b + (k ? 40 : 37), 'friend', k ? 1080 : 1440, { who, hop: true, ph: k ? 0 : 1.3, s: k ? 1.15 : 1 })); return b; }
+  clearSide(b + 31, b + 36, 2400);                     // 내린 친구가 설 자리
   const [big, bs, small, ss] = FRIENDS[kind];
   put(b + 40, big, 1100, { onPlat: true, hop: true, ph: 0, s: bs });
-  if (pal) palSp = actor(b + 37, 'friend', 1420, { who: pal, hop: true, ph: 1.3 });
-  else if (small === trip.pal) actor(b + 37, 'friend', 1420, { who: small === 'puppy' ? 'tiger' : 'puppy', hop: true, ph: 1.3 });
+  if (trip.pals.includes(small)) actor(b + 37, 'friend', 1420, { who: ['tiger', 'giraffe', 'penguin'].find(p => !trip.pals.includes(p)), hop: true, ph: 1.3 });
   else put(b + 37, small, 1420, { onPlat: true, hop: true, ph: 1.3, s: ss });
   return b;
 }
-// 굽이굽이 오르내리는 길 n구간 (20~50구간마다 굽이·언덕이 바뀜)
+// 굽이굽이 오르내리는 길 n구간 (30~55구간마다 굽이·언덕이 바뀜). 언덕은 가장 가파른 곳도 100m에 6m쯤만 오름
 function wander(n) {
   while (n > 0) {
-    const len = Math.min(n, range(20, 50)), e = Math.floor(len / 4);
+    const len = n < 46 ? n : range(30, Math.min(55, n - 15)), e = Math.floor(len / 3);
     const c = rnd() < 0.3 ? 0 : sideOf() * (1.8 + rnd() * 1.2);
-    let dy = rnd() < 0.5 ? 0 : sideOf() * (400 + rnd() * 800);
-    if (Math.abs(lastY() + dy) > 1600) dy = -dy;
+    let dy = rnd() < 0.4 ? 0 : sideOf() * len * (4 + rnd() * 3.5);
+    if (Math.abs(lastY() + dy) > 700) dy = -dy;
     road(e, len - 2 * e, e, c, dy);
     n -= len;
   }
@@ -186,7 +188,6 @@ function tunnel() {
   road(0, 25, 0, 0, 0);
   for (let i = a; i < b; i++) segs[i].tun = true;
   segs[a].ring = 2;                                    // 입구
-  for (let i = a + 3; i < b; i += 3) segs[i].ring = 1;
   for (let i = a - 3; i <= a; i++) segs[i].nospr = true;
   segs[a - 1].camTun = true;                           // 입구 바로 앞부터 터널 안처럼 보임
   for (let i = a - 30; i <= b + 1; i++) segs[i].dark = true;   // 전조등 단추가 나오는 곳
@@ -249,10 +250,11 @@ function evBlock(k) {
     if (k === 'balloon') {
       e.act.push(actor(b + 50, 'hab', -2500, { y: 300, glow: true, ph: 0 }), actor(b + 58, 'hab', 2700, { y: 700, glow: true, s: 1.2, ph: 2 }), actor(b + 66, 'hab', -900, { y: 2300, glow: true, s: 0.9, ph: 4 }));
     } else if (k === 'whale') {
+      for (let i = b; i < segs.length; i++) segs[i].calm = true;
       e.act.push(actor(b + 56, 'whale', -3500, { wet: true, y: -9999, ph: 0 }), actor(b + 64, 'whale', -5600, { wet: true, y: -9999, s: 0.6, ph: 1.6 }));
     } else if (k === 'wave') {
       clearSide(b + 46, b + 62, 2000);
-      e.act.push(actor(b + 57, 'friend', 1100, { who: pick(['puppy', 'tiger', 'rabbit', 'penguin'].filter(p => p !== trip.pal)), s: 1.5, ph: 0 }));
+      e.act.push(actor(b + 57, 'friend', 1100, { who: pick(['puppy', 'tiger', 'rabbit', 'penguin'].filter(p => !trip.pals.includes(p))), s: 1.5, ph: 0 }));
     } else e.at = b + 6;                                 // 새 떼는 하늘에 따로 그림
   }
   evs.push(e);
@@ -274,10 +276,10 @@ function buildTrip(from, nJ, first, test) {
   trip = { from, nJ, seed: seedOf(Date.now() + Math.random() * 1e9), bowAt: 0, wxOn: false };
   seed = trip.seed;
   trip.force = test ? test.force : first ? ['balloon', 'tunnel', 'cow'] : null;
-  trip.pal = first ? 'rabbit' : pick(PALS.filter(p => p !== lastPal)); lastPal = trip.pal;
+  trip.pals = first ? ['rabbit', 'puppy'] : shuffle(PALS.filter(p => !lastPals.includes(p))).slice(0, 2); lastPals = trip.pals;
   trip.wx = test ? test.wx : first ? 'sunny' : pick(WX.filter(w => w !== lastWx)); lastWx = trip.wx;
   trip.legs = first ? ['do', 'see'] : shuffle(['do', 'see']);
-  stationBlock(from, trip.pal);
+  stationBlock(from, true);
   zoneNow = from === 'home' ? 'home' : from;
   road(0, 30, 0, 0, 0);
   const ks = firstTwo(shuffle(['do', 'see'])); let z0 = '';
@@ -352,12 +354,12 @@ function markBranch(J, B) {
 }
 // 땅색: 앞뒤 10구간씩 섞어 동네 경계가 천천히 바뀜. 바다 동네는 왼쪽이 바다(물가가 차츰 다가옴)
 function paint(a) {
-  const L = segs.length;
+  const L = segs.length, end = stops.find(q => q.kind === 'station');
   for (let i = a; i < L; i++) {
     const s = segs[i];
     let r = 0, g = 0, b = 0, n = 0;
     for (let j = Math.max(0, i - 10); j <= Math.min(L - 1, i + 10); j++) { const c = ZT[segs[j].zone].g; r += c[0]; g += c[1]; b += c[2]; n++; }
-    s.g1 = [Math.round(r / n), Math.round(g / n), Math.round(b / n)]; s.g2 = s.g1.map(v => v - 12);
+    s.g1 = [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
     s.water = 0;
     if (s.zone === 'sea' && s.br === null && !s.tun) {
       let d = 1;
@@ -366,6 +368,7 @@ function paint(a) {
         if (!p || p.zone !== 'sea' || p.br !== null || !q || q.zone !== 'sea' || q.br !== null) break;
       }
       s.water = -1500 - Math.max(0, 24 - d) * 1500;
+      if (end) { const q = (i - end.seg - 6) / 36; if (q > -1 && q < 1) s.water -= 1200 * soft(1 - Math.abs(q)); }   // 내린 친구가 설 모래밭
     }
   }
   for (let i = Math.max(0, a - 1); i < L; i++) { const nx = segs[i + 1]; segs[i].w2 = nx && nx.water ? nx.water : -60000; }
@@ -381,7 +384,7 @@ function dress(a, b) {
         else tree(i, -(1500 + rnd() * 3000), ['', 'lime']);
       }
       if (z !== 'snow' && rnd() < 0.12) put(i, 'flower', -(720 + rnd() * 400), { v: (rnd() * 3) | 0 });
-      if (z === 'sea' && rnd() < 0.05) put(i, 'rock', -(2400 + rnd() * 5000), { wet: true, ...sz(0.7, 1.3) });
+      if (s.water && rnd() < 0.05) put(i, 'rock', Math.min(-(2400 + rnd() * 5000), s.water - 700), { wet: true, ...sz(0.7, 1.3) });
     } else if (z === 'farm') {
       if (i % 9 === 0) put(i, 'pole', -860);
       if (rnd() < 0.08) tree(i, side * (2200 + rnd() * 3500), ['', '', 'lime']);
@@ -429,7 +432,7 @@ function dress(a, b) {
       if (rnd() < 0.2) put(i, 'palm', 1500 + rnd() * 3000, { f: rnd() < 0.5, ...sz(0.8, 1.4) });
       if (rnd() < 0.1) put(i, 'flower', 720 + rnd() * 500, { v: (rnd() * 3) | 0 });
       if (rnd() < 0.08) put(i, rnd() < 0.5 ? 'rock' : 'bush', -(800 + rnd() * 400), sz(0.5, 0.8));
-      if (rnd() < 0.04) put(i, 'rock', -(2400 + rnd() * 5000), { wet: true, ...sz(0.8, 1.6) });
+      if (s.water && rnd() < 0.04) put(i, 'rock', Math.min(-(2400 + rnd() * 5000), s.water - 700), { wet: true, ...sz(0.8, 1.6) });
     } else if (z === 'snow') {
       if (rnd() < 0.3) put(i, 'snowtree', side * (1400 + rnd() * 3000), { f: rnd() < 0.5, ...sz(0.75, 1.4) });
       if (rnd() < 0.04) put(i, 'rock', side * (1300 + rnd() * 1500), sz(0.8, 1.4));
@@ -455,7 +458,10 @@ const ctx = cv.getContext('2d', { alpha: false });
 let W = 0, H = 0, VH = 0, U = 0, W2 = 0, HZ = 0, dpr = 1;
 const mNear = DAY.near.slice();
 const sky = JSON.parse(JSON.stringify(DAY));           // 지금 하늘색 (날씨가 바뀌면 천천히 옮겨 감)
-let skyGrad = null, F = 0, FC = sky.fog, LT = 1;
+let skyGrad = null, F = 0, FA = 1, FT = 0, LT = 1;      // F = 먼 정도, FA = 맨 끝에서 나타나는 중, FT = 먼 그림에 덮는 아지랑이, LT = 밝기
+let beam = 0;                            // 전조등 밝기 0~1 (켜고 끌 때 천천히)
+let tunMix = 0; const tunFC = TUN_FAR.slice();          // 터널에 들어온 정도 0~1, 그에 맞춘 먼 벽 색
+let haze = DAY.near.slice(), hazeKey = '', hazeAt = 0, FC = haze;   // 먼 땅·먼 그림이 물드는 색 = 먼 산 아래쪽 색
 let night = false, headOn = false, inTunnel = false, skyX = 0, clock = 0;
 let cheer = false;                       // 역 친구들이 폴짝폴짝 반기는 중
 // 날씨 세기(0~1): 해·별·비·눈·무지개·큰 구름·땅에 쌓인 눈. here = 눈나라 안에 있는 정도
@@ -467,10 +473,12 @@ function col(c, a) {
   const r = c[0] * l * (1 - f) + FC[0] * f, g = c[1] * l * (1 - f) + FC[1] * f, b = c[2] * l * (1 - f) + FC[2] * f;
   return a === undefined ? `rgb(${r | 0},${g | 0},${b | 0})` : `rgba(${r | 0},${g | 0},${b | 0},${a})`;
 }
-function setShade(n, tun, fog) {
-  F = fog;
-  if (tun) { FC = inTunnel ? TUN_FOG : sky.fog; LT = 0.3 + (headOn ? Math.max(0, 1 - n / 32) * 0.65 : 0.05); }
-  else { FC = sky.fog; LT = sky.light + (night && headOn ? Math.max(0, 1 - n / 28) * 0.5 : 0); }
+function soft(q) { return q <= 0 ? 0 : q * q * (3 - 2 * q); }
+function setShade(n, tun, fog) {                       // n = 앞으로 몇 구간 떨어졌나 (소수까지: 밝기가 계단처럼 바뀌지 않게)
+  F = fog; FA = Math.max(0, Math.min(1, (DRAW - 1 - n) / (DRAW * 0.06)));
+  FT = F * 0.68; FT += (1 - FT) * Math.max(0, Math.min(1, (n - DRAW * 0.78) / (DRAW * 0.145)));   // 맨 끝에선 아지랑이 색으로만 나타나 차츰 또렷해짐
+  if (tun) { FC = tunFC; LT = 0.35 + beam * soft(1 - n / 38) * 0.57; }
+  else { FC = haze; LT = sky.light + (night ? beam * soft(1 - n / 32) * 0.5 : 0); }
 }
 function rrPath(x, y, w, h, r) {
   r = Math.min(r, w / 2, h / 2);
@@ -481,44 +489,45 @@ function rrPath(x, y, w, h, r) {
 function project(p, x, camY, camZ) {
   p.cz = p.z - camZ;
   const sc = DEPTH / Math.max(p.cz, NEAR);
-  p.ss = sc; p.sx = W2 + sc * x * U; p.sy = HZ - sc * (p.y - camY) * U;
+  p.ss = sc; p.sx = W2 + sc * x * U; p.fy = HZ - sc * (p.y - camY) * U; p.sy = Math.round(p.fy * dpr) / dpr;   // 화소에 딱 맞춰야 땅 조각 사이에 줄이 안 생김
 }
 function poly(a, b, c, d, e, f, g, h, fill) {
   ctx.fillStyle = fill; ctx.beginPath();
   ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.lineTo(g, h); ctx.closePath(); ctx.fill();
 }
-function band(p1, p2, a, b, fill, over = 0.5, o1 = 0, o2 = 0) {   // o1·o2 = 옆으로 비킨 만큼(갈래·물가)
+function band(p1, p2, a, b, fill, o1 = 0, o2 = 0) {   // o1·o2 = 옆으로 비킨 만큼(갈래·물가)
   const k1 = p1.ss * U, k2 = p2.ss * U;
-  poly(p1.sx + (o1 + a) * k1, p1.sy + over, p1.sx + (o1 + b) * k1, p1.sy + over, p2.sx + (o2 + b) * k2, p2.sy, p2.sx + (o2 + a) * k2, p2.sy, fill);
+  poly(p1.sx + (o1 + a) * k1, p1.sy, p1.sx + (o1 + b) * k1, p1.sy, p2.sx + (o2 + b) * k2, p2.sy, p2.sx + (o2 + a) * k2, p2.sy, fill);
 }
 function rail(p1, p2, c, w, fill, o1 = 0, o2 = 0) {
   const k1 = p1.ss * U, k2 = p2.ss * U;
   const h1 = Math.max(w * k1, 0.9) / 2, h2 = Math.max(w * k2, 0.9) / 2;
   const x1 = p1.sx + (c + o1) * k1, x2 = p2.sx + (c + o2) * k2;
-  poly(x1 - h1, p1.sy + 0.5, x1 + h1, p1.sy + 0.5, x2 + h2, p2.sy, x2 - h2, p2.sy, fill);
+  poly(x1 - h1, p1.sy, x1 + h1, p1.sy, x2 + h2, p2.sy, x2 - h2, p2.sy, fill);
 }
 
-function drawSeg(s, maxy) {
-  const p1 = s.p1, p2 = s.p2;
+function drawSeg(s, maxy, from) {                      // from = 앞에서 너무 얇아 건너뛴 구간의 시작점
+  const p1 = from || s.p1, p2 = s.p2, b1 = from ? from.br : s.br, w1 = from ? from.water : s.water;
   const clip = p1.sy > maxy + 0.5;
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, maxy); ctx.clip(); }
-  const alt = Math.floor(s.i / RUMBLE) % 2;
+  const alt = Math.floor(s.i / RUMBLE) % 2, dim = alt ? 0 : Math.max(0, 1 - s.n / 60);   // 어두운 줄은 멀수록 옅게 (먼 땅이 자글거리지 않게)
+  const two = (a, b) => dim ? a.map((v, i) => v + (b[i] - v) * dim) : a;
   // 터널 구간을 밖에서 볼 때: 양옆은 풀밭(언덕 뒤라 안 보임), 가운데만 어두운 바닥
-  setShade(s.n, s.tun && inTunnel, s.fog);
-  let gc = s.tun && inTunnel ? C.tunFloor : alt ? s.g1 : s.g2;
-  if (s.riv) gc = s.riv === 2 ? C.foam : alt ? C.water1 : C.water2;                 // 다리 밑 강물
+  setShade(s.d, s.tun && inTunnel, s.fog);
+  let gc = s.tun && inTunnel ? C.tunFloor : dim ? s.g1.map(v => v - 8 * dim) : s.g1;
+  if (s.riv) gc = s.riv === 2 ? C.foam : two(C.water1, C.water2);                 // 다리 밑 강물
   else if (wx.cover > 0.01 && !s.tun && s.zone !== 'snow') gc = gc.map((c, i) => c + (C.snowy[i] - c) * wx.cover);   // 눈이 쌓임
   ctx.fillStyle = col(gc);
-  ctx.fillRect(0, p2.sy, W, p1.sy - p2.sy + 1);
+  ctx.fillRect(0, p2.sy, W, p1.sy - p2.sy);
   if (s.water && !s.tun) {                             // 바다: 왼쪽은 물, 물가엔 하얀 거품
-    band(p1, p2, -60000, 0, col(alt ? C.water1 : C.water2), 0.5, s.water, s.w2);
-    band(p1, p2, -40, 110, col(C.foam), 0.5, s.water, s.w2);
+    band(p1, p2, -60000, 0, col(two(C.water1, C.water2)), w1, s.w2);
+    band(p1, p2, -40, 110, col(C.foam), w1, s.w2);
   }
   const br = s.br !== null && !s.tun;                  // 안 고른 갈래
-  if (br) band(p1, p2, -BALLAST, BALLAST, col(alt ? C.ballast1 : C.ballast2), 0.5, s.br, s.br2);
-  if (s.tun && !inTunnel) { setShade(s.n, true, s.fog); band(p1, p2, -TUN_W * 3, TUN_W * 3, col(C.tunFloor), 1.2); }
+  if (br) band(p1, p2, -BALLAST, BALLAST, col(two(C.ballast1, C.ballast2)), b1, s.br2);
+  if (s.tun && !inTunnel) { setShade(s.d, true, s.fog); band(p1, p2, -TUN_W * 3, TUN_W * 3, col(C.tunFloor)); }
   if (s.riv) { band(p1, p2, -DECK, DECK, col(C.deckEdge)); band(p1, p2, -DECK + 50, DECK - 50, col(s.i % 2 ? C.deck1 : C.deck2)); }
-  else band(p1, p2, -BALLAST, BALLAST, col(s.tun ? C.tunBallast : alt ? C.ballast1 : C.ballast2));
+  else band(p1, p2, -BALLAST, BALLAST, col(s.tun ? C.tunBallast : two(C.ballast1, C.ballast2)));
   if (s.plat) {
     band(p1, p2, 760, 1800, col(C.plat));
     band(p1, p2, 760, 800, col(C.platSide));
@@ -526,14 +535,14 @@ function drawSeg(s, maxy) {
   }
   if (s.n < 50) {
     const t = SLEEPER_T, q = { sx: p1.sx + (p2.sx - p1.sx) * t, sy: p1.sy + (p2.sy - p1.sy) * t, ss: p1.ss + (p2.ss - p1.ss) * t };
-    if (br) band(p1, q, -SLEEPER, SLEEPER, col(C.sleeper), 0.5, s.br, s.br + (s.br2 - s.br) * t);
+    if (br) band(p1, q, -SLEEPER, SLEEPER, col(C.sleeper), b1, b1 + (s.br2 - b1) * t);
     band(p1, q, -SLEEPER, SLEEPER, col(C.sleeper));
   }
   const rc = col(C.rail);
   if (br) {
     for (const x of [-RAIL, RAIL]) {
-      rail(p1, p2, x, RAIL_W, rc, s.br, s.br2);
-      if (s.n < 40) rail(p1, p2, x, RAIL_W * 0.3, col(C.railHi), s.br, s.br2);
+      rail(p1, p2, x, RAIL_W, rc, b1, s.br2);
+      if (s.n < 40) rail(p1, p2, x, RAIL_W * 0.3, col(C.railHi), b1, s.br2);
     }
   }
   rail(p1, p2, -RAIL, RAIL_W, rc); rail(p1, p2, RAIL, RAIL_W, rc);
@@ -546,7 +555,7 @@ const DECK = 800;
 function drawRailing(s) {
   const a = s.p1, b = s.p2, ka = a.ss * U, kb = b.ss * U;
   if (a.sy > s.clip + 2) return;
-  setShade(s.n, false, s.fog);
+  setShade(s.d, false, s.fog);
   for (const x of [-DECK + 30, DECK - 30]) {
     const xa = a.sx + x * ka, xb = b.sx + x * kb;
     ctx.fillStyle = col(C.railing);
@@ -556,7 +565,7 @@ function drawRailing(s) {
   }
 }
 
-// 터널: 언덕 모양 판에 아치 구멍. 입구는 풀 언덕, 안쪽은 3구간마다 벽 고리.
+// 터널 입구: 풀 언덕 모양 판에 아치 구멍과 돌 테두리
 function dome(cx, gy, a, h) {
   ctx.moveTo(cx - a, gy);
   ctx.bezierCurveTo(cx - a, gy - h * 0.92, cx - a * 0.5, gy - h, cx, gy - h);
@@ -569,23 +578,50 @@ function arch(cx, gy, w, h) {
   ctx.arc(cx, top, w, Math.PI, 0, false);
   ctx.lineTo(cx + w, gy); ctx.closePath();
 }
+// 터널 벽: s의 앞쪽 아치부터 e의 뒤쪽 아치까지를 이어서 채움. 가까울수록 잘게 나눠 밝기가 이어져 보이게 (띠가 안 보임)
+function drawTube(s, e) {
+  const a = s.p1, b = e.p2; if (b.cz <= NEAR) return;
+  const clip = s.clip + 3 < a.sy && !inTunnel;
+  if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip + 3); ctx.clip(); }
+  const za = Math.max(a.cz, NEAR), zb = b.cz, xa = (a.sx - W2) / a.ss, xb = (b.sx - W2) / b.ss, ya = (a.fy - HZ) / a.ss, yb = (b.fy - HZ) / b.ss;
+  const m = Math.max(1, Math.ceil(Math.log(zb / za) / (DRAW > 100 ? 0.07 : 0.11))), step = (zb / za) ** (1 / m);
+  const at = z => { const t = (z - za) / (zb - za), k = DEPTH / z; return { x: W2 + (xa + (xb - xa) * t) * k, y: HZ + (ya + (yb - ya) * t) * k, w: TUN_W * k * U, h: (TUN_H - TUN_W) * k * U }; };
+  let z = zb, q = at(zb), p;
+  for (let i = m - 1; i >= 0; i--, q = p) {
+    z = i ? z / step : za; p = at(z);
+    const top = q.y - q.h, qw = Math.max(0, q.w - 0.8);   // 뒤 조각과 조금 겹쳐야 틈이 안 생김
+    if (q.x <= qw && W - q.x <= qw && (top <= 0 || Math.hypot(Math.max(q.x, W - q.x), top) <= qw)) continue;   // 화면 밖
+    setShade(z / SEG, true, s.fog);
+    const r = 0.5 + 0.5 * Math.cos((s.i + (z - a.cz) / SEG) * Math.PI / 5), c1 = C.tunWall1, c2 = C.tunWall2;
+    ctx.fillStyle = col([c1[0] + (c2[0] - c1[0]) * r, c1[1] + (c2[1] - c1[1]) * r, c1[2] + (c2[2] - c1[2]) * r]); ctx.beginPath();
+    ctx.moveTo(p.x - p.w, p.y); ctx.lineTo(p.x - p.w, p.y - p.h); ctx.arc(p.x, p.y - p.h, p.w, Math.PI, 0, false); ctx.lineTo(p.x + p.w, p.y);
+    ctx.lineTo(q.x + q.w, q.y); ctx.lineTo(q.x + qw, top + 0.4); ctx.arc(q.x, top + 0.4, qw, 0, Math.PI, true); ctx.lineTo(q.x - q.w, q.y); ctx.closePath(); ctx.fill();
+  }
+  if (clip) ctx.restore();
+}
+// 전조등 불빛: 가장자리로 갈수록 스르르 사라지는 타원. 터널을 드나들 때는 세기와 모양이 tunMix를 따라 천천히 바뀜
+let beamGrad = null;
+function drawBeam() {
+  const q = soft(tunMix), m = night ? q : 1, a = beam * (0.2 * q + (night ? 0.25 * (1 - q) : 0));
+  if (a < 0.004) return;
+  if (!beamGrad) {
+    beamGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (let i = 0; i <= 10; i++) beamGrad.addColorStop(i / 10, `rgba(255,236,170,${(1 - (i / 10) ** 2) ** 2})`);
+  }
+  const L = VH - HZ, mix = (o, i) => o + (i - o) * m;
+  ctx.save(); ctx.translate(W2, HZ + L * mix(0.64, 0.3)); ctx.scale(W * mix(0.5, 0.62), mix(L * 0.74, VH * 0.85));
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.fillStyle = beamGrad; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+}
 function drawRing(s) {
   const p = s.p1, k = p.ss * U, cx = p.sx, gy = p.sy + 2;
   const clip = s.clip + 3 < gy;   // 앞 언덕에 가릴 때만 자름
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip + 3); ctx.clip(); }
-  if (s.ring === 2) {
-    setShade(s.n, false, s.fog);
-    ctx.beginPath(); dome(cx, gy, TUN_W * 3.4 * k, TUN_H * 2.1 * k); arch(cx, gy, TUN_W * k, TUN_H * k);
-    ctx.fillStyle = col(C.mound); ctx.fill('evenodd');
-    ctx.beginPath(); dome(cx - TUN_W * 1.2 * k, gy - TUN_H * 1.35 * k, TUN_W * 0.9 * k, TUN_H * 0.32 * k);
-    ctx.fillStyle = `rgba(255,255,255,${0.16 * (1 - F)})`; ctx.fill();
-    ctx.beginPath(); arch(cx, gy, TUN_W * 1.24 * k, TUN_H * 1.17 * k); arch(cx, gy, TUN_W * k, TUN_H * k);
-    ctx.fillStyle = col(C.stone); ctx.fill('evenodd');
-  } else {
-    setShade(s.n, true, s.fog);
-    ctx.beginPath(); dome(cx, gy, TUN_W * 3.1 * k, TUN_H * 1.95 * k); arch(cx, gy, TUN_W * k, TUN_H * k);
-    ctx.fillStyle = col(((s.i / 3) | 0) % 2 ? C.tunWall1 : C.tunWall2); ctx.fill('evenodd');
-  }
+  setShade(s.d, false, s.fog);
+  ctx.beginPath(); dome(cx, gy, TUN_W * 3.4 * k, TUN_H * 2.1 * k); arch(cx, gy, TUN_W * k, TUN_H * k);
+  const sh = (c, top, h) => { const g = ctx.createLinearGradient(0, gy - h, 0, gy); g.addColorStop(0, col(c.map(v => Math.min(255, v * top)))); g.addColorStop(0.5, col(c)); g.addColorStop(1, col(c.map(v => v * 0.86))); return g; };
+  ctx.fillStyle = sh(C.mound, 1.16, TUN_H * 2.1 * k); ctx.fill('evenodd');
+  ctx.beginPath(); arch(cx, gy, TUN_W * 1.24 * k, TUN_H * 1.17 * k); arch(cx, gy, TUN_W * k, TUN_H * k);
+  ctx.fillStyle = sh(C.stone, 1.16, TUN_H * 1.17 * k); ctx.fill('evenodd');
   if (clip) ctx.restore();
 }
 
@@ -657,9 +693,10 @@ function loadImg(name) {
   const [file, tint] = name.split(':');
   const im0 = new Image();
   const use = im => {
-    const w = im.naturalWidth, h = im.naturalHeight, sw = 160, sh = sw * h / w;
-    o.ar = h / w; o.big = im; o.bigSil = bake(im, w / 2, h / 2, true);
-    o.mid = bake(im, sw * 2, sh * 2); o.small = bake(im, sw, sh); o.smallSil = bake(im, sw, sh, true);
+    const w = im.naturalWidth, h = im.naturalHeight;
+    o.ar = h / w; o.big = im; o.lv = []; o.lw = [40, 80, 160, 320, w]; o.blk = []; o.hz = [];
+    for (let l = 3, from = im; l >= 0; l--) from = o.lv[l] = bake(from, o.lw[l], o.lw[l] * o.ar);   // 반씩 줄여야 먼 그림이 안 자글거림
+    o.lv[4] = im; o.mid = o.lv[3]; o.small = o.lv[2];
     o.ok = true;
   };
   if (STAND_IN[name]) use(STAND_IN[name]());
@@ -670,13 +707,17 @@ function loadImg(name) {
   im0.src = 'img/' + file + '.webp';
   return o;
 }
-// 화면 크기에 맞는 사본으로 그림. 안개는 투명도로, 어둠은 검은 판을 덮어서.
+// 화면 크기에 맞는 사본으로 그림. 어둠은 검은 판, 먼 느낌은 아지랑이 색 판을 위에 덮음 (그림 자체는 비치지 않게)
 function drawImg(o, x, y, w, h, pxW) {
-  const src = pxW < 150 ? o.small : pxW < 300 ? o.mid : o.big;
-  const sil = pxW < 150 ? o.smallSil : o.bigSil;
-  ctx.globalAlpha = 1 - F; ctx.drawImage(src, x, y, w, h);
-  const d = (1 - Math.min(1, LT)) * (1 - F);
-  if (d > 0.02) { ctx.globalAlpha = d; ctx.drawImage(sil, x, y, w, h); }
+  const px = pxW * dpr * 0.9; let l = 0; while (l < 4 && o.lw[l] < px) l++;
+  const q = Math.min(l, 3), d = 1 - Math.min(1, LT), t = FT, only = t > 0.999;   // only = 맨 끝에서 나타나는 중: 아지랑이 판 하나만 (원래 색이 안 비치게)
+  if (!only) { ctx.globalAlpha = FA; ctx.drawImage(o.lv[l], x, y, w, h); }
+  if (d > 0.02 && !only) { ctx.globalAlpha = d * FA; ctx.drawImage(o.blk[q] || (o.blk[q] = bake(o.lv[q], o.lv[q].width, o.lv[q].height, true)), x, y, w, h); }
+  if (t > 0.02) {
+    const c = o.hz[q] || (o.hz[q] = bake(o.lv[q], o.lv[q].width, o.lv[q].height, true));
+    if (c.key !== hazeKey) { const g = c.getContext('2d'); g.fillStyle = hazeKey; g.fillRect(0, 0, c.width, c.height); c.key = hazeKey; }   // 판 색만 바꿔 칠함 (source-in)
+    ctx.globalAlpha = t * FA; ctx.drawImage(c, x, y, w, h);
+  }
   ctx.globalAlpha = 1;
 }
 
@@ -684,7 +725,7 @@ function drawImg(o, x, y, w, h, pxW) {
 function circ(x, y, r, c) { ctx.fillStyle = col(c); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
 function ell(x, y, rx, ry, c) { ctx.fillStyle = col(c); ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 6.2832); ctx.fill(); }
 function box(x, y, w, h, r, c) { ctx.fillStyle = col(c); ctx.beginPath(); rrPath(x, y, w, h, r); ctx.fill(); }
-function shadow(rx) { ctx.fillStyle = `rgba(0,0,0,${0.16 * (1 - F)})`; ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * 0.2, 0, 0, 6.2832); ctx.fill(); }
+function shadow(rx) { ctx.fillStyle = `rgba(0,0,0,${0.16 * (1 - F) * FA})`; ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * 0.2, 0, 0, 6.2832); ctx.fill(); }
 function shine(x, y, r) { ctx.fillStyle = `rgba(255,255,255,${0.3 * (1 - F) * Math.min(1, LT)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
 
 const SPR = {
@@ -770,11 +811,11 @@ function drawSprite(s, sp) {
   if (!def.draw) return;
   const wpx = def.w * k;
   if (wpx < 1.4) return;
-  const sx = p.sx + sp.x * p.ss * U, sy = p.sy;
+  const sx = p.sx + sp.x * p.ss * U, sy = p.fy;
   if (sx + wpx < 0 || sx - wpx > W) return;
   if (sy - def.h * k > s.clip) return;
-  setShade(s.n, false, s.fog);
-  const clip = s.clip < sy;
+  setShade(s.d, false, s.fog);
+  const clip = s.clip < sy - 0.6 / dpr;                // 화소 맞춤 때문에 생긴 반 화소 차이는 가림이 아님
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, s.clip); ctx.clip(); }
   ctx.save(); ctx.translate(sx, sy); ctx.scale(!!(def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
   def.draw(sp);
@@ -786,16 +827,16 @@ function drawSprite(s, sp) {
 function drawImgSprite(s, sp, def, o, k) {
   const p = s.p1, w = def.iw, h = w * o.ar, wpx = w * k;
   if (wpx < 1.4 || sp.hide) return;
-  const sx = p.sx + sp.x * p.ss * U, sy = p.sy;
+  const sx = p.sx + sp.x * p.ss * U, sy = p.fy;
   if (sx + wpx < 0 || sx - wpx > W) return;
   let up = sp.y || 0;
   if (sp.jt) { const q = (clock - sp.jt) / 0.55; if (q < 1) up += Math.sin(q * Math.PI) * h * 0.3; else sp.jt = 0; }
   if (sp.hop && cheer) up += Math.abs(Math.sin(clock * 7 + sp.ph)) * h * 0.14;
   if (sp.wet && up < -h) return;
   if (sy - (h + up) * k > s.clip) return;
-  setShade(s.n, false, s.fog);
+  setShade(s.d, false, s.fog);
   if (sp.glow) LT = 1; else if (sp.ev && LT < 0.72) LT = 0.72;      // 밤에도 사건 주인공은 잘 보이게
-  const cut = sp.wet ? Math.min(s.clip, sy) : s.clip, clip = cut < sy || sp.wet;
+  const cut = sp.wet ? Math.min(s.clip, sy) : s.clip, clip = cut < sy - 0.6 / dpr || sp.wet;
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, cut); ctx.clip(); }
   ctx.save(); ctx.translate(sx, sy); ctx.scale(!!(def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
   if (def.sh && !sp.wet) shadow(w * def.sh * Math.max(0.4, 1 - up / h * 0.5));
@@ -831,8 +872,10 @@ const bird = { z: 0, wx: 0, wy: 0, t: 0 };
 const skyPt = (o) => [W / 2 + o.wx * W * 0.5 / o.z, HZ - o.wy * HZ / o.z];
 const farFade = (z) => Math.min(1, (SKY_FAR - z) / 0.8); // 멀리서 생길 때 갑자기 튀어나오지 않게
 const frac = x => x - Math.floor(x);
-function layer(offPx, by, h, per, c) {
-  ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+function layer(offPx, by, h, per, c, foot) {            // 산: 위는 제 색, 아래는 아지랑이 색(foot)으로 스며듦
+  const g = ctx.createLinearGradient(0, by - h, 0, by), hi = c.map(v => Math.min(255, v * 1.07 + 5));
+  g.addColorStop(0, `rgb(${hi.map(Math.round)})`); g.addColorStop(0.45, `rgb(${c.map(Math.round)})`); g.addColorStop(1, `rgb(${foot.map(Math.round)})`);
+  ctx.fillStyle = g;
   ctx.beginPath();
   const shift = ((offPx % per) + per) % per;
   let x = -shift - per, idx = Math.floor(offPx / per) - 1;
@@ -904,10 +947,12 @@ function drawSky() {
   // 산 색: 앞으로 갈 동네 색으로 천천히 물듦 (공룡 나라는 갈색 산)
   const want = ZT[segs[Math.min(segs.length - 1, Math.floor(pos / SEG) + 25)].zone].m;
   for (let n = 0; n < 3; n++) mNear[n] += (want[n] - mNear[n]) * 0.02;
-  const nc = mNear.map((v, n) => v * sky.near[n] / DAY.near[n]);
+  const nc = mNear.map((v, n) => { const c = Math.min(255, v * sky.near[n] / DAY.near[n]); return c + (sky.near[n] - c) * wx.cover; });   // 눈이 쌓이면 산도 눈빛
   const fc = sky.far.map((v, n) => v + (nc[n] - sky.near[n]) * 0.25);
-  layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, fc.map(Math.round));
-  layer(skyX * W * 0.5, HZ + 4, VH * 0.085, W * 0.34, nc.map(Math.round));
+  haze = nc.map((v, n) => v * 0.62 + sky.fog[n] * 0.38);
+  if (!hazeKey || Math.abs(clock - hazeAt) > 0.25) { hazeKey = `rgb(${haze.map(v => Math.round(v / 6) * 6)})`; hazeAt = clock; }
+  layer(skyX * W * 0.25, HZ + 4, VH * 0.17, W * 0.62, fc, fc.map((v, n) => v * 0.5 + haze[n] * 0.5));
+  layer(skyX * W * 0.5, HZ + 4, VH * 0.085, W * 0.34, nc, haze);
 }
 
 function render() {
@@ -916,31 +961,39 @@ function render() {
   const pct = Math.min(1, (pos - base.i * SEG) / SEG);
   const camY = CAM_H + base.p1.y + (base.p2.y - base.p1.y) * pct;
   inTunnel = base.tun || base.camTun; hits.length = 0;
+  for (let n = 0; n < 3; n++) tunFC[n] = TUN_FAR[n] + (TUN_FOG[n] - TUN_FAR[n]) * tunMix;
   drawSky();
-  let x = 0, dx = -base.curve * pct, maxy = VH;
+  let x = 0, dx = -base.curve * pct, maxy = VH, from = null;
   for (let n = 0; n < DRAW; n++) {
     const s = segs[base.i + n]; if (!s) break;
     project(s.p1, x, camY, pos);
     project(s.p2, x + dx, camY, pos);
     x += dx; dx += s.curve;
-    s.n = n; s.fog = 1 - Math.exp(-((n / DRAW) ** 2) * FOG_D); s.clip = maxy;
-    if (s.p2.cz <= NEAR || s.p2.sy >= s.p1.sy || s.p2.sy >= maxy) continue;
-    drawSeg(s, maxy);
+    s.n = n; s.d = Math.max(0, n - pct); s.fog = 1 - Math.exp(-((s.d / DRAW) ** 2) * FOG_D); s.clip = maxy;
+    if (s.p2.cz <= NEAR || s.p2.sy >= s.p1.sy || s.p2.sy >= maxy) {
+      if (s.p2.cz <= NEAR || s.p2.sy !== s.p1.sy || s.p1.sy > maxy) from = null;
+      else if (!from) from = { sx: s.p1.sx, sy: s.p1.sy, ss: s.p1.ss, br: s.br, water: s.water };
+      continue;
+    }
+    if (from) {                                        // 갈래·물가가 여기서 생기거나 끝나면 그것만 이 구간부터
+      if ((from.br === null) !== (s.br === null)) from.br = s.br;
+      if (!from.water !== !s.water) from.water = s.water;
+    }
+    drawSeg(s, maxy, from); from = null;
     maxy = s.p2.sy;
   }
-  for (let n = DRAW - 1; n > 0; n--) {
+  for (let n = DRAW - 1; n >= 0; n--) {
     const s = segs[base.i + n];
-    if (!s || s.p1.cz < NEAR * 3) continue;
+    if (s && s.tun) {                                  // 먼 벽은 아주 얇으니 두 구간씩 묶음
+      const far = n >= 28, nx = segs[s.i + 1];
+      if (!(far && n > 28 && s.i % 2 && segs[s.i - 1].tun)) drawTube(s, far && !(s.i % 2) && n + 1 < DRAW && nx && nx.tun ? nx : s);
+    }
+    if (!s || !n || s.p1.cz < NEAR * 3) continue;
     if (s.ring) drawRing(s);
     if (s.riv) drawRailing(s);
     for (const sp of s.spr) drawSprite(s, sp);
   }
-  if (headOn && (night || inTunnel)) {
-    const cy = HZ + (VH - HZ) * 0.55, g = ctx.createRadialGradient(W2, cy, 0, W2, cy, W * 0.45);
-    g.addColorStop(0, 'rgba(255,240,170,0.26)'); g.addColorStop(1, 'rgba(255,240,170,0)');
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(0, HZ, W, VH - HZ);
-    ctx.globalCompositeOperation = 'source-over';
-  }
+  drawBeam();
   if (!inTunnel) { drawFlock(); drawFall(); }
   drawFx(); drawGlass();
   drawCab();
@@ -985,7 +1038,7 @@ function moveSky(dt, step, dSky) {
 const m0 = () => Math.min(W, VH);
 
 function update(dt) {
-  clock += dt;
+  clock += dt; beam += ((headOn ? 1 : 0) - beam) * Math.min(1, dt * 9); tunMix += ((inTunnel ? 1 : 0) - tunMix) * Math.min(1, dt * 5);
   while (stopIdx < stops.length && stops[stopIdx].seg * SEG < pos - 1) stopIdx++;
   const st = stops[stopIdx], d = st ? st.seg * SEG - pos : Infinity;   // 다음 정차 자리(갈림길·역)까지 남은 거리
   if (st && !arriving && !locked && v > 0 && d < v * v / (2 * A_ST) + SEG * 6) startArrive(st);
@@ -1032,7 +1085,7 @@ function update(dt) {
   if (waiting) idle += dt; else { idle = 0; nextHint = 12; }
   leverEl.classList.toggle('hint', idle > HINT_IDLE);
   if (idle > nextHint && nextHint < 60 && !voice.busy) {
-    say(pos > STOP_SEG * SEG + 1 ? 'lever_again' : pal.st === 'wait' && nextHint < 20 ? 'ride' : 'lever');
+    say(pos > STOP_SEG * SEG + 1 ? 'lever_again' : pals.some(p => p.st === 'wait') && nextHint < 20 ? 'ride' : 'lever');
     nextHint = idle + 16;
   }
   if (cheer && pos > cheerOff * SEG) cheer = false;
@@ -1059,7 +1112,7 @@ function arrive(st) {
 }
 // 출발역 정차 자리로 되돌리기
 function restart() {
-  pos = STOP_SEG * SEG; v = 0; arriving = false; locked = false; unlockAt = 0; headOn = false;
+  pos = STOP_SEG * SEG; v = 0; arriving = false; locked = false; unlockAt = 0; headOn = false; beam = tunMix = 0; inTunnel = false;
   idle = 0; nextHint = 12; lastSegIdx = STOP_SEG; cheer = false; cheerOff = Infinity;
   drag = null; leverEl.classList.remove('locked'); setLever('up', true);
   setWx('sunny', true); flock.on = false; fx.length = 0; glass.length = 0; glassT = 0; wipe.t = 0; rubs.clear(); soon = null; fastT = 0; fastSaid = false;
@@ -1495,7 +1548,7 @@ const askEl = document.getElementById('ask'), fadeEl = document.getElementById('
 const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0 };
 function arriveStation(k) {
   ask.kind = k; ask.wait = true; ask.t = 0; ask.nag = 0; cheer = true; cheerOff = Infinity;
-  pal.offAt = clock + 0.9;                             // 같이 온 친구가 내려서 함께 반김
+  pals.forEach((p, k) => { p.offAt = clock + 0.9 + k * 0.5; });   // 같이 온 친구들이 내려서 함께 반김
   say('arrive_' + k, 'look_' + k, 'greet', 'good');
 }
 function askTick(dt) {
@@ -1766,41 +1819,56 @@ function evDone(e) {
 }
 function evHorn() { for (const e of evs) if (e.on && !e.over && EV[e.k] && EV[e.k].horn) EV[e.k].horn(e); }
 
-// 같이 타는 친구: 출발역에서 톡 누르면(또는 출발하면) 운전석 옆에 탐
-const palEl = document.getElementById('pal'), palIn = palEl.firstElementChild;
+// 같이 타는 친구 둘: 출발역에서 톡 누르면(또는 출발하면) 운전석 왼쪽·오른쪽에 탐
 const PITCH = { rabbit: 1180, puppy: 620, tiger: 480, giraffe: 720, raccoon: 860, penguin: 980 };
-const pal = { who: 'rabbit', st: 'wait', t: 0, offAt: 0, x0: 1420 };
-function palReset() { pal.who = trip.pal; pal.st = 'wait'; pal.t = 0; pal.offAt = 0; pal.x0 = palSp.x; palEl.classList.remove('in', 'hop'); }
-function palBoard() {
-  if (pal.st !== 'wait') return false;
-  pal.st = 'board'; pal.t = 0; palSp.ring = false; palSp.hop = false; palSp.jt = 0; snd.cry.boing();
-  palIn.style.backgroundImage = `url(img/${pal.who}.webp)`;
+const pals = ['pal', 'pal2'].map((id, k) => { const el = document.getElementById(id); return { k, el, face: el.firstElementChild, right: !!k, who: '', st: 'wait', t: 0, offAt: 0, x0: 0, sp: null }; });
+function palReset() { for (const p of pals) { p.who = trip.pals[p.k]; p.sp = palSps[p.k]; p.st = 'wait'; p.t = 0; p.offAt = 0; p.x0 = p.sp.x; p.el.classList.remove('in', 'hop'); } }
+palReset();
+function palBoard(p) {
+  if (p.st !== 'wait') return false;
+  const o = pals[1 - p.k];                             // 먼저 탄 친구가 왼쪽 자리 (오른쪽에 앉으면 기다리는 친구를 가릴 수 있음)
+  if (o.st === 'wait' && p.right) { [p.el, o.el] = [o.el, p.el]; [p.face, o.face] = [o.face, p.face]; p.right = false; o.right = true; }
+  p.st = 'board'; p.t = 0; p.sp.ring = false; p.sp.hop = false; p.sp.jt = 0; snd.cry.boing();
+  p.face.style.backgroundImage = `url(img/${p.who}.webp)`;
   return true;
 }
-function palHop() { if (pal.st !== 'in') return; palEl.classList.remove('hop'); void palEl.offsetWidth; palEl.classList.add('hop'); }
-palIn.addEventListener('animationend', () => palEl.classList.remove('hop'));
-function palTick(dt) {
-  if (pal.st === 'wait') { palSp.ring = v === 0; if (v > SEG * 0.4) palBoard(); }
-  else if (pal.st === 'board') {
-    pal.t += dt / 0.6; const q = Math.min(1, pal.t);
-    palSp.x = pal.x0 + (-260 - pal.x0) * q; palSp.y = Math.sin(q * Math.PI) * 520 + q * 240; palSp.r = -q * 0.35;
-    if (q >= 1) { palSp.hide = true; pal.st = 'in'; palEl.classList.add('in'); snd.cry.yip(PITCH[pal.who]); if (v === 0) { idle = HINT_IDLE - 1; nextHint = HINT_IDLE + 9; } }
-  }
-  if (pal.offAt && clock > pal.offAt) {                // 도착: 내려서 플랫폼 친구들과 함께 폴짝
-    pal.offAt = 0;
-    if (pal.st === 'in') {
-      pal.st = 'off'; palEl.classList.remove('in', 'hop'); snd.cry.boing();
-      const sp = actor(Math.min(segs.length - 1, Math.floor(pos / SEG) + 6), 'friend', 800, { who: pal.who, hop: true, ph: 0.7 }); sp.jt = clock;
-    }
-  }
-  palEl.classList.toggle('run', v > SEG * 2);
+const palAll = () => pals.filter(palBoard).map(p => 'on_' + p.who);   // 아직 안 탄 친구 모두 태우고 그 이름 말을 돌려줌
+function palTap(p) { if (!palBoard(p)) return; buzz(15); say(/^on_/, 'on_' + p.who, pals.some(q => q.st === 'wait') ? 'ride' : 'lever'); }
+function hop(list) {
+  const on = list.filter(p => p.st === 'in'); if (!on.length) return;
+  on.forEach(p => p.el.classList.remove('hop')); void app.offsetWidth; on.forEach(p => p.el.classList.add('hop'));
 }
-palEl.addEventListener('pointerdown', e => {
-  e.preventDefault(); if (pal.st !== 'in') return;
-  palHop(); snd.cry.yip(PITCH[pal.who]); buzz(10);
-  const r = palEl.getBoundingClientRect(), q = app.getBoundingClientRect();
-  burstFx(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.3, 8, HEART, { k: 'heart', r: 10, g: -80, up: 120, sp: 130 });
-});
+const palHop = () => hop(pals);
+function palTick(dt) {
+  for (const p of pals) {
+    const sp = p.sp;
+    if (p.st === 'wait') { sp.ring = v === 0; if (v > SEG * 0.4) palBoard(p); }
+    else if (p.st === 'board') {
+      p.t += dt / 0.6; const q = Math.min(1, p.t), to = p.right ? 420 : -260;
+      sp.x = p.x0 + (to - p.x0) * q; sp.y = Math.sin(q * Math.PI) * 520 + q * 240; sp.r = -q * 0.35;
+      if (q >= 1) { sp.hide = true; p.st = 'in'; p.el.classList.add('in'); snd.cry.yip(PITCH[p.who]); if (v === 0 && pals.every(x => x.st === 'in')) { idle = HINT_IDLE - 1; nextHint = HINT_IDLE + 9; } }
+    }
+    if (p.offAt && clock > p.offAt) {                  // 도착: 내려서 플랫폼 친구들과 함께 폴짝
+      p.offAt = 0;
+      if (p.st === 'in') {
+        p.st = 'off'; p.el.classList.remove('in', 'hop'); snd.cry.boing();
+        const left = -Math.min(1750, W2 * 0.74 / (DEPTH / (6 * SEG) * U));   // 왼쪽 친구는 고르기 단추에 안 가리는 자리
+        const off = actor(Math.min(segs.length - 1, Math.floor(pos / SEG) + 6), 'friend', p.right ? 800 : left, { who: p.who, hop: true, ph: p.right ? 2 : 0.7 }); off.jt = clock;
+      }
+    }
+    p.el.classList.toggle('run', v > SEG * 2);
+  }
+}
+for (const { el, face } of pals.map(p => ({ el: p.el, face: p.face }))) {   // 자리는 그대로, 앉은 친구는 바뀔 수 있음
+  face.addEventListener('animationend', () => el.classList.remove('hop'));
+  el.addEventListener('pointerdown', e => {
+    const p = pals.find(x => x.el === el);
+    e.preventDefault(); if (p.st !== 'in') return;
+    hop([p]); snd.cry.yip(PITCH[p.who]); buzz(10);
+    const r = el.getBoundingClientRect(), q = app.getBoundingClientRect();
+    burstFx(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.3, 8, HEART, { k: 'heart', r: 10, g: -80, up: 120, sp: 130 });
+  });
+}
 
 // 풍경 누르기: 친구 태우기, 쓰러진 나무 치우기, 동물·열기구·물고기는 폴짝. 문지르면 빗방울이 닦임
 const rubs = new Map();
@@ -1814,7 +1882,8 @@ cv.addEventListener('pointerdown', e => {
   rubs.set(e.pointerId, { x, y, d: 0 }); rubGlass(x, y);
   const tr = treeOn();
   if (onTree(tr, x, y)) { if (clock - (tr.act[0].sh || -1) > 0.16) treeHit(tr); return; }
-  if (pal.st === 'wait' && near(palSp.box, x, y, 40)) { if (palBoard()) { buzz(15); say('on_' + pal.who, 'lever'); } return; }
+  const wait = pals.filter(p => p.st === 'wait' && near(p.sp.box, x, y, 40)).sort((a, b) => Math.abs(mid(a.sp)[0] - x) - Math.abs(mid(b.sp)[0] - x))[0];
+  if (wait) { palTap(wait); return; }
   if (flock.on) { const [fx0, fy0, z] = flockLead(); if (x > fx0 - z * 3.4 && x < fx0 + z && Math.abs(y - fy0) < z * 1.6) { flock.jt = clock; snd.cry.chirp(); burstFx(x, y, 8, GOLD); return; } }
   for (let i = hits.length - 1; i >= 0; i--) {
     const sp = hits[i]; if (!TAP[sp.k] || !near(sp.box, x, y, 14)) continue;
@@ -1858,7 +1927,7 @@ function setLever(s, auto) {
   const wasStopped = v < 5;
   lever = s; leverEl.classList.toggle('go', s === 'down');
   if (!auto) { snd.clunk(); buzz(15); }
-  if (s === 'down' && !auto) { if (fork.open) leaveFork(); else if (wasStopped) { cue('depart'); if (palBoard()) say(550, 'on_' + pal.who, 'go'); else say(/^on_/, 550, 'go'); } }
+  if (s === 'down' && !auto) { if (fork.open) leaveFork(); else if (wasStopped) { cue('depart'); say(/^on_/, 550, ...palAll(), 'go'); } }
   if (!drag) knobTo(s === 'down' ? 1 : 0, true);
   idle = 0;
 }
@@ -1998,9 +2067,9 @@ raf = requestAnimationFrame(frame);
 
 // 시험 도구용 (화면에는 영향 없음)
 window.__train = {
-  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palBoard, TOUR, wx, fx, glass, flock, pal,
-  get evs() { return evs; }, get hits() { return hits; }, get palSp() { return palSp; },
-  jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; pal.offAt = 0; if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
+  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palAll, TOUR, wx, fx, glass, flock, pals, pal: pals[0],
+  get segs() { return segs; }, get evs() { return evs; }, get hits() { return hits; }, get palSp() { return palSps[0]; },
+  jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; pals.forEach(p => { p.offAt = 0; }); if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
   state: () => ({ pos, v, lever, arriving, locked, headOn, inTunnel, seg: Math.floor(pos / SEG), len: segs.length, trip, stops, stopIdx, forks, tunnels, forkOpen: fork.open, pick: fork.pick, ask: ask.open, cheer, voiceBusy: voice.busy }),
 };
 }
