@@ -1,6 +1,6 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
 const MUSIC_CACHE = 'yuju-music-2';
-const VERSION = 'yuju-v80';
+const VERSION = 'yuju-v81';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './css/ego.css', './js/ego.js', './js/round.js', './chars/tr_tunnel_inside.jpg', './voice/list.js', './voice/friends.js',
   './chars/bg_land.webp', './chars/bg_land_winter.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
@@ -50,7 +50,7 @@ CORE.push('./train/index.html', './train/train.css', './train/train.js', './trai
   './train/img/tn_pole.webp', './train/img/tn_sign_dino.webp', './train/img/tn_sign_field.webp', './train/img/tn_snowtree.webp', './train/img/tn_st_dino.webp', './train/img/tn_st_sea.webp',
   './train/img/tn_st_snow.webp', './train/img/tn_volcano.webp', './train/img/tr_cow_sleep.webp', './train/img/tr_cow_up.webp', './train/img/tr_fallen.webp', './train/img/tr_signal_green.webp',
   './train/img/tr_signal_red.webp', './train/img/tree.webp', './train/img/whale.webp');
-// 진짜 동물 소리(v80). 친구 목소리(voice/f1)는 앱이 열린 뒤 voiceWarm이 천천히 받아 두고, 그 전에는 안내 목소리로 말해요
+// 동물 소리와 물소리(v81). 친구 목소리(voice/f1)는 앱이 열린 뒤 voiceWarm이 천천히 받아 두고, 그 전에는 안내 목소리로 말해요
 CORE.push('./sfx/cry_puppy.mp3', './sfx/cry_cat.mp3', './sfx/cry_chick.mp3', './sfx/cry_cow.mp3', './sfx/cry_duck.mp3', './sfx/cry_sheep.mp3', './sfx/cry_pig.mp3', './sfx/cry_tiger.mp3', './sfx/cry_lion.mp3', './sfx/cry_bear.mp3', './sfx/cry_elephant.mp3', './sfx/cry_monkey.mp3', './sfx/cry_whale.mp3', './sfx/cry_dolphin.mp3', './sfx/cry_penguin.mp3', './sfx/cry_fox.mp3', './sfx/cry_squirrel.mp3', './sfx/cry_raccoon.mp3', './sfx/cry_deer.mp3', './sfx/cry_rabbit.mp3', './sfx/cry_panda.mp3', './sfx/cry_shark.mp3', './sfx/cry_fish.mp3', './sfx/cry_octo.mp3', './sfx/cry_turtle.mp3', './sfx/cry_crab.mp3');
 const TRAIN_DIR = new URL('./train/', location.href).pathname;
 

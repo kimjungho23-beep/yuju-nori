@@ -667,7 +667,8 @@ body.land.winter #dress{background:linear-gradient(180deg,#e6f3ff,#f1f5fd 60%,#d
 #micBadge i{position:absolute;inset:-8%;border-radius:50%;border:.7vmin solid #7ec8ff;opacity:calc(var(--lv,0)*1.3);transform:scale(calc(1 + var(--lv,0)*.3))}
 #micBadge.puff{animation:micPuff .45s}
 @keyframes micPuff{40%{transform:scale(1.28) rotate(-8deg)}}
-.prow b{font-weight:400}.prow small{color:#7a8aa0}.prow .credit{font-size:12px;line-height:1.5;color:#7a8aa0}
+.prow b{font-weight:400}.prow small{color:#7a8aa0}.prow .credit{font-size:13px;line-height:1.65;color:#526680}
+.prow .credit summary{cursor:pointer;padding:8px 0}
 .seg{display:flex;gap:1vmin;flex-wrap:wrap}
 .seg button,.pb,.vlist button{border:none;border-radius:99px;padding:1vmin 2.4vmin;background:#eef4fb;font-size:inherit}
 .seg button.sel,.vlist button.sel{background:#ff8fb8;color:#fff}
@@ -1485,7 +1486,41 @@ body:has(#rail.on) :is(#scene,#sceneLand,#bubbles,#xsnow){display:none}
   <div class="prow"><b>그릴 때 소리</b><div class="seg" id="dsndSeg"></div></div>
   <div class="prow col"><b>입으로 후~ 불기 <small>(마이크로 바람 소리 크기만 들어요 · 녹음하거나 보내지 않아요)</small></b><div class="seg" id="micSeg"></div><div class="micTest" id="micTest"><i></i><span id="micMsg"></span></div></div>
   <div class="prow col"><b>진짜 내 얼굴 <small>(앞 카메라로 까꿍 단체 사진과 양치 거울에 얼굴이 나와요 · 녹화하거나 보내지 않아요 · 까꿍 사진 속 얼굴만 이 기기 퍼즐 사진에 2장까지 남아요)</small></b><div class="seg" id="camSeg"></div><div class="camTest" id="camTest"><span id="camMsg"></span></div></div>
-  <div class="prow col"><b>동물 소리 <small>(진짜 동물을 녹음한 소리예요 · 자르고 크기만 맞췄어요)</small></b><div class="credit">BigSoundBank · 미국 국립공원청(곰·여우) · 위키미디어 공용: 펭귄 Benchill(CC BY 3.0), 고래 “copyrighy free sound-effect”(CC BY 3.0), 라쿤 jnargus(CC BY 3.0), 원숭이 The British Library(CC BY 4.0), 다람쥐 Parande(CC BY-SA 3.0), 사슴 1bumer(CC BY-SA 4.0), 호랑이 schots, 돌고래 Felix Blume, 토끼 kessir, 코끼리·사자 தகவலுழவன்</div></div>
+  <div class="prow col"><b>동물 소리 <small>실제 녹음 · 동물 소리 21개와 물소리 5개</small></b>
+    <details class="credit">
+      <summary>녹음 출처 보기 · Freesound(CC0) 25개, 위키미디어 공용 1개</summary>
+      <p>구간을 자르고 음량을 맞췄어요. 일부 녹음은 낮은 잡음을 줄였어요. 음높이와 빠르기는 그대로예요.</p>
+      <b>동물 소리 · Freesound (CC0 1.0)</b><br>
+      강아지 · kwahmah_02 #277058<br>
+      고양이 · tuberatanka #110011<br>
+      병아리 · TheKingOfGeeks360 #826677<br>
+      소 · Mystikuum #401636<br>
+      오리 · WavJunction.com #456770<br>
+      양 · satoristudios3 #692899<br>
+      돼지 · felix.blume #158746<br>
+      호랑이 · eZZin #811790<br>
+      사자 · geoffvt #838526<br>
+      곰 · celldroid #763026<br>
+      코끼리 · ikbenraar #819668<br>
+      원숭이 · TheKingOfGeeks360 #867543<br>
+      고래 · KEVOY #82325<br>
+      돌고래 · geraldfiebig #385796<br>
+      펭귄 · al.barbosa #150873<br>
+      여우 · gadzooks #397655<br>
+      다람쥐 · burgersmoke #640993<br>
+      라쿤 · flumpytripod #828793<br>
+      사슴 · msantoro11 #351113<br>
+      토끼 · TheKingOfGeeks360 #875087<br>
+      <br><b>물소리 · Freesound (CC0 1.0)</b><br>
+      상어 · vero.marengere #524524<br>
+      물고기 · kylecutsfilms #443380<br>
+      문어 · vero.marengere #524524<br>
+      거북이 · vero.marengere #524524<br>
+      꽃게 · wjoojoo #199538<br>
+      <br><b>판다 · 위키미디어 공용 (퍼블릭 도메인)</b><br>
+      Mizunoryu · Giant panda twittering.ogg
+    </details>
+  </div>
   <div class="prow"><b>퍼즐 여행</b><button class="pb" id="pzReset">처음부터 다시</button></div>
   <div class="prow col"><b>퍼즐 사진 <small>(가족 사진을 넣으면 숲속 퍼즐에 같이 나와요 · 8장까지)</small></b><div class="phList" id="phList"></div></div>
   <button class="pb main" id="parentClose">닫기</button>
@@ -1759,9 +1794,9 @@ function noise({t=0,d=.2,v=.2,f=1200,f2,q=.8,type='bandpass',out}){const c=audio
   fl.type=type;fl.frequency.setValueAtTime(f,s);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,s+d);fl.Q.value=q;
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);
   src.connect(fl);fl.connect(g);g.connect(out||AU.master);src.start(s);src.stop(s+d+.05);if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);}
-/* ================= 진짜 동물 소리 (v80) =================
-   sfx/cry_<친구>.mp3: 실제 동물을 녹음한 소리를 자르고 크기만 맞춘 것이에요(출처: 부모님 설정, docs/소리출처.md). 숫자는 길이(ms). 기린·코알라는 녹음을 못 구해서 없어요 */
-const CRY_MS={puppy:700,cat:520,chick:1860,cow:1520,duck:2100,sheep:720,pig:1500,tiger:1060,lion:1660,bear:2120,elephant:1400,monkey:1200,whale:2600,dolphin:1060,penguin:500,fox:580,squirrel:2300,raccoon:800,deer:480,rabbit:840,panda:1900,shark:900,fish:620,octo:400,turtle:340,crab:340};
+/* ================= 동물 소리와 물소리 (v81) =================
+   sfx/cry_<친구>.mp3의 재생 길이(ms). 출처와 편집 내용은 부모님 설정과 docs/소리출처.md 참고. 기린·코알라는 울음이 없어요. */
+const CRY_MS={puppy:380,cat:1170,chick:1440,cow:1780,duck:1640,sheep:1150,pig:1380,tiger:899,lion:1740,bear:1580,elephant:1090,monkey:850,whale:2050,dolphin:1440,penguin:1110,fox:920,squirrel:630,raccoon:890,deer:980,rabbit:1190,panda:1900,shark:1270,fish:1270,octo:1080,turtle:1140,crab:700};
 const CRY={buf:{},k:null,on:new Set()};
 const cryBuf=id=>CRY.buf[id]||(CRY.buf[id]=fetch(`sfx/cry_${id}.mp3`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})
   .then(b=>new Promise((ok,no)=>{const p=audio().decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no);})).catch(()=>{delete CRY.buf[id];return null;}));
@@ -2805,7 +2840,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v80';
+const APP_VERSION='v81';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
