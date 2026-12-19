@@ -805,7 +805,7 @@ const SPR = {
   friend: { img: o => o.who || 'puppy', iw: 600, sh: 0.28 },
 };
 // 톡 누르면 폴짝 뛰며 소리 내는 것들
-const TAP = { cow: 'moo', cowz: 'moo', duck: 'quack', whale: 'spout', fish: 'plop', hab: 'boing', deer: 'yip', rabbit: 'yip', friend: 'yip', dino: 'roar', egg: 'boing' };
+const TAP = { cow: 'moo', cowz: 'moo', duck: 'quack', whale: 'spout', fish: 'plop', hab: 'boing', deer: 'friend', rabbit: 'friend', friend: 'friend', dino: 'roar', egg: 'boing' };
 for (const k in SPR) {
   const d = SPR[k];
   if (!d.img) continue;
@@ -1177,15 +1177,39 @@ const snd = (() => {
     if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); f.connect(g); } else o.connect(g);
     g.connect(out); o.start(t); o.stop(t + dec + 0.08);
   }
+  // 진짜 동물 소리(앱과 같이 쓰는 sfx/cry_<이름>.mp3): 한 번 받으면 풀어서 기억. 같은 동물이 다시 울면 앞의 소리는 그침
+  const REAL = ['cow', 'duck', 'whale', 'fish', 'deer', 'rabbit', 'puppy', 'tiger', 'raccoon', 'penguin'], reals = {}, now = {};
+  const SFX = location.pathname.includes('/train/') ? '../sfx/' : 'sfx/';
+  function real(id) {
+    return reals[id] || (reals[id] = fetch(SFX + 'cry_' + id + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
+      .catch(() => { delete reals[id]; return null; }));
+  }
+  function animal(id) {
+    if (!REAL.includes(id)) return null;
+    if (!ac || muted) return Promise.resolve();
+    hush(id); const t0 = performance.now(), my = now[id] = {};
+    return Promise.race([real(id), new Promise(ok => setTimeout(ok, 900))]).then(b => {   // 늦게 오는 소리는 기다리지도 내지도 않음
+      if (!b || muted || now[id] !== my || performance.now() - t0 > 900) return;
+      const s = my.s = ac.createBufferSource(); s.buffer = b; s.connect(out); s.start();
+      return new Promise(done => { s.onended = done; setTimeout(done, b.duration * 1000 + 500); });
+    });
+  }
+  function hush(id) { const q = now[id]; delete now[id]; if (q && q.s) try { q.s.stop(); } catch (e) { /* 이미 끝남 */ } }
   // 동물·물건 소리
   const cry = {
-    moo() { glide('sawtooth', 150, 185, 0.3, 0.35, 0, 700); glide('sawtooth', 185, 118, 0.34, 0.8, 0.3, 620); },
-    quack() { for (const o of [0, 0.19]) { glide('sawtooth', 620, 380, 0.2, 0.13, o, 1900); } },
-    yip(f = 880) { glide('triangle', f, f * 1.5, 0.22, 0.11); glide('triangle', f * 1.2, f * 1.8, 0.22, 0.14, 0.14); },
+    moo() { animal('cow'); },
+    quack() { animal('duck'); },
+    // 친구 울음. 다 울면(못 냈으면 바로) 끝나는 약속을 돌려줌. 기린은 녹음이 없어 뾱뾱
+    friend(who) {
+      const p = animal(who); if (p) return p;
+      glide('triangle', 720, 1080, 0.22, 0.11); glide('triangle', 864, 1296, 0.22, 0.14, 0.14); return new Promise(ok => setTimeout(ok, 400));
+    },
+    hush,
     roar() { glide('sawtooth', 130, 80, 0.3, 0.6, 0, 520); burst(300, 1, 'lowpass', 0.25, 0.5); },
     boing() { glide('sine', 240, 620, 0.3, 0.18); glide('sine', 560, 380, 0.2, 0.2, 0.16); },
-    plop() { glide('sine', 420, 1100, 0.2, 0.09); burst(1400, 1.5, 'bandpass', 0.1, 0.12, 0.05); },
-    spout() { burst(2600, 0.6, 'bandpass', 0.3, 0.9); glide('sine', 300, 520, 0.16, 0.5); },
+    plop() { animal('fish'); },
+    spout() { burst(2600, 0.6, 'bandpass', 0.3, 0.9); glide('sine', 300, 520, 0.16, 0.5); animal('whale'); },
     leaves() { burst(3800, 0.8, 'bandpass', 0.24, 0.16); burst(2900, 0.8, 'bandpass', 0.2, 0.18, 0.1); },
     roll() { for (let i = 0; i < 5; i++) burst(260, 1, 'lowpass', 0.34, 0.12, i * 0.15); },
     chirp() { for (const o of [0, 0.12, 0.3, 0.42]) glide('sine', 2300, 3100, 0.1, 0.07, o); },
@@ -1193,10 +1217,10 @@ const snd = (() => {
     tada() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'triangle', 0.2, 0.22, i * 0.09)); },
   };
   return {
-    init, cry,
+    init, cry, loadCries() { if (ac) REAL.forEach(real); },
     get on() { return !!ac && !muted; },
     get muted() { return muted; },
-    mute(m) { muted = m; if (out) out.gain.value = m ? 0 : 0.9; },
+    mute(m) { muted = m; if (m) Object.keys(now).forEach(hush); if (out) out.gain.value = m ? 0 : 0.9; },
     get ctx() { return ac; }, get out() { return out; },
     chuff(vol, accent) { burst(accent ? 520 : 650, 0.9, 'bandpass', vol, accent ? 0.2 : 0.13); },
     clack() { burst(2600, 1.2, 'bandpass', 0.1, 0.05); burst(2900, 1.2, 'bandpass', 0.08, 0.05, 0.09); },
@@ -1229,8 +1253,8 @@ function cue(kind) {
 }
 // 녹음 대사: voice_lines.json(키→글)의 글을 FNV-1a로 바꾼 이름의 mp3를 차례로 들려줌. 숫자는 쉼(ms)
 const voice = (() => {
-  const BASES = location.pathname.includes('/train/') ? ['../voice/g5/', 'voice/g5/'] : ['voice/g5/', '../voice/g5/'];
-  let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curFin = null, curKey = '', curP = null, vg = null;
+  const BASES = location.pathname.includes('/train/') ? ['../voice/', 'voice/'] : ['voice/', '../voice/'];
+  let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curFin = null, curKey = '', curP = null, vg = null, crying = '', run = null;
   const bytes = {}, loading = {}, opening = {}, buf = new Map();
   const fnv = s => {
     let h = 0x811c9dc5;
@@ -1256,12 +1280,13 @@ const voice = (() => {
     if (bytes[key]) return Promise.resolve(bytes[key]);
     if (loading[key]) return loading[key];
     const p = (async () => {
-      if (!MORE[key]) await ready;
-      const text = lines[key]; if (!text) throw new Error('no line: ' + key);
-      const name = fnv(text) + '.mp3';
+      const [k, who] = key.split(':');                  // 'ride:rabbit' = 토끼 목소리(f1). 없으면 load가 안내 목소리(g5)로
+      if (!MORE[k]) await ready;
+      const text = lines[k]; if (!text) throw new Error('no line: ' + key);
+      const name = who ? 'f1/' + fnv(who + '|' + text) : 'g5/' + fnv(text);
       for (const b of base ? [base, ...BASES.filter(x => x !== base)] : BASES) {
         try {
-          const r = await get(b + name);
+          const r = await get(b + name + '.mp3');
           if (r.ok) { const ab = await r.arrayBuffer(); base = b; bytes[key] = ab; return ab; }
         } catch (e) { /* 다음 자리에서 찾음 */ }
       }
@@ -1287,6 +1312,8 @@ const voice = (() => {
     return opening[key];
   }
   function stop() {
+    run = null;
+    if (crying) { snd.cry.hush(crying); crying = ''; }
     if (cur) { cur.onended = null; try { cur.stop(); } catch (e) { /* 이미 끝남 */ } }
     const f = curFin; cur = null; curFin = null; if (f) f();
   }
@@ -1315,24 +1342,33 @@ const voice = (() => {
       src.start();
     });
   }
+  function tell(key, b) {   // 한 마디. '토끼가 탔어요!'는 이어서 토끼가 우는 것까지 한 묶음
+    const my = run = {}, on = /^on_(\w+)/.exec(key);
+    return play(b).then(async () => {
+      if (!on || run !== my) return;
+      crying = on[1]; await snd.cry.friend(crying); if (run === my) crying = '';
+    });
+  }
   // 새 말이 오면 하던 말은 멈춤. 맨 앞에 정규식을 주면 거기 맞는 중요한 말은 안 버림: 하던 중이면 끝까지, 아직 못 했으면 이어서
   async function say(...keys) {
     const re = keys[0] instanceof RegExp ? keys.shift() : null;
     keys = keys.flat().filter(Boolean);
-    const hold = re && cur && re.test(curKey) ? curP : null;
+    const hold = re && (cur || crying) && re.test(curKey) ? curP : null;
     if (re && busy) keys.splice(typeof keys[0] === 'number' ? 1 : 0, 0, ...left.filter(k => re.test(k)));
     const my = ++gen; if (!hold || snd.muted) stop();
     if (!keys.length || snd.muted) { busy = false; left = []; return; }
     busy = true; left = keys.filter(k => typeof k === 'string');
-    const items = keys.map(k => typeof k === 'number' ? k : Promise.race([getBuf(k).catch(() => null), sleep(8000)]));   // 8초 안에 못 받으면 건너뜀
+    const one = (k, ms) => Promise.race([getBuf(k).catch(() => null), sleep(ms)]);
+    const load = k => k.includes(':') ? one(k, 3000).then(b => b || one(k.split(':')[0], 5000)) : one(k, 8000);   // 친구 목소리가 안 되면 안내 목소리로. 8초 안에 못 받으면 건너뜀
+    const items = keys.map(k => typeof k === 'number' ? k : k === 'ride' ? null : load(k));
     try {
       if (hold) { await hold; await sleep(150); if (my !== gen) return; }
       for (let i = 0; i < items.length; i++) {
-        const b = await items[i]; if (my !== gen) return;
+        const b = await (items[i] || load(rideKey())); if (my !== gen) return;   // '태워 줘요'는 말할 때 기다리는 친구의 목소리로
         if (typeof b === 'number') { await sleep(b); if (my !== gen) return; continue; }
         left = left.slice(1);
         if (!b || (keys[i] === 'light_on' && !headOn)) continue;   // 그새 전조등을 껐으면 켰다는 말은 안 함
-        curKey = keys[i]; curP = play(b);
+        curKey = keys[i]; curP = tell(curKey, b);
         await curP; if (my !== gen) return;
         if (i < items.length - 1) { await sleep(150); if (my !== gen) return; }
       }
@@ -1340,11 +1376,12 @@ const voice = (() => {
   }
   async function pre() {   // 대사 파일을 미리 받아 둠 (한 번에 4개씩)
     await ready;
-    const keys = Object.keys(lines); let i = 0;
+    const keys = [...Object.keys(lines), ...PALS.map(w => 'ride:' + w)]; let i = 0;
     const worker = async () => { while (i < keys.length) { const k = keys[i++]; try { await getBytes(k); } catch (e) { /* 없는 파일 */ } } };
     await Promise.all([worker(), worker(), worker(), worker()]);
   }
-  return { say, pre, stop, get busy() { return busy; } };
+  return { say, pre, stop, get busy() { return busy; }, 
+    due: w => crying === w || (cur && curKey === 'on_' + w) || (busy && left.includes('on_' + w)) };   // 이 친구가 「탔어요」 하고 울 차례인지
 })();
 // 앱 안에서는 앱도 말을 함(생일 파티 안내). 기차가 말하면 앱 말은 멈추고, 첫인사는 앱 말이 끝난 뒤에
 let said = false;
@@ -1857,7 +1894,6 @@ function evDone(e) {
 function evHorn() { for (const e of evs) if (e.on && !e.over && EV[e.k] && EV[e.k].horn) EV[e.k].horn(e); }
 
 // 같이 타는 친구 둘: 출발역에서 톡 누르면(또는 출발하면) 운전석 왼쪽·오른쪽에 탐
-const PITCH = { rabbit: 1180, puppy: 620, tiger: 480, giraffe: 720, raccoon: 860, penguin: 980 };
 const pals = ['pal', 'pal2'].map((id, k) => { const el = document.getElementById(id); return { k, el, face: el.firstElementChild, right: !!k, who: '', st: 'wait', t: 0, offAt: 0, x0: 0, sp: null }; });
 function palReset() { for (const p of pals) { p.who = trip.pals[p.k]; p.sp = palSps[p.k]; p.st = 'wait'; p.t = 0; p.offAt = 0; p.x0 = p.sp.x; p.el.classList.remove('in', 'hop'); } }
 palReset();
@@ -1870,12 +1906,15 @@ function palBoard(p) {
   return true;
 }
 const palAll = () => pals.filter(palBoard).map(p => 'on_' + p.who);   // 아직 안 탄 친구 모두 태우고 그 이름 말을 돌려줌
+// 「탔어요」 하고 울 차례인 친구를 누르면 폴짝 뛰기만(여기서 또 울리면 말과 겹침)
+function cryPal(who) { if (!voice.due(who)) snd.cry.friend(who); }
 function palTap(p) { if (!palBoard(p)) return; buzz(15); say(/^on_/, 'on_' + p.who, pals.some(q => q.st === 'wait') ? 'ride' : 'lever'); }
 function hop(list) {
   const on = list.filter(p => p.st === 'in'); if (!on.length) return;
   on.forEach(p => p.el.classList.remove('hop')); void app.offsetWidth; on.forEach(p => p.el.classList.add('hop'));
 }
 const palHop = () => hop(pals);
+const rideKey = () => { const p = pals.find(q => q.st === 'wait'); return p ? 'ride:' + p.who : 'ride'; };
 function palTick(dt) {
   for (const p of pals) {
     const sp = p.sp;
@@ -1883,7 +1922,7 @@ function palTick(dt) {
     else if (p.st === 'board') {
       p.t += dt / 0.6; const q = Math.min(1, p.t), to = p.right ? 420 : -260;
       sp.x = p.x0 + (to - p.x0) * q; sp.y = Math.sin(q * Math.PI) * 520 + q * 240; sp.r = -q * 0.35;
-      if (q >= 1) { sp.hide = true; p.st = 'in'; p.el.classList.add('in'); snd.cry.yip(PITCH[p.who]); if (v === 0 && pals.every(x => x.st === 'in')) { idle = HINT_IDLE - 1; nextHint = HINT_IDLE + 9; } }
+      if (q >= 1) { sp.hide = true; p.st = 'in'; p.el.classList.add('in'); snd.cry.pop(); if (v === 0 && pals.every(x => x.st === 'in')) { idle = HINT_IDLE - 1; nextHint = HINT_IDLE + 9; } }
     }
     if (p.offAt && clock > p.offAt) {                  // 도착: 내려서 플랫폼 친구들과 함께 폴짝
       p.offAt = 0;
@@ -1901,7 +1940,7 @@ for (const { el, face } of pals.map(p => ({ el: p.el, face: p.face }))) {   // �
   el.addEventListener('pointerdown', e => {
     const p = pals.find(x => x.el === el);
     e.preventDefault(); if (p.st !== 'in') return;
-    hop([p]); snd.cry.yip(PITCH[p.who]); buzz(10);
+    hop([p]); cryPal(p.who); buzz(10);
     const r = el.getBoundingClientRect(), q = app.getBoundingClientRect();
     burstFx(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.3, 8, HEART, { k: 'heart', r: 10, g: -80, up: 120, sp: 130 });
   });
@@ -1925,7 +1964,7 @@ cv.addEventListener('pointerdown', e => {
   for (let i = hits.length - 1; i >= 0; i--) {
     const sp = hits[i]; if (!TAP[sp.k] || !near(sp.box, x, y, 14)) continue;
     const c = TAP[sp.k]; sp.jt = clock; buzz(10);
-    if (c === 'yip') snd.cry.yip(PITCH[sp.who || 'rabbit']); else snd.cry[c]();
+    if (c === 'friend') cryPal(sp.who || sp.k); else snd.cry[c](sp.who || sp.k);
     burstFx(x, y, 8, c === 'spout' || c === 'plop' ? DROP : GOLD, { k: c === 'spout' || c === 'plop' ? 'dot' : 'star' });
     return;
   }
@@ -2048,7 +2087,7 @@ function begin() {
     if (hostTalk() && performance.now() - t0 < 12000) setTimeout(hi, 150);
     else if (HOST === 'party') say('ride'); else say('hello', 'ride');
   })();
-  voice.pre().catch(() => {});
+  snd.loadCries(); voice.pre().catch(() => {});
 }
 document.getElementById('go').addEventListener('click', () => {
   try { const fs = app.requestFullscreen && app.requestFullscreen(); if (fs && fs.catch) fs.catch(() => {}); } catch (e) { /* 안 되면 그대로 */ }

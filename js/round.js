@@ -64,7 +64,7 @@
   const scr = () => { try { return S.screen; } catch (e) { return ''; } };
   const off = () => window.__round === false;
   const force = k => { const f = window.__round; return f && typeof f === 'object' && f[k] != null ? f[k] : undefined; };
-  const talk = t => safe(() => say(t, 'step'));
+  const talk = (t, ch) => safe(() => say(t, 'step', null, ch ? { who: ch.id } : null));   // ch: 말하는 친구
   const isXmas = () => { try { return !!xmas(); } catch (e) { return false; } };
   const isDec = () => new Date().getMonth() === 11;
   const anim = (el, kf, o) => { try { return el.animate(kf, o); } catch (e) { return null; } };
@@ -333,7 +333,7 @@
     safe(() => FriendMotion.mount(im, ch));
     Object.assign(r, { guestEl: b, guestCh: ch, guestAt: nowMs(), guestCheered: false });
     guestPlace(true);
-    talk(LN.guestHi); sfxSafe('giggle');
+    talk(LN.guestHi, ch); sfxSafe('giggle');
   }
   function guestPlace(enter) {
     const r = R, b = r && r.guestEl; if (!b) return;
@@ -359,7 +359,7 @@
   function guestCheer() {
     const r = R; if (!r || !r.guestEl || r.ending) return;
     guestHop(2);
-    if (!r.guestCheered) { r.guestCheered = true; laterR(500, () => talk(LN.guestCheer)); }
+    if (!r.guestCheered) { r.guestCheered = true; laterR(500, () => talk(LN.guestCheer, r.guestCh)); }
   }
   // 끝 장면: 손님이 안쪽으로 조금 들어와서 같이 춤춰요
   function guestJoin() {
@@ -369,7 +369,7 @@
     const a = anim(b, [{ translate: '0 0' }, { translate: `${tx * .5}px ${-z * .25}px`, offset: .5 }, { translate: `${tx}px 0` }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
     laterR(750, () => {
       anim(b, [{ rotate: '0deg', scale: '1' }, { rotate: '-10deg', scale: '1.06', offset: .25 }, { rotate: '0deg', scale: '1', offset: .5 }, { rotate: '10deg', scale: '1.06', offset: .75 }, { rotate: '0deg', scale: '1' }], { duration: 900, iterations: 2, easing: 'ease-in-out' });
-      talk(LN.guestJoin);
+      talk(LN.guestJoin, r.guestCh);
     });
     return a;
   }

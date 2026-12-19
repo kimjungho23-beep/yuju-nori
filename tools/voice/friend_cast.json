@@ -1,0 +1,141 @@
+{
+ "model": "gemini-3.8-flash-tts",
+ "note": "친구마다 저장해 둔 제미나이 목소리. voice 번호는 2026-12-19에 만든 열쇠의 프로젝트에서만 됨(마지막으로 쓴 뒤 1년까지)",
+ "cast": {
+  "shark": {
+   "voice": "voice_6qsupjcglczd",
+   "gender": "male",
+   "style": "excited and cheerful"
+  },
+  "penguin": {
+   "voice": "voice_wjrq6fsyv51t",
+   "gender": "female",
+   "style": "cheerful, bobbing rhythm"
+  },
+  "whale": {
+   "voice": "voice_4vnqbe5wnpfo",
+   "gender": "female",
+   "style": "warm, smiling and slow, clear full voice"
+  },
+  "octo": {
+   "voice": "voice_e1a2dj1rkuy4",
+   "gender": "female",
+   "style": "silly and wobbly"
+  },
+  "turtle": {
+   "voice": "voice_turqgk9gylyg",
+   "gender": "male",
+   "style": "very slow and kind"
+  },
+  "crab": {
+   "voice": "voice_dxdjzfixg183",
+   "gender": "male",
+   "style": "quick and cheeky"
+  },
+  "fish": {
+   "voice": "voice_587ohnrzrg9a",
+   "gender": "female",
+   "style": "shy but happy, bubbly"
+  },
+  "dolphin": {
+   "voice": "voice_73qid4yxehve",
+   "gender": "female",
+   "style": "laughing and playful"
+  },
+  "rabbit": {
+   "voice": "voice_y57nfrm4dfht",
+   "gender": "female",
+   "style": "sweet and bouncy"
+  },
+  "deer": {
+   "voice": "voice_f4syhts96wl0",
+   "gender": "female",
+   "style": "gentle and shy"
+  },
+  "raccoon": {
+   "voice": "voice_qg718dd9w43n",
+   "gender": "male",
+   "style": "sneaky and funny"
+  },
+  "puppy": {
+   "voice": "voice_8bc08blu2cr9",
+   "gender": "male",
+   "style": "overjoyed, very energetic"
+  },
+  "giraffe": {
+   "voice": "voice_4qx6th99e5ps",
+   "gender": "female",
+   "style": "calm, stretching the long words"
+  },
+  "cat": {
+   "voice": "voice_ht86s7gg3hir",
+   "gender": "female",
+   "style": "playful and a bit proud"
+  },
+  "bear": {
+   "voice": "voice_pp6xl4gzmknm",
+   "gender": "male",
+   "style": "warm and cuddly"
+  },
+  "panda": {
+   "voice": "voice_lahfscw14dlb",
+   "gender": "male",
+   "style": "relaxed and happy"
+  },
+  "elephant": {
+   "voice": "voice_wnqrnss4snnq",
+   "gender": "male",
+   "style": "big and friendly"
+  },
+  "lion": {
+   "voice": "voice_653befvirnkv",
+   "gender": "male",
+   "style": "proud and grand"
+  },
+  "monkey": {
+   "voice": "voice_abw83kqi1lut",
+   "gender": "male",
+   "style": "giggly and very fast"
+  },
+  "fox": {
+   "voice": "voice_tezgtjkmpo3e",
+   "gender": "female",
+   "style": "witty and charming"
+  },
+  "squirrel": {
+   "voice": "voice_ukdwys2kcl7q",
+   "gender": "female",
+   "style": "busy and excited"
+  },
+  "chick": {
+   "voice": "voice_d6jfrzaw2r6t",
+   "gender": "female",
+   "style": "tiny and innocent"
+  },
+  "pig": {
+   "voice": "voice_rkmh5ip5l292",
+   "gender": "male",
+   "style": "jolly and snorty"
+  },
+  "sheep": {
+   "voice": "voice_8mro0i0svqfl",
+   "gender": "female",
+   "style": "soft with a slight tremble"
+  },
+  "koala": {
+   "voice": "voice_h673t1hcfwsd",
+   "gender": "female",
+   "style": "sleepy and cosy"
+  },
+  "friend": {
+   "voice": "voice_r46qi6kepq0l",
+   "gender": "female",
+   "style": "cheerful and friendly"
+  },
+  "tiger": {
+   "voice": "voice_cs3n40bchk4l",
+   "gender": "male",
+   "style": "proud and playful, a cute little roar at the end"
+  }
+ }
+}

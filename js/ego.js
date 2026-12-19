@@ -101,14 +101,21 @@
   // ── 말하기: 녹음이 있으면 목소리로, 아직 없으면 말풍선 글자만(로봇 목소리를 섞지 않게) ──
   // 부모 메뉴에서 기기 목소리를 골랐으면 다른 대사처럼 기기 목소리로 말해요.
   let lastLine = '', lastLineAt = 0, bubbleEl = null;
-  const recorded = t => { try { return VSET.has(vHash(sayText(t))); } catch (e) { return false; } };
+  const recorded = (t, who) => { try { const s = sayText(t); return VSET.has(vHash(s)) || !!fUrl(s, who); } catch (e) { return false; } };
+  // 말풍선이 붙은 친구가 누구인지 → 그 친구 목소리로 말해요
+  function speaker(near) {
+    for (let e = near, i = 0; e && i < 4; e = e.parentElement, i++) if (e._ch) return e._ch.id;
+    const im = near && (near.tagName === 'IMG' ? near : near.querySelector && near.querySelector('img'));
+    return im ? FriendMotion.who(im) : '';
+  }
   const deviceVoice = () => { try { return !vOn(); } catch (e) { return false; } };
   function talk(t, near, again) {
     const n = nowMs();
-    if (!again && t === lastLine && n - lastLineAt < 2500) return;
-    lastLine = t; lastLineAt = n;
+    const who = safe(() => speaker(near)) || '', key = who + '|' + t;
+    if (!again && key === lastLine && n - lastLineAt < 2500) return;
+    lastLine = key; lastLineAt = n;
     bubble(t, near);
-    if (recorded(t) || deviceVoice()) safe(() => say(t));
+    if (recorded(t, who) || deviceVoice()) safe(() => say(t, 'auto', null, { who }));
   }
   function bubble(t, near) {
     if (bubbleEl) { bubbleEl.remove(); bubbleEl = null; }

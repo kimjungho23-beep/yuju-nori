@@ -147,5 +147,8 @@ window.FriendMotion = (() => {
   const visual = img => img;   // 예전에는 따로 그린 캔버스를 돌려줬어요. 이제는 그림 그대로
 
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', wake); else wake();
-  return { mount, act, visual, wake, know, wink, squint };
+  // 그림이 누구인지(친구 목소리를 고를 때): 'shark_open' → 'shark', 우는 얼굴 'cr_fish' → 'fish'
+  const who = img => { const s = img && img.getAttribute && img.getAttribute('src') || '', k = known.get(s), m = /(?:^|\/)(?:cr_|zz_|fx_)?([a-z]+)(?:_open|_closed)?\.webp$/.exec(s); return k ? k.id.split('_')[0] : m ? m[1] : ''; };
+
+  return { mount, act, visual, wake, know, who, wink, squint };
 })();
