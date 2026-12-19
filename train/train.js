@@ -447,7 +447,22 @@ function dress(a, b) {
     }
   }
 }
-buildTrip('home', 1, true);
+// 앱 안에서 열렸을 때: '#app' = 홈의 「기차」, '#party' = 생일 파티의 첫 순서. 따로 열면 '' (시험판)
+const HOST = window.parent !== window && { '#app': 'app', '#party': 'party' }[location.hash] || '';
+// 앱에서는 열 때마다 새로 시작하므로, 지난 여행(사건·친구·날씨)을 적어 두고 다음엔 다른 것이 나오게 함
+const MEM = 'yj_rail';
+function remember() {
+  if (!HOST) return;
+  try { localStorage.setItem(MEM, JSON.stringify({ evs: evs.map(e => e.k), pals: trip.pals, wx: trip.wx })); } catch (e) { /* 저장이 막힌 곳 */ }
+}
+function recall() {
+  if (!HOST) return false;
+  try {
+    const m = JSON.parse(localStorage.getItem(MEM)); if (!m || !Array.isArray(m.evs) || !Array.isArray(m.pals)) return false;
+    lastEvs = m.evs; lastPals = m.pals; lastWx = m.wx; return true;
+  } catch (e) { return false; }
+}
+buildTrip('home', 1, !recall());
 
 // ---------- 3) 그리기 ----------
 const app = document.getElementById('app');
@@ -1331,7 +1346,13 @@ const voice = (() => {
   }
   return { say, pre, stop, get busy() { return busy; } };
 })();
-const say = (...k) => { voice.say(...k).catch(() => {}); };
+// 앱 안에서는 앱도 말을 함(생일 파티 안내). 기차가 말하면 앱 말은 멈추고, 첫인사는 앱 말이 끝난 뒤에
+let said = false;
+const hostTalk = () => { try { return !!HOST && window.parent.railTalk(); } catch (e) { return false; } };
+const say = (...k) => {
+  if (k.length) { said = true; if (hostTalk()) window.parent.sayStop(); }
+  voice.say(...k).catch(() => {});
+};
 
 let chuffPh = 0, chuffN = 0, clackIdx = -1;
 function audioTick(dt) {
@@ -1547,6 +1568,7 @@ function leaveFork() {
 const askEl = document.getElementById('ask'), fadeEl = document.getElementById('fade');
 const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0 };
 function arriveStation(k) {
+  remember();
   ask.kind = k; ask.wait = true; ask.t = 0; ask.nag = 0; cheer = true; cheerOff = Infinity;
   pals.forEach((p, k) => { p.offAt = clock + 0.9 + k * 0.5; });   // 같이 온 친구들이 내려서 함께 반김
   say('arrive_' + k, 'look_' + k, 'greet', 'good');
@@ -1554,11 +1576,26 @@ function arriveStation(k) {
 function askTick(dt) {
   if (ask.wait) {
     ask.t += dt;
-    if ((ask.t > 3 && !voice.busy) || ask.t > 14) { ask.wait = false; ask.t = 0; ask.open = true; askEl.hidden = false; say('again_ask'); }
+    if ((ask.t > 3 && !voice.busy) || ask.t > 14) {
+      ask.wait = false; ask.t = 0;
+      if (HOST === 'party') { partyDone(); return; }
+      ask.open = true; askEl.hidden = false; say('again_ask');
+    }
   } else if (ask.open) {
     ask.t += dt;
     if (ask.t > 18 && !voice.busy && ask.nag < 2) { ask.nag++; ask.t = 0; say('again_ask'); }
   }
+}
+// 생일 파티: 다른 길로·처음부터를 묻지 않고, 타고 온 둘과 마중 나온 친구 하나를 앱에 알려 다음 순서로 넘어감
+function partyDone() {
+  const at = Math.floor(pos / SEG), met = [];
+  for (let i = at; i < Math.min(segs.length, at + 30); i++) for (const sp of segs[i].spr) {
+    const w = sp.k === 'friend' ? sp.who : sp.k;
+    if (['deer', 'penguin', ...PALS].includes(w) && !trip.pals.includes(w) && !met.includes(w)) met.push(w);
+  }
+  const who = met[0] || pick(PALS.filter(p => !trip.pals.includes(p)));
+  say();
+  window.parent.postMessage({ yjTrain: 'done', pals: [...trip.pals, who] }, location.origin);
 }
 function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; }
 function pickAgain(other) {
@@ -2001,13 +2038,31 @@ testPanel.addEventListener('click', e => {
   else if (t.dataset.t === 'mute') { snd.mute(!snd.muted); if (snd.muted) say(); t.textContent = snd.muted ? '소리 켜기' : '소리 끄기'; }
 });
 
-document.getElementById('go').addEventListener('click', () => {
+function begin() {
   snd.init();
-  try { const fs = app.requestFullscreen && app.requestFullscreen(); if (fs && fs.catch) fs.catch(() => {}); } catch (e) { /* 안 되면 그대로 */ }
   document.getElementById('start').hidden = true;
-  say('hello', 'ride'); voice.pre().catch(() => {});
   running = true; idle = 0; cheer = true; cheerOff = 70;
+  const t0 = performance.now();
+  (function hi() {
+    if (said) return;                                  // 그새 아이가 친구를 눌러 다른 말을 했으면 인사는 안 함
+    if (hostTalk() && performance.now() - t0 < 12000) setTimeout(hi, 150);
+    else if (HOST === 'party') say('ride'); else say('hello', 'ride');
+  })();
+  voice.pre().catch(() => {});
+}
+document.getElementById('go').addEventListener('click', () => {
+  try { const fs = app.requestFullscreen && app.requestFullscreen(); if (fs && fs.catch) fs.catch(() => {}); } catch (e) { /* 안 되면 그대로 */ }
+  begin();
 });
+// 앱 안에서는 「눌러서 시작」과 시험 단추 없이, 그림이 다 오면(늦어도 4초) 바로 시작
+if (HOST) {
+  document.documentElement.classList.add('host');
+  for (const n of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(n, () => { if (running) snd.init(); }, true);   // 소리가 막혀 있었으면 손길에 깨움 (크롬은 손을 뗄 때 허락함)
+  const t0 = performance.now();
+  (function wait() {
+    if (performance.now() - t0 > 4000 || Object.values(IMG).every(o => o.ok)) begin(); else setTimeout(wait, 60);
+  })();
+}
 
 function resize() {
   const r = app.getBoundingClientRect();

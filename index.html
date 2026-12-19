@@ -1323,6 +1323,7 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
 @keyframes v73Gift{0%,64%,100%{transform:none}76%{transform:translateY(-8%) rotate(-7deg)}85%{transform:rotate(7deg)}}
 #goPeek{--x:16%;--y:27%}#goMusic{--x:35%;--y:21%}#goShadow{--x:63%;--y:21%}#goDraw{--x:84%;--y:27%}
 #goBath{--x:14%;--y:55%}#goHosp{--x:38%;--y:58%}#goCake{--x:70%;--y:55%}
+#goTrain{--x:54%;--y:43%}
 #goBubble{--x:21%;--y:82%}#goFeed{--x:44%;--y:80%}#goPuzzle{--x:65%;--y:84%}
 @media (orientation:portrait){
   #home{--mark:min(29vw,14.8vh)}
@@ -1333,7 +1334,8 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
   #home .v73-station{left:38%;bottom:57%;width:24vw;height:15vw}
   #home .v73-tunnel{bottom:59%;right:-7%;width:24vw;height:15vw}
   #goPeek{--x:19%;--y:17%}#goMusic{--x:69%;--y:15%}#goShadow{--x:35%;--y:32.5%}#goDraw{--x:81%;--y:32%}
-  #goBath{--x:17%;--y:53%}#goHosp{--x:50%;--y:55%}#goCake{--x:83%;--y:50%}
+  #goBath{--x:17%;--y:53%}#goHosp{--x:47%;--y:58.5%}#goCake{--x:83%;--y:50%}
+  #goTrain{--x:54%;--y:42%}
   #goBubble{--x:17%;--y:75%}#goFeed{--x:50%;--y:73%}#goPuzzle{--x:83%;--y:75%}
   #home #gift{--x:85%;--y:91%;width:min(25vw,12vh);height:min(25vw,12vh)}
   #home #islandShell{--x:47%;--y:88%}#home #islandStar{--x:9%;--y:87%}
@@ -1350,6 +1352,10 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
   #bath .v73-steps{top:62px}
   #bath .topbar>.rbtn{width:48px;height:48px}
 }
+/* v79 새 기차: train/ 폴더의 놀이를 화면 가득 띄움. 뒤에 가려진 배경 움직임은 쉬게 함 */
+#rail{background:linear-gradient(#9fdcff,#e9f8ff 55%,#a9dd86 56%,#8ccb6a)}
+#railArea iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+body:has(#rail.on) :is(#scene,#sceneLand,#bubbles,#xsnow){display:none}
 </style>
 <link rel="stylesheet" href="css/ego.css">
 </head>
@@ -1382,6 +1388,7 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
       <button class="card v73-mark" id="goFeed" data-zone="sea" style="--c:#ff9f43"><span class="art" data-art="feed"></span><b>밥 주기</b></button>
       <button class="card v73-mark" id="goMusic" data-zone="forest" style="--c:#b8a6ff"><span class="art" data-art="music"></span><b>악단</b></button>
       <button class="card v73-mark" id="goShadow" data-zone="forest" style="--c:#7a8aa0"><span class="art" data-art="shadow"></span><b>그림자</b></button>
+      <button class="card v73-mark" id="goTrain" data-zone="village" style="--c:#ff8a5c"><span class="art" data-art="train"></span><b>기차</b></button>
       <button class="card v73-mark" id="goCake" data-zone="village" style="--c:#ff9ec7"><span class="art" data-art="cake"></span><b>생일 파티</b></button>
       <button class="card v73-mark" id="goBath" data-zone="village" style="--c:#6ec3f2"><span class="art" data-art="bath"></span><b>목욕</b></button>
   </nav>
@@ -1509,6 +1516,11 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
 <section id="train" class="screen">
   <div class="area" id="trArea"></div>
   <div class="topbar"><button class="rbtn" id="trBack" aria-label="처음으로" data-ic="home"></button><div class="stars" id="trStars"></div><button class="rbtn musicBtn" aria-label="음악"></button></div>
+</section>
+
+<section id="rail" class="screen">
+  <div class="area" id="railArea"></div>
+  <div class="topbar"><button class="rbtn" id="railBack" aria-label="처음으로" data-ic="home"></button></div>
 </section>
 
 <section id="fruit" class="screen">
@@ -1893,7 +1905,7 @@ function bgmApply(){const hush=bgmHushed(),c=AU.ctx;
   if(hush)bgaFade(0,450,()=>{if(bgmHushed())BGA.pause();});
   else{clearInterval(bgaFadeT);bgaSync();if(!bgaOn)return;BGA.volume=0;BGA.play().then(()=>{if(!bgmHushed())bgaFade(bgaVol(),900);}).catch(()=>{});}}
 // 화면이 바뀔 때: 악단과 생일 케이크 화면에서는 쉬어요 (다른 이유로 쉬던 것은 화면을 나가면 풀어요)
-function bgmHoldScreen(id){const was=bgmHushed();BGM_HOLD.clear();if(id==='music'||id==='cake')BGM_HOLD.add('screen');if(was!==bgmHushed())bgmApply();}
+function bgmHoldScreen(id){const was=bgmHushed();BGM_HOLD.clear();if(id==='music'||id==='cake'||id==='rail')BGM_HOLD.add('screen');if(was!==bgmHushed())bgmApply();}
 function bgmHold(k,on){const was=bgmHushed();on?BGM_HOLD.add(k):BGM_HOLD.delete(k);if(was!==bgmHushed())bgmApply();}
 function synthStart(){const c=audio();if(!c||bgmTimer)return;AU.bgm.gain.cancelScheduledValues(c.currentTime);AU.bgm.gain.setValueAtTime(bgmHushed()?0:BGM_VOL,c.currentTime);
   PL.loop=0;loadSeg();PL.start=c.currentTime+.15;bgmTick();bgmTimer=setInterval(bgmTick,90);}
@@ -1906,7 +1918,7 @@ const BGM_LISTS={home:['kids','baby','lofi'],puzzle:['fairy','toyhouse'],draw:['
   bubble:['playful','spider'],peek:['comedy','spider'],feed:['spider','comedy'],shadow:['dell','lofi'],sea:['fairy','dell'],
   hosp:['sleep','baby'],bath:['musicbox','sleep'],party:['playful','kids']};
 const BGM_OF={select:'puzzle',game:'puzzle',train:'party',fruit:'party'};   // 나머지 놀이는 화면 이름 그대로
-const bgmKey=id=>id==='music'||id==='cake'?null:(BGM_OF[id]||(BGM_LISTS[id]?id:'home'));   // 악단·케이크는 쉬니까 그대로 둬요
+const bgmKey=id=>id==='music'||id==='cake'||id==='rail'?null:(BGM_OF[id]||(BGM_LISTS[id]?id:'home'));   // 악단·케이크는 쉬니까 그대로 둬요
 const bgmList=k=>(k==='home'&&xmas()?['xmas']:[]).concat(BGM_LISTS[k]||BGM_LISTS.home).map(n=>'music/'+n+'.mp3');
 const BGA_BAD=new Set(),bgaPos={};   // 못 읽은 곡 · 놀이마다 {f:듣던 곡, t:어디까지}
 let BGA=null,bgaOn=false,bgaCur=null,bgaWant='home',bgaF=null,bgaTok=0;
@@ -2117,7 +2129,7 @@ function bubbleWipe(){
 function egoHook(k,...a){try{const E=window.EgoEngine;return E&&E.on?E.on(k,...a):undefined;}catch(e){console.warn('[ego]',e);return undefined;}}
 // v77 판 감독(js/round.js): 판마다 무대·손님·구성·깜짝 카드를 뽑아요. 이 파일이 없거나 오류가 나도 v76 그대로 돼요
 function roundHook(k,...a){try{const R=window.RoundEngine;return R&&R.on?R.on(k,...a):undefined;}catch(e){console.warn('[round]',e);return undefined;}}
-function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingReload){location.reload();return;}
+function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingReload){if(S.screen==='rail')railClose();location.reload();return;}
   if(id==='home'||S.screen!==id){
     // 카드 제목·파티 전환 멘트만 다음 화면으로 이어지고, 직전 게임의 힌트는 남지 않아요.
     if(id!=='home'&&SAY.u?.kind==='intro'){
@@ -2127,6 +2139,7 @@ function show(id){if(id==='home'&&typeof pendingReload!=='undefined'&&pendingRel
     }else sayStop();
   }
   if(S.screen==='train'&&id!=='train')trClear();
+  if(S.screen==='rail'&&id!=='rail')railClose();
   if(S.screen==='game'&&id!=='game')pzLeave();
   micQuiet();camClose();if(id!=='draw'&&window.DM)dmClose(true);   // 화면이 바뀌면 마이크와 카메라는 닫아요 (그림 마법도)
   if(typeof S!=='undefined'&&S.screen&&S.screen!==id&&unlocked)bubbleWipe();
@@ -2753,7 +2766,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v78';
+const APP_VERSION='v79';
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator){
@@ -6278,16 +6291,38 @@ setInterval(()=>{if(S.screen!=='cake'||Date.now()-Math.max(lastTouch,CK.last)<60
   else if(CK.stage==='blow'){const c=CK.cands.find(k=>!k.out);if(!c)return;const r=ctr(c.el);ghostHand(r.x+r.w*4,r.y-r.h*.9,r.x,r.y-r.h*.55,null);say(micOn()?'입으로 촛불을 후~ 불어요!':'촛불을 톡 눌러요! 후~');}},1000);
 // 생일 파티 이야기 (v57): '생일' 카드를 누르면 기차로 친구 데려오기 → 과일 간식 나누기 → 케이크·촛불·선물이 한 이야기로 이어져요.
 // 기차에 태운 세 친구(S.party.pals)가 간식도 같이 먹고 생일 주인공 후보도 돼요. 집으로 가면 끝(show). 기차·과일 카드는 첫 화면에서 뺐어요(여기에 합쳤으니까)
-function ptStart(){S.party={n:0,pals:[]};const P=S.party;trStart(0);S.party=P;}
+// v79: 첫 순서는 새 기차(railOpen). 새 기차가 안 열리면 옛 기차(trStart)가 대신 나와요
+function ptStart(){S.party={n:0,pals:[]};railOpen();}
 // 한 놀이의 한 판이 끝날 때: 파티 중이면 다음 놀이로 넘어가고 true
 function ptNext(scr){const P=S.party;if(!P||S.screen!==scr)return false;const xm=xmas();
   const go=(title,fn)=>{cheer(title);sparkle();setTimeout(()=>{if(S.party!==P||S.screen!==scr)return;fn();S.party=P;},3000);};
-  if(scr==='train'){say('친구들이 다 모였어요! 이제 파티 간식을 준비해요!','intro');go('파티 간식 준비!',()=>ftStart(P.n));}
+  if(scr==='train'||scr==='rail'){say('친구들이 다 모였어요! 이제 파티 간식을 준비해요!','intro');go('파티 간식 준비!',()=>ftStart(P.n));}
   else if(scr==='fruit'){say(xm?'간식 준비 끝! 이제 크리스마스 트리를 꾸며요!':'간식 준비 끝! 이제 생일 케이크를 꾸며요!','intro');go(xm?'크리스마스 트리!':'생일 케이크!',()=>ckStart(P.n));}
-  else{say(xm?'즐거운 크리스마스 파티였어요! 또 놀러 와요!':'즐거운 생일 파티였어요! 다음 생일 파티에 또 가요!','intro');roundHook('ptEnd');go(xm?'메리 크리스마스!':'즐거운 생일 파티!',()=>{P.n++;P.pals=[];trStart(P.n);});}
+  else{say(xm?'즐거운 크리스마스 파티였어요! 또 놀러 와요!':'즐거운 생일 파티였어요! 다음 생일 파티에 또 가요!','intro');roundHook('ptEnd');go(xm?'메리 크리스마스!':'즐거운 생일 파티!',()=>{P.n++;P.pals=[];railOpen();});}
   return true;}
 $('goCake').onclick=()=>{sfx.tap();say(xmas()?'오늘은 크리스마스 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!':'오늘은 생일 파티 하는 날이에요! 기차를 타고 친구들을 데리러 가요!','intro');ptStart();};
 $('ckBack').onclick=()=>{sfx.tap();CK.gen++;ckHush();show('home');};
+
+/* ================= 새 기차 (v79): 놀이는 train/ 폴더에 따로 있고, 여기서는 화면 가득 띄우기만 해요 =================
+   홈의 「기차」는 train/index.html#app, 생일 파티의 첫 순서는 #party로 열어요(S.party가 있으면 파티).
+   파티에서는 역에 도착하면 {yjTrain:'done',pals:[친구 셋]}을 보내 와요. 못 열면 옛 기차로 이어서 놀아요. */
+const RAIL={fr:null,t:0,done:false};
+function railTalk(){return SAY.busy||!!SAY.q;}   // 새 기차가 앱이 말하는 중인지 물어봐요 (말이 겹치지 않게)
+function railClose(){clearTimeout(RAIL.t);RAIL.fr=null;$('railArea').replaceChildren();}
+function railOpen(){
+  const P=S.party;show('rail');ngMark();railClose();
+  const f=document.createElement('iframe');f.title='기차';f.allow='autoplay';f.src='train/index.html'+(P?'#party':'#app');
+  const bad=()=>{if(RAIL.fr!==f)return;railClose();trStart(P?P.n:0);};
+  const chk=()=>{if(RAIL.fr!==f)return;clearTimeout(RAIL.t);let ok=false;try{ok=!!f.contentWindow.__train;}catch(e){}if(!ok)bad();};   // 그림이 늦게 와도 기차가 이미 움직이면 그대로 둬요
+  f.onload=chk;RAIL.fr=f;RAIL.done=false;RAIL.t=setTimeout(chk,12000);$('railArea').replaceChildren(f);
+}
+addEventListener('message',e=>{
+  if(!RAIL.fr||e.source!==RAIL.fr.contentWindow||e.origin!==location.origin||e.data?.yjTrain!=='done')return;
+  const P=S.party;if(!P||RAIL.done)return;RAIL.done=true;   // 한 번 열 때 한 번만 받아요
+  P.pals=(Array.isArray(e.data.pals)?e.data.pals:[]).map(id=>ALLCH.find(c=>c.id===id)).filter(Boolean);ptNext('rail');
+});
+$('goTrain').onclick=()=>{sfx.tap();railOpen();};
+$('railBack').onclick=()=>{sfx.tap();show('home');};
 
 /* ================= 목욕 놀이: 밖에서 진흙(물감) 놀이 → 쓱쓱 비누 거품 → 샤워기로 쏴아 → 수건으로 뽀송뽀송 → 침대에서 코~ → 아침에 깨우기 ================= */
 const BA={round:0,gen:0,stage:'load',last:0,who:null,cv:null,cx:null,N:0,init:1,G:null,lp:null,pid:null,dist:0,lastSnd:0,chk:0,kind:'mud',st:0,noT:0,im:null,pat:0,mask:null,alpha:null,taps:0};
@@ -7291,7 +7326,7 @@ $('hoBack').onclick=()=>{sfx.tap();sayStop();HO.gen++;HO.pid=null;HO.kit=null;HO
 
 // 새 놀이 카드 그림
 // 첫 화면 카드 그림 (v43 코덱스): 악단·그림자·기차·과일·생일·목욕 + 병원(v49)
-[['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['cake','ic_cake','#ffeef6'],['bath','ic_bath','#e2f5ff'],['hosp','ic_hospital','#e0f7ef']]
+[['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['train','ic_train','#ffe9df'],['cake','ic_cake','#ffeef6'],['bath','ic_bath','#e2f5ff'],['hosp','ic_hospital','#e0f7ef']]
   .forEach(([a,img,bg])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);if(!el)return;el.style.setProperty('--bgc',bg);
     el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
 xmasSync();winterSync();

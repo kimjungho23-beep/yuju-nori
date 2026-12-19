@@ -1,6 +1,6 @@
 // 유주 놀이터 오프라인 저장소. 앱을 고치면 VERSION 숫자를 올려주세요 (index.html의 APP_VERSION도 같이).
 const MUSIC_CACHE = 'yuju-music-2';
-const VERSION = 'yuju-v78';
+const VERSION = 'yuju-v79';
 const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './chars/motion.js', './css/ego.css', './js/ego.js', './js/round.js', './chars/tr_tunnel_inside.jpg', './voice/list.js',
   './chars/bg_land.webp', './chars/bg_land_winter.webp', './chars/bg_sea.webp', './chars/bg_kitchen.webp', './chars/tr_rail.webp', './chars/ck_table.webp', './chars/fx_puff.webp', './chars/fx_leaf.webp', './chars/fx_drop.webp',
   './chars/fx_turtle.webp', './chars/fx_shark.webp', './chars/fx_shark_open.webp', './chars/fx_shark_closed.webp', './chars/fx_rabbit_open.webp', './chars/fx_fish.webp', './chars/fx_whale.webp', './chars/fx_penguin.webp', './chars/fx_octo.webp', './chars/fx_crab.webp', './chars/fx_dolphin.webp', './chars/fx_rabbit.webp', './chars/fx_deer.webp', './chars/fx_raccoon.webp', './chars/fx_tiger.webp', './chars/fx_puppy.webp', './chars/fx_giraffe.webp', './chars/fx_yuju.webp', './chars/fx_yuju_play.webp', './chars/fx_cat.webp', './chars/fx_bear.webp', './chars/fx_panda.webp', './chars/fx_elephant.webp', './chars/fx_lion.webp', './chars/fx_monkey.webp', './chars/fx_fox.webp', './chars/fx_squirrel.webp', './chars/fx_chick.webp', './chars/fx_pig.webp', './chars/fx_sheep.webp', './chars/fx_koala.webp',
@@ -37,6 +37,20 @@ const CORE = ['./', './index.html', './manifest.json', './chars/chars.js', './ch
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 CORE.push('./chars/tub.webp', './music/baby.mp3', './music/comedy.mp3', './music/dell.mp3', './music/fairy.mp3', './music/kids.mp3', './music/lofi.mp3', './music/musicbox.mp3', './music/playful.mp3', './music/sleep.mp3', './music/spider.mp3', './music/toyhouse.mp3', './music/xmas.mp3');
+
+// 새 기차(v79): train/ 폴더의 화면·코드·그림. 목소리는 voice/g5를 같이 써요
+CORE.push('./train/index.html', './train/train.css', './train/train.js', './train/voice_lines.json',
+  './train/img/deer.webp', './train/img/duck.webp', './train/img/fish0.webp', './train/img/fish1.webp', './train/img/fish2.webp', './train/img/fish5.webp',
+  './train/img/giraffe.webp', './train/img/l_bush.webp', './train/img/l_flowers.webp', './train/img/l_hay.webp', './train/img/l_mushroom.webp', './train/img/l_rock.webp',
+  './train/img/l_stump.webp', './train/img/penguin.webp', './train/img/puppy.webp', './train/img/rabbit.webp', './train/img/raccoon.webp', './train/img/rd_night.webp',
+  './train/img/rd_rain.webp', './train/img/rd_rainbow.webp', './train/img/rd_snow.webp', './train/img/tiger.webp', './train/img/tn_balloon.webp', './train/img/tn_bird1.webp',
+  './train/img/tn_bird2.webp', './train/img/tn_bird3.webp', './train/img/tn_board.webp', './train/img/tn_bridge.webp', './train/img/tn_dino.webp', './train/img/tn_dino_egg.webp',
+  './train/img/tn_fern.webp', './train/img/tn_gauge.webp', './train/img/tn_horn.webp', './train/img/tn_house1.webp', './train/img/tn_house2.webp', './train/img/tn_lever_green.webp',
+  './train/img/tn_lever_red.webp', './train/img/tn_light.webp', './train/img/tn_light_on.webp', './train/img/tn_palm.webp', './train/img/tn_piece_curve.webp', './train/img/tn_piece_straight.webp',
+  './train/img/tn_pole.webp', './train/img/tn_sign_dino.webp', './train/img/tn_sign_field.webp', './train/img/tn_snowtree.webp', './train/img/tn_st_dino.webp', './train/img/tn_st_sea.webp',
+  './train/img/tn_st_snow.webp', './train/img/tn_volcano.webp', './train/img/tr_cow_sleep.webp', './train/img/tr_cow_up.webp', './train/img/tr_fallen.webp', './train/img/tr_signal_green.webp',
+  './train/img/tr_signal_red.webp', './train/img/tree.webp', './train/img/whale.webp');
+const TRAIN_DIR = new URL('./train/', location.href).pathname;
 
 // The original Google voice pack is immutable. Reuse it from previous caches and
 // finish saving it before claiming the new offline app. No synthetic replacements.
@@ -141,7 +155,8 @@ self.addEventListener('fetch', e => {
   }
 
   // 앱 화면(index.html): 인터넷이 되면 항상 최신으로, 안 되면(3.5초) 저장본으로
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  // 새 기차 화면(train/)은 앱 화면과 다른 페이지라 아래 '나머지'로 보내요 (코드·그림과 같은 버전으로 열리게)
+  const isPage = !url.pathname.startsWith(TRAIN_DIR) && (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'));
   if (isPage) {
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
@@ -163,6 +178,7 @@ self.addEventListener('fetch', e => {
   // 아이콘 등 나머지: 저장본 먼저, 뒤에서 새로 받아두기
   e.respondWith(caches.open(VERSION).then(async c => {
     const hit = await c.match(req, { ignoreSearch: true });
+    if (hit && url.pathname.startsWith(TRAIN_DIR)) return hit;   // 새 기차는 화면·코드·그림이 한 묶음: 앱 버전이 오를 때만 한꺼번에 바뀌어요
     const net = fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) c.put(req, res.clone());
       return res;
