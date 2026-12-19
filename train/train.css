@@ -1,4 +1,4 @@
-/* 새 기차 1단계 시험판 — 운전석 화면 */
+/* 새 기차 2단계 시험판 — 운전석 화면·갈림길·도착 */
 :root{--d:220px}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#2b2230;touch-action:none;
@@ -61,6 +61,29 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 #light.on{background:url(img/tn_light_on.webp) center/100% no-repeat;filter:drop-shadow(0 0 14px rgba(255,236,120,.9))}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,240,120,.9)}50%{box-shadow:0 0 0 22px rgba(255,240,120,0)}}
 
+/* 갈림길 화면 (운전석 판 위쪽을 덮음) */
+#fork{position:absolute;left:0;right:0;top:0;bottom:calc(var(--d) - 26px);background:#7cc35a;animation:fin .35s ease-out both}
+#fork[hidden]{display:none}
+#fork.bye{animation:fout .3s ease-in forwards}
+#forkcv{width:100%;height:100%;display:block;touch-action:none}
+@keyframes fin{from{opacity:0;transform:scale(1.04)}}
+@keyframes fout{to{opacity:0}}
+
+/* 도착: 다른 길로 / 처음부터 */
+#ask{position:absolute;left:0;right:0;top:0;bottom:calc(var(--d) - 26px);display:flex;align-items:center;justify-content:center;gap:min(7vw,80px);padding-right:15vw;pointer-events:none}
+#ask[hidden]{display:none}
+#ask button{pointer-events:auto;width:min(30vh,220px);height:min(30vh,220px);border-radius:36px;color:#fff;font-weight:800;font-size:min(4.6vh,30px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-shadow:0 2px 0 rgba(0,0,0,.2);
+  box-shadow:0 10px 0 rgba(0,0,0,.18),0 14px 30px rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.3,1.6,.5,1) backwards}
+#ask button:active{transform:scale(.94)}
+#ask button svg{width:56%;height:auto}
+#ask-other{background:linear-gradient(#8fe06a,#3f9e2f)}
+#ask-home{background:linear-gradient(#ffb35c,#e0702a)}
+#ask #ask-home{animation-delay:.12s}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+#fade{position:absolute;inset:0;background:#fff8e8;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+
 /* 시험용 (정호님 확인용) */
 #testbtn{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
   padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font-size:13px;opacity:.7}
@@ -80,5 +103,7 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 
 @media (prefers-reduced-motion:reduce){
   #lever.hint .arrow,#lever.hint .knob i,#light.blink{animation:none}
+  #fork,#fork.bye,#ask button{animation:none}
+  #fade{transition:none}
   #lever.hint .arrow{opacity:1}
 }

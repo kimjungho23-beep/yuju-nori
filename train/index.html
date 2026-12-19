@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>새 기차 1단계 시험판</title>
-<meta name="claude:search" content="장난감 기차 운전 시험판. 기관사석 앞유리 시점에서 레버를 당겨 달리고 경적을 울리면 선로와 풍경이 원근으로 다가온다. 터널, 역 정차, 밤 모드를 시험할 수 있다. 유아용 기차 놀이 게임의 첫 단계 프로토타입.">
+<title>새 기차 2단계 시험판</title>
+<meta name="claude:search" content="장난감 기차 운전 시험판. 기관사석 앞유리 시점에서 레버를 당겨 달리다가 갈림길에서 선로 조각을 눌러 길을 고르고, 바다·눈나라·공룡나라·들판 네 역 가운데 한 곳에 도착한다. 도착하면 다른 길로 또는 처음부터를 고른다. 유아용 기차 놀이 게임의 두 번째 단계 프로토타입.">
 <meta name="theme-color" content="#d9573f">
 <link rel="stylesheet" href="train.css">
 </head>
 <body>
 <div id="app">
   <canvas id="world" aria-label="기차 앞 풍경"></canvas>
+  <div id="fork" hidden><canvas id="forkcv" aria-label="갈림길: 선로 조각을 눌러 길을 골라요"></canvas></div>
 
   <button id="light" class="pad" type="button" aria-label="전조등"></button>
 
@@ -31,6 +32,10 @@
     </div>
   </div>
 
+  <div id="ask" hidden>
+    <button id="ask-other" type="button" aria-label="다른 길로"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 92V58M50 58C50 40 30 34 26 12M50 58C50 40 70 34 74 12" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg><span>다른 길로</span></button>
+    <button id="ask-home" type="button" aria-label="처음부터"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 50L50 18l36 32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 46v40h48V46" fill="#fff"/><rect x="43" y="62" width="14" height="24" rx="3" fill="#e0702a"/></svg><span>처음부터</span></button>
+  </div>
   <button id="testbtn" type="button">시험</button>
   <div id="test" hidden>
     <button type="button" data-t="night">밤 켜기</button>
@@ -39,9 +44,10 @@
     <span id="fps"></span>
   </div>
 
+  <div id="fade"></div>
   <div id="start">
     <button id="go" type="button">눌러서 시작</button>
-    <p>새 기차 1단계 시험판 · 정호님 그림 · 소리가 나요</p>
+    <p>새 기차 2단계 시험판 · 정호님 그림 · 소리가 나요</p>
   </div>
 </div>
 <script src="train.js"></script>
