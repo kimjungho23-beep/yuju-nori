@@ -143,7 +143,7 @@ export default {
     }
     S.play('plop', { x: X, v: .8, p: .85 }); FX.splash(X, y, .8, c.col); if (t.kind === 'lump' || t.constructor.name === 'Sponge' || t.constructor.name === 'Shampoo') { c.soap = Math.min(3, c.soap + 2); S.play('fizz', { x: X, v: .5 }); if (t.kind === 'lump') { W.remove(t); return; } }
     if (WIN && t.kind === 'snow' && !t.up && !t.face && (p.fireOn || p.heat > .35)) { const m = t.melt = clamp((1 - 54 / t.R) / .72, t.melt, .9); t.fixed = true; c.sn.push({ t, v: (1 - m) / 1.2 }); S.play('poof', { x: X, v: .5, p: 1.4 }); return; }   // 뜨거운 솥에 눈덩이: 치익 녹아 물이 불어요
-    t.hide = true; t.fixed = true; W.after(.8, () => { t.hide = false; t.fixed = false; t.ins = null; t.inW = null; t.x = X; t.y = y - 6; t.vx = (chance(.5) ? 1 : -1) * rnd(170, 300); t.vy = -rnd(760, 900); t.vr = rnd(-8, 8); t.lane = 750; t.z = 2400; t.sleep = 0; c.kv += 8; S.play('spit1', { x: X, v: .9 }); FX.splash(X, y, .8, c.col); V.say('장난감은 안 먹어요!', { pri: 0, again: 20 }); }, t);
+    t.hide = true; t.fixed = true; W.after(.8, () => { t.hide = false; t.fixed = false; t.ins = null; t.inW = null; t.x = X; t.y = y - 6; t.vx = (chance(.5) ? 1 : -1) * rnd(170, 300); t.vy = -rnd(760, 900); t.vr = rnd(-8, 8); t.lane = 750; t.z = 2400; t.sleep = 0; c.kv += 8; S.play('spit1', { x: X, v: .9 }); FX.splash(X, y, .8, c.col); if (!/^(food|scrap|snow|ice|critter)$/.test(t.kind)) V.say('장난감은 안 먹어요!', { pri: 0, again: 20 }); }, t);
   },
   // 냄비도 먹은 것처럼: 매우면 불을 뿜고, 차가우면 꽁꽁, 고구마는 뿡, 케이크면 커지고, 솜사탕이면 둥실, 우유는 부글부글
   potFx(p, n) {

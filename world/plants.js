@@ -31,7 +31,7 @@ export class Pot extends Thing {
   // ---- 심기 ----
   sow(id, g = 0, quiet) {
     if (!quiet && this.id) for (const f of this.fr) if (f.on) this.fall(f.i); for (const f of this.fr) { f.on = false; f.k = 0; f.v = 0; f.t = 0; f.fat = 1; } this.id = id; this.g = g; this.n = Math.floor(g * 8); if (quiet) { this.a = g; this.av = 0; if (g >= 1) for (const f of this.fr) { f.on = true; f.k = 1; } return; } this.a = 0; this.av = 0;
-    W.after(.9, () => { if (this.id !== id || this.g > .12) return; this.g = .17; this.av = 2.4; this.n = 1; S.play('pop', { x: this.x, v: .9, p: 1.25 }); FX.burst(K.dot, this.x, this.top, 9, { sp: 260, an: -1.57, wd: 1.5, s: 9, c: DIRT, g: 900, life: .5 }); FX.sparkle(this.x, this.top - 26, 6, 40); V.say(['싹이 났어요!', '뾰로롱, 싹이 났네!'], { again: 20 }); this.look(); }, this);
+    W.after(.9, () => { if (this.id !== id || this.g > .12) return; this.g = .17; this.av = 2.4; this.n = 1; S.play('pop', { x: this.x, v: .9, p: 1.25 }); FX.burst(K.dot, this.x, this.top, 9, { sp: 260, an: -1.57, wd: 1.5, s: 9, c: DIRT, g: 900, life: .5 }); FX.sparkle(this.x, this.top - 26, 6, 40); if (W.seen(this.x, 0)) V.say(['싹이 났어요!', '뾰로롱, 싹이 났네!'], { again: 20 }); this.look(); }, this);
   }
   // 눈덩이는 흙 위에서 스르르 녹아 물이 되고, 심을 수 없는 것은 통 튕겨 내요(흙을 덮고 있지 않게)
   thaw(t, dt) { const k = Math.min(1, dt * 12); t.x += (this.x - t.x) * k; t.y += (this.top + 12 - t.y) * k; t.vx = t.vy = 0; t.sleep = 0; t.grow(-dt * (t.vol * 1.1 + 9000)); this.water(dt * .16); S.keep('thaw', 'fizz', .2, 1.3, this.x); if (chance(dt * 14)) FX.add({ k: K.drop, x: t.x + rnd(-.8, .8) * t.e, y: t.y - rnd(t.e), vy: 30, g: 800, s0: 12, s1: 8, life: .4, c: [.75, .92, 1] }); if (t.R < 13) { FX.sparkle(this.x, this.top - 10, 6, 34); S.play('drip', { x: this.x, v: .5 }); W.remove(t); this.look(); } }
@@ -40,7 +40,7 @@ export class Pot extends Thing {
   // ---- 물 ----
   water(a = .0034) {
     this.wet = 1; if (!this.id) { this.g += a; if (this.g > .08) { this.g = 0; this.sow(pick(NAMES)); } return; } if (this.g < .1) return; this.bv += rnd(-.10, .10); this.kv += .25;
-    if (this.g < 1) { this.g = Math.min(1, this.g + a); this.av += a * 7; const n = Math.floor(this.g * 8); if (n > this.n) { this.n = n; S.tone(392 * Math.pow(2, NOTE[n - 1] / 12), { v: .12, len: .5, parts: [[1, 1, 'sine'], [3, .10, 'sine']], rev: .25 }); this.av += 1.1; FX.burst(K.dot, this.x, this.top - this.H * this.a * .7, 5, { sp: 170, s: 8, c: LEAFC, g: 500, life: .5 }); if (n === 6) V.say(['쑥쑥 자라요!', '쑤욱!'], { again: 25 }); } return; }
+    if (this.g < 1) { this.g = Math.min(1, this.g + a); this.av += a * 7; const n = Math.floor(this.g * 8); if (n > this.n) { this.n = n; S.tone(392 * Math.pow(2, NOTE[n - 1] / 12), { v: .12, len: .5, parts: [[1, 1, 'sine'], [3, .10, 'sine']], rev: .25 }); this.av += 1.1; FX.burst(K.dot, this.x, this.top - this.H * this.a * .7, 5, { sp: 170, s: 8, c: LEAFC, g: 500, life: .5 }); if (n === 6 && W.seen(this.x, 0)) V.say(['쑥쑥 자라요!', '쑤욱!'], { again: 25 }); } return; }
     for (const f of this.fr) { if (!f.on && f.t > 0) f.t -= a * 60; else if (f.on && f.fat < 1.45) f.fat = Math.min(1.45, f.fat + a * .4); } if (chance(.05)) FX.sparkle(this.x + rnd(-60, 60), this.top - this.H * rnd(.5, 1.1), 1, 10);
   }
   // 가까운 친구들이 올려다봐요
@@ -67,7 +67,7 @@ export class Pot extends Thing {
     if (this.id && this.g > .1 && this.g < 1) { this.g = Math.min(1, this.g + dt / 420); }
     this.av += (this.g - this.a) * 70 * dt; this.av *= Math.exp(-7.5 * dt); this.a = clamp(this.a + this.av * dt, 0, 1.12); if (!this.grab) { this.bv += (-this.b * 85 + Math.sin(W.t * 1.25 + this.ph) * 1.5) * dt; this.bv *= Math.exp(-2.6 * dt); this.b = clamp(this.b + this.bv * dt, -1.1, 1.1); }
     // 다 자라면 하나씩 뽁뽁뽁
-    if (this.g >= 1 && this.a > .95) for (const f of this.fr) if (!f.on) { if (f.t > 0) { f.t -= dt; continue; } if (this.popT > W.t) break; this.popT = W.t + .26; f.on = true; f.k = .05; f.v = 5; f.fat = 1; const n = this.fr.filter(q => q.on).length; if (this.p.vis) { S.play('pop', { x: this.x, v: .7, p: 1 + n * .12 }); S.tone(523 * Math.pow(2, [0, 4, 7][n - 1] / 12), { v: .14, len: .6, parts: [[1, 1, 'sine'], [3, .1, 'sine']], rev: .3 }); this.bv += rnd(-1, 1); W.after(.03, () => FX.sparkle(f.x, f.y, 5, 34), this); if (n === 3 || this.fr.every(q => q.on || q.t > 0)) { this.look(); V.say(['열매가 열렸어요!', '주렁주렁 열렸네!'], { again: 30 }); } } break; }
+    if (this.g >= 1 && this.a > .95) for (const f of this.fr) if (!f.on) { if (f.t > 0) { f.t -= dt; continue; } if (this.popT > W.t) break; this.popT = W.t + .26; f.on = true; f.k = .05; f.v = 5; f.fat = 1; const n = this.fr.filter(q => q.on).length; if (this.p.vis) { S.play('pop', { x: this.x, v: .7, p: 1 + n * .12 }); S.tone(523 * Math.pow(2, [0, 4, 7][n - 1] / 12), { v: .14, len: .6, parts: [[1, 1, 'sine'], [3, .1, 'sine']], rev: .3 }); this.bv += rnd(-1, 1); W.after(.03, () => FX.sparkle(f.x, f.y, 5, 34), this); if (n === 3 || this.fr.every(q => q.on || q.t > 0)) { this.look(); if (W.seen(this.x, 0)) V.say(['열매가 열렸어요!', '주렁주렁 열렸네!'], { again: 30 }); } } break; }
     for (const f of this.fr) if (f.on) { const F = f.fat; f.v += (F - f.k) * 210 * dt; f.v *= Math.exp(-8 * dt); f.k = Math.max(0, f.k + f.v * dt); }
     this.pose();
   }

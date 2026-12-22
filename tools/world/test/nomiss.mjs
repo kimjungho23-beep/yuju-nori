@@ -12,10 +12,10 @@ const files = []; for (const d of ['world', 'world/core', 'world/places']) for (
 const strip = s => s.replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const miss = {}, fr = {}; let n = 0;
 for (const f of files) { const s = strip(fs.readFileSync(R + f, 'utf8'));
-  for (const m of s.matchAll(/(\w+(?:\.\w+)*)\.(say|fr)\(/g)) {   // 부르는 곳에서 괄호 짝 찾기
+  for (const m of s.matchAll(/(\w+(?:\.\w+)*|\])\.(say|fr)\(/g)) {   // 부르는 곳에서 괄호 짝 찾기
     let i = m.index + m[0].length, dep = 1, q = null, st = i; while (i < s.length && dep) { const c = s[i]; if (q) { if (c === '\\') i++; else if (c === q) q = null; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '(') dep++; else if (c === ')') dep--; i++; }
     const arg = s.slice(st, i - 1), guide = m[1] === 'V' && m[2] === 'say';
-    for (const lit of arg.matchAll(/'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) { const t = lit[1] !== undefined ? lit[1] : lit[2]; if (!/[가-힣]/.test(t) || !/[!?.~]$/.test(t.trim())) continue; n++;
+    for (const lit of arg.matchAll(/'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)) { const t = lit[1] !== undefined ? lit[1] : lit[2]; if (!/[가-힣]/.test(t) || !guide && !/[!?.~]$/.test(t.trim())) continue; n++;
       if (/\$\{/.test(t)) { const e = names.map(nm => t.replace(/\$\{\s*J\(([^,]+),\s*'([^']+)'\)\s*\}/g, (_, a, j) => J(nm, j)).replace(/\$\{[^}]*\}/g, nm)); const no = e.filter(x => guide ? !G.has(vh(say(x))) : ![...Object.keys(meta)].some(id => F.has(vh(id + '|' + say(x)))) && !F.has(vh(say(x)))); if (no.length) (guide ? miss : fr)[t + ' ×' + no.length] = f; }
       else { const h = vh(say(t)); if (guide) { if (!G.has(h)) miss[t] = f; } else if (!F.has(h) && !Object.keys(meta).some(id => F.has(vh(id + '|' + say(t))))) fr[t] = f; } } } }
 fs.writeFileSync('nomiss.json', JSON.stringify({ miss, fr }, null, 1)); console.log('말', n, '녹음 없는 안내', Object.keys(miss).length, '없는 친구 말', Object.keys(fr).length);

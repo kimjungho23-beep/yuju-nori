@@ -142,7 +142,7 @@ function rest() { clearTimeout(restT); $('night').classList.remove('still'); hol
 function hush(x, y) {
   if (night !== 2) return; rest(); const P = document.createElement('i'), M = $('moon'); P.className = 'pop'; P.style.left = x + 'px'; P.style.top = y + 'px'; $('night').append(P); setTimeout(() => P.remove(), 950);
   if (M) { M.classList.remove('hey'); void M.offsetWidth; M.classList.add('hey'); M.onanimationend = () => M.classList.remove('hey'); } if (Date.now() - shhT < 2500) return; shhT = Date.now();
-  if (has('hush')) call('hush', x, y); else if (V && V.say) V.say(['잘 자요, 유주!', '쉿, 코 자요', '오늘은 여기까지! 내일 또 같이 놀자'], { pri: 1, again: 15, gap: 0 });   // 이 가운데 녹음된 것만 말해요
+  if (has('hush')) call('hush', x, y); else if (V && V.say) V.say(['잘 자요, 유주!', '오늘은 여기까지! 내일 또 같이 놀자'], { pri: 1, again: 15, gap: 0 });   // 이 가운데 녹음된 것만 말해요
 }
 function dawn() {
   if (!night) return; night = 0; clearTimeout(restT); hold('rest', false); document.body.classList.remove('dark'); const N = $('night'); N.classList.remove('on', 'still'); setTimeout(() => { if (!night) N.hidden = true; }, 1800); call('sunrise');
