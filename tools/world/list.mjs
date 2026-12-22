@@ -1,0 +1,72 @@
+// 서비스워커가 태블릿에 저장할 파일 목록 만들기 → world/files.js (경로마다 내용 해시)
+//
+//   node tools/world/list.mjs          목록 새로 만들기. 파일을 하나라도 고쳤으면 올리기 전에 꼭 돌려요
+//                                      (index.html 안의 코드 해시 <script id="mods">도 함께 고쳐요)
+//   node tools/world/list.mjs v83      버전도 올리기: sw.js의 VERSION과 index.html의 APP_VERSION을 함께 바꿔요
+//   node tools/world/list.mjs --check  아무것도 안 쓰고, 목록이 지금 파일과 맞는지만 보기(다르면 1로 끝나요)
+//
+// 돌릴 때마다 반만 저장된 코드, 이름이 안 맞는 import, 깃허브 페이지에 안 올라가는 파일 이름도 찾아 「!」로 알려 줘요. 「!」가 있으면 올리지 마세요
+//
+// 넣는 것과 빼는 것은 아래 LISTS와 skip에서 정해요. 녹음 목소리(voice/g5, voice/f1)는 양이 많아 빼고, 앱이 켜진 뒤 천천히 받아 둬요(world/shell.js의 warm).
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync, spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), at = p => path.join(ROOT, p), OUT = 'world/files.js';
+const LISTS = ['index.html', 'classic.html', 'manifest.json', 'icons', 'voice/list.js', 'voice/friends.js', 'sfx', 'music', 'chars', 'js', 'css', 'train', 'world'];
+const TEXT = /\.(html|js|mjs|css|json|svg|txt)$/;
+const git = (...a) => { try { return execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).split('\n').filter(Boolean); } catch { return []; } };   // 읽기만 해요. 깃이 없으면 빈 목록
+const ignored = new Set(git('ls-files', '--others', '--ignored', '--exclude-standard', '--', ...LISTS));   // .gitignore에 걸린 것(예: chars/원본)은 올라가지 않으니 목록에서도 빼요
+// 밑줄이나 점으로 시작하는 이름은 깃허브 페이지가 올려 주지 않아서 목록에 넣으면 설치가 통째로 실패해요
+const hid = p => p.split('/').some(n => /^[_.]/.test(n) || n.endsWith('~'));
+const skip = p => hid(p) || ignored.has(p) || /\.md$/.test(p) || p === OUT || (p.startsWith('world/') && p.endsWith('.html')) || p === 'train/img/tn_cap.webp';   // tn_cap: 아무도 안 쓰는 그림
+
+const walk = p => { const s = fs.statSync(at(p), { throwIfNoEntry: false }); if (!s) return []; return s.isFile() ? [p] : fs.readdirSync(at(p)).flatMap(n => walk(p + '/' + n)); };
+const bytes = p => { const b = fs.readFileSync(at(p)); return TEXT.test(p) ? Buffer.from(b.toString('latin1').replace(/\r\n/g, '\n'), 'latin1') : b; };   // 줄바꿈은 LF로 맞춰서(깃에 올라가는 모양). sw.js의 hash와 똑같아야 해요
+const hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 12), mb = n => (n / 1048576).toFixed(2) + 'MB';
+const find = (f, re) => { const m = re.exec(fs.readFileSync(at(f), 'utf8')); if (!m) throw Error(f + '에서 버전을 찾지 못했어요'); return m[1]; };
+const inSW = () => find('sw.js', /const VERSION = '([^']+)'/), inPage = () => find('index.html', /APP_VERSION='([^']+)'/);
+
+const arg = process.argv[2] || '', check = arg === '--check'; let bad = 0; const say = (...a) => console.log(...a), warn = t => { bad++; console.log('! ' + t); };
+if (arg && !check) {
+  if (!/^v\d+$/.test(arg)) { say('버전은 v83처럼 써 주세요'); process.exit(1); }
+  for (const [f, re] of [['sw.js', /(const VERSION = ')[^']+/], ['index.html', /(APP_VERSION=')[^']+/]]) { const t = fs.readFileSync(at(f), 'utf8'); fs.writeFileSync(at(f), t.replace(re, (m, a) => a + arg)); }
+}
+// index.html에 모듈마다 내용 해시를 못 박기(import map). 화면과 코드가 섞이지 않게 하는 첫 번째 자물쇠예요(두 번째는 sw.js)
+const PINS = [...walk('world').filter(p => !skip(p) && p.endsWith('.js')), 'world/shell.css', 'voice/list.js', 'voice/friends.js'].sort(), MODS = /(<script type="importmap" id="mods">)[^<]*(<\/script>)/;
+const page = fs.readFileSync(at('index.html'), 'utf8'), map = '{"imports":{\n' + PINS.map(p => `"./${p}":"./${p}?h=${hash(bytes(p))}"`).join(',\n') + '\n}}', want = page.replace(MODS, (m, a, b) => a + (page.includes('\r\n') ? map.replace(/\n/g, '\r\n') : map) + b);
+if (!MODS.test(page)) warn('index.html에 <script type="importmap" id="mods">가 없어요'); if (want !== page) check ? warn('index.html 안의 코드 해시가 지금 코드와 달라요 → node tools/world/list.mjs') : fs.writeFileSync(at('index.html'), want);
+for (const p of ['index.html', 'classic.html', 'manifest.json', 'voice/list.js', 'voice/friends.js', 'train/index.html', 'world/main.js', 'world/shell.js', 'world/shell.css']) if (!fs.existsSync(at(p))) warn('꼭 있어야 할 파일이 없어요: ' + p);
+const v = inSW(); if (inPage() !== v) warn(`버전이 서로 달라요: sw.js ${v}, index.html ${inPage()} → node tools/world/list.mjs ${v}`);
+
+let was = { v: '', f: {} }; try { was = JSON.parse(fs.readFileSync(at(OUT), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')); } catch { }
+const all = LISTS.flatMap(walk), files = all.filter(p => !skip(p)).sort(), now = {}, size = {}; let sum = 0, code = '';
+for (const p of files) { const b = bytes(p); now[p] = hash(b); size[p] = b.length; sum += b.length; if (/^world\/.*\.(js|json|css)$|^index\.html$/.test(p)) code += b.toString('utf8') + '\n'; }
+
+// 고쳐진 것 보여 주기
+const add = files.filter(p => !(p in was.f)), mod = files.filter(p => p in was.f && was.f[p] !== now[p]), del = Object.keys(was.f).filter(p => !(p in now)), get = [...add, ...mod].reduce((n, p) => n + size[p], 0);
+const same = !add.length && !mod.length && !del.length && was.v === v, few = L => L.slice(0, 8).join(', ') + (L.length > 8 ? ` … 모두 ${L.length}개` : '');
+const by = {}; for (const p of files) { const k = p.includes('/') ? p.split('/')[0] : '맨 위'; (by[k] = by[k] || [0, 0])[0]++; by[k][1] += size[p]; }
+say(`${v} · 파일 ${files.length}개 · ${mb(sum)}`); say('  ' + Object.entries(by).map(([k, [n, b]]) => `${k} ${n}개 ${mb(b)}`).join(' · '));
+if (same) say('  지난 목록과 똑같아요'); else { if (was.v !== v) say(`  버전 ${was.v || '(없음)'} → ${v}`); if (add.length) say('  새로 생김: ' + few(add)); if (mod.length) say('  바뀜: ' + few(mod)); if (del.length) say('  없어짐: ' + few(del)); say(`  지난 버전에서 새로 받을 양: ${mb(get)}`); }
+
+// 목록에서 빠지는데 코드가 부르는 것이 있으면 태블릿에서 안 나와요
+for (const p of all.filter(p => p.startsWith('world/') && p !== OUT && skip(p) && !/\.(md|html)$/.test(p))) { const n = path.basename(p); if (code.includes(n) || code.includes(`'${n.replace(/\.\w+$/, '')}'`)) warn(`코드가 ${p}를 부르는데, 밑줄이나 점으로 시작하는 파일은 깃허브 페이지에 안 올라가요. 이름을 바꿔 주세요`); }
+// 모듈이 서로 부르는 파일이 정말 있는지
+for (const p of files.filter(p => /^world\/.*\.js$/.test(p))) for (const m of fs.readFileSync(at(p), 'utf8').matchAll(/(?:from|import)\s*\(?\s*'(\.{1,2}\/[^']+)'/g)) { const q = path.posix.join(path.posix.dirname(p), m[1]); if (!q.endsWith('/') && !(q in now)) warn(`${p}가 부르는 ${q}가 없어요`); }
+// 반만 저장된 파일이나 이름이 안 맞는 import가 하나라도 있으면 새 앱이 아예 안 켜져요. 코드를 돌리지는 않고 읽어서 맞춰만 봐요
+const TRY = `import vm from 'node:vm'; import fs from 'node:fs'; import path from 'node:path';
+const M = {}, bad = (f, e) => console.log(f + ': ' + String(e.message).split('\\n')[0]), dep = {}, ok = f => !!M[f] && !dep[f].some(d => !M[d]);
+for (const f of process.argv.slice(1)) try { const t = fs.readFileSync(f, 'utf8'); if (f.endsWith('.json')) JSON.parse(t); else M[f] = new vm.SourceTextModule(t, { identifier: f }); } catch (e) { bad(f, e); }
+const to = (n, f) => path.posix.join(path.posix.dirname(f), n);
+for (const f in M) dep[f] = [...fs.readFileSync(f, 'utf8').matchAll(/(?:from|import)\\s*'(\\.{1,2}\\/[^']+)'/g)].map(m => to(m[1], f));
+for (let n = -1; n !== Object.keys(M).length;) { n = Object.keys(M).length; for (const f in M) if (!ok(f)) delete M[f]; }
+for (const f in M) try { if (M[f].status === 'unlinked') await M[f].link((n, r) => M[to(n, r.identifier)]); } catch (e) { bad(f, e); }
+console.log('끝');`;
+{ const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '--input-type=module', '-e', TRY, ...files.filter(p => /^world\/.*\.(js|json)$/.test(p))], { cwd: ROOT, encoding: 'utf8' }), L = (r.stdout || '').split('\n').filter(Boolean); if (L.pop() !== '끝') warn('코드가 서로 맞는지 볼 수 없었어요. 노드 판을 확인해 주세요: ' + String(r.error || r.stderr || '').slice(0, 200)); else for (const t of L) warn('이대로 올리면 안 켜져요: ' + t); }
+
+// 목록에는 있는데 커밋에 안 담기면, 태블릿이 그 파일을 못 받아 새 버전이 통째로 설치되지 않아요
+const left = [...new Set(git('status', '--porcelain', '--no-renames', '--untracked-files=all', '--', ...LISTS, 'sw.js').map(l => l.slice(3)).filter(p => p in now || p === OUT || p === 'sw.js'))];
+if (left.length) say(`  아직 커밋에 없는 것 ${left.length}개: ${few(left)}\n    → 이 목록과 함께 커밋해야 태블릿이 새 버전을 받을 수 있어요`);
+
+if (check) { if (!same) warn('목록이 지금 파일과 달라요 → node tools/world/list.mjs'); say(bad ? `고칠 것 ${bad}개` : '모두 맞아요'); process.exit(bad ? 1 : 0); }
+fs.writeFileSync(at(OUT), `// 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요\nself.YJ_FILES={"v":"${v}","f":{\n${files.map(p => JSON.stringify(p) + ':"' + now[p] + '"').join(',\n')}\n}};\n`);
+say(`  ${OUT}를 만들었어요` + (bad ? ` (살펴볼 것 ${bad}개)` : ''));

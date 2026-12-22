@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><base href="../../../"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#8cf}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}</style><canvas id="c"></canvas>
+<script src="voice/list.js"></script><script src="voice/friends.js"></script>
+<script type="module">
+// 시험 화면(앱에는 안 실림. 사용법은 같은 폴더의 README.md): ?p=장소,장소&s=처음장소&f=친구,친구&mud=1&keep=1&auto=1(빨리 감기)&mod=powers_a,effects(먼저 읽을 파일)&h=20(시각)
+import { boot, bring, step } from './world/main.js'; import { W } from './world/core/world.js'; import { FX } from './world/core/fx.js';
+const q = new URLSearchParams(location.search), auto = q.get('auto'), ids = (q.get('p') || 'bath').split(','), places = []; for (const id of ids) places.push((await import('./world/places/' + id + '.js')).default);
+// ---- 빨리 감기 시험기 ---- 자리는 모두 화면 좌표(가로 vw, 세로 800)
+const T = window.T = {
+  W, pics: [], logs: [], P: new Proxy({}, { get: (o, k) => W.P[k] }),
+  async load(ms = 9000) { const t = performance.now(); let z = 0; while (z < 4 && performance.now() - t < ms) { W.draw(); await new Promise(r => setTimeout(r, 20)); z = W.R.pending ? 0 : z + 1; } return W.R.pending; },
+  run(s = 1, each) { const n = Math.max(1, Math.round(s * 60)); for (let i = 0; i < n; i++) { if (each) each(i / n, i); step(1 / 60); if (i % 6 === 5) W.draw(); } return T; },
+  f: id => W.friends.find(f => f.id === id), th: (n, k = 0) => W.things.filter(t => t.constructor.name === n || t.kind === n || (t.tx && t.tx.url && t.tx.url.includes(n)))[k],
+  at(o) { if (Array.isArray(o)) return o; const v = W.view || W.calcView(), x = (o.s ? o.s.cx : o.x) || 0, y = (o.s ? o.s.cy : o.y - (o.h || 0) / 2) || 0; return [(x - v.x) / v.w * W.vw, (y - v.y) / v.h * 800]; },
+  sx: (p, x) => { const v = W.view || W.calcView(); return (W.P[p].x + x - v.x) / v.w * W.vw; },                      // 장소 안 x → 화면 x
+  go(id) { W.go(id, 0); W.cam.x = W.cam.to ? W.cam.to.b : W.cam.x; W.cam.to = null; W.view = W.calcView(); return T; },
+  w(x, y) { const v = W.view || W.calcView(); return [v.x + x / W.vw * v.w, v.y + y / 800 * v.h]; },
+  down(x, y, id = 1) { const a = T.w(x, y); W.down(id, a[0], a[1], x, y); return W.ptr.get(id); }, move(x, y, id = 1) { const a = T.w(x, y); W.move(id, a[0], a[1], x, y); }, up(id = 1) { W.up(id, false); },
+  // 손가락으로 길 따라가기: P=[[x,y],...] sec초 동안. o.hold 처음·끝에 머무는 초, o.keep 안 떼기, o.id 손가락 번호
+  path(P, sec = .5, o = {}) { P = P.map(T.at); const id = o.id || 1, L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); if (!o.on) T.down(...P[0], id); T.run(o.hold === undefined ? .06 : o.hold); const all = L[L.length - 1] || 1; T.run(sec, k => { const d = Math.min(1, k + 1 / (sec * 60)) * all; let i = 1; while (i < P.length - 1 && L[i] < d) i++; const u = Math.min(1, (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1])); T.move(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u, id); }); T.run(o.hold === undefined ? .06 : o.hold); if (!o.keep) { T.up(id); T.run(.02); } return T; },
+  // 집어 들어서 (x,y)에 놓기
+  carry(o, x, y, sec = 1, k = {}) { const a = T.at(o); return T.path([a, [a[0], Math.max(60, a[1] - 260)], [x, Math.min(y, 220)], [x, y]], sec, { hold: .1, ...k }); },
+  // 물건을 집어서 누구 둘레를 문지르기. o: {dx,dy 시작 자리, amp 좌우 폭, h 내려오는 길이, hz 빠르기}
+  rub(tool, who, sec = 1.5, o = {}) { const a = T.at(tool), id = o.id || 1; let c = T.at(who); const dx = o.dx || 0, dy = o.dy === undefined ? -60 : o.dy, amp = o.amp || 70, h = o.h === undefined ? 170 : o.h, hz = o.hz || 2; if (tool) { T.path([a, [c[0] + dx, c[1] + dy]], .3, { keep: true, id }); } T.run(sec, k => { c = T.at(who); T.move(c[0] + dx + Math.sin(k * sec * hz * 6.283) * amp, c[1] + dy + k * h, id); if (o.each) o.each(k); }); if (!o.keep) { T.up(id); T.run(.02); } return T; },
+  tap(x, y) { const a = y === undefined ? T.at(x) : [x, y]; T.down(...a); T.run(.05); T.up(); return T.run(.02); },
+  snap(label = '') { W.draw(); const c = document.createElement('canvas'), w = 960, h = Math.round(w * 800 / W.vw); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(document.getElementById('c'), 0, 0, w, h); if (label) { g.font = '600 26px sans-serif'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, g.measureText(label).width + 20, 38); g.fillStyle = '#fff'; g.fillText(label, 10, 28); } T.pics.push(c.toDataURL('image/jpeg', .82)); return T; },
+  st(f) { f = typeof f === 'string' ? T.f(f) : f; return [f.id, f.mode, f.slot ? f.slot.key : '-', 'x' + ((f.s.cx - W.cam.x) | 0), 'y' + (f.s.cy | 0), 'h' + (f.h | 0), '진흙' + f.mud.toFixed(2), '거품' + f.foam.toFixed(2) + '/' + f.suds.length, '물기' + f.skin.much('wet').toFixed(2)].join(' '); },
+  log(...a) { T.logs.push(a.map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(' ')); return T; },
+  mud(f, n = 40) { for (let k = 0; k < n; k++) f.skin.put('paint', Math.random(), .2 + Math.random() * .8, .12, .8); return T; },
+};
+for (const k of (q.get('mod') || '').split(',').filter(Boolean)) T[k] = await import('./world/' + k + '.js');   // ?mod=powers_a,effects → T.effects.applyEffect(...)
+try { await boot(document.getElementById('c'), { places, start: q.get('s') === 'home' ? undefined : q.get('s') || ids[0], fresh: !q.get('keep'), manual: !!auto, ev: q.get('ev') || undefined, friends: q.get('ev') || q.get('real') ? undefined : (q.get('f') || 'pig,cat,elephant').split(',') }); if (q.get('mud')) for (const f of W.friends) T.mud(f); if (q.get('h')) W.hour = +q.get('h'); if (auto) { await T.load(); T.run(.5); } window.ready = true; } catch (e) { console.error('켜기 실패', e.stack || e); window.ready = 'err'; }
+</script>

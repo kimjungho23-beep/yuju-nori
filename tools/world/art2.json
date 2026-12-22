@@ -1,0 +1,155 @@
+[
+ {
+  "n": "bg_yard_w",
+  "key": "magenta",
+  "size": "ultra",
+  "p": "A wide toy winter countryside seen straight-on from a child's eye level. Bottom 38 percent of the image: a wide, open, completely EMPTY soft snow field running edge to edge, smooth and gently lit, white with pale blue soft shadows. Above it: two layers of low rounded snow-covered hills, with a few small chubby pine trees dusted with snow standing far away on the hills near the left and right sides, and one tiny far away toy village house with a warm yellow window. The hilltop silhouette line stays between 38 and 52 percent of the image height from the top. The whole sky above the hills is NOT painted: it must be the flat chroma key color. No sun, no clouds, no falling snowflakes, no characters, no text."
+ },
+ {
+  "n": "bg_yard_g",
+  "key": "magenta",
+  "size": "ultra",
+  "p": "A wide toy spring countryside seen straight-on from a child's eye level. Bottom 38 percent of the image: a wide, open, completely EMPTY soft bright grass lawn running edge to edge, smooth, gently lit, with only a few tiny grass tufts and tiny white daisies near its top edge. Above it: two layers of low rounded green hills, with a few small chubby round trees standing far away on the hills near the left and right sides, and one tiny far away toy village house with a red roof. The hilltop silhouette line stays between 38 and 52 percent of the image height from the top. The whole sky above the hills is NOT painted: it must be the flat chroma key color. No sun, no clouds, no characters, no text."
+ },
+ {
+  "n": "sinkset",
+  "key": "magenta",
+  "size": "wide",
+  "p": "A sheet of 6 separate toy bathroom items in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching: (1) a chubby white pedestal wash basin, front view, with a wide round bowl and a small golden faucet on top; (2) a big round-topped wall mirror with a chunky mint-green frame, the mirror glass itself is flat pale silver-blue with one soft diagonal highlight; (3) a chunky toy toothbrush lying horizontally, sky-blue handle on the right, white bristles pointing up on the left end; (4) a chubby strawberry toothpaste tube, pink with a small strawberry picture, red cap; (5) a small yellow cup; (6) a fluffy folded lemon-yellow towel hanging over a short horizontal wooden bar. No faces, no letters."
+ },
+ {
+  "n": "mouthset",
+  "key": "green",
+  "size": "wide",
+  "p": "A sheet of 6 separate cartoon mouth stickers in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching. Only mouths, no face and no skin around them: (1) a HUGE wide-open happy round mouth seen straight from the front, dark warm red inside, big soft pink tongue at the bottom, a neat row of 6 big rounded glossy white teeth along the top edge and 6 along the bottom edge; (2) the same huge wide-open mouth but with small cute rounded-pointy triangle teeth along the top and bottom; (3) the same huge wide-open mouth with NO teeth at all, only the big pink tongue; (4) a small surprised round 'o' mouth; (5) a cheeky smile with the pink tongue sticking far out and down; (6) puffed-out closed lips, a tiny round pursed mouth."
+ },
+ {
+  "n": "foodC",
+  "key": "green",
+  "size": "wide",
+  "p": "A sheet of 6 separate toy foods in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching: (1) a big fluffy round pink-and-pale-blue cotton candy on a white paper stick; (2) one glossy chubby red hot chili pepper with a short stem; (3) a big round rainbow swirl lollipop on a stick; (4) a round strawberry cream cake on a small white plate; (5) a chubby glass honey jar full of golden honey with a wooden honey dipper; (6) a tall soft-serve vanilla ice cream in a crispy cone. No faces, no letters."
+ },
+ {
+  "n": "snowset",
+  "key": "magenta",
+  "size": "wide",
+  "p": "A sheet of 6 separate winter toy items in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching: (1) one big perfectly round smooth packed snowball, white with pale blue soft shading; (2) a chubby black top hat with a red ribbon; (3) one short chubby orange carrot nose pointing to the right; (4) a chunky knitted red scarf tied in a loop with two hanging ends, front view; (5) one brown twig arm with three little twig fingers, pointing to the upper right; (6) a chubby red wooden sled with curved yellow runners, exact side view. No faces, no letters."
+ },
+ {
+  "n": "parcelset",
+  "key": "green",
+  "size": "wide",
+  "p": "A sheet of 6 separate toy items in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching: (1) a big chubby square cardboard gift box, closed, tied with a red ribbon bow on top, front view; (2) the very same cardboard box, OPEN and empty, its four flaps folded outward, front view slightly from above; (3) a sticky bandage plaster, soft yellow with a small red heart in its middle, lying diagonally; (4) a chunky magnifying glass with a purple handle, its round lens is an empty hole showing the background; (5) a chubby orange toy flashlight pointing to the left, side view; (6) a chubby lump of wet chocolate-brown mud, round pile. No faces, no letters."
+ },
+ {
+  "n": "faceset",
+  "key": "green",
+  "size": "wide",
+  "p": "A sheet of 6 separate glossy cartoon face-part stickers in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching, no head and no skin: (1) a pair of two big round shiny brown cartoon eyes with white highlights, side by side, looking forward; (2) a pair of two happy closed curved eyes, side by side; (3) a cute wide laughing open mouth with a pink tongue; (4) a small simple curved smile line; (5) a pair of two soft round pink cheeks, side by side; (6) a pair of two sleepy half-closed cartoon eyes, side by side."
+ },
+ {
+  "n": "birdset",
+  "key": "magenta",
+  "size": "wide",
+  "p": "A sheet of 6 separate small toy animals in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching: (1) a tiny very round chubby robin bird with an orange belly standing, side view facing right, wings folded; (2) the same tiny robin flying, side view facing right, both wings raised up; (3) a tiny chubby snail with a rainbow swirl shell, side view facing right, smiling; (4) a tiny chubby ladybug, side view facing right, smiling; (5) a tiny chubby hedgehog, side view facing right, smiling; (6) a tiny chubby frog sitting, front view, smiling."
+ },
+ {
+  "n": "potset",
+  "key": "magenta",
+  "size": "wide",
+  "p": "A sheet of 6 separate toy kitchen items in a neat grid of 3 columns and 2 rows, with wide empty space between them, nothing touching: (1) a very big wide red enamel cooking pot with two chunky handles, front view seen slightly from above so its dark open top is a wide ellipse, empty inside; (2) the matching red pot lid with a round yellow knob; (3) a chunky wooden mixing spoon standing upright, spoon end down; (4) a white round plate seen from a low angle as a wide flat ellipse; (5) a sky-blue round bowl, front view; (6) a yellow baby bottle filled with milk with a soft pink top. No faces, no letters."
+ },
+ {
+  "n": "tree_big",
+  "key": "magenta",
+  "size": "tall",
+  "p": "One big chubby toy pine tree, full height, front view, made of four rounded puffy tiers of bright green branches with a little soft white snow resting on the edges of each tier, a short brown trunk standing in a round red wooden tub. No ornaments, no star, no lights, no face."
+ },
+ {
+  "n": "mudpool",
+  "key": "green",
+  "size": "wide",
+  "p": "One wide puddle of wet glossy chocolate-brown mud lying on the ground, seen from a low angle so it is a very wide flat ellipse (about four times wider than tall), with a thick soft rounded rim, a few round mud bubbles and gentle shiny highlights. No plants, no faces."
+ },
+ {
+  "n": "p_rabbit_idle",
+  "key": "green",
+  "size": "square",
+  "p": "The SECOND attached image is the character: a toy white rabbit. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+  "ref": [
+   "chr/rabbit.webp"
+  ]
+ },
+ {
+  "n": "p_rabbit_aah",
+  "key": "green",
+  "size": "square",
+  "p": "The SECOND attached image is the character: a toy white rabbit. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms down. No extra marks.",
+  "ref": [
+   "chr/rabbit.webp"
+  ]
+ },
+ {
+  "n": "p_rabbit_nap",
+  "key": "green",
+  "size": "wide",
+  "p": "The SECOND attached image is the character: a toy white rabbit. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+  "ref": [
+   "chr/rabbit.webp"
+  ]
+ },
+ {
+  "n": "p_tiger_idle",
+  "key": "green",
+  "size": "square",
+  "p": "The SECOND attached image is the character: a toy orange tiger cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+  "ref": [
+   "chr/tiger.webp"
+  ]
+ },
+ {
+  "n": "p_tiger_aah",
+  "key": "green",
+  "size": "square",
+  "p": "The SECOND attached image is the character: a toy orange tiger cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms down. No extra marks.",
+  "ref": [
+   "chr/tiger.webp"
+  ]
+ },
+ {
+  "n": "p_tiger_nap",
+  "key": "green",
+  "size": "wide",
+  "p": "The SECOND attached image is the character: a toy orange tiger cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+  "ref": [
+   "chr/tiger.webp"
+  ]
+ },
+ {
+  "n": "p_pig_idle",
+  "key": "green",
+  "size": "square",
+  "p": "The SECOND attached image is the character: a toy pink piglet. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+  "ref": [
+   "chr/pig.webp"
+  ]
+ },
+ {
+  "n": "p_pig_aah",
+  "key": "green",
+  "size": "square",
+  "p": "The SECOND attached image is the character: a toy pink piglet. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms down. No extra marks.",
+  "ref": [
+   "chr/pig.webp"
+  ]
+ },
+ {
+  "n": "p_pig_nap",
+  "key": "green",
+  "size": "wide",
+  "p": "The SECOND attached image is the character: a toy pink piglet. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+  "ref": [
+   "chr/pig.webp"
+  ]
+ }
+]

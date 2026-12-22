@@ -110,6 +110,11 @@ const FRIENDS = { sea: ['deer', 1, 'rabbit', 1], snow: ['deer', 1, 'rabbit', 1],
 const DO = ['cow', 'red', 'tunnel', 'tree', 'duck'], SEE = ['balloon', 'whale', 'wave', 'birds', 'bridge'];
 const NOT_IN = { cow: ['sea', 'snow', 'dino'], tree: ['sea'], bridge: ['sea'] };   // 안 어울리는 동네
 const PALS = ['rabbit', 'puppy', 'tiger', 'giraffe', 'raccoon', 'penguin'];        // 같이 타는 친구
+// 마을(world/)에서 태우고 온 친구: 주소의 ?pals=panda,cat. 앞의 둘까지 처음부터 앉아 있음. 그림은 img/p_<이름>.webp(tools/world/train_pals.py)
+const TOWN = { bear: '곰이', cat: '고양이가', chick: '병아리가', crab: '꽃게가', deer: '사슴이', dolphin: '돌고래가', elephant: '코끼리가', fish: '물고기가', fox: '여우가', koala: '코알라가', lion: '사자가',
+  monkey: '원숭이가', octo: '문어가', panda: '판다가', pig: '돼지가', shark: '상어가', sheep: '양이', squirrel: '다람쥐가', turtle: '거북이가', whale: '고래가', yuju: '유주가' };
+const GUEST = [...new Set((new URLSearchParams(location.search).get('pals') || '').split(','))].filter(p => PALS.includes(p) || Object.hasOwn(TOWN, p)).slice(0, 2);
+const picOf = who => Object.hasOwn(TOWN, who) ? 'p_' + who : who;
 const WX = ['sunny', 'rain', 'snow', 'night', 'rainbow'];
 
 let tunnels = [], stops = [], forks = [], stopIdx = 0, trip = {};
@@ -276,7 +281,7 @@ function buildTrip(from, nJ, first, test) {
   trip = { from, nJ, seed: seedOf(Date.now() + Math.random() * 1e9), bowAt: 0, wxOn: false };
   seed = trip.seed;
   trip.force = test ? test.force : first ? ['balloon', 'tunnel', 'cow'] : null;
-  trip.pals = first ? ['rabbit', 'puppy'] : shuffle(PALS.filter(p => !lastPals.includes(p))).slice(0, 2); lastPals = trip.pals;
+  trip.pals = [...new Set([...GUEST, ...(first ? ['rabbit', 'puppy'] : shuffle(PALS.filter(p => !GUEST.includes(p) && !lastPals.includes(p)))), ...PALS])].slice(0, 2); lastPals = trip.pals;
   trip.wx = test ? test.wx : first ? 'sunny' : pick(WX.filter(w => w !== lastWx)); lastWx = trip.wx;
   trip.legs = first ? ['do', 'see'] : shuffle(['do', 'see']);
   stationBlock(from, true);
@@ -802,7 +807,7 @@ const SPR = {
   hab: { img: 'tn_balloon', iw: 1500, sh: 0 },
   whale: { img: 'whale', iw: 2200, sh: 0 },
   fish: { img: o => 'fish' + [0, 1, 2, 5][o.v], iw: 640, sh: 0 },
-  friend: { img: o => o.who || 'puppy', iw: 600, sh: 0.28 },
+  friend: { img: o => picOf(o.who || 'puppy'), iw: 600, sh: 0.28 },
 };
 // 톡 누르면 폴짝 뛰며 소리 내는 것들
 const TAP = { cow: 'moo', cowz: 'moo', duck: 'quack', whale: 'spout', fish: 'plop', hab: 'boing', deer: 'friend', rabbit: 'friend', friend: 'friend', dino: 'roar', egg: 'boing' };
@@ -816,7 +821,7 @@ Object.keys(TINT).forEach(t => loadImg('tree:' + t));
 loadImg('tn_balloon'); ['tn_bird1', 'tn_bird2', 'tn_bird3'].forEach(loadImg);
 Object.values(STATION_IMG).forEach(loadImg);
 ['tn_board', 'tn_piece_straight', 'tn_piece_curve', 'tree'].forEach(loadImg);   // 갈림길 화면
-[...PALS, 'fish2', 'fish5', 'rd_rain', 'rd_snow', 'rd_rainbow', 'rd_night'].forEach(loadImg);       // 친구·물고기·날씨
+[...PALS, ...GUEST.map(picOf), 'fish2', 'fish5', 'rd_rain', 'rd_snow', 'rd_rainbow', 'rd_night'].forEach(loadImg);       // 친구·물고기·날씨
 
 function drawSprite(s, sp) {
   const def = SPR[sp.k], p = s.p1;
@@ -1179,6 +1184,7 @@ const snd = (() => {
   }
   // 진짜 동물 소리(앱과 같이 쓰는 sfx/cry_<이름>.mp3): 한 번 받으면 풀어서 기억. 같은 동물이 다시 울면 앞의 소리는 그침
   const REAL = ['cow', 'duck', 'whale', 'fish', 'deer', 'rabbit', 'puppy', 'tiger', 'raccoon', 'penguin'], reals = {}, now = {};
+  for (const g of GUEST) if (!REAL.includes(g) && !['giraffe', 'koala', 'yuju'].includes(g)) REAL.push(g);   // 기린·코알라·유주는 녹음이 없어 뾱뾱
   const SFX = location.pathname.includes('/train/') ? '../sfx/' : 'sfx/';
   function real(id) {
     return reals[id] || (reals[id] = fetch(SFX + 'cry_' + id + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
@@ -1266,6 +1272,7 @@ const voice = (() => {
   // 친구 태우기 말: 앱의 다른 놀이에서 이미 녹음해 둔 것을 그대로 씀 (voice_lines.json은 그대로 둠)
   const MORE = { ride: '기차에 태워 줘요!', quack: '꽥꽥!', bye: '안녕!', on_rabbit: '토끼가 탔어요!', on_puppy: '강아지가 탔어요!',
     on_tiger: '호랑이가 탔어요!', on_giraffe: '기린이 탔어요!', on_raccoon: '라쿤이 탔어요!', on_penguin: '펭귄이 탔어요!' };
+  for (const g of GUEST) if (TOWN[g]) MORE['on_' + g] = TOWN[g] + ' 탔어요!';
   lines = MORE;
   const ready = new Promise(done => {                  // 못 받으면 여러 번 다시, 내내 안 되면 뒤에서 천천히 계속
     (async () => {
@@ -1897,12 +1904,13 @@ function evHorn() { for (const e of evs) if (e.on && !e.over && EV[e.k] && EV[e.
 const pals = ['pal', 'pal2'].map((id, k) => { const el = document.getElementById(id); return { k, el, face: el.firstElementChild, right: !!k, who: '', st: 'wait', t: 0, offAt: 0, x0: 0, sp: null }; });
 function palReset() { for (const p of pals) { p.who = trip.pals[p.k]; p.sp = palSps[p.k]; p.st = 'wait'; p.t = 0; p.offAt = 0; p.x0 = p.sp.x; p.el.classList.remove('in', 'hop'); } }
 palReset();
+for (const p of pals) if (GUEST.includes(p.who)) { p.st = 'in'; p.sp.hide = true; p.sp.ring = false; p.face.style.backgroundImage = `url(img/${picOf(p.who)}.webp)`; p.el.classList.add('in'); }   // 마을에서 태우고 온 친구는 처음부터 앉아 있음
 function palBoard(p) {
   if (p.st !== 'wait') return false;
   const o = pals[1 - p.k];                             // 먼저 탄 친구가 왼쪽 자리 (오른쪽에 앉으면 기다리는 친구를 가릴 수 있음)
   if (o.st === 'wait' && p.right) { [p.el, o.el] = [o.el, p.el]; [p.face, o.face] = [o.face, p.face]; p.right = false; o.right = true; }
   p.st = 'board'; p.t = 0; p.sp.ring = false; p.sp.hop = false; p.sp.jt = 0; snd.cry.boing();
-  p.face.style.backgroundImage = `url(img/${p.who}.webp)`;
+  p.face.style.backgroundImage = `url(img/${picOf(p.who)}.webp)`;
   return true;
 }
 const palAll = () => pals.filter(palBoard).map(p => 'on_' + p.who);   // 아직 안 탄 친구 모두 태우고 그 이름 말을 돌려줌
@@ -2085,7 +2093,7 @@ function begin() {
   (function hi() {
     if (said) return;                                  // 그새 아이가 친구를 눌러 다른 말을 했으면 인사는 안 함
     if (hostTalk() && performance.now() - t0 < 12000) setTimeout(hi, 150);
-    else if (HOST === 'party') say('ride'); else say('hello', 'ride');
+    else if (HOST === 'party' && !GUEST.length) say('ride'); else say('hello', pals.some(p => p.st === 'wait') ? 'ride' : 'lever');   // 마을에서 온 친구가 다 앉아 있으면 곧바로 레버 이야기
   })();
   snd.loadCries(); voice.pre().catch(() => {});
 }

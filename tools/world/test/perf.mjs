@@ -1,0 +1,12 @@
+// 무거운 곳 찾기: node perf.mjs 장소,장소 [빨리감기 초=8]  → 장소마다 계산 ms/장면(평균·느린 1%)과 무거운 함수 순위. 장소끼리 동시에
+import { launch, sleep } from './cdp.mjs';
+const [, , P = 'home,yard,kit,bed', SEC = '8', CPU = '4'] = process.argv, GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
+const run = async (s, k) => {
+  await sleep(k * 300); const b = await launch({ w: 1280, h: 800, args: GPU }); try {
+    await b.go(`http://localhost:8792/tools/world/test/t.html?p=yard,bath,kit,bed&mod=powers_a,powers_b,toys,effects&s=${s}&ev=first`, 500); for (let i = 0; i < 60; i++) { if (await b.ev('!!(window.__w && window.T && window.__w.W.friends.length)')) break; await sleep(250); }
+    await b.ev('T.run(3);1'); await b.send('Emulation.setCPUThrottlingRate', { rate: +CPU }); await b.send('Profiler.enable'); await b.send('Profiler.setSamplingInterval', { interval: 400 }); await b.send('Profiler.start');
+    const r = await b.ev(`(() => { const w = window.__w, W = w.W, a = [], d = []; for (let i = 0; i < ${+SEC * 60}; i++) { const t = performance.now(); w.step(1/60); const u = performance.now(); W.draw(); const v = performance.now(); a.push(u - t); d.push(v - u); } const q = (L, p) => L.slice().sort((x, y) => x - y)[Math.floor(L.length * p)], m = L => L.reduce((x, y) => x + y, 0) / L.length; return JSON.stringify({ 계산: +m(a).toFixed(2), 계산99: +q(a, .99).toFixed(1), 그리기: +m(d).toFixed(2), 그리기99: +q(d, .99).toFixed(1), 친구: W.friends.length, 물건: W.things.length, 알갱이: w.FX && w.FX.L ? w.FX.L.length : 0 }); })()`);
+    const { profile } = await b.send('Profiler.stop'), self = new Map(), dt = profile.timeDeltas, byId = new Map(profile.nodes.map(n => [n.id, n])); let tot = 0; profile.samples.forEach((id, i) => { const n = byId.get(id), f = n.callFrame, key = (f.functionName || '(이름 없음)') + ' ' + f.url.split('/').slice(-1)[0].split('?')[0] + ':' + (f.lineNumber + 1); self.set(key, (self.get(key) || 0) + dt[i]); tot += dt[i]; });
+    const top = [...self].sort((x, y) => y[1] - x[1]).slice(0, 16).map(([k, v]) => `${(v / tot * 100).toFixed(1)}% ${k}`); console.log(`■ ${s} (CPU ${CPU}배 느리게) ${r}\n   ${top.join('\n   ')}`); if (b.logs.some(l => l.t === 'EXC')) console.log('오류', b.logs.filter(l => l.t === 'EXC').slice(0, 2).map(l => l.s).join('\n'));
+  } catch (e) { console.log(s, '실패', e.message); } finally { b.close ? await b.close() : 0; } };
+await Promise.all(P.split(',').map(run)); process.exit(0);

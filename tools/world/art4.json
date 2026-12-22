@@ -1,0 +1,44 @@
+[
+{
+"n": "p2_turtle_aah",
+"key": "magenta",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy green baby sea turtle with a dark green shell. Redraw exactly the SAME character in exactly the SAME pose, same position, same size, same body, same colors, same lighting, same markings. ONLY the face changes: BOTH eyes happily squeezed shut (curved closed eyelids) and the mouth opened extremely WIDE like at the dentist saying 'aaah', the open mouth as wide as half of its face, showing a pink tongue inside the wide open beak (no teeth). Everything else stays identical to the second image. One character only, full body, centered, large in the frame. No extra marks.",
+"ref": [
+"art/raw/p_turtle_idle.png"
+]
+},
+{
+"n": "p2_lion_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy lion cub with an orange fluffy mane. Redraw exactly the SAME character in exactly the SAME pose, same position, same size, same body, same colors, same lighting, same markings. ONLY the face changes: BOTH eyes happily squeezed shut (curved closed eyelids) and the mouth opened extremely WIDE like at the dentist saying 'aaah', the open mouth as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue. Everything else stays identical to the second image. One character only, full body, centered, large in the frame. No extra marks.",
+"ref": [
+"art/raw/p_lion_idle.png"
+]
+},
+{
+"n": "pillow",
+"key": "green",
+"size": "square",
+"p": "One single fluffy puffy toy bed pillow, plump rounded square shape seen straight-on, soft lavender cotton with tiny white stars and a white piped edge, slightly squishy. No face."
+},
+{
+"n": "bell",
+"key": "green",
+"size": "square",
+"p": "One single shiny golden toy hand bell shape hanging straight down from a small rounded mint green wall bracket at the top, seen straight-on, chunky rounded, a small red ball clapper visible at the bottom. No rope, no face."
+},
+{
+"n": "peg",
+"key": "green",
+"size": "square",
+"p": "One single chunky toy wooden clothespin (clothes peg), standing upright, seen straight-on, rounded candy yellow painted wood with a small silver spring. No face."
+},
+{
+"n": "icecube",
+"key": "magenta",
+"size": "square",
+"p": "One single big chunky toy ice cube, rounded edges, glossy translucent pale blue with white frosty highlights and a few little bubbles inside, seen slightly from above. No face."
+}
+]

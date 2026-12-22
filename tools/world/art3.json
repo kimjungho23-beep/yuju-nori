@@ -1,0 +1,650 @@
+[
+{
+"n": "p_yuju_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy doll of a cute cartoon little girl with brown pigtails, pink bows and a pink dress. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: standing upright and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down, held slightly away from the body. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/yuju_play.webp"
+]
+},
+{
+"n": "p_yuju_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy doll of a cute cartoon little girl with brown pigtails, pink bows and a pink dress. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: standing upright and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down, held slightly away from the body. No extra marks.",
+"ref": [
+"chr/yuju_play.webp"
+]
+},
+{
+"n": "p_yuju_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy doll of a cute cartoon little girl with brown pigtails, pink bows and a pink dress. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/yuju_play.webp"
+]
+},
+{
+"n": "p_puppy_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy cream puppy with brown ears, one brown eye patch and a red collar with a yellow bone tag. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/puppy.webp"
+]
+},
+{
+"n": "p_puppy_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy cream puppy with brown ears, one brown eye patch and a red collar with a yellow bone tag. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/puppy.webp"
+]
+},
+{
+"n": "p_puppy_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy cream puppy with brown ears, one brown eye patch and a red collar with a yellow bone tag. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/puppy.webp"
+]
+},
+{
+"n": "p_elephant_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy gray baby elephant with pink inner ears. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/elephant.webp"
+]
+},
+{
+"n": "p_elephant_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy gray baby elephant with pink inner ears. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/elephant.webp"
+]
+},
+{
+"n": "p_elephant_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy gray baby elephant with pink inner ears. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/elephant.webp"
+]
+},
+{
+"n": "p_cat_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy orange tabby kitten with a blue collar and bell. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/cat.webp"
+]
+},
+{
+"n": "p_cat_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy orange tabby kitten with a blue collar and bell. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/cat.webp"
+]
+},
+{
+"n": "p_cat_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy orange tabby kitten with a blue collar and bell. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/cat.webp"
+]
+},
+{
+"n": "p_bear_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy brown bear cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/bear.webp"
+]
+},
+{
+"n": "p_bear_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy brown bear cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/bear.webp"
+]
+},
+{
+"n": "p_bear_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy brown bear cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/bear.webp"
+]
+},
+{
+"n": "p_penguin_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy navy baby penguin with a pink bow. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: standing upright and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both little wings relaxed down at its sides. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/penguin.webp"
+]
+},
+{
+"n": "p_penguin_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy navy baby penguin with a pink bow. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: standing upright and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a pink tongue inside the wide open beak (no teeth), both little wings relaxed down at its sides. No extra marks.",
+"ref": [
+"chr/penguin.webp"
+]
+},
+{
+"n": "p_penguin_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy navy baby penguin with a pink bow. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/penguin.webp"
+]
+},
+{
+"n": "p_lion_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy lion cub with an orange fluffy mane. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/lion.webp"
+]
+},
+{
+"n": "p_lion_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy lion cub with an orange fluffy mane. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/lion.webp"
+]
+},
+{
+"n": "p_lion_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy lion cub with an orange fluffy mane. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/lion.webp"
+]
+},
+{
+"n": "p_panda_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy panda cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks. Do not hold anything.",
+"ref": [
+"chr/panda.webp"
+]
+},
+{
+"n": "p_panda_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy panda cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks. Do not hold anything.",
+"ref": [
+"chr/panda.webp"
+]
+},
+{
+"n": "p_panda_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy panda cub. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks. Do not hold anything.",
+"ref": [
+"chr/panda.webp"
+]
+},
+{
+"n": "p_chick_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy yellow baby chick. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: standing upright and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both little wings relaxed down at its sides. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/chick.webp"
+]
+},
+{
+"n": "p_chick_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy yellow baby chick. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: standing upright and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a pink tongue inside the wide open beak (no teeth), both little wings relaxed down at its sides. No extra marks.",
+"ref": [
+"chr/chick.webp"
+]
+},
+{
+"n": "p_chick_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy yellow baby chick. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/chick.webp"
+]
+},
+{
+"n": "p_monkey_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy brown monkey. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/monkey.webp"
+]
+},
+{
+"n": "p_monkey_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy brown monkey. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/monkey.webp"
+]
+},
+{
+"n": "p_monkey_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy brown monkey. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/monkey.webp"
+]
+},
+{
+"n": "p_fox_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy orange fox cub with a big fluffy white-tipped tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/fox.webp"
+]
+},
+{
+"n": "p_fox_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy orange fox cub with a big fluffy white-tipped tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/fox.webp"
+]
+},
+{
+"n": "p_fox_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy orange fox cub with a big fluffy white-tipped tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/fox.webp"
+]
+},
+{
+"n": "p_sheep_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy cream-white fluffy lamb. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/sheep.webp"
+]
+},
+{
+"n": "p_sheep_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy cream-white fluffy lamb. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/sheep.webp"
+]
+},
+{
+"n": "p_sheep_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy cream-white fluffy lamb. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/sheep.webp"
+]
+},
+{
+"n": "p_dolphin_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy purple baby dolphin. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes wide open and looking forward, a small gentle open smile, both side fins relaxed down, tail fin visible beside the body. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/dolphin.webp"
+]
+},
+{
+"n": "p_dolphin_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy purple baby dolphin. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both side fins relaxed down, tail fin visible beside the body. No extra marks.",
+"ref": [
+"chr/dolphin.webp"
+]
+},
+{
+"n": "p_dolphin_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy purple baby dolphin. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/dolphin.webp"
+]
+},
+{
+"n": "p_whale_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy blue baby whale with a white belly (no water spout this time). Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes wide open and looking forward, a small gentle open smile, both side fins relaxed down, tail fin visible beside the body. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/whale.webp"
+]
+},
+{
+"n": "p_whale_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy blue baby whale with a white belly (no water spout this time). Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both side fins relaxed down, tail fin visible beside the body. No extra marks.",
+"ref": [
+"chr/whale.webp"
+]
+},
+{
+"n": "p_whale_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy blue baby whale with a white belly (no water spout this time). Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/whale.webp"
+]
+},
+{
+"n": "p_shark_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy blue baby shark. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes wide open and looking forward, a small gentle open smile, both side fins relaxed down, tail fin visible beside the body. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/shark.webp"
+]
+},
+{
+"n": "p_shark_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy blue baby shark. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both side fins relaxed down, tail fin visible beside the body. No extra marks.",
+"ref": [
+"chr/shark.webp"
+]
+},
+{
+"n": "p_shark_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy blue baby shark. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/shark.webp"
+]
+},
+{
+"n": "p_octo_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy pink baby octopus with a yellow star on its head. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, all arms relaxed and curled neatly around its base. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/octo.webp"
+]
+},
+{
+"n": "p_octo_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy pink baby octopus with a yellow star on its head. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, all arms relaxed and curled neatly around its base. No extra marks.",
+"ref": [
+"chr/octo.webp"
+]
+},
+{
+"n": "p_octo_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy pink baby octopus with a yellow star on its head. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/octo.webp"
+]
+},
+{
+"n": "p_giraffe_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy yellow baby giraffe with brown spots. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/giraffe.webp"
+]
+},
+{
+"n": "p_giraffe_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy yellow baby giraffe with brown spots. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/giraffe.webp"
+]
+},
+{
+"n": "p_giraffe_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy yellow baby giraffe with brown spots. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/giraffe.webp"
+]
+},
+{
+"n": "p_koala_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy gray koala. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/koala.webp"
+]
+},
+{
+"n": "p_koala_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy gray koala. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/koala.webp"
+]
+},
+{
+"n": "p_koala_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy gray koala. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/koala.webp"
+]
+},
+{
+"n": "p_deer_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy fawn with small antlers and a pink flower on its head. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/deer.webp"
+]
+},
+{
+"n": "p_deer_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy fawn with small antlers and a pink flower on its head. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks.",
+"ref": [
+"chr/deer.webp"
+]
+},
+{
+"n": "p_deer_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy fawn with small antlers and a pink flower on its head. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/deer.webp"
+]
+},
+{
+"n": "p_squirrel_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy red-brown squirrel with a big curly tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks. Do not hold anything.",
+"ref": [
+"chr/squirrel.webp"
+]
+},
+{
+"n": "p_squirrel_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy red-brown squirrel with a big curly tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks. Do not hold anything.",
+"ref": [
+"chr/squirrel.webp"
+]
+},
+{
+"n": "p_squirrel_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy red-brown squirrel with a big curly tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks. Do not hold anything.",
+"ref": [
+"chr/squirrel.webp"
+]
+},
+{
+"n": "p_raccoon_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy brown raccoon with a striped tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both arms relaxed down resting on its own legs. No waving, no winking, no extra sparkle marks. Do not hold anything.",
+"ref": [
+"chr/raccoon.webp"
+]
+},
+{
+"n": "p_raccoon_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy brown raccoon with a striped tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both arms relaxed down resting on its own legs. No extra marks. Do not hold anything.",
+"ref": [
+"chr/raccoon.webp"
+]
+},
+{
+"n": "p_raccoon_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy brown raccoon with a striped tail. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its side, curled up cozily, seen from the front side, head on the left resting on its own arms, body on the right, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks. Do not hold anything.",
+"ref": [
+"chr/raccoon.webp"
+]
+},
+{
+"n": "p_turtle_idle",
+"key": "magenta",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy green baby sea turtle with a dark green shell. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright and facing straight to the front, shell visible behind its back, BOTH eyes wide open and looking forward, a small gentle open smile, both front flippers relaxed down at its sides. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/turtle.webp"
+]
+},
+{
+"n": "p_turtle_aah",
+"key": "magenta",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy green baby sea turtle with a dark green shell. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright and facing straight to the front, shell visible behind its back, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a pink tongue inside the wide open beak (no teeth), both front flippers relaxed down at its sides. No extra marks.",
+"ref": [
+"chr/turtle.webp"
+]
+},
+{
+"n": "p_turtle_nap",
+"key": "magenta",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy green baby sea turtle with a dark green shell. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/turtle.webp"
+]
+},
+{
+"n": "p_crab_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy red baby crab. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes wide open and looking forward, a small gentle open smile, both claws lowered and relaxed at its sides, legs neatly tucked. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/crab.webp"
+]
+},
+{
+"n": "p_crab_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy red baby crab. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting and facing straight to the front, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both claws lowered and relaxed at its sides, legs neatly tucked. No extra marks.",
+"ref": [
+"chr/crab.webp"
+]
+},
+{
+"n": "p_crab_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy red baby crab. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/crab.webp"
+]
+},
+{
+"n": "p_fish_idle",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy orange clownfish with white stripes. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes wide open and looking forward, a small gentle open smile, both side fins relaxed down, tail fin visible beside the body. No waving, no winking, no extra sparkle marks.",
+"ref": [
+"chr/fish.webp"
+]
+},
+{
+"n": "p_fish_aah",
+"key": "green",
+"size": "square",
+"p": "The SECOND attached image is the character: a toy orange clownfish with white stripes. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: sitting upright on its tail like a plush toy and facing straight to the front, round belly visible, BOTH eyes happily squeezed shut, mouth opened extremely WIDE like at the dentist saying 'aaah' so the open mouth is as wide as half of its face, showing a neat row of small rounded white teeth on top and bottom and a pink tongue, both side fins relaxed down, tail fin visible beside the body. No extra marks.",
+"ref": [
+"chr/fish.webp"
+]
+},
+{
+"n": "p_fish_nap",
+"key": "green",
+"size": "wide",
+"p": "The SECOND attached image is the character: a toy orange clownfish with white stripes. Redraw exactly the SAME character: same face design, same eye style and colors, same proportions, same markings, same accessories, same glossy 3D vinyl look. One character only, full body, centered, large in the frame. NEW POSE: lying down asleep on its tummy, body stretched to the right, seen from the front side, head on the left resting down, eyes closed peacefully, tiny smile. No pillow, no blanket, no letters, no Z marks.",
+"ref": [
+"chr/fish.webp"
+]
+}
+]
