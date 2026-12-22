@@ -1,5 +1,5 @@
 // 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요
-self.YJ_FILES={"v":"v82","f":{
+self.YJ_FILES={"v":"v83","f":{
 "chars/acc_bag.webp":"22118c133b50",
 "chars/acc_balloon.webp":"46eb323c2766",
 "chars/acc_bow.webp":"4b09a4ebc09c",
@@ -335,7 +335,7 @@ self.YJ_FILES={"v":"v82","f":{
 "icons/icon-192.png":"c9932394cee1",
 "icons/icon-512.png":"85dbc477fe31",
 "icons/icon-maskable-512.png":"b36138549f45",
-"index.html":"11059fece370",
+"index.html":"a1b28fe7d461",
 "js/ego.js":"1c815c7a6e78",
 "js/round.js":"277419d3a738",
 "manifest.json":"dfb6e08b5768",
@@ -460,7 +460,7 @@ self.YJ_FILES={"v":"v82","f":{
 "train/train.js":"e71176eb987a",
 "train/voice_lines.json":"d1db428a20a9",
 "voice/friends.js":"3f2d948bd6b4",
-"voice/list.js":"dddfef2deb36",
+"voice/list.js":"bfcdabfae879",
 "world/art/ball.webp":"c3dd52897a0f",
 "world/art/bandaid.webp":"771f4b98651f",
 "world/art/bed.webp":"aa92a9fc5d16",
@@ -668,10 +668,10 @@ self.YJ_FILES={"v":"v82","f":{
 "world/log.js":"a831058e21c3",
 "world/main.js":"22086f43471c",
 "world/parcel.js":"52955e905293",
-"world/places/bath.js":"e65d58f94799",
+"world/places/bath.js":"07d6378854de",
 "world/places/bed.js":"d8180c3612b6",
 "world/places/index.js":"fccf2ca78255",
-"world/places/kit.js":"36032ea0bd4b",
+"world/places/kit.js":"fb2e8e215594",
 "world/places/room.js":"557c53f46d89",
 "world/places/yard.js":"62e636aa7d24",
 "world/plants.js":"177dde7b6bcf",

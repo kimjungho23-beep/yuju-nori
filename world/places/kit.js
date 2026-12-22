@@ -143,7 +143,7 @@ export default {
     }
     S.play('plop', { x: X, v: .8, p: .85 }); FX.splash(X, y, .8, c.col); if (t.kind === 'lump' || t.constructor.name === 'Sponge' || t.constructor.name === 'Shampoo') { c.soap = Math.min(3, c.soap + 2); S.play('fizz', { x: X, v: .5 }); if (t.kind === 'lump') { W.remove(t); return; } }
     if (WIN && t.kind === 'snow' && !t.up && !t.face && (p.fireOn || p.heat > .35)) { const m = t.melt = clamp((1 - 54 / t.R) / .72, t.melt, .9); t.fixed = true; c.sn.push({ t, v: (1 - m) / 1.2 }); S.play('poof', { x: X, v: .5, p: 1.4 }); return; }   // 뜨거운 솥에 눈덩이: 치익 녹아 물이 불어요
-    t.hide = true; t.fixed = true; W.after(.8, () => { t.hide = false; t.fixed = false; t.ins = null; t.inW = null; t.x = X; t.y = y - 6; t.vx = (chance(.5) ? 1 : -1) * rnd(170, 300); t.vy = -rnd(760, 900); t.vr = rnd(-8, 8); t.lane = 750; t.z = 2400; t.sleep = 0; c.kv += 8; S.play('spit1', { x: X, v: .9 }); FX.splash(X, y, .8, c.col); V.say(['퉤!', '퉤퉤! 장난감은 안 먹어요!'], { pri: 0, again: 5 }); }, t);
+    t.hide = true; t.fixed = true; W.after(.8, () => { t.hide = false; t.fixed = false; t.ins = null; t.inW = null; t.x = X; t.y = y - 6; t.vx = (chance(.5) ? 1 : -1) * rnd(170, 300); t.vy = -rnd(760, 900); t.vr = rnd(-8, 8); t.lane = 750; t.z = 2400; t.sleep = 0; c.kv += 8; S.play('spit1', { x: X, v: .9 }); FX.splash(X, y, .8, c.col); V.say('장난감은 안 먹어요!', { pri: 0, again: 20 }); }, t);
   },
   // 냄비도 먹은 것처럼: 매우면 불을 뿜고, 차가우면 꽁꽁, 고구마는 뿡, 케이크면 커지고, 솜사탕이면 둥실, 우유는 부글부글
   potFx(p, n) {
@@ -326,8 +326,8 @@ export default {
     const b = p.can, food = t.kind === 'food', left = t.kind === 'scrap', C = food ? t.mix ? [t.mc] : t.d.c : [[.8, .9, .8], [1, 1, 1]]; t.hide = true; t.fixed = true; b.busy = 9; S.play('can', { x: b.x, v: .6, p: .75 }); let n = 0; const chew = () => { b.o = .5; b.ov = -7; b.boing(-5); crunch(food ? t.d : JUNK, b.x, .8, .8, n % 2 === 0); FX.burst(K.crumb, b.x, b.y - b.h * .66, 4, { sp: 260, wd: 2.4, s: 13, s1: 8, life: .6, cs: C }); if (++n < (left ? 3 : 5)) W.after(.24, chew); else W.after(.35, () => { S.play('gulp', { x: b.x, v: .9, p: .8 }); b.boing(9); W.after(.55, end); }); }; W.after(.12, chew);
     const end = () => {
       if (left) { W.remove(t); if (++b.fat > 2) { this.feast(p); return; } b.busy = .3; this.canBurp(p, .6); FX.hearts(b.x, b.y - b.h, 3); return; }
-      this.canBurp(p); b.busy = .6; const back = !food || chance(.4), fly = o => { o.k = .2; o.lane = 776; o.flyTo(p.X(this.gap(p)), 611, .85, 210, () => { o.boing(-5); }); S.play('spit1', { x: b.x, v: .8 }); V.say(['퉤!'], { pri: 0 }); }; if (food) W.remove(t);
-      if (back) W.after(.16, () => { if (food) { fly(makeFood(pick(NAMES), b.x, b.y - b.h * .6, {})); return; } if (t.dead) return; t.hide = t.fixed = false; t.ins = null; t.x = b.x; t.y = b.y - b.h * .7; t.vx = -rnd(200, 380); t.vy = -rnd(700, 860); t.vr = rnd(-8, 8); t.lane = 778; t.z = 2400; t.sleep = 0; S.play('spit1', { x: b.x, v: .8 }); V.say(['퉤!'], { pri: 0 }); });
+      this.canBurp(p); b.busy = .6; const back = !food || chance(.4), fly = o => { o.k = .2; o.lane = 776; o.flyTo(p.X(this.gap(p)), 611, .85, 210, () => { o.boing(-5); }); S.play('spit1', { x: b.x, v: .8 }); }; if (food) W.remove(t);
+      if (back) W.after(.16, () => { if (food) { fly(makeFood(pick(NAMES), b.x, b.y - b.h * .6, {})); return; } if (t.dead) return; t.hide = t.fixed = false; t.ins = null; t.x = b.x; t.y = b.y - b.h * .7; t.vx = -rnd(200, 380); t.vy = -rnd(700, 860); t.vr = rnd(-8, 8); t.lane = 778; t.z = 2400; t.sleep = 0; S.play('spit1', { x: b.x, v: .8 }); });
     };
   },
   binTick(p, dt) {
