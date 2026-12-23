@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- 버전 이름. sw.js의 VERSION과 늘 같아야 해요. 둘을 한꺼번에 바꾸기: node tools/world/list.mjs v83 -->
-<script>window.APP_VERSION='v83';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
+<script>window.APP_VERSION='v84';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
 <style>
 /* 켜지는 동안 보이는 것(하늘과 통통 뛰는 토끼)만 여기에. 다른 파일이 하나도 안 와도 하얀 화면이 안 나오게 해요. 나머지 모양은 world/shell.css */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -41,36 +41,36 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 "./voice/friends.js":"./voice/friends.js?h=3f2d948bd6b4",
 "./voice/list.js":"./voice/list.js?h=bfcdabfae879",
 "./world/core/cover.js":"./world/core/cover.js?h=e488988f1867",
-"./world/core/friend.js":"./world/core/friend.js?h=7fb94116a4ca",
+"./world/core/friend.js":"./world/core/friend.js?h=2d71e5af7487",
 "./world/core/fx.js":"./world/core/fx.js?h=a179ef9a0e89",
 "./world/core/gl.js":"./world/core/gl.js?h=ca9414b705a2",
 "./world/core/glass.js":"./world/core/glass.js?h=b6d8552c6dec",
 "./world/core/skin.js":"./world/core/skin.js?h=35946716bf83",
 "./world/core/sky.js":"./world/core/sky.js?h=ca2e6dd37c5f",
 "./world/core/soft.js":"./world/core/soft.js?h=1c76cc0c80d9",
-"./world/core/sound.js":"./world/core/sound.js?h=cdf1cb6406ca",
+"./world/core/sound.js":"./world/core/sound.js?h=772e158b0a7d",
 "./world/core/voice.js":"./world/core/voice.js?h=95e28f2abe9f",
 "./world/core/water.js":"./world/core/water.js?h=10764bf947d6",
-"./world/core/world.js":"./world/core/world.js?h=ef6bd53ca7dc",
-"./world/director.js":"./world/director.js?h=4a4bb8731091",
+"./world/core/world.js":"./world/core/world.js?h=344258039aa8",
+"./world/director.js":"./world/director.js?h=3903463b4d82",
 "./world/effects.js":"./world/effects.js?h=81fe755683cd",
-"./world/foods.js":"./world/foods.js?h=f24041cb3be6",
-"./world/items.js":"./world/items.js?h=f1f710c25d34",
+"./world/foods.js":"./world/foods.js?h=6a91662f95a5",
+"./world/items.js":"./world/items.js?h=5a2763a727c7",
 "./world/log.js":"./world/log.js?h=a831058e21c3",
-"./world/main.js":"./world/main.js?h=22086f43471c",
+"./world/main.js":"./world/main.js?h=ed25f54474d7",
 "./world/parcel.js":"./world/parcel.js?h=52955e905293",
-"./world/places/bath.js":"./world/places/bath.js?h=bb5dd7379968",
-"./world/places/bed.js":"./world/places/bed.js?h=d8180c3612b6",
+"./world/places/bath.js":"./world/places/bath.js?h=818b3021f3f7",
+"./world/places/bed.js":"./world/places/bed.js?h=0ceb75bc21a8",
 "./world/places/index.js":"./world/places/index.js?h=fccf2ca78255",
-"./world/places/kit.js":"./world/places/kit.js?h=7c125798548b",
-"./world/places/room.js":"./world/places/room.js?h=557c53f46d89",
+"./world/places/kit.js":"./world/places/kit.js?h=d49aec82754f",
+"./world/places/room.js":"./world/places/room.js?h=468a28073fa8",
 "./world/places/yard.js":"./world/places/yard.js?h=7ad6bd89317d",
-"./world/plants.js":"./world/plants.js?h=a684b171717e",
-"./world/powers_a.js":"./world/powers_a.js?h=05423f9423af",
+"./world/plants.js":"./world/plants.js?h=2fcf6aba4ade",
+"./world/powers_a.js":"./world/powers_a.js?h=dcb726888a3c",
 "./world/powers_b.js":"./world/powers_b.js?h=c2b29b0ce8fb",
 "./world/shell.css":"./world/shell.css?h=d4142112f004",
-"./world/shell.js":"./world/shell.js?h=2c54b9f7d171",
-"./world/sounds.js":"./world/sounds.js?h=d0148c68b107",
+"./world/shell.js":"./world/shell.js?h=0e47f972a4c3",
+"./world/sounds.js":"./world/sounds.js?h=d9c517ddc7f8",
 "./world/store.js":"./world/store.js?h=dcd446d73c35",
 "./world/toys.js":"./world/toys.js?h=cd05902784b6",
 "./world/wake.js":"./world/wake.js?h=aada373be009",
@@ -78,12 +78,14 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 "./world/wake_bed.js":"./world/wake_bed.js?h=5c32ea249d20",
 "./world/wake_kit.js":"./world/wake_kit.js?h=e488f0f1ddd3",
 "./world/wake_yard.js":"./world/wake_yard.js?h=fa74cad2a271",
-"./world/xmas.js":"./world/xmas.js?h=99bf7bf8f37e",
+"./world/xmas.js":"./world/xmas.js?h=c7e41c318ae2",
 "./world/yard_snow.js":"./world/yard_snow.js?h=b10ec28a2460",
-"./world/yard_toys.js":"./world/yard_toys.js?h=cf5e575dbcdd"
+"./world/yard_toys.js":"./world/yard_toys.js?h=10be7adbbc1c"
 }}</script>
 <script>
 /* ===== 켜기 지킴이 =====
+   켜면 늘 하던 놀이터(classic.html)가 먼저 열려요. 장난감 마을은 그 첫 화면의 마을 그림을 눌러 주소 끝에 #town이 붙었을 때만 여기서 켜요.
+   아래의 '새 놀이터'는 장난감 마을, '예전 놀이터'는 늘 하던 놀이터예요.
    새 놀이터가 안 켜지면 예전 놀이터(classic.html)로 보내요. 다른 파일이 하나도 안 와도 돌아야 해서 이 파일 안에 둬요.
    - WebGL2가 없거나, 켜다 막히거나, 화면이 보인 채 12초 안에 첫 장면이 안 나오면 넘어가요. 다음에 켜면 다시 새 놀이터부터 해 봐요.
    - 같은 버전에서 세 번 내리 실패하면 예전 놀이터를 기본으로 하고, 하루에 한 번만 다시 해 봐요. 새 버전이 오거나, 예전 놀이터의 '새 놀이터로 돌아가기'를 누르면 풀려요.
@@ -117,6 +119,10 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
   // 켜지는 도중에 버전이 바뀌면 처음부터 다시 열어요. 마을이 보인 뒤에 바뀌는 것은 shell.js가 맡아요
   if(SW&&SW.controller){SW.addEventListener('controllerchange',()=>{if(!Y.on||Y.shown||Y.old)return;Y.on=false;clearTimeout(timer);mark(before,rec.why,rec.t);location.reload();});
     SW.getRegistration().then(r=>{if(r&&r.waiting&&!Y.shown){r.waiting.postMessage('go');Y.turn=new Promise(r=>setTimeout(r,2500));}}).catch(()=>{});}   // Y.turn: 바뀌는 동안은 토끼 화면을 걷지 않고 기다려요(shell.js)
+
+  // 늘 하던 놀이터로: 새 버전으로 바뀌는 중이면 끝날 때까지(길어야 2.5초) 기다렸다가 가요. 바뀌면 위에서 이 화면을 다시 열어요
+  if(location.hash!=='#town'){const p=SW&&SW.controller?SW.getRegistration().then(r=>r&&r.waiting?new Promise(r=>setTimeout(r,2500)):0).catch(()=>{}):Promise.resolve();
+    Promise.race([p,new Promise(r=>setTimeout(r,3000))]).then(()=>{if(Y.on){Y.on=false;Y.classic();}});return;}
 
   // 켜는 동안만 '실패 한 번'을 미리 적어 두고, 첫 장면이 나오면 지워요(켜다가 앱이 통째로 죽어도 세어지게).
   // 화면이 가려지면 셈과 시계를 멈춰요(부모가 켜다 만 것은 실패가 아님)
@@ -166,7 +172,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 </div>
 
 <div id="hud" hidden>
-  <button id="home" type="button" aria-label="처음 자리로 (3초 꾹 누르면 부모님 설정)"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><img src="train/img/tn_house2.webp" alt=""></button>
+  <button id="home" type="button" aria-label="늘 하던 놀이터로 (3초 꾹 누르면 부모님 설정)"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><img src="train/img/tn_house2.webp" alt=""></button>
   <span id="ver"></span>
   <button id="note" type="button" aria-label="배경음악"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 46V15L50 9V41" fill="none" stroke="#8a6cf0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="17" cy="47" rx="9.5" ry="7.5" fill="#8a6cf0"/><ellipse cx="43" cy="42" rx="9.5" ry="7.5" fill="#8a6cf0"/><path class="no" d="M12 54L54 10" stroke="#ff5a6e" stroke-width="6.5" stroke-linecap="round"/></svg></button>
   <div id="mic" hidden><i></i><img src="chars/st_cloud.webp" alt=""></div>
@@ -176,7 +182,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
   <header><h2 id="mTitle">부모님 설정</h2><small id="mVer"></small><button id="mX" type="button" aria-label="닫기">✕</button></header>
   <div class="rows">
     <div class="row new" id="mNew" hidden><p><b>새 버전이 준비됐어요</b><small>화면을 껐다 켜면 저절로 바뀌어요</small></p><button class="btn go" id="mSwap" type="button">지금 바꾸기</button></div>
-    <div class="row new warn" id="mFull" hidden><p><b>마을이 저장되지 않고 있어요</b><small>저장할 자리가 꽉 찼어요. 예전 놀이터의 설정에서 퍼즐 사진을 몇 장 지우면 다시 저장돼요</small></p></div>
+    <div class="row new warn" id="mFull" hidden><p><b>마을이 저장되지 않고 있어요</b><small>저장할 자리가 꽉 찼어요. 늘 하던 놀이터의 설정에서 퍼즐 사진을 몇 장 지우면 다시 저장돼요</small></p></div>
     <div class="row"><p><b>하루 놀이 시간</b><small>다 되면 해가 지고 친구들이 잠들어요</small></p><div class="seg" id="mLimit"></div></div>
     <div class="row"><p><b>오늘 논 시간</b><small id="mExtra"></small></p><div class="side"><output id="mToday"></output><button class="btn" id="mZero" type="button">0분으로</button></div></div>
     <div class="row" id="mLikeRow" hidden><p><b>유주가 좋아한 것</b><small id="mLike"></small><small id="mRoom"></small><small>최근 일주일 동안 손이 닿아 있던 시간이에요. 이 태블릿 안에만 적어 둬요</small></p></div>
@@ -186,7 +192,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
     <div class="row" id="mLow" hidden><p><b>화질을 낮춰 두었어요</b><small>화면이 자꾸 꺼져서 가볍게 그리고 있어요</small></p><button class="btn" id="mHigh" type="button">원래대로</button></div>
     <div class="row"><p><b>마을 처음부터</b><small>친구와 물건, 묻은 자국까지 모두 처음으로 돌아가요</small></p><button class="btn" id="mReset" type="button">처음부터 다시</button></div>
     <div class="row sure" id="mSure" hidden><p><b>정말 처음으로 돌릴까요?</b><small>지금 마을은 되돌릴 수 없어요</small></p><div class="side"><div class="btn warn hold" id="mYes" role="button"><i></i><span>2초 꾹 누르면 처음으로</span></div><button class="btn" id="mNo" type="button">그만두기</button></div></div>
-    <div class="row"><p><b>예전 놀이터</b><small>퍼즐, 그림, 병원 놀이가 있던 v81이에요. 그쪽 설정에서 다시 돌아올 수 있어요</small></p><button class="btn" id="mOld" type="button">열기</button></div>
+    <div class="row"><p><b>늘 하던 놀이터로</b><small>퍼즐, 그림, 병원 놀이가 있는 곳이에요. 왼쪽 위 집 그림을 톡 눌러도 돌아가요</small></p><button class="btn" id="mOld" type="button">열기</button></div>
     <details class="row"><summary><b>소리와 음악 출처</b></summary><div class="credit">
       <h3>동물 소리와 물소리 · Freesound (CC0 1.0)</h3>
       <p>강아지 kwahmah_02 #277058 · 고양이 tuberatanka #110011 · 병아리 TheKingOfGeeks360 #826677 · 소 Mystikuum #401636 · 오리 WavJunction.com #456770 · 양 satoristudios3 #692899 · 돼지 felix.blume #158746 · 호랑이 eZZin #811790 · 사자 geoffvt #838526 · 곰 celldroid #763026 · 코끼리 ikbenraar #819668 · 원숭이 TheKingOfGeeks360 #867543 · 고래 KEVOY #82325 · 돌고래 geraldfiebig #385796 · 펭귄 al.barbosa #150873 · 여우 gadzooks #397655 · 다람쥐 burgersmoke #640993 · 라쿤 flumpytripod #828793 · 사슴 msantoro11 #351113 · 토끼 TheKingOfGeeks360 #875087 · 상어, 문어, 거북이 vero.marengere #524524 · 물고기 kylecutsfilms #443380 · 꽃게 wjoojoo #199538</p>

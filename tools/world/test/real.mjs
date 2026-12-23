@@ -6,7 +6,7 @@ const one = async k => {
   let live = []; const T = (type, pts) => b.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: p[2] || 0, radiusX: 14, radiusY: 14, force: .6 })) });
   const shot = async n => { const r = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); fs.writeFileSync(`shots/real_${k}_${n}.jpg`, Buffer.from(r.data, 'base64')); };
   try {
-    await b.go(`http://localhost:${PORT}/index.html${Q}`, 2600); await b.ev(`(() => { const F = window.__f = { n: 0, slow: 0, max: 0, L: [] }; let p = performance.now(); const go = t => { const d = t - p; p = t; F.n++; if (d > 34) F.slow++; if (d > F.max) F.max = d; F.L.push(d); requestAnimationFrame(go); }; requestAnimationFrame(go); return 1; })()`);
+    await b.go(`http://localhost:${PORT}/index.html${Q}#town`, 2600); await b.ev(`(() => { const F = window.__f = { n: 0, slow: 0, max: 0, L: [] }; let p = performance.now(); const go = t => { const d = t - p; p = t; F.n++; if (d > 34) F.slow++; if (d > F.max) F.max = d; F.L.push(d); requestAnimationFrame(go); }; requestAnimationFrame(go); return 1; })()`);
     const t0 = Date.now(), acts = {}; let n = 0, ns = 0; while (Date.now() - t0 < +SEC * 1000) {
       const q = R(), x = R(60, 1220), y = R(R() < .3 ? 60 : 330, 770); let a;
       if (q < .38) { a = '톡'; await T('touchStart', [[x, y]]); await sleep(R(40, 110)); await T('touchEnd', []); await sleep(R(80, 300)); }

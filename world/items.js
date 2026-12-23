@@ -95,11 +95,10 @@ export class Shower extends Tool {
   draw(R) { if (this.hose) { FX.icon(K.ball, this.hose.x, this.hose.y, 36, [.80, .86, .93]); this.drawHose(R); } super.draw(R); }
   drawHose(R) { const w = this.hose, x1 = this.x - this.w * .30 * Math.cos(this.rot) , y1 = this.y - this.h * .10, n = 18, q = Shower.q || (Shower.q = new Float32Array(64)), sag = Math.max(40, 190 - Math.hypot(x1 - w.x, y1 - w.y) * .45); for (let i = 0; i < n; i++) { const t = i / (n - 1); q[i * 2] = lerp(w.x, x1, t); q[i * 2 + 1] = lerp(w.y, y1, t) + Math.sin(t * Math.PI) * sag * (.55 + .45 * t); } R.line(q, n, 15, col(.55, .62, .72)); for (let i = 0; i < n; i++) q[i * 2 + 1] -= 2; R.line(q, n, 9, col(.80, .86, .93)); }
 }
-// 물속에서 닦아 주기: 물 위로 나온 머리와 어깨가 거의 마르면 그것만으로도 뽀송(남은 물기는 저절로 같이 말라요)
-const tubDry = (f, l) => { if ((f.tdA = (f.tdA || 0) + l) < 120) return; f.tdA = 0; const g = f.skin.cov, I = f.skin.s.inside, n = clamp(f.s.inv(f.s.cx, f.inW.y, P3).v * 16 - 1, 2, 16) | 0; let w = 0, s = 0; for (let i = 0; i < n * 16; i++) { w += (g.wet[i] + g.foam[i]) * I[i]; s += I[i]; } w /= s || 1; if (w > .3) f.tdW = true; else if (f.tdW) { if (w < .13) { f.tdW = false; f.fluff(); } else f.skin.fade('wet', .10); } };
 export class Towel extends Tool {
   constructor(o) { super({ art: 'chars/ba_towel.webp', w: 132, h: 94, raise: 30, ...o }); }
-  apply(f, u, v, l, p, dt, x, y) { if (l < .8) return; f.skin.wipe('wet', u, v, .24, Math.min(.8, l * .05)); f.skin.wipe('foam', u, v, .22, Math.min(.6, l * .035)); f.skin.wipe('snow', u, v, .22, .4); scrub(f, u, v, .16, Math.min(.18, l * .010), l, x, y); f.washSuds(u, v, .2); if (f.inW) tubDry(f, l); S.keep('towel', 'towel', clamp(l / 18, .12, .7), clamp(.9 + l / 90, .9, 1.25), x); f.dried(l); f.s.wobble(clamp(p.vx * .035, -80, 80)); }
+  use(p, dt) { W.towT = W.t + .5; super.use(p, dt); }   // 수건을 든 동안은 젖은 친구가 털지 않고 기다려요
+  apply(f, u, v, l, p, dt, x, y) { if (l < .8) return; f.skin.wipe('wet', u, v, .24, Math.min(.8, l * .05)); f.skin.wipe('foam', u, v, .22, Math.min(.6, l * .035)); f.skin.wipe('snow', u, v, .22, .4); scrub(f, u, v, .16, Math.min(.18, l * .010), l, x, y); f.washSuds(u, v, .2); S.keep('towel', 'towel', clamp(l / 18, .12, .7), clamp(.9 + l / 90, .9, 1.25), x); f.dried(l, dt); f.s.wobble(clamp(p.vx * .035, -80, 80)); }
 }
 // 칫솔: 솔(왼쪽 끝)이 이에 닿으면 치카치카. 다른 곳을 문지르면 간질간질
 export class Brush extends Tool {

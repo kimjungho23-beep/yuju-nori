@@ -2,7 +2,7 @@
 //
 //   node tools/world/list.mjs          목록 새로 만들기. 파일을 하나라도 고쳤으면 올리기 전에 꼭 돌려요
 //                                      (index.html 안의 코드 해시 <script id="mods">도 함께 고쳐요)
-//   node tools/world/list.mjs v83      버전도 올리기: sw.js의 VERSION과 index.html의 APP_VERSION을 함께 바꿔요
+//   node tools/world/list.mjs v83      버전도 올리기: sw.js의 VERSION과 index.html, classic.html의 APP_VERSION을 함께 바꿔요
 //   node tools/world/list.mjs --check  아무것도 안 쓰고, 목록이 지금 파일과 맞는지만 보기(다르면 1로 끝나요)
 //
 // 돌릴 때마다 반만 저장된 코드, 이름이 안 맞는 import, 깃허브 페이지에 안 올라가는 파일 이름도 찾아 「!」로 알려 줘요. 「!」가 있으면 올리지 마세요
@@ -23,19 +23,19 @@ const walk = p => { const s = fs.statSync(at(p), { throwIfNoEntry: false }); if 
 const bytes = p => { const b = fs.readFileSync(at(p)); return TEXT.test(p) ? Buffer.from(b.toString('latin1').replace(/\r\n/g, '\n'), 'latin1') : b; };   // 줄바꿈은 LF로 맞춰서(깃에 올라가는 모양). sw.js의 hash와 똑같아야 해요
 const hash = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 12), mb = n => (n / 1048576).toFixed(2) + 'MB';
 const find = (f, re) => { const m = re.exec(fs.readFileSync(at(f), 'utf8')); if (!m) throw Error(f + '에서 버전을 찾지 못했어요'); return m[1]; };
-const inSW = () => find('sw.js', /const VERSION = '([^']+)'/), inPage = () => find('index.html', /APP_VERSION='([^']+)'/);
+const inSW = () => find('sw.js', /const VERSION = '([^']+)'/), inPage = (f = 'index.html') => find(f, /APP_VERSION='([^']+)'/);
 
 const arg = process.argv[2] || '', check = arg === '--check'; let bad = 0; const say = (...a) => console.log(...a), warn = t => { bad++; console.log('! ' + t); };
 if (arg && !check) {
   if (!/^v\d+$/.test(arg)) { say('버전은 v83처럼 써 주세요'); process.exit(1); }
-  for (const [f, re] of [['sw.js', /(const VERSION = ')[^']+/], ['index.html', /(APP_VERSION=')[^']+/]]) { const t = fs.readFileSync(at(f), 'utf8'); fs.writeFileSync(at(f), t.replace(re, (m, a) => a + arg)); }
+  for (const [f, re] of [['sw.js', /(const VERSION = ')[^']+/], ['index.html', /(APP_VERSION=')[^']+/], ['classic.html', /(APP_VERSION=')[^']+/]]) { const t = fs.readFileSync(at(f), 'utf8'); fs.writeFileSync(at(f), t.replace(re, (m, a) => a + arg)); }
 }
 // index.html에 모듈마다 내용 해시를 못 박기(import map). 화면과 코드가 섞이지 않게 하는 첫 번째 자물쇠예요(두 번째는 sw.js)
 const PINS = [...walk('world').filter(p => !skip(p) && p.endsWith('.js')), 'world/shell.css', 'voice/list.js', 'voice/friends.js'].sort(), MODS = /(<script type="importmap" id="mods">)[^<]*(<\/script>)/;
 const page = fs.readFileSync(at('index.html'), 'utf8'), map = '{"imports":{\n' + PINS.map(p => `"./${p}":"./${p}?h=${hash(bytes(p))}"`).join(',\n') + '\n}}', want = page.replace(MODS, (m, a, b) => a + (page.includes('\r\n') ? map.replace(/\n/g, '\r\n') : map) + b);
 if (!MODS.test(page)) warn('index.html에 <script type="importmap" id="mods">가 없어요'); if (want !== page) check ? warn('index.html 안의 코드 해시가 지금 코드와 달라요 → node tools/world/list.mjs') : fs.writeFileSync(at('index.html'), want);
 for (const p of ['index.html', 'classic.html', 'manifest.json', 'voice/list.js', 'voice/friends.js', 'train/index.html', 'world/main.js', 'world/shell.js', 'world/shell.css']) if (!fs.existsSync(at(p))) warn('꼭 있어야 할 파일이 없어요: ' + p);
-const v = inSW(); if (inPage() !== v) warn(`버전이 서로 달라요: sw.js ${v}, index.html ${inPage()} → node tools/world/list.mjs ${v}`);
+const v = inSW(); for (const f of ['index.html', 'classic.html']) if (inPage(f) !== v) warn(`버전이 서로 달라요: sw.js ${v}, ${f} ${inPage(f)} → node tools/world/list.mjs ${v}`);
 
 let was = { v: '', f: {} }; try { was = JSON.parse(fs.readFileSync(at(OUT), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')); } catch { }
 const all = LISTS.flatMap(walk), files = all.filter(p => !skip(p)).sort(), now = {}, size = {}; let sum = 0, code = '';

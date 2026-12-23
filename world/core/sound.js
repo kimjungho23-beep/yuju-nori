@@ -8,7 +8,7 @@ const store = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const FAM = {}; for (const [k, s] of [['drop', 'pop squish boop plop drip bubpop foampop bubble popone spit gulp splat mud hop tap snowstep stretch'], ['knock', 'tok clack wood bonk click dish clink cup lid can flop'], ['bell', 'ding sparkle magic star jingle heart scale']]) for (const n of s.split(' ')) FAM[n] = k;
 
 export const S = {
-  ctx: null, bus: {}, buf: new Map(), wait: new Map(), bad: new Map(), vq: [], list: {}, last: {}, ear: 0, wide: 1280, loops: new Set(), tr: {}, near: null, far: null, soft: 1, muted: false, base: 'world/sfx/',
+  ctx: null, bus: {}, buf: new Map(), wait: new Map(), bad: new Map(), vq: [], list: {}, last: {}, ear: 0, wide: 1280, loops: new Set(), tr: {}, near: null, far: null, soft: 1, weep: 0, slim: false, lv: { sfx: .9, cry: .9, amb: .5, music: 1, band: .9 }, muted: false, base: 'world/sfx/',
   // 이름표 채우기: 낱개 이름, 같은 소리 여러 벌, 동물 울음
   names() { for (const k in VOL) this.list[k] = this.base + k + '.mp3'; for (const k in SETS) this.list[k] = SETS[k].map(n => this.base + n + '.mp3'); for (const c of CRY) this.list['cry_' + c] = 'sfx/cry_' + c + '.mp3'; },
   init() {
@@ -17,7 +17,10 @@ export const S = {
     this.master = c.createGain(); this.master.connect(out); const end = this.end = c.createGain(); end.gain.value = .86; out.connect(end); end.connect(c.destination);   // 큰 소리가 겹쳐도 찢어지지 않게 끝에서 조금 낮춰요
     // 물속·벽 너머에서 먹먹하게 들리게 하는 문
     this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(this.master);
-    const sh = c.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 3800; sh.gain.value = -6; sh.connect(this.lp);   // 놀이 소리의 날카로운 높은 음만 눌러요(진짜 동물 울음은 손대지 않고 따로 'cry' 통로로)
+    const sh = c.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 3800; sh.gain.value = -6;   // 놀이 소리의 날카로운 높은 음만 눌러요(진짜 동물 울음은 손대지 않고 따로 'cry' 통로로)
+    // 놀이 소리가 지나는 길 둘: 보통은 way[0], 유주가 누른 친구가 우는 동안은 way[1](큰 소리만 눌러서 울음이 위로 올라오고 작은 톡 소리는 그대로). 누르는 장치가 6ms 늦어서 way[0]도 똑같이 늦춰요
+    const dl = c.createDelay(.02), cp = c.createDynamicsCompressor(); dl.delayTime.value = .006; cp.threshold.value = -32; cp.knee.value = 4; cp.ratio.value = 20; cp.attack.value = .001; cp.release.value = .1;
+    this.way = [dl, cp].map((n, i) => { const g = c.createGain(); g.gain.value = 1 - i; sh.connect(n); n.connect(g); g.connect(this.lp); return g; });
     for (const [k, v] of [['sfx', .9], ['cry', .9], ['amb', .5], ['music', 1], ['band', .9], ['voice', 1]]) { const g = c.createGain(); g.gain.value = v; g.connect(k === 'voice' ? this.master : k === 'sfx' ? sh : this.lp); this.bus[k] = g; }
     // 작은 울림(방 느낌)
     const n = c.sampleRate * 1.1 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 400 ? i / 400 : 1); }
@@ -46,7 +49,7 @@ export const S = {
     const url = Array.isArray(L) ? L[Math.random() * L.length | 0] : L, b = this.buf.get(url), base = this.gain(name), h = { dead: false, stop: null, g: null, src: null, base };
     const go = b => {
       if (!b) h.stop(); if (h.dead) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.loop ? seamless(c, b) : b; s.loop = !!o.loop;
-      s.playbackRate.value = (o.p || 1) * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { v *= name.startsWith('cry_') ? 1 : this.tired(name, o.x) * this.soft; v *= this.crowd(v); if (v < .012) { h.dead = true; return; } } g.gain.value = v;
+      s.playbackRate.value = (o.p || 1) * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { if (!name.startsWith('cry_')) { v *= this.tired(name, o.x) * this.soft; v *= this.crowd(v); } if (v < .012) { h.dead = true; return; } } g.gain.value = v;
       let n = g; if (o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (o.x - this.ear) / this.wide * 1.3)); g.connect(p); n = p; h.pan = p; } s.connect(g); n.connect(this.bus[o.bus || (name.startsWith('cry_') ? 'cry' : 'sfx')]); if (o.rev) { const r = c.createGain(); r.gain.value = o.rev; n.connect(r); r.connect(this.rev); }
       if (o.fade) { g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(v, c.currentTime + o.fade); }
       s.start(c.currentTime + (o.d || 0), o.at || 0); h.src = s; h.g = g; s.onended = () => { h.dead = true; this.loops.delete(h); try { g.disconnect(); } catch { } if (o.end) o.end(); }; if (o.loop) this.loops.add(h);
@@ -63,26 +66,34 @@ export const S = {
     return hand ? 1 / (1 + Math.max(0, a - 6) * .06) / (1 + Math.max(0, b - 5) * .08) : b > (far ? 4 : 8) ? 0 : (far ? .46 : .78) / (1 + Math.max(0, a - 2) * .25) / (1 + Math.max(0, b - 3) * .3);
   },
   count(k, t, s) { const q = this.tr[k] || (this.tr[k] = { n: 0, t }); q.n = q.n * Math.exp(-(t - q.t) / s) + 1; q.t = t; return q.n; },
-  // 소리가 한꺼번에 몰리면 나중에 난 소리를 조금씩 작게(와글와글 시끄럽지 않게)
+  // 소리가 한꺼번에 몰리면 나중에 난 소리를 조금씩 작게(와글와글 시끄럽지 않게). 진짜 울음은 빼요
   crowd(v) { const t = this.ctx.currentTime; this.cv = (this.cv || 0) * Math.exp(-(t - (this.ct || 0)) / .55); this.ct = t; const k = 1 / (1 + Math.max(0, this.cv - .45) * 1.6); this.cv += v * k; return k; },
   // 소리마다의 기본 크기(목소리·울음은 녹음 그대로)
   gain(name) { if (name.startsWith('cry_')) return .8 * (CRYV[name.slice(4)] || 1); let v = VOL[name]; if (v === undefined && SETS[name]) v = VOL[SETS[name][0]]; return v === undefined ? (name === 'v' ? 1 : .8) : v * 1.7; },
   // 동물 울음은 한 번에 하나만: 새로 울면 앞의 것은 스르르 멈춰요. 유주가 다른 친구와 노는 동안 먼 친구는 저절로 울지 않아요(누른 친구가 운다는 걸 알 수 있게)
-  cry(id, o = {}) { const n = 'cry_' + id; if (!this.list[n] || !this.ok || this.far && this.far(o.x)) return false; const c = this.cr; if (c && !c.dead && c.id === id && this.now() - c.t0 < .55) return true; const h = this.play(n, { rnd: .01, gap: .3, ...o }); if (!h) return false; if (c && !c.dead) c.stop(.12); h.id = id; h.t0 = this.now(); this.cr = h; return true; },
+  cry(id, o = {}) { const n = 'cry_' + id; if (!this.list[n] || !this.ok || this.far && this.far(o.x)) return false; const c = this.cr; if (c && !c.dead && c.id === id && this.now() - c.t0 < .55) return true; const h = this.play(n, { rnd: .01, gap: .3, ...o }); if (!h) return false; if (c && !c.dead) c.stop(.12); h.id = id; h.t0 = this.now(); this.cr = h; queueMicrotask(() => this.update(0)); return true; },   // me(유주가 누른 친구인지)는 부른 쪽(friend.js)이 바로 뒤에 적어요. 다 적힌 다음에 비켜요
   // 이어지는 소리(물, 샤워, 문지르기): 매번 부르면 살아 있고, 안 부르면 스르르 꺼져요
   // 같은 열쇠로 다른 소리를 0.15초 넘게 부르면(다 닦여서 쓱쓱이 뽀드득으로) 그 소리로 갈아타요
   keep(id, name, v = 1, p = 1, x) {
     if (!isFinite(v) || !isFinite(p) || x !== undefined && !isFinite(x)) { this.odd(name); return; } const M = this.keeps || (this.keeps = new Map()); let k = M.get(id); if (k && k.n === name) k.d = 0; else if (k && k.t < .12 && ++k.d > 8) { k.h.stop(.12); k = null; } if (!k || k.h.dead) { const h = this.play(name, { loop: true, v: 0, p, x, gap: 0, fade: .02 }); if (!h) return; k = { h, n: name, d: 0, t: 0, v: 0 }; M.set(id, k); }
     if (x !== undefined) v *= this.dim(x); k.t = .12; k.v = v; let n = 0; for (const q of M.values()) if (q.t > 0) n++; k.h.set(n > 1 ? v / Math.pow(n, .5) : v, p); if (k.h.pan && x !== undefined) k.h.pan.pan.value = Math.max(-.8, Math.min(.8, (x - this.ear) / this.wide * 1.3));
   },
-  update(dt) { if (this.keeps) for (const [id, k] of this.keeps) { k.t -= dt; if (k.t < -.0) k.h.set(0); if (k.t < -.5) { k.h.stop(.05); this.keeps.delete(id); } } },
+  update(dt) {
+    const c = this.cr, w = c && !c.dead && c.src && this.now() - c.t0 < 1.5 && c.g.gain.value > c.base * .4, s = !!(w && c.me && this.now() - c.t0 < 1.1), was = this.weep > 0; this.weep = w ? 1.2 : this.weep - dt; if (s !== this.slim || this.weep > 0 !== was) { this.slim = s; this.mix(); }   // 음악은 울음 뒤에도 1.2초 더 비켜 있어요(연달아 눌러도 출렁이지 않게). 들릴 듯 말 듯 작은 울음(먼 친구, 친구끼리 소곤)에는 안 비켜요
+    if (this.keeps) for (const [id, k] of this.keeps) { k.t -= dt; if (k.t < -.0) k.h.set(0); if (k.t < -.5) { k.h.stop(.05); this.keeps.delete(id); } }
+  },
   // 물속(1)·벽 너머에서 먹먹하게
   muffle(a) { if (!this.ctx) return; const f = 20000 * Math.pow(700 / 20000, Math.max(0, Math.min(1, a))); this.lp.frequency.setTargetAtTime(f, this.ctx.currentTime, .15); },
   // 말할 때 음악·놀이 소리 줄이기
-  duck(on) { if (!this.ctx) return; const t = this.ctx.currentTime; this.ducked = on; this.bus.music.gain.setTargetAtTime(this.mus(), t, on ? .08 : .4); this.bus.band.gain.setTargetAtTime(on ? .5 : .9, t, on ? .08 : .4); this.bus.sfx.gain.setTargetAtTime(on ? .68 : .9, t, on ? .06 : .3); this.bus.cry.gain.setTargetAtTime(on ? .7 : .9, t, on ? .06 : .3); this.bus.amb.gain.setTargetAtTime(on ? .25 : .5, t, .15); },
+  duck(on) { if (!this.ctx) return; this.ducked = on; this.mix(); },
   // 친구들이 연주하는 동안 배경음악만 낮추기(말할 때 줄이기와 겹쳐도 안 꼬여요). 끝나면 lull(0)
-  lull(v) { this.lulled = v; if (this.ctx) this.bus.music.gain.setTargetAtTime(this.mus(), this.ctx.currentTime, v ? .12 : .5); },
-  mus() { return Math.min(this.ducked ? .32 : 1, this.lulled || 1); },
+  lull(v) { this.lulled = v; this.mix(); },
+  // 통로 크기는 여기서만 바꿔요: 말·연주·울음 가운데 가장 작은 값으로(까닭마다 따로 되돌리면 출렁여요). 낮출 때는 얼른, 되돌릴 때는 천천히
+  mix() {
+    if (!this.ctx) return; const t = this.ctx.currentTime, d = this.ducked, s = this.slim, to = { music: Math.min(d ? .32 : 1, this.lulled || 1, this.weep > 0 ? .5 : 1), band: d || s ? .5 : .9, sfx: d ? .68 : .9, cry: d ? .7 : .9, amb: d ? .25 : .5 };
+    for (const k in to) { const a = this.lv[k], b = to[k]; if (a !== b) { this.lv[k] = b; this.bus[k].gain.setTargetAtTime(b, t, b < a ? .07 : k === 'sfx' || k === 'cry' ? .3 : .6); } }
+    if (s !== this.sl) { this.sl = s; this.way[0].gain.setTargetAtTime(s ? 0 : 1, t, s ? .015 : .15); this.way[1].gain.setTargetAtTime(s ? .132 : 0, t, s ? .015 : .15); }   // .132: 누르는 장치가 저절로 키운 만큼 되돌리기
+  },
   hush() { for (const h of this.loops) h.stop(.1); if (this.keeps) this.keeps.clear(); },
   mute(on) { this.muted = on; if (!this.ctx) return; const g = this.master.gain, t = this.ctx.currentTime; if (this.ok) g.setTargetAtTime(on ? 0 : 1, t, .03); else { g.cancelScheduledValues(t); g.value = on ? 0 : 1; } },   // 아직 안 깨어난 장치는 바로 바꿔요(깨어날 때 잠깐 새어 나오지 않게)
   // 앱을 덮으면 소리 전체를 재우고, 돌아오면 깨워요

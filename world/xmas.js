@@ -1,5 +1,6 @@
 // 크리스마스 무렵(12월 23~26일)에만: 딸랑딸랑 산타 썰매가 방마다 창밖과 마당 하늘을 지나가고, 선물이 우산을 타고 둥실둥실 내려와요.
 // 선물은 톡톡톡 하면 열려요. 하루에 23일 1개, 24일 2개, 25일 5개, 26일 2개. 다른 날에는 아무 일도 안 해요. 미리 보기는 주소 꼬리 ?xmas=5
+// 친구들이 쓰던 모자·뿔·빨간 코는 산타가 간 뒤에도 1월 6일까지 그대로 쓰고 있어요(트리 장식도 그때까지, yard_toys.js)
 import { W, Item, Thing, clamp, lerp, rnd, pick, chance } from './core/world.js';
 import { FX, K } from './core/fx.js';
 import { S } from './core/sound.js';
@@ -10,7 +11,7 @@ import { makeFood } from './foods.js';
 import { makeToy } from './toys.js';
 
 const MANY = { 23: 1, 24: 2, 25: 5, 26: 2 }, KEY = 'yj_xmas', TRY = clamp(+new URLSearchParams(location.search).get('xmas') || 0, 0, 9), P1 = { x: 0, y: 0 }, P2 = { x: 0, y: 0 };
-const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }, howMany = () => { const d = new Date(); return TRY || (d.getMonth() === 11 && MANY[d.getDate()]) || 0; };
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }, howMany = () => { const d = new Date(); return TRY || (d.getMonth() === 11 && MANY[d.getDate()]) || 0; }, late = () => { const d = new Date(), n = d.getDate(); return d.getMonth() === 11 ? n > 26 : d.getMonth() === 0 && n < 7; };   // late: 산타는 갔지만 모자는 아직 쓰는 때
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
 const wins = f => W.friends.filter(f => f && !f.hide && !f.away && W.seen(f.s.cx, -30)), awake = f => f.mode !== 'sleep' && !f.curled;
 
@@ -28,7 +29,7 @@ class Hat extends Item {
     for (const h of hats.slice()) if (h !== this && h.who === f && (h.k9 === 'nose') === (this.k9 === 'nose')) h.off(rnd(-260, 260), -420); if (this.ins) this.outof(); if (this.slot) this.leave(); this.who = f; this.fixed = true; this.rest = this.inW = null; this.vx = this.vy = this.vr = 0; this.fly = null; this.boing(quiet ? 0 : -6); if (quiet) return;
     f.s.squash(260); f.shut = .3; S.play('stick', { x: this.x, v: .5 }); S.play('jingle', { x: this.x, v: .32, p: this.k9 === 'nose' ? 1.4 : 1.1, gap: .1 }); FX.sparkle(this.x, this.y - this.h / 2, 5, this.w * .5); W.after(.25, () => { if (awake(f)) f.laugh(true); }, f); save();   // 쓰자마자 앱을 꺼도 남게
   }
-  off(vx = 0, vy = 0) { if (!this.who) return; const f = this.who; this.who = null; this.fixed = false; this.on = false; this.sleep = 0; this.vx = vx; this.vy = vy; this.vr = rnd(-3, 3); this.lane = f.lane; this.z = f.lane; }
+  off(vx = 0, vy = 0) { if (!this.who) return; const f = this.who; this.last = keyOf(this); for (const h of hats) if (h !== this && h.last === this.last) h.last = null; this.who = null; this.fixed = false; this.on = false; this.sleep = 0; this.vx = vx; this.vy = vy; this.vr = rnd(-3, 3); this.lane = f.lane; this.z = f.lane; }
   dragStart(p) { if (this.fly) { this.fly = null; this.fixed = false; } if (this.who) { const f = this.who; this.off(); f.s.squash(-240); S.play('pop', { x: this.x, v: .5 }); } super.dragStart(p); }
   onDrop() { let b = null, d = 0; for (const f of W.friends) { if (f.hide || f.away) continue; const q = this.spot(f), l = Math.hypot(q.x - this.x, q.y - (this.y - this.h * .4)); if (l < 118 + f.w * .12 && (!b || l < d)) { d = l; b = f; } } if (b) { this.wear(b); return true; } }
   onTap(p) { S.play('jingle', { x: this.x, v: .5, p: this.k9 === 'nose' ? 1.5 : 1.15 }); FX.sparkle(this.x, this.y - this.h * .5, 4, this.w * .5); if (this.who) { this.vy = 0; if (++this.n % 3 === 0) { this.turn = 1; S.play('whee', { x: this.x, v: .25, p: 1.3 }); } if (this.k9 === 'nose') this.lit = 1.2; if (awake(this.who)) this.who.laugh(true); } }
@@ -36,7 +37,7 @@ class Hat extends Item {
     super.update(dt); if (this.lit > 0) this.lit -= dt; if (this.turn > 0) this.turn = Math.max(0, this.turn - dt / .7); const f = this.who;
     if (this.fly) { const q = this.fly; q.t += dt / q.d; const k = clamp(q.t, 0, 1), g = q.f; if (g.dead || g.hide) { this.fly = null; this.fixed = false; } else { const s = this.spot(g), k1 = k * k * (3 - 2 * k); this.x = lerp(q.x, s.x, k1); this.y = lerp(q.y, s.y + this.h * .2, k1) - Math.sin(k * Math.PI) * 210; this.rot = (1 - k) * q.r; this.z = 4000; this.w = lerp(60, KIND[this.k9][1] * g.w, k); this.h = this.w * this.ar; if (k >= 1) this.wear(g); } return; }
     if (!f) { if (!this.held) { const w = this.k9 === 'nose' ? 44 : 112; this.w += (w - this.w) * Math.min(1, dt * 6); this.h = this.w * this.ar; } return; }
-    if (f.dead) { this.off(); W.remove(this); return; } const s = this.spot(f), q = KIND[this.k9], up = Math.sin(this.turn * Math.PI) * 90; this.w += (f.w * q[1] - this.w) * Math.min(1, dt * 14); this.h = this.w * this.ar; this.x = s.x; this.y = s.y + this.h * (1 - q[2]) - up * Math.cos(s.r); this.x += up * Math.sin(s.r); this.rot = s.r + this.turn * Math.PI * 2; this.z = f.z + (this.k9 === 'nose' ? .32 : this.k9 === 'antler' ? -.2 : .34); this.hide = !!f.hide || !!f.away; this.lane = f.lane;
+    if (f.dead) { later[keyOf(this)] = this.k9; this.off(); W.remove(this); return; } const s = this.spot(f), q = KIND[this.k9], up = Math.sin(this.turn * Math.PI) * 90; this.w += (f.w * q[1] - this.w) * Math.min(1, dt * 14); this.h = this.w * this.ar; this.x = s.x; this.y = s.y + this.h * (1 - q[2]) - up * Math.cos(s.r); this.x += up * Math.sin(s.r); this.rot = s.r + this.turn * Math.PI * 2; this.z = f.z + (this.k9 === 'nose' ? .32 : this.k9 === 'antler' ? -.2 : .34); this.hide = !!f.hide || !!f.away; this.lane = f.lane;
   }
   get ar() { const t = this.tx; return t && t.ready ? t.h / t.w : 1; }
   size() { }
@@ -55,7 +56,7 @@ const WHAT = {
   ducks(x, y) { for (let i = 0; i < 6; i++) W.after(i * .13, () => { const d = W.add(new Duck({ x, y, lane: rnd(690, 780), w: rnd(70, 98), h: 0 })); d.h = d.w * .96; d.temp = true; d.vx = (i - 2.5) * 150 + rnd(-40, 40); d.vy = -rnd(620, 980); ducks.push(d); S.play('squeak', { x, v: .5, p: 1.25 - i * .06, gap: 0 }); while (ducks.length > 9) { const j = ducks.findIndex(a => a.dead || !a.held && !a.slot); if (j < 0) break; const [a] = ducks.splice(j, 1); if (!a.dead) { FX.poof(a.x, a.y - 30, .6); W.remove(a); } } }); },
   // 불꽃과 풍선
   party(x, y) { for (let i = 0; i < 4; i++) W.after(.15 + i * .5, () => { const X = clamp(x + (i - 1.5) * 260, W.cam.x + 120, W.cam.x + W.vw - 120), Y = rnd(150, 320), c = pick([[1, .45, .6], [.4, .8, 1], [1, .85, .3], [.6, .95, .5]]); FX.burst(K.star, X, Y, 26, { sp: 520, s: 26, s1: 5, g: 300, dr: 1.6, life: 1.1, c, z: 2 }); FX.ring(X, Y, 300, c, .5, .8); S.play('firework', { x: X, v: .42, p: rnd(.95, 1.2) }); }); for (let i = 0; i < 3; i++) W.after(.2 + i * .2, () => { const b = makeToy('balloon', x + (i - 1) * 70, y - 40, { vx: (i - 1) * 60, vy: -120 }); if (b) b.temp = true; }); },
-}, ORDER = ['hats', 'snacks', 'snow', 'ducks', 'party'], ducks = [];
+}, ORDER = ['hats', 'snacks', 'snow', 'ducks', 'party'], TURN = { 24: ['ducks', 'snow', 'party', 'snacks', 'hats'], 26: ['party', 'snacks', 'ducks', 'snow', 'hats'] }, ducks = [];   // TURN: 날마다 첫 선물이 새것이게 24일과 26일은 차례가 달라요
 let snowT = 0, fly = null, wait = 20, left = 0, day = '', got = 0, bonus = 0, born = 0, gifts = [], sled = null, chime = 0;
 
 class Gift extends Item {
@@ -69,7 +70,7 @@ class Gift extends Item {
     this.drop(); this.n++; if (this.n > 2) { this.open(); return; } S.play('shake', { x: this.x, v: .45 + .15 * this.n, p: 1 + .12 * this.n }); S.play('jingle', { x: this.x, v: .22 * this.n, p: 1 + .15 * this.n }); this.boing(6 + this.n * 3); this.vr = rnd(2, 4) * (chance(.5) ? 1 : -1); if (this.on) { this.vy = -220 - 110 * this.n; this.on = false; } this.sleep = 0; FX.sparkle(this.x, this.y - this.h * .6, 4 + this.n * 3, this.w * .6); for (const f of wins().slice(0, 4)) if (awake(f)) { f.lookAt = this; W.after(1.4, () => { if (f.lookAt === this) f.lookAt = null; }, f); }
   }
   open() {
-    if (this.dead) return; const x = this.x, y = this.y - this.h * .55, what = ORDER[got % ORDER.length]; got++; left = Math.max(0, left - 1); save(); W.remove(this); S.play('tada', { x, v: .5 }); S.play('rip', { x, v: .45 }); FX.confetti(x, y, 34, { sp: 620 }); FX.stars(x, y, 10); FX.ring(x, y, 330, [1, .95, .7], .45, .8); W.shake(4);
+    if (this.dead) return; const x = this.x, y = this.y - this.h * .55, what = (TURN[new Date().getDate()] || ORDER)[got % ORDER.length]; got++; left = Math.max(0, left - 1); save(); W.remove(this); S.play('tada', { x, v: .5 }); S.play('rip', { x, v: .45 }); FX.confetti(x, y, 34, { sp: 620 }); FX.stars(x, y, 10); FX.ring(x, y, 330, [1, .95, .7], .45, .8); W.shake(4);
     for (const f of wins()) if (awake(f) && !f.held && chance(.75)) W.after(rnd(.1, .5), () => { f.laugh(true); f.hop(0, .8); }, f); WHAT[what](x, y);
   }
   land(v) { if (v > 260) FX.dust(this.x, this.y, .5); if (v > 180) S.play('shake', { x: this.x, v: clamp(v / 2600, .1, .35) }); }
@@ -95,19 +96,23 @@ Sky.visit = (R, w, h) => { if (!fly || !sled || !sled.tx.ready) return; const k 
 function hello(x, y) { if (!fly) return; S.play('jingle', { v: .5 }); FX.sparkle(x, y, 8, 60); if (!fly.hi) { fly.hi = 1; V.say('호호호! 메리 크리스마스! 산타 할아버지도 숨어 있었지롱!', { pri: 2, again: 45 }); if (bonus < 2) { bonus++; left++; save(); fly.give = Math.min(fly.give, fly.t + .8); } } }
 W.on('window', (p, q) => { if (fly && fly.t / fly.d > .12 && fly.t / fly.d < .92) hello(q.x, q.y); });
 
-function save() { const o = { d: day, n: got, b: bonus, h: {} }; for (const h of hats) if (h.who && !h.who.dead) o.h[h.who.id + (h.k9 === 'nose' ? '/n' : '')] = h.k9; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { } }
+// 지금 마을에 없는 친구(날마다 오는 친구가 달라요)의 모자는 later에 두었다가, 그 친구가 다시 오면 씌워 줘요. 벗겨서 바닥에 둔 모자(last: 쓰던 친구)도 다음에 켜면 쓰던 친구가 다시 쓰고 있어요
+let later = {}; const keyOf = h => h.who.id + (h.k9 === 'nose' ? '/n' : '');
+function dress() { for (const k in later) { const f = W.friends.find(f => !f.dead && f.id === k.split('/')[0]); if (!f || f.hide) continue; const n = later[k]; delete later[k]; if (Object.hasOwn(KIND, n) && !hats.some(h => h.who === f && keyOf(h) === k)) W.add(new Hat(n, f.s.cx, f.s.cy, f.lane)).wear(f, true); } }
+function save() { const o = { d: day, n: got, b: bonus, h: { ...later } }; for (const h of hats) if (h.who && !h.who.dead) o.h[keyOf(h)] = h.k9; for (const h of hats) if (!h.who && !h.dead && h.last && !Object.hasOwn(o.h, h.last)) o.h[h.last] = h.k9; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { } }
 function begin() { const o = read(), same = o.d === day; got = same ? Math.trunc(clamp(+o.n || 0, 0, 99)) : 0; bonus = same ? Math.trunc(clamp(+o.b || 0, 0, 2)) : 0; left = Math.max(0, howMany() + bonus - got); return obj(o.h); }
 const obj = o => o && typeof o === 'object' ? o : {};
 // 선물이 내려올 자리: 지금 보이는 화면 안에서 서로 떨어지게
 function spotX() { let b = 0, bd = -1; for (let i = 0; i < 10; i++) { const x = W.cam.x + rnd(150, W.vw - 150); let d = 400; for (const g of gifts) if (!g.dead) d = Math.min(d, Math.abs(g.x - x)); for (const f of wins()) d = Math.min(d, Math.abs(f.s.cx - x) * 1.6); if (d > bd) { bd = d; b = x; } } return b; }
 
 export const Xmas = {
-  off: false, on: false, ck: 0,
+  off: false, on: false, ck: 0, hk: 0, wear: false,
   update(dt) { if (this.off) return; try { this.go(dt); } catch (e) { this.off = true; fly = null; console.error('크리스마스 멈춤', e); } },
   go(dt) {
-    if ((this.ck -= dt) <= 0) { this.ck = 4; this.on = howMany() > 0; if (!this.on || day !== dayKey()) for (const g of gifts) if (!g.dead && !g.held) W.remove(g); if (this.on && day !== dayKey()) { const first = !day; day = dayKey(); const h = begin(); wait = Math.min(wait, 20); if (!sled && W.P.yard) sled = W.add(new Sled(W.P.yard), W.P.yard); if (first) for (const k in h) { const f = W.friends.find(f => f.id === k.split('/')[0]); if (f && Object.hasOwn(KIND, h[k]) && !f.hide) W.add(new Hat(h[k], f.s.cx, f.s.cy, f.lane)).wear(f, true); } } else if (this.on && hats.length) save(); if (this.on && !sled && W.P.yard) sled = W.add(new Sled(W.P.yard), W.P.yard); if (this.on && !this.warm) { this.warm = true; for (const n of ['xm_gift1', 'xm_gift2', 'xm_gift3', 'xm_gift4', 'parasol', 'xm_hat', 'xm_antler', 'xm_nose']) W.tex(n); } }
-    if (!this.on) { fly = null; return; }
+    if ((this.ck -= dt) <= 0) { this.ck = 4; this.on = howMany() > 0; this.wear = this.on || late(); if (!this.on || day !== dayKey()) for (const g of gifts) if (!g.dead && !g.held) W.remove(g); if (this.wear && day !== dayKey()) { const first = !day; day = dayKey(); const h = begin(); wait = Math.min(wait, 20); if (first) later = { ...h }; } else if (this.wear && hats.length) save(); if (this.on && !sled && W.P.yard) sled = W.add(new Sled(W.P.yard), W.P.yard); if (this.on && !this.warm) { this.warm = true; for (const n of ['xm_gift1', 'xm_gift2', 'xm_gift3', 'xm_gift4', 'parasol', 'xm_hat', 'xm_antler', 'xm_nose']) W.tex(n); } }
+    if (this.wear && (this.hk -= dt) <= 0) { this.hk = .3; dress(); }
     for (const L of [gifts, hats]) for (let i = L.length - 1; i >= 0; i--) if (L[i].dead) L.splice(i, 1);
+    if (!this.on) { fly = null; return; }
     // 방 안에 내리는 눈
     if (snowT > 0) { snowT -= dt; const v = W.view; if (chance(dt * 60) && v) FX.add({ k: K.snow, x: v.x + rnd(-40, v.w + 40), y: -20, vx: rnd(-30, 30), vy: rnd(120, 220), s0: rnd(14, 34), s1: rnd(12, 30), life: 5.5, a: .95, c: [1, 1, 1], wob: 26, vr: rnd(-1, 1), fin: .05, fout: .1, floor: rnd(700, 790), z: chance(.4) ? 0 : 1 }); if (chance(dt * 9)) { const f = pick(wins()); if (f && f.skin) f.skin.put('snow', rnd(.15, .85), rnd(.02, .22), rnd(.10, .17), .5); } }
     // 썰매가 지나가기: 처음은 유주가 놀기 시작하고 20초쯤 뒤, 그다음부터는 밤마다 가끔

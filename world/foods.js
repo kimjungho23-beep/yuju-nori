@@ -264,7 +264,7 @@ export class Food extends Item {
   // ---- 혼자 먹기 ---- 접시·바닥의 음식이 친구 입으로 폴짝
   start(f) { if (this.held || this.gone > 0 || this.dead) return; this.auto = f; this.z0 = this.z; this.bt = .16; this.fly = null; }
   autoEat(dt) {
-    const f = this.auto; if (f.dead || f.hide || f.glass || f.mode === 'sleep' || Math.abs(f.s.cx - this.x) > 380 || (this.slot && this.slot.own && !this.slot.own(f))) { this.auto = null; this.fixed = false; this.sleep = 0; this.rot = 0; return; }
+    const f = this.auto; if (f.dead || f.hide || f.glass || f.mode === 'sleep' || Math.abs(f.s.cx - this.x) > 380 || (this.slot && this.slot.own && !(typeof this.slot.own === 'function' ? this.slot.own(f) : this.slot.own === f))) { this.auto = null; this.fixed = false; this.sleep = 0; this.rot = 0; return; }
     this.fixed = true; const fz = this.froz > W.t, m = mouthOf(f, P3), k = 1 - Math.exp(-15 * dt); if (fz) { const b = f.m.an.b, q = f.s.at(b[0], b[1] - .06, P3); q.y += this.h * .2; } const ty = m.y + this.h * (fz ? .3 : .80 - (this.d.sip ? 0 : .42 * (1 - this.left))); this.x += (m.x - this.x) * k; this.y += (ty - this.y) * k; this.z = Math.max(this.z0 || 0, f.z + .6); if (fz) return; tempt(this.x, this.y - this.h / 2, this.w, this.h, this); if (Math.hypot(m.x - this.x, ty - this.y) < 30) this.nip(f, dt); if (this.nb > 1 && this.auto === f && this.pass(f)) return; if (this.d.sip) this.rot += ((this.holdRot || 0) - this.rot) * k;
   }
   // 나눠 먹기: 두 입 먹고 나면, 곁에서 입 벌리고 보던 친구에게 휙. 또 두 입 먹고 나면 돌아와요

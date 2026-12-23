@@ -24,6 +24,7 @@ export const W = {
   addPlace(def) { const p = { ...def, x: this.len, w: def.w || 1280, def, things: [], amb: [1, 1, 1], ready: false, live: 0 }; p.X = v => p.x + v; p.band = def.band || [650, 760]; this.len += p.w; this.places.push(p); this.P[p.id] = p; return p; },
   placeAt(x) { for (const p of this.places) if (x < p.x + p.w) return p; return this.places[this.places.length - 1]; },
   here() { return this.placeAt(this.cam.x + this.vw / 2); },
+  ambAt(x) { const L = this.places, i = L.indexOf(this.placeAt(x)), p = L[i], q = x - p.x < SEAM ? L[i - 1] : p.x + p.w - x < SEAM ? L[i + 1] : null; return q ? lerp((p.amb[0] + q.amb[0]) / 2, p.amb[0], clamp(Math.min(x - p.x, p.x + p.w - x) / SEAM, 0, 1)) : p.amb[0]; },   // 그 자리의 바탕 밝기(방 사이에서는 서서히)
   // 멈추는 자리(화면 가운데 x). 장소마다 def.stops(장소 안 x)를 적고, 없으면 가운데 하나
   go(id, ms = 750) { const p = typeof id === 'string' ? this.P[id] : id; if (!p) return; const L = this.stops().filter(s => s.p === p); if (L.length) this.camTo(L.reduce((a, b) => Math.abs(b.x - this.cam.x) < Math.abs(a.x - this.cam.x) ? b : a).x, ms); },
   camTo(x, ms = 750) { const c = this.cam; x = clamp(x, 0, Math.max(0, this.len - this.vw)); c.to = { a: c.x, b: x, t: 0, d: Math.max(.05, ms / 1000 * clamp(.55 + Math.abs(x - c.x) / 2600, .6, 1.4)) }; },
@@ -83,7 +84,7 @@ export const W = {
   tick(dt) {
     this.dt = dt; this.t += dt; this.n++; this.idle += dt; S.ear = this.cam.x + this.vw / 2; S.wide = this.vw; this.edge = 0;
     for (let i = this.timers.length - 1; i >= 0; i--) { const o = this.timers[i]; if (!o.fn || (o.own && o.own.dead)) { this.timers.splice(i, 1); continue; } o.t -= dt; if (o.t <= 0) { this.timers.splice(i, 1); const f = o.fn; o.fn = null; try { f(); } catch (e) { tell(e); } } }
-    this.skyTick(dt); this.camTick(dt); inputTick(dt);
+    this.skyTick(dt); this.camTick(dt); inputTick(dt); this.follow();
     for (const p of this.places) { p.near = this.seen(p.x + p.w / 2, p.w / 2 + 500); p.vis = p.x < this.cam.x + this.vw + 40 && p.x + p.w > this.cam.x - 40; if (p.def.update && (p.near || p.def.always)) try { p.def.update(p, dt); } catch (e) { this.oops(p, e); } }
     for (const s of this.slots) s.hot += ((s.want ? 1 : 0) - s.hot) * Math.min(1, dt * 12), s.want = false;
     for (let i = 0; i < this.things.length; i++) { const t = this.things[i]; try { t.update(dt); } catch (e) { this.oops(t, e); } if (this.things[i] !== t) i--; }   // 스스로 사라진 것이 있으면 뒤의 것이 당겨져 와요
@@ -104,6 +105,11 @@ export const W = {
     c.shake *= Math.exp(-7 * dt); if (c.shake < .05) c.shake = 0; const a = c.shake; c.sx = Math.sin(this.t * 71) * a; c.sy = Math.cos(this.t * 83) * a * .8;
     const f = this.focus, z = f ? f.z : 1; c.z += (z - c.z) * Math.min(1, dt * 5); if (Math.abs(c.z - z) < .002) c.z = z; c.f = (c.f || 0) + ((f ? 1 : 0) - (c.f || 0)) * Math.min(1, dt * 5); if (f) { c.cx = f.x; c.cy = f.y; }
   },
+  // 유주가 옆으로 휙 던진 것이 옆방으로 날아가면 화면도 따라가요. 어지럽지 않게 한 번 따라간 뒤 8초는 쉬어요
+  follow() {
+    const q = this.fly, c = this.cam; if (!q || c.to) return; const t = q.th, f = t.isFriend, x = f ? t.s.cx : t.x, e = x > c.x + this.vw - 40 ? 1 : x < c.x + 40 ? -1 : 0; if (this.t - q.t > 1.6 || t.dead || t.hide || t.ptr || t.slot || t.ins) { this.fly = null; return; }
+    if (!e || !((f ? t.s.vcx : t.vx) * e > 120)) return; this.fly = null; if (this.t - (this.flyT || -99) > 8 && !this.focus && !this.busy(.5) && this.step(e, t)) this.flyT = this.t;
+  },
   // 지금 보이는 네모(흔들림은 빼고)
   calcView() { const c = this.cam; let x = c.x, y = 0, w = this.vw, h = H; if (c.z > 1.002) { w = this.vw / c.z; h = H / c.z; const k = c.f; x = lerp(x + (this.vw - w) / 2, clamp(c.cx - w / 2, c.x - 60, c.x + this.vw - w + 60), k); y = lerp((H - h) / 2, clamp(c.cy - h / 2, 0, H - h), k); } return { x, y, w, h }; },
 
@@ -112,7 +118,7 @@ export const W = {
     for (const p of this.places) if (p.vis && p.def.back) try { p.def.back(p, R); } catch (e) { this.oops(p, e); }
     const L = this.dl || (this.dl = []); L.length = 0; for (const t of this.things) if (!t.hide && t.x > c.x - 420 && t.x < c.x + this.vw + 420) L.push(t);
     for (const p of this.places) if (p.vis) { if (p.layers) for (const l of p.layers) L.push(l); if (p.edge) L.push(p.edge); } L.push(FXB, FXF); L.sort((a, b) => a.z - b.z);
-    for (const t of L) try { t.draw(R); } catch (e) { this.oops(t, e); } for (const t of L) if (t.isFriend) { const k = 1 - this.placeAt(t.s.cx).amb[0]; if (k > .08) this.light(t.s.cx, t.s.cy - t.h * .12, t.w * .78, MOONL, k * (t.mode === 'sleep' ? .55 : 1)); }   // 밤에도 친구 얼굴은 은은히 밝게
+    for (const t of L) try { t.draw(R); } catch (e) { this.oops(t, e); } for (const t of L) if (t.isFriend) { const k = 1 - this.ambAt(t.s.cx); if (k > .08) this.light(t.s.cx, t.s.cy - t.h * .12, t.w * .78, MOONL, k * (t.mode === 'sleep' ? .55 : 1)); }   // 밤에도 친구 얼굴은 은은히 밝게
     for (const p of this.places) if (p.vis && p.def.front) try { p.def.front(p, R); } catch (e) { this.oops(p, e); }
     if (this.dark) { const gl = R.gl; R.flush(); gl.blendFunc(gl.DST_COLOR, gl.ZERO); R.spr(this.lightT, x + w / 2, y + h / 2, w, h, { uv: [0, 0, 1, 1] }); R.flush(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
     for (const p of this.places) if (p.vis && p.def.glow) try { p.def.glow(p, R); } catch (e) { this.oops(p, e); } FX.draw(2); for (const t of L) if (t.over) try { t.over(R); } catch (e) { this.oops(t, e); }
@@ -121,15 +127,18 @@ export const W = {
   // 빛 판: 장소마다 바탕 밝기를 깔고 등불을 더한 작은 판을 미리 구워 두었다가 화면에 곱해요(등불은 한 장면 전 것)
   bake(R, x, y, w, h) {
     let dark = this.lights.length > 0; for (const p of this.places) if (p.vis && (p.amb[0] < .995 || p.amb[1] < .995 || p.amb[2] < .995)) dark = true; this.dark = dark; if (!dark) return; const gl = R.gl, T = this.lightT;
-    R.into(T, w, h, [1, 1, 1, 1]); R.setView(x, y, w, h, true); gl.blendFunc(gl.ONE, gl.ZERO); for (const p of this.places) if (p.vis) { R.rect(p.x - 1, y - 10, p.w + 2, h + 20, col(p.amb[0], p.amb[1], p.amb[2])); if (p.lit) { R.flush(); p.lit(p, R); } } R.flush(); gl.blendFunc(gl.ONE, gl.ONE);
+    R.into(T, w, h, [1, 1, 1, 1]); R.setView(x, y, w, h, true); gl.blendFunc(gl.ONE, gl.ZERO); for (const p of this.places) if (p.vis) { R.rect(p.x - 1, y - 10, p.w + 2, h + 20, col(p.amb[0], p.amb[1], p.amb[2])); if (p.lit) { R.flush(); p.lit(p, R); } }
+    // 두 방의 밝기가 다르면 기둥 좌우에서 서서히 섞어요(기둥과 지나가는 친구가 반씩 갈리지 않게)
+    R.flush(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (let i = 1; i < this.places.length; i++) { const a = this.places[i - 1].amb, b = this.places[i].amb, X = this.places[i].x; if (X < x - SEAM || X > x + w + SEAM || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < .02) continue; const m = [0, 1, 2].map(k => (a[k] + b[k]) / 2), c0 = col(m[0], m[1], m[2], 0), c1 = col(m[0], m[1], m[2]); R.gradX(X - SEAM, y - 10, SEAM, h + 20, c0, c1); R.gradX(X, y - 10, SEAM, h + 20, c1, c0); }
+    R.flush(); gl.blendFunc(gl.ONE, gl.ONE);
     const A = this.lights; for (let i = 0; i < A.length; i += 6) R.spr(FX.tex, A[i], A[i + 1], A[i + 2] * 2, A[i + 2] * 2, { uv: [4 / 8 + .001, 2 / 8 + .001, 5 / 8 - .001, 3 / 8 - .001], c: col(Math.min(1, A[i + 3]), Math.min(1, A[i + 4]), Math.min(1, A[i + 5])) }); R.out(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   },
 };
-const MOONL = [.78, .62, .16];
+const MOONL = [.78, .62, .16], SEAM = 130;
 const FXB = { z: 595, draw() { FX.draw(0); } }, FXF = { z: 3000, draw() { FX.draw(1); } };
 
 // ================= 손가락 =================
-export class Ptr { constructor(id, x, y) { this.id = id; this.x = this.x0 = this.lx = x; this.y = this.y0 = this.ly = y; this.t = 0; this.vx = this.vy = 0; this.dx = this.dy = 0; this.moved = false; this.mode = 'press'; this.thing = null; this.path = 0; } }
+export class Ptr { constructor(id, x, y) { this.id = id; this.x = this.x0 = this.lx = x; this.y = this.y0 = this.ly = y; this.t = 0; this.vx = this.vy = 0; this.dx = this.dy = 0; this.moved = false; this.mode = 'press'; this.thing = null; this.path = 0; this.rest = 0; } }
 let cvs;
 const toW = (e) => { const r = cvs.getBoundingClientRect(), v = W.view || { x: W.cam.x, y: 0, w: W.vw, h: H }, sx = (e.clientX - r.left) / r.width, sy = (e.clientY - r.top) / r.height; return [clamp(v.x, 0, Math.max(0, W.len - v.w)) + sx * v.w, v.y + sy * v.h, sx * W.vw, sy * H]; };   // 세상 끝에서 튕겨도 그려진 자리(draw)와 같게
 function bindInput(c) {
@@ -139,22 +148,36 @@ function bindInput(c) {
   for (const n of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart']) c.addEventListener(n, e => e.preventDefault());
 }
 // 누른 자리에서 가장 위에 있는 것. bg: 배경 같은 큰 물건(가까운 친구·장난감에 양보)
-W.pickAt = function (x, y, all) { let b = null, bs = -1e9; for (const t of this.things) { if (t.dead || t.hide || t.ghost || !t.hit || (t.bg && !all)) continue; const s = t.hit(x, y); if (s === false || s === undefined) continue; const v = t.z + (s === true ? 0 : s); if (v >= bs) { bs = v; b = t; } } return b; };
+W.pickAt = function (x, y, all) { let b = null, bs = -1e9; for (const t of this.things) { if (t.dead || t.hide || t.ghost || !t.hit || (t.bg && !all)) continue; const s = t.hit(x, y); if (s === false || s === undefined) continue; const v = t.z + (s === true ? 0 : s); if (v >= bs) { bs = v; b = t; this.pickS = s; } } return b; };
 // 살짝 빗나간 손가락: 가까운 친구나 장난감을 대신 잡아 줘요
 W.pickNear = function (x, y, m) { let b = null, bd = m; for (const t of this.things) { if (t.dead || t.hide || t.ghost || t.bg || t.drag === false && !t.isFriend || !t.hit) continue; const cx = t.isFriend ? t.s.cx : t.x, cy = t.isFriend ? t.s.cy : t.y - t.h / 2, d = Math.hypot(Math.max(0, Math.abs(x - cx) - t.w * .4), Math.max(0, Math.abs(y - cy) - t.h * .42)); if (d < bd && d < (t.reach || 999)) { bd = d; b = t; } } return b; };   // reach: 이 물건만 더 가까이 눌러야 잡히게(하늘의 해·구름)
 // 들고 다니는 물건은 한 손가락만 끌어요(친구는 여러 손가락, 붙박이는 원래대로). 이미 들려 있는 것에 닿은 손가락은 빼앗지 않고 곁에서 기다리다가(mode 'wait'),
 // 먼저 든 손을 떼면 떨어뜨리지 않고 이어받아요(손 바꿔 들기)
 const lifted = t => t.held && !t.isFriend && t.drag !== false && (t.carry !== false || t instanceof Item);
 const holder = t => { if (lifted(t)) for (const p of W.ptr.values()) if (p.thing === t && p.mode === 'drag' && !p.rub) return p; return null; };
+// 얹힌 손: s초 넘게 가만히 있고 아무것도 안 든 손가락. 방을 넘기거나 말할 때는 없는 셈 쳐요
+const idle = (p, s) => p.rest > s && !(p.mode === 'drag' && !p.rub && p.thing && p.thing.held) && p.mode !== 'wait' && p.mode !== 'ui';
+// 얹힌 손이 조금 떨리는 것은 문지르기로 세지 않아요
+const calm = (p, f) => { const r = W.rubT; f(); if (p.rest > .15) W.rubT = r; };
+W.busy = function (s) { for (const p of this.ptr.values()) if (!idle(p, s)) return true; return false; };
+// 끌기 시작(끌리지 않는 것이면 swipe)
+const lift = (p, t) => { if (t.drag !== false && (!t.canDrag || t.canDrag(p))) { if (holder(t)) { waitFor(p, t, true); return; } p.mode = 'drag'; p.nil = t.inert && t.inert(p) ? t : null; if (t.dragStart) t.dragStart(p); if (p.thing === t && lifted(t)) { t.ptr = p; for (const q of W.ptr.values()) if (q !== p && q.thing === t && q.mode === 'press' && (!t.canDrag || t.canDrag(q))) waitFor(q, t, true); } } else p.mode = 'swipe'; };
+// 옆으로 곧게 휙 던졌는지(문지르다 놓친 것, 거품과 눈덩이는 빼고)
+const flung = (p, t) => { const d = p.ux - p.ux0; return (t.isFriend || t instanceof Item && t.kind !== 'lump' && t.kind !== 'snow') && Math.abs(p.vx) > Math.max(600, Math.abs(p.vy)) && d * p.vx > 0 && p.path < Math.abs(d) * 2.5; };
+// 잡은 것을 놓고 빈손으로
+const letGo = p => { const t = p.thing, d = p.mode === 'drag'; p.thing = null; p.mode = 'empty'; p.gone = p.moved = true; if (!t) return; if (d && t.dragEnd) t.dragEnd(p, true); if (t.ptr === p) { t.ptr = null; for (const q of W.ptr.values()) if (q.thing === t) t.ptr = q; } if (typeof t.up === 'function') t.up(p, true); };
 const waitFor = (p, t, quiet) => { p.mode = 'wait'; p.wto = t; p.thing = p.sf = null; if (quiet) return; t.touT = W.t; if (t.boing) t.boing(5); S.play(t.sndTap || t.snd || 'tap', { x: t.x, v: .35, gap: .05 }); FX.ring(p.x, p.y, 58, [1, 1, 1], .24, .42); };
 const pass = (p, t) => { let q = holder(t), d = 260; if (q) { t.ptr = q; return true; } for (const o of W.ptr.values()) if (o.mode === 'wait' && o.wto === t) { const l = Math.hypot(o.x - t.x, o.y - t.y + t.h / 2); if (l < d) { d = l; q = o; } } if (!q) return false; q.wto = null; q.thing = t; t.ptr = q; q.again = q.moved = true; q.mode = 'drag'; if (t.down) t.down(q); if (t.dragStart) t.dragStart(q); return true; };
 W.down = function (id, x, y, ux, uy) {
-  if (!isFinite(x + y)) return; if (this.paused || this.locked) { if (this.locked) this.emit('locked', x, y); return; } const was = this.idle; this.idle = 0; this.hx = x; if (this.ptr.has(id)) this.up(id, true); const p = new Ptr(id, x, y); p.ux = p.ux0 = p.lux = ux; p.uy = p.uy0 = p.luy = uy; p.idle = was; this.ptr.set(id, p); this.touches = (this.touches || 0) + 1;
+  if (!isFinite(x + y)) return; if (this.paused || this.locked) { if (this.locked) this.emit('locked', x, y); return; } const was = this.idle; this.idle = 0; this.hx = x; if (this.ptr.has(id)) this.up(id, true); const p = new Ptr(id, x, y); p.ux = p.ux0 = p.lux = p.rx = ux; p.uy = p.uy0 = p.luy = p.ry = uy; p.idle = was; this.ptr.set(id, p); this.touches = (this.touches || 0) + 1;
   if (this.ui && this.ui.down && this.ui.down(p)) { p.mode = 'ui'; return; }
   if (this.grabber && this.grabber.down(p)) { p.mode = 'own'; p.own = this.grabber; return; }
   // 끌다가 손이 잠깐 떨어진 것: 0.5초 안에 가까이 다시 닿으면 그대로 이어서 들어요
   const L = this.last; if (L && !L.th.dead && !L.th.hide && !L.th.ghost && !L.th.ptr && this.t - L.t < .5 && Math.min(Math.hypot(ux - L.ux, uy - L.uy), Math.hypot(x - (L.th.isFriend ? L.th.s.cx : L.th.x), y - (L.th.isFriend ? L.th.s.cy : L.th.y))) < 140 && (!L.th.slot)) { this.last = null; const t = L.th; p.thing = t; t.ptr = p; t.touT = this.t; p.again = true; if (t.down) t.down(p); p.moved = true; p.mode = 'drag'; if (t.dragStart) t.dragStart(p); return; }
-  let t = this.pickAt(x, y), sf = null; if (!t) { for (const s of this.surfs) if (!s.off && s.hit(x, y)) sf = s; t = this.pickNear(x, y, sf ? 16 : 76); if (t) sf = null; } if (!t && !sf) t = this.pickAt(x, y, true);
+  let t = this.pickAt(x, y), sf = null; const e = y < 640 && this.places.find(q => q.edge && Math.abs(x - q.x) < 34);
+  p.near = !t || this.pickS === -.96 && Math.max(Math.abs(x - t.x) - t.w / 2, t.y - t.h - y, y - t.y) > 14;   // 정확히 누른 것이 아니라 가까워서 대신 잡힌 것
+  if (e && (!t || t.z < e.edge.z)) { t = null; p.near = true; p.side = ux < this.vw / 2 ? -1 : 1; }   // 방 사이 기둥: 덜 보이는 쪽으로 가는 문
+  if (!t) { for (const s of this.surfs) if (!s.off && s.hit(x, y)) sf = s; t = this.pickNear(x, y, sf ? 16 : 76); if (t) sf = null; } if (!t && !sf) { if (!p.side) t = this.pickAt(x, y, true); p.near = false; }
   if (t && holder(t)) { waitFor(p, t); return; }
   this.emit('down', p, t); if (!t || !t.isFriend) FX.ring(x, y, 58, [1, 1, 1], .24, .42); if (t) { p.thing = t; t.ptr = p; t.touT = this.t; if (t.down) t.down(p); return; }
   if (sf) { p.mode = 'surf'; p.sf = sf; if (sf.down) sf.down(p); return; }
@@ -163,34 +186,39 @@ W.down = function (id, x, y, ux, uy) {
 // 지금 손가락을 다른 물건으로 넘겨줘요(거품 떠 올리기, 눈 뭉치기 등)
 W.give = function (p, t) { const o = p.thing, h = holder(t); if (o && o !== t) { if (o.ptr === p) o.ptr = null; if (o.dragEnd && p.mode === 'drag') o.dragEnd(p, true); } if (h && h !== p) { waitFor(p, t); return t; } p.thing = t; p.sf = null; t.ptr = p; t.touT = W.t; p.moved = true; p.mode = 'drag'; if (t.down) t.down(p); if (t.dragStart) t.dragStart(p); return t; };
 W.move = function (id, x, y, ux, uy) {
-  const p = this.ptr.get(id); if (!p || !isFinite(x + y)) return; this.idle = 0; this.hx = x; p.path += Math.hypot(ux - p.ux, uy - p.uy); p.x = x; p.y = y; p.ux = ux; p.uy = uy; if (p.mode === 'ui') { this.ui.move && this.ui.move(p); return; } if (p.mode === 'own') { p.own.move(p); return; } if (p.mode === 'surf' || p.mode === 'empty') { if (p.path > 12) p.moved = true; return; }
-  const t = p.thing; if (!t) return; if (!p.moved && Math.hypot(ux - p.ux0, uy - p.uy0) > (t.slop || 11)) { p.moved = true; if (t.drag !== false && (!t.canDrag || t.canDrag(p))) { if (holder(t)) { waitFor(p, t, true); return; } p.mode = 'drag'; if (t.dragStart) t.dragStart(p); if (p.thing === t && lifted(t)) { t.ptr = p; for (const q of this.ptr.values()) if (q !== p && q.thing === t && q.mode === 'press' && (!t.canDrag || t.canDrag(q))) waitFor(q, t, true); } } else p.mode = 'swipe'; }
+  const p = this.ptr.get(id); if (!p || !isFinite(x + y)) return; if (p.rest < 1.5) { this.idle = 0; this.hx = x; } p.path += Math.hypot(ux - p.ux, uy - p.uy); p.x = x; p.y = y; p.ux = ux; p.uy = uy; if (p.mode === 'ui') { this.ui.move && this.ui.move(p); return; } if (p.mode === 'own') { calm(p, () => p.own.move(p)); return; } if (p.mode === 'surf' || p.mode === 'empty') { if (p.path > 12) p.moved = true; return; }
+  const t = p.thing; if (!t) return; if (!p.moved && Math.hypot(ux - p.ux0, uy - p.uy0) > (p.near ? Math.max(11, t.slop || 0) : t.slop || 11)) { p.moved = true; if (p.near && t.drag !== false && p.t < .2 && Math.abs(ux - p.ux0) > Math.abs(uy - p.uy0)) p.mode = 'slide'; else lift(p, t); }   // slide: 옆으로 미는 손일 수도 있으니 집기 전에 잠깐 지켜봐요
 };
 W.up = function (id, cancel) {
   const p = this.ptr.get(id); if (!p) return; this.ptr.delete(id); if (p.mode === 'ui') { this.ui.up && this.ui.up(p, cancel); return; } if (p.mode === 'own') { p.own.up(p, cancel); return; }
   if (p.mode === 'surf') { if (p.sf.up) p.sf.up(p, cancel); if (!p.moved && !cancel && p.sf.tap) p.sf.tap(p); return; }
   // 톡하다 손가락이 조금 미끄러진 것도 톡이에요(친구, 붙박이, 빈 곳). 겨눈 곳은 처음 닿은 자리
-  if (!cancel && p.moved && p.t < .8 && p.path < 90 && Math.hypot(p.ux - p.ux0, p.uy - p.uy0) < 48 && (p.mode === 'swipe' || p.mode === 'empty' && p.ux0 > 96 && p.ux0 < this.vw - 96 || p.mode === 'drag' && p.rub && p.t < .5 && p.thing && p.thing.isFriend && p.thing.hit(p.x, p.y))) { if (p.mode !== 'empty') p.mode = 'press'; p.moved = false; p.x = p.x0; p.y = p.y0; p.ux = p.ux0; p.uy = p.uy0; }
+  if (!cancel && p.moved && p.t < .8 && p.path < 90 && Math.hypot(p.ux - p.ux0, p.uy - p.uy0) < 48 && (p.mode === 'swipe' || p.mode === 'slide' || p.mode === 'empty' && p.ux0 > 96 && p.ux0 < this.vw - 96 || p.mode === 'drag' && p.rub && p.t < .5 && p.thing && p.thing.isFriend && p.thing.hit(p.x, p.y))) { if (p.mode !== 'empty') p.mode = 'press'; p.moved = p.near = false; p.x = p.x0; p.y = p.y0; p.ux = p.ux0; p.uy = p.uy0; }
   if (p.mode === 'empty') { if (!p.moved && !cancel) this.tapEmpty(p); return; }
-  const t = p.thing; if (!t) { const w = p.mode === 'wait' && !cancel && p.path < 12 && p.t < .5 && p.wto; if (w && w.tap && holder(w)) { this.emit('tap', w, p); w.tap(p); } return; } if (p.mode === 'drag' && !p.rub && lifted(t) && pass(p, t)) return; if (t.ptr === p) { t.ptr = null; for (const q of this.ptr.values()) if (q.thing === t) t.ptr = q; } this.mine = { th: t, t: this.t }; if (p.mode === 'drag') { if (t.dragEnd) t.dragEnd(p, cancel); if (!p.rub && !t.slot && (p.path > 40 || p.t > .3)) this.last = { th: t, t: this.t, ux: p.ux, uy: p.uy }; } else if (!cancel && p.mode === 'press' && t.tap) { this.emit('tap', t, p); t.tap(p); } if (t.up && typeof t.up === 'function') t.up(p, cancel);
+  let t = p.thing; if (!t) { const w = p.mode === 'wait' && !cancel && p.path < 12 && p.t < .5 && p.wto; if (w && w.tap && holder(w)) { this.emit('tap', w, p); w.tap(p); } return; } if (p.mode === 'slide') { if (cancel) p.mode = 'swipe'; else { lift(p, t); t = p.thing; if (!t) return; if (t.held && !t.isFriend) t.vx = p.vx; } } if (p.mode === 'drag' && !p.rub && lifted(t) && pass(p, t)) return; if (t.ptr === p) { t.ptr = null; for (const q of this.ptr.values()) if (q.thing === t) t.ptr = q; } this.mine = { th: t, t: this.t }; if (p.mode === 'drag') { if (t.dragEnd) t.dragEnd(p, cancel); if (!cancel && flung(p, t)) this.fly = { th: t, t: this.t }; if (!p.rub && !t.slot && (p.path > 40 || p.t > .3)) this.last = { th: t, t: this.t, ux: p.ux, uy: p.uy }; } else if (!cancel && p.mode === 'press' && t.tap && !(p.near && !this.focus && this.tapSide(p))) { this.emit('tap', t, p); t.tap(p); } if (t.up && typeof t.up === 'function') t.up(p, cancel);
 };
-// 화면 맨 끝(옆방이 보이는 곳)을 톡하면 그쪽으로
-W.tapEmpty = function (p) { if (p.ux < 96) { if (this.step(-1)) return; } else if (p.ux > this.vw - 96) { if (this.step(1)) return; } this.emit('tapEmpty', p.x, p.y, p); };
+// 화면 맨 끝(옆방이 보이는 곳)이나 방 사이 기둥을 짧게 톡하면 그쪽으로(얹었다 떼는 손은 아니에요)
+W.tapSide = function (p) { const e = p.side || (p.ux < 96 ? -1 : p.ux > this.vw - 96 ? 1 : 0); return !!e && p.t < .5 && this.step(e); };
+W.tapEmpty = function (p) { if (this.tapSide(p)) return; this.emit('tapEmpty', p.x, p.y, p); };
 W.rubbed = function () { this.rubT = this.t; };
 function inputTick(dt) {
   const v = W.view = W.calcView(), sx = v.w / W.vw, sy = v.h / H, ix = 1 / Math.max(dt, .004), k = Math.min(1, dt * 18);
   for (const p of W.ptr.values()) {
     // 손가락이 가만히 있어도 화면이 움직이면 세상 자리도 다시 재요(들고 있는 친구가 안 떨어져 나가게)
-    p.t += dt; if (p.mode !== 'ui') { p.x = v.x + p.ux * sx; p.y = v.y + p.uy * sy; } p.dx = (p.ux - p.lux) * sx; p.dy = (p.uy - p.luy) * sy; p.lux = p.ux; p.luy = p.uy; p.vx = lerp(p.vx, p.dx * ix, k); p.vy = lerp(p.vy, p.dy * ix, k); p.still = Math.abs(p.dx) + Math.abs(p.dy) > .6 ? 0 : (p.still || 0) + dt;
-    if (p.mode === 'surf') { if (p.sf.move && (p.dx || p.dy || p.t < .1)) p.sf.move(p, dt); continue; }
-    if (p.mode === 'empty') {
-      const d = p.ux - p.ux0; if (p.moved) W.emit('stroke', p, dt); p.mx = Math.max(p.mx || 0, Math.abs(d)); if (p.mx - Math.abs(d) > 26) p.back = true;   // 되돌아오면 문지르기로 보고 안 넘겨요
-      if (!p.gone && !p.back && W.ptr.size === 1 && Math.abs(d) > 190 && Math.abs(p.uy - p.uy0) < Math.abs(d) * .55 && p.t < 1.3 && W.t - (W.rubT || -9) > 1.3 && !W.focus) { p.gone = true; W.step(d > 0 ? -1 : 1); } continue;
+    p.t += dt; if (p.mode !== 'ui') { p.x = v.x + p.ux * sx; p.y = v.y + p.uy * sy; } p.dx = (p.ux - p.lux) * sx; p.dy = (p.uy - p.luy) * sy; p.lux = p.ux; p.luy = p.uy; p.vx = lerp(p.vx, p.dx * ix, k); p.vy = lerp(p.vy, p.dy * ix, k); p.still = Math.abs(p.dx) + Math.abs(p.dy) > .6 ? 0 : (p.still || 0) + dt; if (Math.hypot(p.ux - p.rx, p.uy - p.ry) > 12) { p.rx = p.ux; p.ry = p.uy; p.rest = 0; } else p.rest += dt;
+    if (p.mode === 'surf') { if (p.sf.move && (p.dx || p.dy || p.t < .1)) calm(p, () => p.sf.move(p, dt)); continue; }
+    const o = p.thing, I = p.mode === 'drag' && !!o && p.nil === o;   // inert(p): 끌 수는 있지만 끌기 시작할 때 할 일이 없는 가구(깨끗한 식탁, 물 빠진 욕조). 닦다가 깨끗해진 것은 아니에요
+    if (p.mode === 'empty' || p.mode === 'slide' || I || p.mode === 'swipe' && o && o.drag === false) {
+      const E = p.mode === 'empty', d = p.ux - p.ux0, dy = Math.abs(p.uy - p.uy0); if (E && p.moved) W.emit('stroke', p, dt); p.mx = Math.max(p.mx || 0, Math.abs(d)); if (p.mx - Math.abs(d) > 26) p.back = true;   // 되돌아오면 문지르기로 보고 안 넘겨요
+      if (!p.gone && !p.back && Math.abs(d) > 190 && dy < Math.abs(d) * (E ? .55 : .5) && p.t < (E ? 1.3 : p.mode === 'slide' ? .5 : .6) && !W.focus) {
+        const L = [...W.ptr.values()].filter(q => !idle(q, .5)); if ((I || L.length > 1 || W.t - (W.rubT || -9) > 1.3) && L.every(q => q === p || (q.mode === 'empty' || q.mode === 'slide' || q.mode === 'swipe' || q.mode === 'drag' && q.thing && !q.thing.held) && (q.ux - q.ux0) * Math.sign(d) > 90)) { for (const q of W.ptr.values()) if (L.includes(q) || q.thing && !q.thing.held) letGo(q); W.step(d > 0 ? -1 : 1); }   // 두 손가락이 함께 밀어도 한 칸(다른 손이 무얼 들고 있으면 말고). 얹힌 손이 짚은 것도 놓아서 옆방으로 끌려오지 않게
+      } else if (p.mode === 'slide' && p.thing && (p.back || p.t > .5 || dy > Math.abs(d) * .5 + 14 || Math.abs(d) < (p.t - .1) * 475)) lift(p, p.thing);   // 빠르고 곧은 밀기가 아니면 이제 집어요
+      if (p.mode !== 'drag') continue;
     }
     const t = p.thing; if (!t) continue; if (p.mode === 'drag' && !p.rub) { const h = holder(t); if (h && h !== p) { waitFor(p, t, true); t.ptr = h; continue; } } if (p.mode === 'press' && t.hold && p.t > .45 && !p.held) { p.held = true; t.hold(p); }
     // 들고 화면 끝에 잠깐 머물면 옆 칸으로 한 칸(처음부터 끝에 있던 것을 천천히 집어 드는 동안에는 안 넘어가요)
     if (p.mode === 'drag' && !p.rub && t.carry !== false && !W.focus) { const m = 104, e = p.ux > W.vw - m ? 1 : p.ux < m ? -1 : 0; if (!e) p.off0 = true; if (e && (p.off0 || (p.ux - p.ux0) * e > 40)) { p.et = (p.et || 0) + dt; W.edge = e; W.edgeK = Math.min(1, p.et / .35); if (p.et > .35 && W.t - (W.stepT || -9) > 1.05) { p.et = -.3; W.step(e, t); } } else p.et = 0; }
-    if (p.mode === 'drag' && t.dragging) t.dragging(p, dt);
+    if (p.mode === 'drag' && t.dragging) calm(p, () => t.dragging(p, dt));
   }
 }
 

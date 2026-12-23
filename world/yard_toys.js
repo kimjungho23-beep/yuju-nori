@@ -63,6 +63,8 @@ const hid = (x, y, z) => { for (const f of W.friends) { if (f.z <= z || f.hide) 
 const PEN = [523.25, 587.33, 659.25, 783.99, 880], note = i => PEN[((i % 5) + 5) % 5] * Math.pow(2, Math.floor(i / 5));
 const chime = (i = 7, v = .12, len = .9, d = 0) => S.tone(note(i), { v, len, d, rev: .25, parts: [[1, 1, 'sine'], [2.76, .28, 'sine'], [5.4, .1, 'sine']] });
 const today = p => p.def.today || new Date(), dayKey = p => { const d = today(p); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+// 성탄절이 지나고 1월 6일까지: 산타는 갔어도 트리 장식은 그대로 둬요(1월 7일부터는 눈 쌓인 겨울 트리)
+const after = p => { const d = today(p), n = d.getDate(); return d.getMonth() === 11 ? n > 26 : d.getMonth() === 0 && n < 7; };
 // 날마다 하나씩 다른 것을 고를 때 쓰는 수
 const daySeed = p => { const d = today(p); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5 + .5); };
 
@@ -145,7 +147,7 @@ const BULB = [[1, .16, .20], [1, .80, .06], [.12, .62, 1], [.70, 1, .16], [1, .3
 const MOUND = [[.5, .05, .22], [.36, .275, .30], [.65, .27, .28], [.27, .445, .32], [.55, .45, .30], [.78, .44, .24], [.18, .625, .28], [.42, .64, .32], [.68, .635, .32], [.86, .615, .20]];
 class Tree extends Thing {
   constructor(p, x, y, h) {
-    super({ x, y, h, w: h * .63, z: 688, lane: 688, drag: false, slop: 9 }); this.p = p; this.tx = leafy('xtree', capOf, 150, [92, 176, 30], [196, 240, 92]); this.sn = W.tex('sn_mound'); this.hz = 689; const d = today(p), m = d.getMonth(); this.mode = !WIN ? 'green' : m === 11 && d.getDate() < 27 ? 'xmas' : 'snow';
+    super({ x, y, h, w: h * .63, z: 688, lane: 688, drag: false, slop: 9 }); this.p = p; this.tx = leafy('xtree', capOf, 150, [92, 176, 30], [196, 240, 92]); this.sn = W.tex('sn_mound'); this.hz = 689; this.mode = !WIN ? 'green' : today(p).getMonth() === 11 || after(p) ? 'xmas' : 'snow';
     this.b = this.bv = this.c = this.cv = 0; this.pat = 1; this.star = this.mode === 'snow'; this.on0 = -99; this.rip = null; this.fl = new Float32Array(24); this.L = []; this.G = []; this.gcap = 6; this.dip = -5; this.sh = 0; this.dir = 0; this.ni = -99; this.X = new Float32Array(34); this.Y = new Float32Array(34); this.wire = new Float32Array(ROWN * 2); this.q = 1; this.cap = MOUND.map((q, i) => ({ u: q[0], v: q[1], w: q[2], k: this.mode === 'snow' ? 1 : 0, s: rnd(.9, 1.1) }));
     ROW.forEach(([v, n, d], r) => { for (let i = 0; i < n; i++) { const t = (i + .5) / n, e = sil(v) - .04; this.L.push({ u: .5 + (t - .5) * 2 * e, v: v + d * Math.sin(t * Math.PI) + .006, r, c: (this.L.length * 2 + r) % 5, on: 0, x: 0, y: 0 }); } });
   }
@@ -268,7 +270,7 @@ const MORE = [['x1', 'xm_ball_b', 44, .44, .10, { ball: true, tone: 10 }], ['x2'
 function treeInit(p) {
   const t = p.T.tree = W.add(new Tree(p, p.X(560), 706, 500), p); HOSTS.push(t);
   t.gs = W.slot({ key: 'xtree', x: t.x - t.w * .56, y: t.y - t.h - 80, w: t.w * 1.12, h: t.h * .86, pad: 0, many: true, noSh: true, z: 689, accept: q => t.room(q), put: q => guestIn(t, q), out: q => guestOut(t, q) });
-  W.add(new Lay(t.x, 689.97, R => { for (const g of t.G) if (!g.pin.top) FX.icon(K.ball, g.hx, g.hy + 3, 14, GOLD); }), p); if (t.mode !== 'xmas') return; const n = clamp(today(p).getDate() - 19, 0, 6);
+  W.add(new Lay(t.x, 689.97, R => { for (const g of t.G) if (!g.pin.top) FX.icon(K.ball, g.hx, g.hy + 3, 14, GOLD); }), p); if (t.mode !== 'xmas') return; const n = after(p) ? 6 : clamp(today(p).getDate() - 19, 0, 6);
   // 성탄절이 다가올수록 날마다 장식이 하나씩 늘어요. 별은 아래쪽 가지에 걸려 있다가 유주 손으로 꼭대기에
   DECO.concat(MORE.slice(0, n)).forEach(([key, art, w, u, v, o], i) => { const it = W.add(new Deco({ key, art: 'chars/' + art + '.webp', w, h: w * 1.05, x: t.x, y: t.y, lane: 740, ...o }), p); it.pin0 = { u, v, z: .1 + i * .05 }; p.T.deco.push(it); it.size(); it.hang(t, it.pin0); });
 }
@@ -392,7 +394,7 @@ class Line extends Thing {
   constructor(p, x0, x1, y) {
     super({ x: (x0 + x1) / 2, y: y + 60, w: x1 - x0, h: 100, z: 687, lane: 687, drag: false, slop: 6 }); this.p = p; this.x0 = x0 + 6; this.x1 = x1 - 6; this.ry = y; this.hz = 687.4; this.P = new Float32Array(LN * 2); this.O = new Float32Array(LN * 2); this.M = new Float32Array(LN); this.L = []; this.el = .012; this.ev = 0; this.ice = 0; this.iv = new Float32Array(ICE); this.ia = new Float32Array(ICE); this.ig = new Float32Array(ICE); this.fan = 0; this.wx = 0; this.gi = -1; this.G = []; this.B = []; this.gcap = 3; this.dip = 10;
     for (let i = 0; i < LN; i++) { this.P[i * 2] = this.O[i * 2] = lerp(this.x0, this.x1, i / (LN - 1)); this.P[i * 2 + 1] = this.O[i * 2 + 1] = y + 20 * Math.sin(i / (LN - 1) * Math.PI); } for (let i = 0; i < 40; i++) this.step(1 / 120);
-    this.peg = W.tex('peg'); this.post = W.tex('linepost'); this.sl = W.slot({ key: 'line', x: x0 + 18, y: 190, w: x1 - x0 - 36, h: 290, pad: 6, many: true, solo: true, noSh: true, z: 689, accept: f => f.isFriend && this.L.length < 2, put: f => this.clip(f), out: f => this.unclip(f), tap: (f, z, q) => this.nudge(f, q) });
+    this.peg = W.tex('peg'); this.post = W.tex('linepost'); this.sl = W.slot({ key: 'line', tug: true, x: x0 + 18, y: 190, w: x1 - x0 - 36, h: 290, pad: 6, many: true, solo: true, noSh: true, z: 689, accept: f => f.isFriend && this.L.length < 2, put: f => this.clip(f), out: f => this.unclip(f), tap: (f, z, q) => this.nudge(f, q) });
     this.gs = W.slot({ key: 'peg', x: x0, y: y - 80, w: x1 - x0, h: 270, pad: 8, many: true, noSh: true, z: 688, accept: t => this.room(t), put: t => guestIn(this, t), out: t => guestOut(this, t) });
     W.add(new Lay(x0, 686, R => this.posts(R, x0)), p); W.add(new Lay(x1, 686, R => this.posts(R, x1)), p); W.add(new Lay(this.x, 689.5, R => this.front(R)), p);
   }
@@ -660,7 +662,7 @@ export function toysInit(p) {
 const newParcel = p => { p.T.parcel = W.add(new Parcel(p, { x: p.X(1418), lane: 684, day: dayKey(p), kind: daySeed(p), made: LIDS(p) }), p); };
 // 켜 둔 채로 날이 바뀌면: 별은 다시 아래 가지로 내려오고, 새 소포가 풍선을 타고 와요(손을 대고 있지 않을 때만)
 function newDay(p) {
-  const q = p.T, b = q.parcel, t = q.tree, s = t.topStar; if (W.ptr.size || b.sl.in || b.st === 'roll') return; q.day = dayKey(p); if (s && s.host === t) { t.took(s); s.host = null; s.flyTo(t, { u: .5, v: .60, z: .5 }); }
+  const q = p.T, b = q.parcel, t = q.tree, s = t.topStar; if (W.ptr.size || b.sl.in || b.st === 'roll') return; q.day = dayKey(p); if (s && s.host === t && !after(p)) { t.took(s); s.host = null; s.flyTo(t, { u: .5, v: .60, z: .5 }); }
   if (b.st !== 'open') { b.o.day = q.day; return; } for (const it of HANG.slice()) if (it instanceof Wrap) { if (it.wear) { it.key = 'old'; continue; } HANG.splice(HANG.indexOf(it), 1); W.remove(it); } b.gone(); newParcel(p);   // 친구가 쓰고 있는 어제 뚜껑은 새 소포의 뚜껑과 이름이 겹치지 않게
 }
 // 소포 곁에 설 쪽: 진흙 뒤(집 앞)에 있을 때는 늘 문 쪽
@@ -683,7 +685,7 @@ export function toysSave(p) {
 }
 export function toysLoad(p, d, night) {
   const q = p.T; if (!d || typeof d !== 'object') return; const same = d.day === dayKey(p) && !night; if (d.pat >= 1 && d.pat <= 5) q.tree.pat = d.pat | 0; const I = d.it && typeof d.it === 'object' ? d.it : {}; q.pend = [];
-  for (const it of [...q.deco, ...q.cloth]) if (Array.isArray(I[it.key]) && (same || !it.star)) backIt(p, it, I[it.key], same);   // 새 아침에는 별이 다시 아래 가지에: 또 한 번 불을 켤 수 있어요
+  for (const it of [...q.deco, ...q.cloth]) if (Array.isArray(I[it.key]) && (same || !it.star || after(p))) backIt(p, it, I[it.key], same);   // 새 아침에는 별이 다시 아래 가지에: 또 한 번 불을 켤 수 있어요(성탄절이 지나면 올려 둔 그대로)
   if (same && d.par && d.par.day === dayKey(p)) { q.parcel.load(d.par); if (d.par.open) q.wr = ['lid', 'scr0', 'scr1'].filter(k => Array.isArray(I[k])).map(k => [k, I[k]]); }
 }
 // 물건 하나를 두었던 자리에

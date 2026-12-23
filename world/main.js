@@ -28,7 +28,7 @@ export async function boot(canvas, o = {}) {
   W.R.onlost = () => { let ms = 900; try { Store.save(); const n = JSON.parse(sessionStorage.getItem('yj_lost') || '[]').filter(t => Date.now() - t < 60000); n.push(Date.now()); sessionStorage.setItem('yj_lost', JSON.stringify(n)); if (n.length > 3) localStorage.setItem('yj_q', '.7'); if (n.length > 6) ms = 60000; } catch { } setTimeout(() => location.reload(), ms); }; if (W.R.lost) W.R.onlost();
   Sky.init(); V.init(); S.names(); await loadMeta(); Glass.init(); const defs = o.places || PLACES; for (const d of defs) W.addPlace(d); for (const p of W.places) if (p.def.init) p.def.init(p);
   if (W.P.yard && W.P.bath) W.homeC = W.P.bath.x + 140; W.stops(); const at = o.start && W.P[o.start]; if (at) W.go(o.start, 0); else W.goHome(); W.cam.x = W.cam.to.b; W.cam.to = null; W.view = W.calcView();
-  V.quiet = () => W.idle < .5 || W.ptr.size > 0; 
+  V.quiet = () => W.idle < .5 || W.busy(1.5);   // 가만히 얹힌 손은 세지 않아요
   // 유주가 하는 일의 소리인가: 손 둘레이거나, 방금 만지거나 던진 것의 둘레. far는 유주가 노는 동안 딴 데서 저절로 나는 소리
   S.near = x => x === undefined ? W.idle < 1 : W.idle < 1 && Math.abs(x - W.hx) < 330 || !!W.mine && W.t - W.mine.t < 2.5 && Math.abs(x - W.mine.th.x) < 260; S.far = x => x !== undefined && W.idle < 2 && Math.abs(x - W.hx) > 330 && !S.near(x); S.ear = W.cam.x + W.vw / 2; Music.init(o.songs || SONGS); Music.want(W.here().def.music || W.here().id);
   const L = {}, emit = (n, ...a) => { for (const f of L[n] || []) f(...a); }; let first = true;

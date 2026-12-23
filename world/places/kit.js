@@ -245,7 +245,7 @@ export default {
     p.pl = SEAT.map((s, i) => { const x = X(s), q = W.slot({ key: 'pl' + i, x: x - 66, y: PY - 70, w: 132, h: 70, pad: 20, z: 714, t: 0, k: 1, kv: 0, hop: 0, hv: 0, px: x, py: PY + 9, accept: t => t.kind === 'food' && !t.auto && !t.cell, put: t => { t.z = 714; t.sh = false; q.t = 0; q.kv -= 4; t.boing(-5); S.play('cup', { x, v: .6 }); }, out: t => { t.sh = undefined; q.kv += 3; }, own: f => f.slot === p.seats[i] }); return q; });
     // 손으로 쓱쓱 닦기, 톡하면 식탁이 쿵
     const B = p.tabB = W.add(new Thing({ x: X(TX), y: TT + TH + 34, w: TW, h: TH + 34, z: 712.2, slop: 3, carry: false })); B.hit = (a, b) => Math.abs(a - B.x) < TW / 2 - 6 && b > TT + 2 && b < TT + TH + 36; B.down = q => this.wipe(p, q.x, q.y, 0); B.tap = q => this.thump(p, q);
-    B.dragging = q => { W.rubbed(); const l = Math.hypot(q.dx, q.dy), n = Math.ceil(l / 26); for (let i = 1; i <= n; i++) this.wipe(p, q.x - q.dx * (1 - i / n), q.y - q.dy * (1 - i / n), l); };
+    B.dragging = q => { W.rubbed(); const l = Math.hypot(q.dx, q.dy), n = Math.ceil(l / 26); for (let i = 1; i <= n; i++) this.wipe(p, q.x - q.dx * (1 - i / n), q.y - q.dy * (1 - i / n), l); }; B.inert = () => !p.messN;   // 닦을 것이 없으면 빠른 옆 밀기는 옆방 가기로
     p.layers.push({ z: 712, draw: R => this.drawTable(p, R) });
   },
   sit(p, f, i) { const x = p.X(SEAT[i]), b = clamp(fit(f, 306, 322), .7, 1.3), y = Math.max(TT + 36, MOUTH + (f.s.sh.low - lipV(f)) * f.H0 * f.sizeTo * b); f.sitAt(x, y, { floor: y, big: b }); f.lane = 640; f.blk = 0; p.seatT = 0; if (!p.vis) f.s.stand(x, y); else { S.play('hop', { x, v: this.jq === f ? .18 : .6, p: f.low }); f.s.squash(220); } },

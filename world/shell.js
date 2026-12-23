@@ -68,12 +68,13 @@ const tick = () => { tone(660, 990, .1, .18); tone(1320, 1320, .07, .06, .04); }
 // ================= 누르기 =================
 // 꾹 누르기: ms만큼 누르면 done, 그 전에 떼면 tap. 40px 넘게 움직이면 그만둬요.
 // solo: 누르는 동안 다른 손가락이 새로 닿거나 움직이면 done은 없어요(한 손을 단추에 얹은 채 다른 손으로 노는 아이. 기차 안의 손가락도 봐요). 짧은 톡은 그대로 들어요
-function press(el, ms, done, { tap, ring = el, solo } = {}) {
+// first: 다른 손가락이 먼저 닿아 있으면 아예 안 들어요
+function press(el, ms, done, { tap, ring = el, solo, first } = {}) {
   let id = null, x = 0, y = 0, at = 0, t = 0, busy = false, far = null, docs = [];
   const other = e => { const k = (e.view === window ? '' : '기차') + e.pointerId; if (k === '' + id) return; const q = far.get(k); if (e.type === 'pointerdown' || q && Math.hypot(e.clientX - q[0], e.clientY - q[1]) > 12) { busy = true; stop(); } else if (!q) far.set(k, [e.clientX, e.clientY]); };
   const hear = f => { for (const d of docs) for (const n of ['pointerdown', 'pointermove']) d[f](n, other, true); }, stop = () => { clearTimeout(t); ring.classList.remove('ing'); hear('removeEventListener'); docs = []; }, end = () => { stop(); id = null; };
   el.addEventListener('pointerdown', e => {
-    if (id !== null || e.button > 0) return; e.preventDefault(); id = e.pointerId; x = e.clientX; y = e.clientY; at = performance.now(); busy = false; far = new Map(); try { el.setPointerCapture(id); } catch { }
+    if (id !== null || e.button > 0 || first && !e.isPrimary) return; e.preventDefault(); id = e.pointerId; x = e.clientX; y = e.clientY; at = performance.now(); busy = false; far = new Map(); try { el.setPointerCapture(id); } catch { }
     ring.classList.add('ing'); t = setTimeout(() => { end(); done(); }, ms); if (solo) { const w = train(); docs = w ? [document, w.document] : [document]; hear('addEventListener'); }
   });
   el.addEventListener('pointermove', e => { if (e.pointerId === id && Math.hypot(e.clientX - x, e.clientY - y) > 40) end(); });
@@ -120,8 +121,16 @@ function count() {
   if (document.hidden || !touched || !$('menu').hidden) return;   // 부모 메뉴가 떠 있는 동안은 놀이가 멈춰 있으니 세지 않아요
   const r = played(); r.s += 10; keep(r); if (over()) dusk();
 }
-function more() {   // 부모님이 3초 눌러 10분 더. 한도를 줄여 이미 넘긴 시간이 있으면 그만큼도 더해서, 언제 눌러도 지금부터 10분쯤 놀 수 있게
+function more() {   // 부모님이 주는 10분 더. 한도를 줄여 이미 넘긴 시간이 있으면 그만큼도 더해서, 언제 눌러도 지금부터 10분쯤 놀 수 있게
   const r = played(); r.extra = Math.max(r.extra, Math.ceil(r.s / 60 - limit())) + 10; keep(r); tick(); dawn();
+}
+// 손바닥이 놓여서 밤이 풀리지 않게 두 번에 나눠요: 위쪽 가운데를 3초 누르면 그 아래에 「10분 더」 단추가 8초 동안 뜨고, 그것까지 톡 눌러야 늘어나요
+let plusT = 0;
+function plus(on) { clearTimeout(plusT); $('plus').hidden = !on; if (on) plusT = setTimeout(plus, 8000, false); }
+function plusInit() {
+  const M = $('more'), B = document.createElement('div'), at = 'right:auto;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap;top:calc(max(16px,env(safe-area-inset-top)) + '; B.id = 'plus'; B.hidden = true; B.setAttribute('role', 'button'); B.textContent = '10분 더'; M.after(B);
+  M.lastElementChild.textContent = '부모님: 여기를 3초 꾹 누르면 「10분 더」 단추가 나와요'; M.style.cssText = at + '0px);opacity:1;color:#ffffff90;border-color:#ffffff50;background:#0d163f'; B.style.cssText = at + '66px);position:absolute;padding:20px 44px;border:1px solid #ffffff80;border-radius:18px;background:#2f3962;touch-action:none;color:#fff;font:600 18px/1.2 system-ui,"Noto Sans KR","Malgun Gothic",sans-serif';
+  press(M, 3000, () => plus(true), { solo: true, first: true, tap: e => hush(e.clientX, e.clientY) }); press(B, 1500, () => { }, { solo: true, first: true, tap: more });   // 잠깐 톡 한 것은 별과 똑같이 대답해요
 }
 
 let night = 0, nightNo = 0, restT = 0, shhT = 0;   // 0 낮 · 1 해가 지는 중 · 2 밤
@@ -131,7 +140,7 @@ function dusk(now = false) {   // now: 시간이 이미 다 된 채 켜졌을 �
   if (has('sunset')) { call('sunset', done); setTimeout(done, 12000); } else done();   // 마을이 끝났다고 안 알려 줘도 밤은 와요
 }
 function nightOn(now) {
-  const N = $('night'), P = $('stars'); if (!P.firstChild) for (let i = 0; i < 74; i++) {
+  plus(false); const N = $('night'), P = $('stars'); if (!P.firstChild) for (let i = 0; i < 74; i++) {
     const s = document.createElement('i'), z = (1.5 + Math.random() ** 3 * 4.5).toFixed(1), y = Math.random() ** 1.3 * 45, x = Math.random() * (y < 19 ? 89 : 99) + (y < 19 ? 10 : 0); s.style.cssText = `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${z}px;height:${z}px;opacity:${(.4 + Math.random() * .6).toFixed(2)}`;
     if (i % 5 === 0) { s.className = 'tw'; s.style.animationDelay = `-${(Math.random() * 3.6).toFixed(1)}s`; } P.append(s);
   }
@@ -145,7 +154,7 @@ function hush(x, y) {
   if (has('hush')) call('hush', x, y); else if (V && V.say) V.say(['잘 자요, 유주!', '오늘은 여기까지! 내일 또 같이 놀자'], { pri: 1, again: 15, gap: 0 });   // 이 가운데 녹음된 것만 말해요
 }
 function dawn() {
-  if (!night) return; night = 0; clearTimeout(restT); hold('rest', false); document.body.classList.remove('dark'); const N = $('night'); N.classList.remove('on', 'still'); setTimeout(() => { if (!night) N.hidden = true; }, 1800); call('sunrise');
+  if (!night) return; night = 0; plus(false); clearTimeout(restT); hold('rest', false); document.body.classList.remove('dark'); const N = $('night'); N.classList.remove('on', 'still'); setTimeout(() => { if (!night) N.hidden = true; }, 1800); call('sunrise');
 }
 
 // ================= 기차 (train/) =================
@@ -240,6 +249,7 @@ function seg(id, list, cur, pick) {
 }
 function draw() {
   const r = played(); $('mVer').textContent = VER; saved().then(ok => { if (ok) $('mVer').textContent = VER + ' · 인터넷이 없어도 놀 수 있어요'; }, () => { }); $('mNew').hidden = !(fresh || (reg && reg.waiting));
+  $('mLimit').parentNode.querySelector('small').textContent = '다 되면 해가 지고 친구들이 잠들어요' + (limit() ? '. 그때 별 화면 위쪽을 3초 누르고 「10분 더」를 톡 하면 더 놀 수 있어요' : '');
   seg('mLimit', LIMITS, String(limit()), v => set('yj_limit', v)); $('mToday').textContent = Math.floor(r.s / 60) + '분'; $('mExtra').textContent = r.extra ? `오늘은 ${r.extra}분 더 놀 수 있게 했어요` : '';
   seg('mMusic', LOUD, music ? bgm() : '0', v => { music = v !== '0'; if (music) set('yj_bgmvol', v); applyMusic(); music ? sample(+v) : sampleOff(); });
   seg('mSound', ONOFF, soundOn() ? '1' : '0', v => { set('yj_sound', v); call('sound', v === '1'); railSound(); if (v === '0') sampleOff(); });
@@ -263,20 +273,26 @@ function micTry() {   // 실제로 열린 뒤에만 켜짐으로 저장해요
 // 마을 처음부터: 되돌릴 수 없어서, 단추를 누르면 아래에 한 번 더 묻는 줄이 나오고 거기서 2초를 꾹 눌러야 돼요(마구 두드려서는 안 됨)
 let unpress = () => { };
 function sure(on) { clearTimeout(sureT); if (!on) unpress(); $('mSure').hidden = !on; $('mReset').disabled = on; if (on) { $('mSure').scrollIntoView({ block: 'nearest' }); sureT = setTimeout(sure, 12000, false); } }
+// 60초 동안 손이 안 닿으면 메뉴가 저절로 닫혀요. 손이 닿거나 글을 넘기면 다시 세요
+let stayT = 0;
+function stay() { clearTimeout(stayT); if (!$('menu').hidden) stayT = setTimeout(() => { document.hidden ? stay() : closeMenu(); }, 60000); }
 function openMenu() {
   if (!$('menu').hidden || leaving) return; micClose(); $('mFull').hidden = call('save') !== false; hold('menu', true); railRest(true); handAt = performance.now() + 250; tick();   // 열린 뒤 0.6초 동안은 고르는 단추가 안 눌려요
-  $('mMicMsg').textContent = get('yj_mic', '0') === '1' && (MIC.bad || MIC.perm === 'prompt' || MIC.perm === 'denied') ? '마이크 허락이 풀렸어요. 켜기를 한 번 더 눌러 주세요' : MICTIP; draw(); $('menu').hidden = false;
+  $('mMicMsg').textContent = get('yj_mic', '0') === '1' && (MIC.bad || MIC.perm === 'prompt' || MIC.perm === 'denied') ? '마이크 허락이 풀렸어요. 켜기를 한 번 더 눌러 주세요' : MICTIP; draw(); $('menu').hidden = false; stay();
 }
 function closeMenu() {
-  if ($('menu').hidden) return; $('menu').hidden = true; micEnd(); sampleOff(); sure(false); if (redo) { reload(); return; } railRest(false); hold('menu', false);
+  if ($('menu').hidden) return; $('menu').hidden = true; stay(); micEnd(); sampleOff(); sure(false); if (redo) { reload(); return; } railRest(false); hold('menu', false);
   if (night) { if (!over()) dawn(); } else if (touched && over()) dusk();   // 시간을 고쳤으면 바로 따라요
 }
+// 늘 하던 놀이터로 돌아가기: 마을을 저장하고 덮은 뒤에 가요. 마을은 다음에 와도 그대로예요
+function leave() { if (leaving) return; leaving = true; cover(true); call('save'); Y.classic(); }
 function menu() {
   $('mX').onclick = $('mClose').onclick = () => { tick(); closeMenu(); }; let out = null; $('menu').addEventListener('pointerdown', e => { if (e.target === $('menu')) out = [e.pointerId, performance.now()]; }); $('menu').addEventListener('pointerup', e => { if (e.target === $('menu') && out && out[0] === e.pointerId && performance.now() - out[1] < 1000) closeMenu(); });   // 바깥은 톡 눌렀을 때만(태블릿을 쥔 엄지가 떨어질 때 닫히지 않게)
   $('mZero').onclick = () => { keep({ d: today(), s: 0, extra: 0 }); tick(); draw(); };
   $('mReset').onclick = () => { tick(); sure(true); }; $('mNo').onclick = () => { tick(); sure(false); };
-  unpress = press($('mYes'), 2000, () => { sure(false); leaving = true; cover(true); call('reset'); location.reload(); }, { solo: true });   // 새로 켜야 모든 것이 확실히 처음부터예요
-  $('mOld').onclick = () => { tick(); leaving = true; cover(true); call('save'); Y.classic(); };
+  for (const n of ['pointerdown', 'pointermove', 'pointerup', 'scroll', 'wheel']) $('menu').addEventListener(n, stay, { capture: true, passive: true });
+  const yes = press($('mYes'), 2000, () => { sure(false); leaving = true; cover(true); call('reset'); location.reload(); }, { solo: true });   // 새로 켜야 모든 것이 확실히 처음부터예요
+  $('mOld').onclick = () => { tick(); leave(); }; unpress = yes;
   $('mHigh').onclick = () => { drop('q'); drop('yj_q'); again(0); redo = true; tick(); draw(); };   // 메뉴를 닫을 때 다시 켜요
   $('mSwap').onclick = () => { tick(); must = true; if (rail.f) railClose({ done: false }); cover(true); swap(); setTimeout(() => { if (!leaving) { must = false; cover(false); } }, 8000); };
 }
@@ -370,8 +386,8 @@ async function main() {
   Y.up = true; spare();
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
   const cv = $('world'); let seen = false; $('ver').innerHTML = '<b></b>'; $('ver').firstChild.textContent = VER; watchTouch(); fastTap(); watchPage(); watchGL(cv); menu(); micPerm();
-  press($('home'), 3000, openMenu, { solo: true, tap() { tick(); if (rail.f) railClose({ done: false }); else if (night) hush(innerWidth * .8, innerHeight * .2); else call('home'); } }); press($('ver'), 3000, openMenu, { solo: true, ring: $('home') }); press($('more'), 3000, more);
-  $('note').onclick = () => { music = !readMusic(); applyMusic(); tick(); }; $('night').addEventListener('pointerdown', e => { if (!e.target.closest('#more')) hush(e.clientX, e.clientY); });
+  press($('home'), 3000, openMenu, { solo: true, tap() { tick(); if (rail.f) railClose({ done: false }); else if (night) hush(innerWidth * .8, innerHeight * .2); else leave(); } }); press($('ver'), 3000, openMenu, { solo: true, ring: $('home') }); plusInit();
+  $('note').onclick = () => { music = !readMusic(); applyMusic(); tick(); }; $('night').addEventListener('pointerdown', e => { if (e.isPrimary && e.target.closest('#more,#plus')) return; plus(false); hush(e.clientX, e.clientY); });
   try {
     const m = await import('./main.js'); for (const p of ['./core/sound.js', './core/voice.js']) try { const c = await import(p); S = c.S || S; Music = c.Music || Music; V = c.V || V; } catch (e) { console.warn(e); }
     game = await m.boot(cv, { q: quality(), night: over(), first: () => { seen = true; } }); if (!game) throw Error('boot가 마을을 돌려주지 않음');

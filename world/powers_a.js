@@ -463,10 +463,12 @@ function lickPal(f, o) {
     const A = o.an, k = (a.n * .618) % 1; o.skin.wipe('paint', lerp(A.f[0], A.m[0], k) + (a.n % 3 - 1) * .18, lerp(A.f[1] - .04, A.m[1] + .06, k), .24, .85); snd('slurp', f, .5, 1.1 + .06 * a.n); f.s.squash(-160); o.shut = .3; const c = o.pt('o', P1); o.s.poke(c.x - d * 20, c.y, 330, .2);
   } });
 }
-// 옆 친구를 핥는 혀: 입에서 옆으로 쏙 나와 볼을 아래에서 위로 쓸어 올려요
-function tongue(f, q, m) {
-  const a = q.a, u = a && a.t > .5 ? Math.sin((a.t - .5) / .27 % 1 * Math.PI) : 0, g = .42 - 1 * u, w = f.w * .21, L = f.w * (.34 + .08 * u) * q.lick, c = q.ld * Math.cos(g), s = Math.sin(g), r = Math.atan2(s, c) - 1.571, y = m.y + f.h * .01;
-  FX.icon(K.ball, m.x + c * L * .5, y + s * L * .5, w, [1, .50, .58], 1, r, false, L * 1.12 / w); FX.icon(K.ball, m.x + c * L * .46, y + s * L * .46, w * .13, [.92, .36, .46], .8, r, false, L * .62 / w / .13);
+// 혀: 입 안쪽에서 나와 아랫입술 위로 짧고 둥글게 날름. 입 양옆 두 점으로 자리·크기·기울기를 재서 얼굴이 커져도 입에 붙어 있어요. 크게 웃는 입에는 제 혀가 그려져 있어서 숨겨요. 옆 친구를 핥을 때는 옆으로 내밀어 아래에서 위로 쓸어 올려요
+function tongue(f, R, q) {
+  const t = q.a ? q.a.t : 0, m = f.an.m, a = f.s.at(m[0] - .1, m[1] - .012, P1), b = f.s.at(m[0] + .1, m[1] - .012, P2), w = Math.hypot(b.x - a.x, b.y - a.y) * .54; let r = Math.atan2(b.y - a.y, b.x - a.x), u, k = q.lick * (1 - f.skin.f.big);
+  if (q.ld) { u = t > .5 ? Math.sin((t - .5) / .27 % 1 * Math.PI) : 0; r -= q.ld * (.75 + .75 * u); k *= 1.45 + .4 * u; }
+  else { u = Math.abs(Math.cos((t - .3) / .38 * Math.PI)); r += Math.sin((t - .3) / .38 * Math.PI) * .16; k *= (.45 + .75 * u) * smooth(.04, .2, t) * (1 - smooth(1.16, 1.34, t)); }
+  if (k > .1) spr(R, art('pa_tongue'), (a.x + b.x) / 2, (a.y + b.y) / 2, w * Math.min(1, .7 + .4 * k), w * k, r, .5, 0);
 }
 // 제 꼬리를 잡으려고 빙글빙글
 function chase(f) { twirl(f, 3); act(f, 'chase', { dur: 1.5, move: true, tick(f, dt, a) { f.s.want = Math.sin(a.t * 13) * .14; if (a.t > a.n * .3) { a.n++; f.hop(0, .3); } }, end(f) { if (f.mode === 'free') { f.dizzy = Math.max(f.dizzy, .6); f.laugh(); } } }); }
@@ -477,7 +479,7 @@ function belly(f) {
 // 처진 귀는 뛰었다 내려올 때 팔랑
 const PUP_X = grid([.2, .6, 1, .7, 0, 0, 0], [-1, -.3, 0, 0, 0, .3, 1]), PUP_Y = grid([.2, .6, 1, .7, 0, 0, 0], [1, .3, 0, 0, 0, .3, 1]);
 give('puppy', {
-  init(f, q) { art('pa_bone'); ears(f, q, PUP_X, PUP_Y, .07, -.10); const fr = f.free; f.free = function () { halt(f); fr.call(this); }; },   // 문 채로 집에 가도 물건은 놓고 가요
+  init(f, q) { art('pa_bone'); art('pa_tongue'); ears(f, q, PUP_X, PUP_Y, .07, -.10); const fr = f.free; f.free = function () { halt(f); fr.call(this); }; },   // 문 채로 집에 가도 물건은 놓고 가요
   // 얼굴은 할짝, 배는 벌러덩, 다른 데는 멍멍 꼬리 치다가 세 번째에 꼬리 잡기
   tap(f, z, p, n) {
     if (gag(n)) return false; if (z === 'nose' || z === 'mouth' || on(f, p, 'o', .10)) { lick(f); return true; } if (z === 'belly' && (up(f) || doing(f, 'belly'))) { f.cry(); belly(f); return true; }
@@ -500,7 +502,7 @@ give('puppy', {
     // 배를 문지르면 벌러덩 누워 발차기
     const l = stroke(f); if (l && ST.v > .5 && f.mode === 'free' && !doing(f)) { if ((q.bel = (q.bel || 0) + l) > 150) { q.bel = 0; belly(f); } } else if (!f.ptr) q.bel = 0;
   },
-  draw(f, R, q) { if (!(q.lick > .05)) return; const m = f.pt('m', P1), w = f.w * .30 * q.lick, y = Math.abs(Math.sin(W.t * 17)) * 26; if (q.ld) { tongue(f, q, m); return; } FX.icon(K.ball, m.x, m.y + f.h * .11 + y * .6, w, [1, .50, .58], 1, f.s.a, false, 1.25 + y * .012); FX.icon(K.ball, m.x, m.y + f.h * .13 + y * .6, w * .16, [.92, .36, .46], .8, f.s.a, false, 5); },
+  draw(f, R, q) { if (q.lick > .05) tongue(f, R, q); },
 });
 // 손에서 던져진 물건을 보면 쏜살같이(뛰는 중이면 발이 닿자마자)
 W.on('drop', t => {

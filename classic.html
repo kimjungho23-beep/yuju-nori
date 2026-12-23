@@ -1324,7 +1324,7 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
 @keyframes v73Gift{0%,64%,100%{transform:none}76%{transform:translateY(-8%) rotate(-7deg)}85%{transform:rotate(7deg)}}
 #goPeek{--x:16%;--y:27%}#goMusic{--x:35%;--y:21%}#goShadow{--x:63%;--y:21%}#goDraw{--x:84%;--y:27%}
 #goBath{--x:14%;--y:55%}#goHosp{--x:38%;--y:58%}#goCake{--x:70%;--y:55%}
-#goTrain{--x:54%;--y:43%}
+#goTrain{--x:54%;--y:43%}#goTown{--x:89%;--y:55%}
 #goBubble{--x:21%;--y:82%}#goFeed{--x:44%;--y:80%}#goPuzzle{--x:65%;--y:84%}
 @media (orientation:portrait){
   #home{--mark:min(29vw,14.8vh)}
@@ -1336,7 +1336,7 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
   #home .v73-tunnel{bottom:59%;right:-7%;width:24vw;height:15vw}
   #goPeek{--x:19%;--y:17%}#goMusic{--x:69%;--y:15%}#goShadow{--x:35%;--y:32.5%}#goDraw{--x:81%;--y:32%}
   #goBath{--x:17%;--y:53%}#goHosp{--x:47%;--y:58.5%}#goCake{--x:83%;--y:50%}
-  #goTrain{--x:54%;--y:42%}
+  #goTrain{--x:54%;--y:42%}#goTown{--x:83%;--y:63%}
   #goBubble{--x:17%;--y:75%}#goFeed{--x:50%;--y:73%}#goPuzzle{--x:83%;--y:75%}
   #home #gift{--x:85%;--y:91%;width:min(25vw,12vh);height:min(25vw,12vh)}
   #home #islandShell{--x:47%;--y:88%}#home #islandStar{--x:9%;--y:87%}
@@ -1391,6 +1391,7 @@ body:has(#rail.on) :is(#scene,#sceneLand,#bubbles,#xsnow){display:none}
       <button class="card v73-mark" id="goShadow" data-zone="forest" style="--c:#7a8aa0"><span class="art" data-art="shadow"></span><b>그림자</b></button>
       <button class="card v73-mark" id="goTrain" data-zone="village" style="--c:#ff8a5c"><span class="art" data-art="train"></span><b>기차</b></button>
       <button class="card v73-mark" id="goCake" data-zone="village" style="--c:#ff9ec7"><span class="art" data-art="cake"></span><b>생일 파티</b></button>
+      <button class="card v73-mark" id="goTown" style="--c:#ffb35c"><span class="art"><img src="train/img/tn_house2.webp" alt="" class="homeic"></span><b>마을</b></button>
       <button class="card v73-mark" id="goBath" data-zone="village" style="--c:#6ec3f2"><span class="art" data-art="bath"></span><b>목욕</b></button>
   </nav>
   <button id="islandShell" class="v73-toy" aria-label="진주 조개"><img class="pearl" src="chars/p_pearl.webp" alt=""><img src="chars/p_shell.webp" alt=""></button>
@@ -1478,7 +1479,7 @@ body:has(#rail.on) :is(#scene,#sceneLand,#bubbles,#xsnow){display:none}
 <!-- 부모님 설정: 첫 화면 제목을 2초 꾹 누르면 열림 -->
 <div id="parent"><div class="pbox">
   <h3>부모님 설정</h3>
-  <div class="prow"><b>새 놀이터</b><button class="pb" id="goNew">새 놀이터로 돌아가기</button></div>
+  <div class="prow"><b>장난감 마을</b><button class="pb" id="goNew">장난감 마을 가기</button></div>
   <div class="prow"><b>하루 놀이 시간</b><div class="seg" id="limitSeg"></div></div>
   <div class="prow"><b>오늘 논 시간</b><span id="todayTime"></span></div>
   <div class="prow col"><b>목소리 <small>(눌러서 들어보고 고르기)</small></b><div class="vlist" id="voiceList"></div></div>
@@ -2841,7 +2842,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v81';
+const APP_VERSION='v84';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -2849,6 +2850,7 @@ if('serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.ho
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     // 등록이 차단된 WebView 등에서 등록 객체 없이 끝나도 화면 복귀를 방해하지 않아요.
     if(typeof reg?.update!=='function')return;
+    setTimeout(()=>{const c=navigator.serviceWorker.controller;if(c)c.postMessage({tidy:APP_VERSION});},10000);   // 잘 켜졌으니 지난 버전 파일은 비워도 된다고 알려요(sw.js)
     // 앱으로 돌아올 때마다 새 버전 확인
     // 화면이 가려져 있을 때, 다 받아 둔 새 버전이 있으면 바꿔도 된다고 알려요. 다른 화면으로 떠날 때도 '가려졌다'고 나오는데 그때 바꾸면 다음 화면에서 버전이 섞여서, 조금 뒤에도 가려져 있을 때만 알려요
     let goT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(goT);if(!document.hidden)reg.update().catch(()=>{});else goT=setTimeout(()=>{if(document.hidden&&reg.waiting)reg.waiting.postMessage('go');},400);});
@@ -5188,8 +5190,9 @@ function camTry(){camTestEnd();if(!camOK()){camMsg('이 기기(브라우저)에�
     ()=>{store.set('yj_cam','1');camSegDraw();camMsg('켜졌어요! 까꿍 단체 사진과 양치할 때 얼굴이 나와요');camTestT=setTimeout(camTestEnd,8000);},true);}   // 열린 뒤에 켜짐으로 저장해요
 longPress($('title'),3000,()=>{sfx.tap();openParent();});
 $('parentClose').onclick=()=>{$('parent').classList.remove('on');if(MIC.job&&MIC.job.test)micQuiet();camTestEnd();};
-// 새 놀이터(index.html)로 돌아가기: 새 놀이터가 세 번 내리 안 켜져서 여기가 기본이 되었더라도 다시 해 보게 그 셈(yj_fail)을 지워요
-$('goNew').onclick=()=>{sfx.tap();try{localStorage.removeItem('yj_fail');}catch(e){}location.replace('./');};
+// 장난감 마을(index.html#town)로 가기. 부모님 설정에서 누르면, 마을이 세 번 내리 안 켜졌더라도 다시 해 보게 그 셈(yj_fail)을 지워요
+const goTown=()=>{if(goTown.on)return;goTown.on=true;setTimeout(()=>{goTown.on=false;},4000);sfx.tap();sayStop();location.replace('./#town');};
+$('goTown').onclick=goTown;$('goNew').onclick=()=>{try{localStorage.removeItem('yj_fail');}catch(e){}goTown();};
 /* ================= 친구 꾸미기 (옷입히기 자리) ================= */
 // 친구 그림 안에서 머리 위(h)·눈(e)·목(n)·배(b)의 위치(가로, 세로, 폭)와 손(p) 자리. 그림 크기에 대한 비율(0~1)
 const ANCH={

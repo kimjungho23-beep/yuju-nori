@@ -57,6 +57,7 @@ export class Pot extends Thing {
   tap(p) { if (p.pot >= 0 && this.fr[p.pot].on) { this.fall(p.pot); return; } this.bv += rnd(-2, 2); if (!this.id) { FX.burst(K.dot, this.x, this.top, 6, { sp: 220, an: -1.57, wd: 1.2, s: 9, c: DIRT, g: 900, life: .5 }); return; } if (this.a > .1) FX.burst(K.dot, this.x, this.top - this.H * this.a * .6, 5, { sp: 150, s: 8, c: LEAFC, g: 420, life: .7 }); if (this.g < 1) this.g = Math.min(1, this.g + .02); }
   dragStart(p) { const i = p.pot; p.pot = -1; if (i >= 0 && this.fr[i].on) { W.give(p, this.pull(i)); return; } if (!(this.grab && W.ptr.get(this.grab.id) === this.grab)) this.grab = this.a > .1 ? p : null; }   // 고른 열매와 쥔 줄기는 손가락마다 따로
   dragging(p, dt) { if (this.grab !== p) return; const L = Math.max(50, this.H * this.a), q = clamp((p.x - this.x) / L, -1.1, 1.1); this.b += (q - this.b) * Math.min(1, dt * 16); this.bv = 0; if (Math.abs(q) > .35) S.keep('stem', 'stretchL', .16, .9 + Math.abs(q) * .4, this.x); }
+  inert(p) { return p.y0 > this.top - 6; }   // 화분 몸통에서 시작한 빠른 옆 밀기는 옆방 가기로(줄기는 그대로 휘어요)
   dragEnd(p) { if (!this.grab || this.grab !== p) return; this.grab = null; this.bv = -this.b * 9; if (Math.abs(this.b) > .3) { S.play('boing', { x: this.x, v: .4, p: 1.2 }); FX.burst(K.dot, this.x + this.b * 60, this.top - this.H * this.a * .7, 7, { sp: 240, s: 9, c: LEAFC, g: 500, life: .7 }); } }
   // ---- 매 장면 ----
   update(dt) {

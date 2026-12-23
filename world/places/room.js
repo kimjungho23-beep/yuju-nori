@@ -7,9 +7,10 @@ import { col } from '../core/gl.js';
 
 export const FLOOR = 622;       // 벽과 바닥이 만나는 높이
 // o: {bg:'그림', lamp:{x,y}, win:{x,y,w,h}, dark:[r,g,b] 불 껐을 때 밤 밝기, auto 밤에 저절로 켜짐}
+// 등은 줄과 갓 둘레를 넉넉히 잡아 주되, 바로 옆 물건이나 옆방 가기에는 양보해요
 export function roomInit(p, o) {
-  p.edge = { z: 2900, draw: R => edge(R, p.x) }; p.room = o; p.bgT = W.tex(o.bg); p.lampOn = false; p.lampK = 0; p.lampBy = 0;
-  if (o.lamp) { p.lamp = W.add(new Prop({ x: p.X(o.lamp.x), y: o.lamp.y, w: 150, h: 120, ay: 0, z: 610, ghost: false })); p.lamp.hit = function (x, y) { return Math.abs(x - this.x) < 80 && y < o.lamp.y + 130; }; p.lamp.draw = R => drawLamp(p, R, o.lamp); p.lamp.tap = () => { p.lampOn = !p.lampOn; p.lampBy = W.t; p.lamp.vr = .9; S.play('click', { x: p.lamp.x }); W.emit('lamp', p, p.lampOn); }; }
+  p.edge = { z: 600, draw: R => edge(R, p.x) }; p.room = o; p.bgT = W.tex(o.bg); p.lampOn = false; p.lampK = 0; p.lampBy = 0;
+  if (o.lamp) { p.lamp = W.add(new Prop({ x: p.X(o.lamp.x), y: o.lamp.y, w: 150, h: 120, ay: 0, z: 610, ghost: false })); p.lamp.hit = function (x, y) { const d = Math.abs(x - this.x), b = y - o.lamp.y - 24; return d < 80 && b < 106 && (d < 18 || Math.hypot(d, b) < 72 || -.96); }; p.lamp.draw = R => drawLamp(p, R, o.lamp); p.lamp.tap = () => { p.lampOn = !p.lampOn; p.lampBy = W.t; p.lamp.vr = .9; S.play('click', { x: p.lamp.x }); W.emit('lamp', p, p.lampOn); }; }
   if (o.win) { p.winT = W.tex('window'); p.wind = W.add(new Prop({ x: p.X(o.win.x), y: o.win.y + o.win.h, w: o.win.w, h: o.win.h, z: 560, bg: true })); p.wind.draw = () => { }; p.wind.tap = q => { S.play('tok', { x: q.x, v: .6 }); FX.ring(q.x, q.y, 80); W.emit('window', p, q); if (o.win.tap) o.win.tap(q); }; }
 }
 function drawLamp(p, R, L) {
@@ -27,9 +28,11 @@ export function roomBack(p, R) {
 }
 // 위가 둥근 창 모양으로 그림 넣기
 const AP = new Float32Array(48); function arch(R, t, x, y, w, h) { const n = 15, r = w / 2; for (let i = 0; i < n; i++) { const a = Math.PI + Math.PI * i / (n - 1); AP[i * 2] = x + r + Math.cos(a) * r; AP[i * 2 + 1] = y + r + Math.sin(a) * r * .98; } AP[30] = x + w; AP[31] = y + h; AP[32] = x; AP[33] = y + h; R.fan(t, AP, 17, x, y, w, h); }
-// 방 사이 기둥: 서 있는 친구보다는 앞, 손에 들린 친구보다는 뒤
+// 방 사이 기둥과 문턱: 서 있는 친구 뒤(얼굴을 가리지 않게). 문턱은 기둥 발에서 화면 앞까지 이어져 두 바닥이 만나는 금을 덮어요
 export function wallEdge() { }
 function edge(R, x, c = [.985, .97, .95]) {
   R.gradX(x - 24, -10, 14, FLOOR + 20, col(c[0] * .80, c[1] * .80, c[2] * .84), col(...c)); R.rect(x - 10, -10, 20, FLOOR + 20, col(...c)); R.gradX(x + 10, -10, 14, FLOOR + 20, col(...c), col(c[0] * .84, c[1] * .84, c[2] * .87)); R.gradX(x + 24, -10, 26, FLOOR + 10, col(.1, .1, .2, .16), col(.1, .1, .2, 0)); R.gradX(x - 50, -10, 26, FLOOR + 10, col(.1, .1, .2, 0), col(.1, .1, .2, .10));
-  R.grad(x - 24, FLOOR - 14, 48, 24, col(.35, .32, .42, 0), col(.35, .32, .42, .20)); R.grad(x - 24, FLOOR + 10, 48, 9, col(.15, .13, .22, .26), col(.15, .13, .22, 0));   // 발치: 바닥에 닿는 옅은 그늘만
+  const y = FLOOR + 10, h = 808 - y; R.gradX(x + 24, y, 30, h, col(.2, .16, .14, .20), col(.2, .16, .14, 0)); R.gradX(x - 48, y, 24, h, col(.2, .16, .14, 0), col(.2, .16, .14, .14));
+  R.gradX(x - 24, y, 14, h, col(.80, .60, .42), col(.96, .80, .60)); R.rect(x - 10, y, 20, h, col(.96, .80, .60)); R.gradX(x + 10, y, 14, h, col(.96, .80, .60), col(.78, .57, .39)); R.grad(x - 24, y, 48, 16, col(.3, .2, .12, .34), col(.3, .2, .12, 0));   // 문턱
+  R.grad(x - 28, FLOOR - 12, 56, 22, col(c[0], c[1], c[2]), col(c[0] * .90, c[1] * .89, c[2] * .90)); R.rect(x - 28, FLOOR - 13, 56, 2, col(.62, .60, .66, .35));   // 기둥 받침
 }
