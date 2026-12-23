@@ -34,7 +34,7 @@ const warm = (f, ...a) => { if (!f.warm) { f.warm = true; for (const n of a) W.t
 // 가까이 있는, 딴 일 안 하는 친구(any면 의자·욕조에 앉은 친구도) / 바닥에 놓인 작은 물건
 const pal = (f, r = 460, ok, any) => { let b = null, d = r; for (const o of W.friends) { if (o === f || !(any ? can(o) : loose(o)) || o.air > .5 || o.has('ride') || o.has('pw') || !W.seen(o.s.cx, -30) || ok && !ok(o)) continue; const q = Math.abs(o.s.cx - f.s.cx); if (q < d) { d = q; b = o; } } return b; };
 const OK = { toy: 1, food: 1, tool: 1, bomb: 1, pillow: 1 }, small = (it, m = 150, wet) => it instanceof Item && OK[it.kind] && !it.dead && !it.hide && !it.held && !it.slot && (!it.ins || wet) && !it.fixed && !it.hook && !it.bg && it.w <= m && (it.wt || 0) < 1.3 && it.drag !== false;
-const near = (f, r = 420) => { let b = null, d = r; for (const it of W.things) { if (!small(it, 130) || !it.on || it.rest || !W.seen(it.x, -40)) continue; const q = Math.abs(it.x - f.s.cx); if (q < d) { d = q; b = it; } } return b; };
+const near = (f, r = 420) => { let b = null, d = r; for (const it of W.things) { if (!it.on || it.rest || !small(it, 130) || !W.seen(it.x, -40)) continue; const q = Math.abs(it.x - f.s.cx); if (q < d) { d = q; b = it; } } return b; };
 // 보이는 그물만 옮기기(dx,dy)·돌리기(a). fn은 그물점을 마음대로. 누른 자리도 같이 맞춰서, 옮겨진 곳을 눌러도 잡혀요
 export function warp(f) {
   const s = f.s; if (s.wp) return s.wp; const w = s.wp = { dx: 0, dy: 0, a: 0, fn: null, un: null }, lay = s.lay, inv = s.inv;
@@ -77,7 +77,7 @@ function keep(f, it, o = {}) { const L = gotOf(f); if (it.slot) it.leave(); if (
 function letGo(f, q, vx = 0, vy = 0) { const it = q.it; if (it.slot === q) it.leave(); if (it.dead) return it; it.vx = vx; it.vy = vy; it.on = false; it.sleep = 0; it.lane = f.lane; it.z = f.lane + 1; return it; }
 // 떨어지는 물건을 머리로 받을 때 먼저 물어봐요(true면 받은 것)
 const onHead = (f, fn) => { const h = f.top.hit; f.top.hit = (t, v) => { if (!t.isFriend && !(t.pbT > W.t) && fn(t, v)) return; h(t, v); }; };
-const flying = it => small(it, 160) && !it.on && Math.hypot(it.vx, it.vy) > 150;
+const flying = it => !it.on && small(it, 160) && Math.hypot(it.vx, it.vy) > 150;
 const jolt = (o, d = 0, k = 1) => { if (o.held || o.mode === 'sleep') return; o.shut = .5; o.gape(.4, 1.5); if (loose(o) && o.air < .12) o.s.push(d * 170 * k, -430 * k); else o.s.squash(-300 * k); o.say(['깜짝이야, 히히!', '히히!'], { again: 9 }) || o.laugh(true); };   // 깜짝 놀라 폴짝
 
 // 손에서 놓인 바로 다음 장면에 물어봐요: 친구면 그 친구의 dropped(f), 물건이면 곁에 있는 친구들의 given(f, 물건)→true면 받은 것

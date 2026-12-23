@@ -137,7 +137,8 @@ function swallow(f, q, dt) {
   if (q.pf) f.puffC = 0; FX.ring(s.cx, s.cy, f.w * 1.5, c, .4, .9); FX.burst([K.star, K.ball], s.cx, s.cy, 9, { sp: 420, s: 20, s1: 6, g: 500, life: .55, cs: d.c }); S.play('pop', { x: f.x, v: .3, p: .8 }); s.squash(-420);
   if (q.mix) { const u = [...new Set(q.mix)]; u.forEach((n, i) => { const o = FOODS[n], m = q.mix.filter(x => x === n).length; if (o) W.after(.01 + i * .34, () => go(f, o.eff, (o.k || 1) * (m > 1 ? 1.35 : 1.1), n), f); }); } else go(f, d.eff, (d.k || 1) * q.k, q.name); return true;
 }
-function go(f, eff, k, n) { if (!eff || f.dead) return; try { applyEffect(f, eff, k, n); } catch (e) { console.warn('효과가 안 됨', eff, e); } }
+function go(f, eff, k, n) { if (!eff || f.dead || f.mildT > W.t) return;   // mildT: 선물에서 나온 간식은 맛있게만 먹어요(부탁 놀이 중에 거인이 되거나 색이 변해 정신없지 않게)
+  try { applyEffect(f, eff, k, n); } catch (e) { console.warn('효과가 안 됨', eff, e); } }
 // 먹은 결과. o: {x, y, mix 섞인 재료 이름들, k 세기, c 색, quick 짧게}
 export function feed(f, name, o = {}) { const e = f.effect('meal', MEAL), n = FOODS[name] ? name : 'mix'; e.q.push({ t: 0, name: n, mix: o.mix && o.mix.length ? o.mix : null, k: o.k || 1, c: o.c, quick: o.quick }); e.t = Math.max(e.t, .3); return e; }
 

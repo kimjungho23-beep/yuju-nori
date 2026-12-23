@@ -13,7 +13,8 @@ const FS = `#version 300 es
 precision highp float; in highp vec2 vT; out vec4 o; uniform sampler2D uT; uniform float uW;
 float A(vec2 d){ return texture(uT,vT+d*vec2(1./800.,1./500.)).a; }
 void main(){
-  vec4 t=texture(uT,vT); float h=t.a, hx=A(vec2(2.4,0.))-A(vec2(-2.4,0.)), hy=A(vec2(0.,2.4))-A(vec2(0.,-2.4)), e=smoothstep(.34,.42,h), up=smoothstep(.34,.98,h);
+  vec4 t=texture(uT,vT); float h=t.a; if(h<=.34&&(uW>.5||A(vec2(-3.,-6.))<=.2)){ o=vec4(0.); return; }   // 묻지 않은 자리(화면 거의 전부)는 여기서 끝
+  float hx=A(vec2(2.4,0.))-A(vec2(-2.4,0.)), hy=A(vec2(0.,2.4))-A(vec2(0.,-2.4)), e=smoothstep(.34,.42,h), up=smoothstep(.34,.98,h);
   vec3 n=normalize(vec3(-hx,-hy,.14+.26*up)), L=vec3(-.46,-.66,.60); float d=max(0.,dot(n,L)), s=max(0.,dot(n,normalize(L+vec3(0.,0.,1.))));
   if(uW<.5){
     // 진흙·눈·꿀: 도톰하고 반들반들하게

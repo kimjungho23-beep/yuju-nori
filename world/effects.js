@@ -751,7 +751,7 @@ function cupFor(f, fall) {
 }
 function nest(f, t, h) {
   if (f.slot || f.mode !== 'free' || t.dead || t.hide || nests.some(n => n.t === t) || back0.some(n => n.t === t)) return; const n = { f, t, w0: t.w, h0: t.h, h, sl: null, k: 0, fl: 0 };
-  n.sl = { many: true, solo: true, noSh: true, dry: true, z: t.z + .2, tap() { t.boing(5); f.s.squash(-420); S.play('squeak', { x: f.x, v: .6, p: 1.3 }); f.laugh(); return true; }, out() { const i = nests.indexOf(n); if (i >= 0) nests.splice(i, 1); f.seat = null; delete f.hit; n.w1 = t.w; n.k = 1; back0.push(n); S.play('pop', { x: f.x, v: .7, p: 1.2 }); const e = f.eff.get('small'); if (e) setSize(f, e.K); } };
+  n.sl = { many: true, solo: true, noSh: true, dry: true, z: t.z + .2, tap() { t.boing(5); f.s.squash(-420); S.play('squeak', { x: f.x, v: .6, p: 1.3 }); f.laugh(); return true; }, out() { const i = nests.indexOf(n); if (i >= 0) nests.splice(i, 1); f.seat = null; f.hit = Object.getPrototypeOf(f).hit; n.w1 = t.w; n.k = 1; back0.push(n); S.play('pop', { x: f.x, v: .7, p: 1.2 }); const e = f.eff.get('small'); if (e) setSize(f, e.K); } };
   f.put(n.sl); nests.push(n); f.grow(.4); f.hit = (x, y) => y < t.y - t.h * .92 && Object.getPrototypeOf(f).hit.call(f, x, y); f.sitAt(t.x, t.y, { floor: t.y - 6, u: .5 }); S.play('plop', { x: t.x, v: .8 }); S.play('clink', { x: t.x, v: .4 }); f.laugh(true); f.s.squash(500);
 }
 const back0 = [];

@@ -345,8 +345,9 @@ class Tramp extends Thing {
     for (const f of W.friends) if (f.mode === 'held' && Math.abs(f.s.cx - this.cx) < this.rx * .8) { const d = f.s.cy + f.s.foot - s0; if (d > 0 && d < 120) { press(f.s.cx, Math.min(62, d)); S.keep('trs', 'stretchL', .25 + Math.min(.3, d / 200), .8 + d / 160, f.x); } }
     const A = this.rs || (this.rs = []); A.length = 0; for (const r of L) A.push(r); for (const r of A) { const i = L.indexOf(r); if (i >= 0) this.ride(r, i, dt); }
     // 앞을 오래 가리고 선 친구는 저도 폴짝 올라타거나 옆으로 비켜요
-    if ((this.frT = (this.frT || 0) - dt) < 0) { this.frT = .5; for (const f of W.friends) { if (f.mode !== 'free' || f.busy || f.ptr || f.act || f.air || f.trOff > W.t || f.lane < 700 || Math.abs(f.x - this.cx) > 190) { f.trF = 0; continue; } if ((f.trF = (f.trF || 0) + .5) < 5) continue; f.trF = 0; if (L.length < 2) this.hopOn(f); else f.walk(this.cx + (f.x < this.cx ? -270 : 270), null, f.lane); } }
-    const n = Math.max(1, Math.ceil(dt / .004)), h = dt / n; for (let k = 0; k < n; k++) { for (let i = 1; i < TN - 1; i++) V[i] += (5200 * (H[i - 1] - 2 * H[i] + H[i + 1]) - 420 * H[i] - 6.5 * V[i]) * h; for (let i = 1; i < TN - 1; i++) { H[i] += V[i] * h; if (H[i] < F[i]) { H[i] = F[i]; if (V[i] < 0) V[i] = 0; } } }
+    if (!W.ask && (this.frT = (this.frT || 0) - dt) < 0) { this.frT = .5; for (const f of W.friends) { if (f.mode !== 'free' || f.busy || f.ptr || f.act || f.air || f.trOff > W.t || f.lane < 700 || Math.abs(f.x - this.cx) > 190) { f.trF = 0; continue; } if ((f.trF = (f.trF || 0) + .5) < 5) continue; f.trF = 0; if (L.length < 2) this.hopOn(f); else f.walk(this.cx + (f.x < this.cx ? -270 : 270), null, f.lane); } }
+    let q = 0; for (let i = 1; i < TN - 1; i++) q = Math.max(q, F[i], Math.abs(H[i]), Math.abs(V[i]) * .02); if (q < .004) { if (q) { H.fill(0); V.fill(0); } } else   // 잔잔한 천은 쉬어요
+    for (let n = Math.max(1, Math.ceil(dt / .004)), h = dt / n, k = 0; k < n; k++) { for (let i = 1; i < TN - 1; i++) V[i] += (5200 * (H[i - 1] - 2 * H[i] + H[i + 1]) - 420 * H[i] - 6.5 * V[i]) * h; for (let i = 1; i < TN - 1; i++) { H[i] += V[i] * h; if (H[i] < F[i]) { H[i] = F[i]; if (V[i] < 0) V[i] = 0; } } }
     for (let i = this.ups.length - 1; i >= 0; i--) { const u = this.ups[i], f = u.f; u.t += dt; if (f.dead || f.mode !== 'free' || u.t > 2) { this.ups.splice(i, 1); continue; } if (f.s.cy < -190) { this.ups.splice(i, 1); f.s.right = 1; f.s.setV(0, 0); if (this.cn++ % 2 === 0 && !CLOUD.f) CLOUD.catch(f, this.p); else { f.s.set(f.s.cx, -190, 0); f.toGlass(); } } }
   }
   // 바닥에서 폴짝 뛰어 천 위로. 서 있던 줄(lane)은 공중에 뜬 다음에 바꿔요(바로 바꾸면 바닥이 발을 확 밀어 올려요)
@@ -415,7 +416,7 @@ class Line extends Thing {
   kick(t, v) { const c = t * (LN - 1); for (let i = 1; i < LN - 1; i++) this.O[i * 2 + 1] -= v * hump(i - c, 3) / 120; }
   step(h) {
     const { P, O, M } = this, D = Math.exp(-1.5 * h), r = (this.x1 - this.x0) / (LN - 1) * (1 + this.el); for (let i = 1; i < LN - 1; i++) { const k = i * 2, vx = (P[k] - O[k]) * D, vy = (P[k + 1] - O[k + 1]) * D; O[k] = P[k]; O[k + 1] = P[k + 1]; P[k] += vx + this.wx * h * h; P[k + 1] += vy + 2300 * h * h; }
-    for (let n = 0; n < 9; n++) { for (let i = 0; i < LN - 1; i++) { const a = i * 2, b = a + 2, wa = i ? 1 / (1 + M[i]) : 0, wb = i < LN - 2 ? 1 / (1 + M[i + 1]) : 0, dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], d = Math.hypot(dx, dy) || 1, e = (d - r) / d / (wa + wb || 1); P[a] += dx * e * wa; P[a + 1] += dy * e * wa; P[b] -= dx * e * wb; P[b + 1] -= dy * e * wb; } const g = this.gi; if (g > 0) { P[g * 2] = this.gx; P[g * 2 + 1] = this.gy; } }
+    for (let n = 0; n < 9; n++) { for (let i = 0; i < LN - 1; i++) { const a = i * 2, b = a + 2, wa = i ? 1 / (1 + M[i]) : 0, wb = i < LN - 2 ? 1 / (1 + M[i + 1]) : 0, dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], d = Math.sqrt(dx * dx + dy * dy) || 1, e = (d - r) / d / (wa + wb || 1); P[a] += dx * e * wa; P[a + 1] += dy * e * wa; P[b] -= dx * e * wb; P[b + 1] -= dy * e * wb; } const g = this.gi; if (g > 0) { P[g * 2] = this.gx; P[g * 2 + 1] = this.gy; } }
   }
   // ---- 줄 튕기기 ----
   down(p) { this.gi = clamp(Math.round(this.tOf(p.x) * (LN - 1)), 1, LN - 2); this.gx = p.x; this.gy = p.y; this.hold0 = this.pt(this.tOf(p.x), P1).y; if (this.ice > .5) this.strum(p.x, p.x, true); }
@@ -440,7 +441,8 @@ class Line extends Thing {
     for (const a of B) for (const b of B) if (b !== a && a.pin.t <= b.pin.t) { const g = (a.w + b.w) * .47 / (this.x1 - this.x0), d = b.pin.t - a.pin.t; if (d < g) { const m = Math.min(.5, (g - d) * dt * 4) + .0004; const l = this.x1 - this.x0; a.pin.t = Math.max(a.w * .47 / l, a.pin.t - m); b.pin.t = Math.min(1 - b.w * .47 / l, b.pin.t + m); } }
     const to = .010 + .034 * Math.pow(sum, .9); this.ev += ((to - this.el) * 130 - this.ev * 3.2) * dt; this.el = clamp(this.el + this.ev * dt * .35, .004, .26); this.fan *= Math.exp(-.8 * dt); this.wx = this.wx * Math.exp(-2 * dt) + (Sky.wind * 3 + Math.sin(W.t * 1.3) * 30) * dt * 2;
     if (p) { const gy = clamp(p.y, this.hold0 - 80, this.hold0 + 95); if (this.ice > .5) { if (p.moved && p.dx) this.strum(p.x - p.dx, p.x); this.gi = clamp(Math.round(this.tOf(p.x) * (LN - 1)), 1, LN - 2); this.gx = lerp(this.x0, this.x1, this.gi / (LN - 1)); this.gy = Math.min(gy, this.hold0 + 14); } else { this.gx = clamp(p.x, this.x0 + 12, this.x1 - 12); this.gy = gy; if (p.moved) S.keep('lin', 'stretchL', .3, 1 + Math.abs(gy - this.hold0) / 200, p.x); } if (p.moved) W.rubbed(); }
-    this.acc = Math.min((this.acc || 0) + dt, .05); while (this.acc > 1 / 120 - 1e-6) { this.step(1 / 120); this.acc -= 1 / 120; } guests(this, dt); const cold = W.night > .55 && this.p.T.tree.mode !== 'green'; this.ice = clamp(this.ice + (cold ? dt * .35 : -dt * .3), 0, 1); if (!cold && this.ice > .1 && chance(dt * 5)) { const i = Math.random() * ICE | 0, q = this.pt((i + .5) / ICE, P1); FX.add({ k: K.drop, x: q.x, y: q.y + 40, g: 900, s0: 9, s1: 7, life: .7, c: [.75, .92, 1] }); }
+    this.acc = Math.min((this.acc || 0) + dt, .05); if (!p && !this.L.length && !W.seen(this.x, this.w / 2 + 200)) this.acc = 0;   // 안 보이고 매달린 친구도 없으면 줄 셈은 쉬어요
+    while (this.acc > 1 / 120 - 1e-6) { this.step(1 / 120); this.acc -= 1 / 120; } guests(this, dt); const cold = W.night > .55 && this.p.T.tree.mode !== 'green'; this.ice = clamp(this.ice + (cold ? dt * .35 : -dt * .3), 0, 1); if (!cold && this.ice > .1 && chance(dt * 5)) { const i = Math.random() * ICE | 0, q = this.pt((i + .5) / ICE, P1); FX.add({ k: K.drop, x: q.x, y: q.y + 40, g: 900, s0: 9, s1: 7, life: .7, c: [.75, .92, 1] }); }
     for (let i = 0; i < ICE; i++) { this.iv[i] += (-this.ia[i] * 60 - this.iv[i] * 2) * dt; this.ia[i] = clamp(this.ia[i] + this.iv[i] * dt, -.6, .6); this.ig[i] = Math.max(0, this.ig[i] - dt * 1.4); } for (let i = this.L.length - 1; i >= 0; i--) this.dry(this.L[i], dt);
   }
   // 걸린 친구의 한 장면: 대롱대롱, 뚝뚝, 다 마르면 퐁
@@ -587,8 +589,8 @@ class Train {
   toot(v, q = 1) { const l = this.loco; S.play('toot', { x: l.x, v: v * q }); l.boing(10); l.vr2 = 1; for (let i = 0; i < 6; i++) W.after(i * .07, () => this.puff(1.25), l); for (const f of W.friends) if (!f.busy && Math.abs(f.x - l.x) < 460) { f.lookAt = l; W.after(1.5, () => { if (f.lookAt === l) f.lookAt = null; }, f); if (chance(.4)) f.hop(0, .9); } snowHey(l.x, .4 * v); }
   puff(k = 1) { if (this.st === 'far') return; const o = bend(EX + this.tx, P1), s = o.s; FX.add({ k: K.puff, x: this.p.X(o.x) - 33 * s, y: o.y - 128 * s, vx: rnd(-18, 18) - this.tv * .12, vy: -90 * k - rnd(0, 50), dr: 1.2, s0: 20 * s * k, s1: 78 * s * k, life: 1.1, c: [1, 1, 1], a: .92, fout: .6, rot: rnd(6), vr: rnd(-1, 1), wob: 10, wind: .5, z: 0 }); }
   // 아직 안 나와 있던 친구가 객차에서 고개를 쏙 내밀었다가 폴짝
-  fresh() {
-    if (this.st !== 'home' || this.L.length || this.cd > W.t || this.coming || W.friends.length > 10) return; const L = Dir.away().filter(id => id !== Dir.guest && id !== this.p.T.parcel.id); if (!L.length) return; this.cd = W.t + 6; this.spawn(pick(L), () => 0);
+  fresh() {   // 부탁 놀이에서는 새 친구가 더 나오지 않고 뿌뿌만 해요(화면이 붐비지 않게)
+    if (W.ask || this.st !== 'home' || this.L.length || this.cd > W.t || this.coming || W.friends.length > 10) return; const L = Dir.away().filter(id => id !== Dir.guest && id !== this.p.T.parcel.id); if (!L.length) return; this.cd = W.t + 6; this.spawn(pick(L), () => 0);
   }
   spawn(id, then) {
     this.coming = true; const p = this.p; Dir.bring(id, this.cx, 730).then(f => {

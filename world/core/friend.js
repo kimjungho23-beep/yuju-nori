@@ -54,8 +54,19 @@ export class Friend extends Thing {
   // 그림을 먼저 받아야 몸을 만들 수 있어서 make로 만들어요
   static async make(id, x, lane, o = {}) { await loadMeta(); const sh = o.sheet || loadSheet('world/fr/' + id + '.webp'); if (sh.load) await sh.load; if (!sh.sh) throw new Error('친구 그림 없음 ' + id); return new Friend(id, x, lane, sh, o); }
   constructor(id, x, lane, sheet, o) {
-    super({ x, y: lane, lane, z: lane }); this.isFriend = true; this.id = id; const c = this.c = o.cast || CAST[id], m = this.m = o.meta || META[id]; this.name = o.name || m.name; this.slop = 9; this.pow = POW[id] || {};
-    this.h = this.H0 = this.H1 = c.h * SIZE; this.w = this.W0 = this.h * m.ar; const s = this.s = new Soft(sheet.sh, x, lane, this.w, this.h); s.guard(...faceBox(m)); s.k = c.kk / .085; s.lag = clamp(.62 / Math.sqrt(c.wt), .28, .85); s.stand(x, lane); this.skin = new Skin(sheet); this.skin.ar = this.skin.ar0 = m.ar; this.skin.setFace(m);
+    super({ x, y: lane, lane, z: lane });
+    // 놀다가 나중에 생기는 칸들을 미리 만들어 둬요: 친구마다 칸의 수와 차례가 다르면 엔진이 셈을 자꾸 새로 익히느라 멈칫해요. 꼭 여기서(this.칸 = 값) 만들어야 해요: 클래스 칸(이름;)으로 적으면 엔진이 자리를 미리 안 잡아서, 놀다가 칸이 백팔십 개를 넘는 순간 친구가 통째로 느린 꼴로 바뀌어요
+    this.touT = this.place = this.burK = this.stX = this.far = this.want = this.wet = this.curlS = this.mudT = this.mudWas = this.sup = this.onTop = this.flew = this.thrown = this.bhT = this.trF = this.lT = this.aahT = this.aahK = this.tchT =
+      this.chg = this.stD = this.hidN = this.tugE = this.down2 = this.ins = this.glass = this.say0 = this.lookAt = this.shakeA = this.dropT = this.bedOk = this.givT = this.dzT = this.runMud = this.seat = this.blk = this.slip = this.upN =
+      this.pausedMind = this.front = this.base = this.stayT = this.comeT = this.trT = this.tkT = this.zAdd = this.ice1 = this.icT = this.lvT = this.bT = this.mudF = this.skT = this.kisT = this.tubT = this.liftK = this.dyN = this.inW = this.sub =
+      this.erC = this.erK = this.moY = this.mudQ = this.bdK = this.wtT = this.sudA = this.scA = this.scrT = this.mealV = this.pre = this.chew = this.pw = this.landV = this.lidT = this.slp = this.bedT = this.tugQ = this.under = this.hidT =
+      this.toeK = this.toeW = this.gUp = this.bum = this.pkT = this.tnT = this.rtT = this.yw = this.lazy = this.lidK = this.ftW = this.layT = this.cold = this.glowT = this.lkY = this.wash = this.shT = this.pwT = this.bw = this.blT = this.got =
+      this.twT = this.twL = this.wasWet = this.dryA = this.cryT = this.mudX = this.mudIn = this.mudW = this.mudN = this.mudSt = this.bitT = this.belly = this.puffC = this.smT = this.tzT = this.stA = this.grime = this.pickT = this.trOff =
+      this.shk = this.eyUV = this.hoU = this.coat = this.ateT = this.slipT = this.dyT = this.snT = this.flT = this.nod = this.zT = this.curlT = this.din = this.dinT = this.teeth = this.wide = this.wideK = this.post = this.mnT = this.brT =
+      this.wcN = this.bel = this.fogT = this.wig = this.tkN = undefined;
+    this.fall = this.shut = this.ln0 = this.fcT = this.farN = 0;
+    this.isFriend = true; this.id = id; const c = this.c = o.cast || CAST[id], m = this.m = o.meta || META[id]; this.name = o.name || m.name; this.slop = 9; this.pow = POW[id] || {};
+    this.h = this.H0 = this.H1 = c.h * SIZE; this.w = this.W0 = this.h * m.ar; const s = this.s = new Soft(sheet.sh, x, lane, this.w, this.h); this.flo = () => s.flatY; s.guard(...faceBox(m)); s.k = c.kk / .085; s.lag = clamp(.62 / Math.sqrt(c.wt), .28, .85); s.stand(x, lane); this.skin = new Skin(sheet); this.skin.ar = this.skin.ar0 = m.ar; this.skin.setFace(m);
     this.top = W.top({ own: this, x0: 0, x1: 0, fy: () => this.headY, z: lane, tol: 30, no: t => t && t.isFriend && this.onTopOf(t), hit: (t, v) => this.bonk(t, v), live: true });
     Object.assign(this, { mode: 'free', act: null, tNext: rnd(.6, 3.5), tBlink: rnd(1, 4), mouth: 1, mouthTo: 1, aah: 1, joy: .5, eff: new Map(), look: null, size: 1, sizeTo: 1, breath: rnd(6), stick: [], suds: [], curled: false, dizzy: 0, combo: 0, comboT: -9, hopT: 0, wetT: 0, cryK: 0, sadT: 0, air: 0, talkT: 0, headY: lane - this.h, rubA: 0, calm: 0, tum: 0, seenT: 0, held0: 0 }); Object.assign(this, o.set || {}); this.syncXY();
   }
@@ -223,11 +234,11 @@ export class Friend extends Thing {
 
   // ---------- 물리(1/120초) ----------
   phys(h) {
-    const s = this.s; if (this.glass) return; if (this.far && !s.held && (this.farN = (this.farN | 0) + 1) % 4) return; const L = this.ins, foot = s.cy + s.foot - Math.max(0, s.vcy) * h;
+    const s = this.s; if (this.glass) return; if (this.far && !s.held) { const go = s.air || s.vcx * s.vcx + s.vcy * s.vcy > 1600; if ((this.farN = (this.farN | 0) + 1) % (go ? 2 : 4)) return; if (go) h *= 2; } /* 멀리서 가만히 선 친구는 드문드문, 날거나 뛰는 친구는 두 걸음을 한 번에(안 보여도 제 빠르기로 날아가 내려앉아요) */ const L = this.ins, foot = s.cy + s.foot - Math.max(0, s.vcy) * h;
     const wx = L ? (L.wet && !L.off ? L : null) : W.waterAt(s.cx, s.cy + s.foot * .6); if (wx && !(this.slot && this.slot.dry)) this.swim(wx, h); else if (this.inW) { this.inW = null; s.right = 1; }
-    if (L) { const e = L.ear ? L.ear(this) : 0; s.wallL = L.x0 - e; s.wallR = L.x1 + e; const b = L.floorFor ? L.floorFor(this) : L.bottom; s.floor = () => b; s.floorVX = 0; this.sup = this.onTop = null; }
-    else { const st = this.slot && this.seat; s.wallL = st ? -1e9 : 6; s.wallR = st ? 1e9 : W.len - 6; if (st && this.seat.floor !== undefined) { const y = this.seat.floor; s.floor = () => y; s.floorVX = 0; this.sup = this.onTop = null; } else { const u = this.mode === 'held' ? { y: this.lane, top: null } : W.under(s.cx, foot, this.lane, this, this.sup, s.vcy < -60), t = u.top; this.sup = t; this.onTop = t && t.own && t.own.isFriend ? t.own : null; if (t) { s.floor = t.fy || (() => t.y); s.floorVX = t.vx || 0; } else { const p = W.placeAt(s.cx), gr = p.def.ground, l0 = this.ln0, ln = this.ln0 = l0 - this.lane > 2 && !s.air && this.mode === 'free' && Math.abs(foot - l0) < 30 ? Math.max(this.lane, l0 - 280 * h) : this.lane;   // 뒷줄로 옮길 때 바닥이 발을 밀어 솟구치지 않게 천천히
-        s.floor = gr ? X => gr(p, X, ln) : () => ln; s.floorVX = 0; } } }
+    if (L) { const e = L.ear ? L.ear(this) : 0; s.wallL = L.x0 - e; s.wallR = L.x1 + e; const b = L.floorFor ? L.floorFor(this) : L.bottom; s.floor = s.flatF = this.flo; s.flatY = b; s.floorVX = 0; this.sup = this.onTop = null; }
+    else { const st = this.slot && this.seat; s.wallL = st ? -1e9 : 6; s.wallR = st ? 1e9 : W.len - 6; if (st && this.seat.floor !== undefined) { const y = this.seat.floor; s.floor = s.flatF = this.flo; s.flatY = y; s.floorVX = 0; this.sup = this.onTop = null; } else { const u = this.mode === 'held' ? { y: this.lane, top: null } : W.under(s.cx, foot, this.lane, this, this.sup, s.vcy < -60), t = u.top; this.sup = t; this.onTop = t && t.own && t.own.isFriend ? t.own : null; if (t) { if (t.fy) s.floor = t.fy; else { s.floor = s.flatF = this.flo; s.flatY = t.y; } s.floorVX = t.vx || 0; } else { const p = W.placeAt(s.cx), gr = p.def.ground, l0 = this.ln0, ln = this.ln0 = l0 - this.lane > 2 && !s.air && this.mode === 'free' && Math.abs(foot - l0) < 30 ? Math.max(this.lane, l0 - 280 * h) : this.lane;   // 뒷줄로 옮길 때 바닥이 발을 밀어 솟구치지 않게 천천히
+        if (gr) s.floor = X => gr(p, X, ln); else { s.floor = s.flatF = this.flo; s.flatY = ln; } s.floorVX = 0; } } }
     s.fric = this.slip ? .06 : 1; s.step(h);
     // 위에서 떨어지다 욕조·상자 입구를 지나면 쏙
     if (!L && this.mode === 'free' && !this.hid && s.vcy > 0 && W.bins.length) { const fy = s.cy + s.foot * .5, b = W.binFall(this, s.cx, fy - s.vcy * h, fy); if (b) { if (b.slot) this.put(b.slot); else this.into(b); } }
@@ -242,7 +253,7 @@ export class Friend extends Thing {
 
   // ---------- 매 장면 ----------
   update(dt) {
-    const s = this.s, P = s.pose, sk = this.skin, f = sk.f; if (this.glass) { this.glassTick(dt); this.face(dt); return; } this.syncXY(); this.far = !W.seen(this.x, 700); this.hopT -= dt; this.talkT -= dt; this.breath += dt * (this.mode === 'sleep' ? 1.5 : 2.5); if (W.t - this.comboT > 20) this.combo = 0;
+    const s = this.s, P = s.pose, sk = this.skin, f = sk.f; if (this.glass) { s.quiet = this.far = false; this.glassTick(dt); this.face(dt); return; } this.syncXY(); this.far = !W.seen(this.x, 520); s.quiet = !W.seen(this.x, 420); this.hopT -= dt; this.talkT -= dt; this.breath += dt * (this.mode === 'sleep' ? 1.5 : 2.5); if (W.t - this.comboT > 20) this.combo = 0;
     if (Math.abs(this.sizeTo - this.size) > .002) this.applySize(Math.abs(this.sizeTo - this.size) < .004 ? this.sizeTo : lerp(this.size, this.sizeTo, Math.min(1, dt * 6)));
     const hd = s.at(.5, .06, P1); this.headY = hd.y; this.top.x0 = hd.x - this.w * .3; this.top.x1 = hd.x + this.w * .3; this.top.z = this.z; this.top.off = this.mode === 'held' || this.hide || !!this.ins || this.air > .1 && !this.holds; this.top.vx = s.vcx;
     if (this.mode === 'free' && !this.act && !this.hid && !this.ins && !this.sup && !this.pausedMind && !(this.air > .1)) { const B = W.bandOf(this.x); if (this.lane < B[0]) this.lane = Math.min(B[0], this.lane + 90 * dt); else if (this.lane > B[1]) this.lane = Math.max(B[1], this.lane - 90 * dt); }   // 욕조 뒤로 파고들지 않게
@@ -250,7 +261,7 @@ export class Friend extends Thing {
     if (this.mode === 'held') this.z = 5000; else if (this.slot && this.slot.z !== undefined) this.z = this.slot.z + (this.zAdd || 0); else if (this.ins && this.ins.z !== undefined) this.z = this.ins.z; else if (this.sup) this.z = (this.sup.z !== undefined ? this.sup.z : this.lane) + 1; else this.z = this.lane;
     if (this.chg > 0 && this.ptr && this.ptr.mode === 'press') this.charge(dt); else if (this.chg > 0) this.chg = 0; if (!(this.chg > 0) && !this.has('fire') && !this.has('ice') && sk.tint[3] > 0) sk.tint[3] = Math.max(0, sk.tint[3] - dt * 1.5);
     const br = Math.sin(this.breath), sl = this.mode === 'sleep'; P.sy = 1 + br * (sl ? .032 : .013); P.sx = (1 - br * (sl ? .014 : .008)) * (1 + this.tum * .10);
-    this.face(dt); sk.tick(dt); P.puff += ((this.puffC || 0) + (this.fluffK || 0) - P.puff) * Math.min(1, dt * 8); if (this.seat) { const g = s.grabs.find(q => q.id === 'seat'); if (g) g.ty = this.seatY(); }
+    if (!s.quiet) this.face(dt); else if ((this.fcT = (this.fcT || 0) + dt) > .06) { this.face(this.fcT); this.fcT = 0; } sk.tick(dt); P.puff += ((this.puffC || 0) + (this.fluffK || 0) - P.puff) * Math.min(1, dt * 8); if (this.seat) { const g = s.grabs.find(q => q.id === 'seat'); if (g) g.ty = this.seatY(); }
     const inW = this.inW && this.c.sea && this.mode !== 'held'; P.wave += ((inW ? .05 : 0) - P.wave) * Math.min(1, dt * 3); P.wt += dt * 7;
     if (this.dizzy > 0) { this.dizzy -= dt * .55; if (!s.held) { s.want = Math.sin(W.t * 7) * .16 * Math.min(1, this.dizzy); this.shut = Math.max(this.shut || 0, .05); if (!(this.dzT > W.t)) { this.dzT = W.t + .5; const q = s.at(.5, -.02, P1); FX.add({ k: K.star, x: q.x + Math.cos(W.t * 6) * 40, y: q.y, s0: 16, s1: 20, life: .5, c: [1, .9, .4], a: .9 }); } } if (this.dizzy <= 0) { if (!this.seat) s.want = 0; this.dizzy = 0; } }
     // 물기는 마르고, 거품은 물 밖에서 천천히 꺼져요. 진흙·물감은 문질러야만 지워져요
@@ -300,8 +311,10 @@ export class Friend extends Thing {
   sticks(dt) { for (let i = this.stick.length - 1; i >= 0; i--) { const k = this.stick[i]; if (k.t !== undefined && (k.t -= dt) <= 0) this.stick.splice(i, 1); } }
 
   // ---------- 그리기 ----------
+  // 발밑 바닥. 한 장면 안에서 눈밭(yard_snow.js)과 그림자가 같은 것을 물어서, 자리가 그대로면 적어 둔 답을 써요
+  below() { const s = this.s, y = s.cy + s.foot * (this.mode === 'held' ? .6 : .5), q = this.bel || (this.bel = { n: -1 }); if (q.n !== W.n || q.x !== s.cx || q.y !== y || q.l !== this.lane) { q.n = W.n; q.x = s.cx; q.y = y; q.l = this.lane; q.g = W.under(s.cx, y, this.lane, this); } return q.g; }
   draw(R) {
-    if (this.hide) return; const s = this.s; if (!this.ins && !this.glass && !(this.slot && this.slot.noSh)) { const g = this.mode !== 'held' && this.sup ? null : W.under(s.cx, s.cy + s.foot * (this.mode === 'held' ? .6 : .5), this.lane, this), T = g ? g.top : this.sup, gy = g ? g.y : T.fy ? T.fy(s.cx) : T.y, up = Math.max(0, gy - (s.cy + s.foot)); if (!this.inW) W.shadow(s.cx, gy - 3, this.w * (.92 + up / 1100), .33 * Math.max(.12, 1 - up / 560), this.h * .17, T); }
+    if (this.hide) return; const s = this.s; if (!this.ins && !this.glass && !(this.slot && this.slot.noSh)) { const g = this.mode !== 'held' && this.sup ? null : this.below(), T = g ? g.top : this.sup, gy = g ? g.y : T.fy ? T.fy(s.cx) : T.y, up = Math.max(0, gy - (s.cy + s.foot)); if (!this.inW) W.shadow(s.cx, gy - 3, this.w * (.92 + up / 1100), .33 * Math.max(.12, 1 - up / 560), this.h * .17, T); }
     const sky = W.sun, p = W.placeAt(s.cx), Lt = p.def.lamp ? p.def.lamp(p, this) : null, L = Lt || LIGHT; if (!Lt) { L.x = sky.x; L.y = sky.y; L.r = 1; L.g = .96; L.b = .84; L.rim = .26; L.spec = .08; } if (this.fogT > W.t) FX.draw(this); if (this.pow.under) this.pow.under(this, R); if (this.pre) this.pre(R); this.skin.draw(s, L); if (this.suds.length) this.drawSuds(); if (this.stick.length) this.drawSticks(R); if (this.pow.draw) this.pow.draw(this, R); if (this.post) this.post(R);
   }
   // 몸에 붙인 것(반창고·모자·눈알). k: {tx 그림, u, v 자리, w 폭(몸 폭의 비율), rot, ay, t 남은 시간}
@@ -319,7 +332,7 @@ export function smudge(a, b, k = 1) {
 const full = (p, q, me) => { if (q[3] && me.h > q[3]) return true; let n = 0; for (const o of W.friends) if (o !== me && o.mode === 'free' && !o.slot && !o.hide && o.x > p.x + q[0] && o.x < p.x + q[1]) n++; return n >= (q[2] || 0); };
 export function bump(dt) {
   const F = W.friends; for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) {
-    const a = F[i], b = F[j]; if (a.hide || b.hide || a.glass || b.glass || a.far && b.far) continue; const dx = b.s.cx - a.s.cx; if (Math.abs(dx) > 420) continue; if ((a.ins || null) !== (b.ins || null)) continue; if (a.onTop === b || b.onTop === a || a.stk === b || b.stk === a) continue; if (!a.ins && a.mode !== 'held' && b.mode !== 'held' && Math.abs(a.lane - b.lane) > 46) continue; if ((a.slot && a.slot.solo) || (b.slot && b.slot.solo)) continue;
+    const a = F[i], b = F[j], dx = b.s.cx - a.s.cx; if (dx > 420 || dx < -420 || a.hide || b.hide || a.glass || b.glass || a.far && b.far) continue; if ((a.ins || null) !== (b.ins || null)) continue; if (a.onTop === b || b.onTop === a || a.stk === b || b.stk === a) continue; if (!a.ins && a.mode !== 'held' && b.mode !== 'held' && Math.abs(a.lane - b.lane) > 46) continue; if ((a.slot && a.slot.solo) || (b.slot && b.slot.solo)) continue;
     const dy = b.s.cy - a.s.cy, rx = (a.w + b.w) * .36, ry = (a.h + b.h) * .4, q = (dx / rx) ** 2 + (dy / ry) ** 2; if (q >= 1) continue; const o = 1 - Math.sqrt(q), d = Math.abs(dx) < 2 ? (i % 2 ? 1 : -1) : Math.sign(dx), f = o * 5200 * dt, wa = a.slot ? (a.ins ? .6 : .12) : 1, wb = b.slot ? (b.ins ? .6 : .12) : 1, m = a.c.wt + b.c.wt; a.s.push(-d * f * b.c.wt / m * 2 * wa, 0); b.s.push(d * f * a.c.wt / m * 2 * wb, 0);
     const v = Math.abs(a.s.vcx - b.s.vcx); if (v > 460 && !(a.bT > W.t)) { a.bT = W.t + .5; const x = (a.s.cx + b.s.cx) / 2, y = (a.s.cy + b.s.cy) / 2; S.play('squish', { x, v: .5 * Math.max(a.loud, b.loud), gap: .15 }); FX.add({ k: K.bang, x, y, s0: 20, s1: 74, life: .22, c: [1, .95, .6], a: .9 }); a.s.poke(x, y, 420); b.s.poke(x, y, 420); if (chance(.6)) (a.mode === 'held' ? b : a).laugh(); }
     if (a.mode === 'held' !== (b.mode === 'held') && o > .12 && !(a.skT > W.t)) { a.skT = W.t + .3; smudge(a, b, .7); }

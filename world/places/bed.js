@@ -49,8 +49,8 @@ function lidDraw(b, L) {
   gl.disable(gl.SCISSOR_TEST); sk.f.blink = b0; const a = clamp((k - .1) / .14, 0, 1) * (1 - clamp((k - .46) / .14, 0, 1)); if (a < .02) return; const v = Math.min(.96, Math.abs(2 * k - 1)), w = Math.sqrt(1 - v * v * .7) * .98, lw = Math.max(3, f.w * .019), c = col(.22, .11, .15, a), c1 = col(.22, .11, .15, a * .34);
   for (let i = 0; i < 2; i++) { const e = E[i]; b.at(e[0], e[1], LA); for (let j = 0; j < 9; j++) { const t = j / 4 - 1, q = t * w * ((i ? t : -t) > 0 ? 1.4 : 1); LD[j * 2] = LA.x + q * e[2] * f.w * .5; LD[j * 2 + 1] = LA.y + lidY(f, b.a, e, i ? 1 : -1, k, q) + .5; } R.line(LD, 9, lw + 3, c1); R.line(LD, 9, lw, c); }
 }
-// 자는 친구를 만지면 깔깔대는 말랑 소리 대신 숨소리와 이불 소리(nudge). 깨면 스스로 벗겨져요
-function hush(p, f) { const P = Object.getPrototypeOf(f), off = () => { delete f.down; delete f.tap; }; f.down = q => { if (f.mode !== 'sleep') off(); else S.play('squish', { x: f.x, v: 0 }); P.down.call(f, q); }; f.tap = q => { if (f.mode === 'sleep') p.def.nudge(p, f, q); else { off(); P.tap.call(f, q); } }; }
+// 자는 친구를 만지면 깔깔대는 말랑 소리 대신 숨소리와 이불 소리(nudge). 깨면 스스로 벗겨져요(지우지(delete) 않고 원래 것으로 되돌려요: 칸을 지우면 엔진이 그 친구를 느린 꼴로 바꿔요)
+function hush(p, f) { const P = Object.getPrototypeOf(f), off = () => { f.down = P.down; f.tap = P.tap; }; f.down = q => { if (f.mode !== 'sleep') off(); else S.play('squish', { x: f.x, v: 0 }); P.down.call(f, q); }; f.tap = q => { if (f.mode === 'sleep') p.def.nudge(p, f, q); else { off(); P.tap.call(f, q); } }; }
 
 // ================= 이불 =================
 // 세로줄마다 윗단(e)과 아랫단(q)이 따로 출렁이는 천. 매트리스 위에 누운 부분은 납작하게, 앞으로 늘어진 부분은 제 크기로 펴요
@@ -91,6 +91,7 @@ class Quilt extends Thing {
     for (let k = 0; k < 3; k++) { const f = p.seats[k].in; if (f) { on++; this.body(f, k); } } for (let k = 0; k < 3; k++) { const f = p.seats[k].in; if (f && f.curled && this.L[k] < 2) this.chin(f); } this.use += ((on ? 1 : 0) - this.use) * Math.min(1, dt * 5);
     for (const h of this.hands.values()) if (h.on) { const Y = clamp(h.e0 + h.q.y - h.y0, 170, 640), s = 205 + Math.max(0, h.e0 - Y) * .4; for (let i = 0; i <= NX; i++) { const d = (X + QW * i / NX - h.q.x) / s, w = Math.exp(-d * d); te[i] = lerp(te[i], Y + Math.abs(d) * 22, w); tq[i] = lerp(tq[i], clamp(HEM + (Y - 500) * .42, 606, 708), w); hk[i] = Math.max(hk[i], w); } }
     if (this.puff > .01) for (let i = 0; i <= NX; i++) { const s = Math.sqrt(Math.sin(Math.PI * clamp(i / NX, .001, .999))); te[i] = lerp(te[i], 400 - 60 * s, this.puff * s); tq[i] += this.puff * 10 * s; }
+    if (!p.vis && !on && !this.hands.size) return;   // 침실이 안 보이고 덮은 친구도 없으면 천 셈은 쉬어요
     const n = Math.ceil(dt / .012), h = dt / n; for (let s = 0; s < n; s++) {
       for (let i = 0; i <= NX; i++) {
         const a = i ? i - 1 : 0, c = i < NX ? i + 1 : NX, w = hk[i], kk = lerp(46, 560, w), cc = lerp(9.5, 35, w); ev[i] += ((te[i] - e[i]) * kk + (e[a] + e[c] - 2 * e[i]) * 255 - ev[i] * cc) * h; if (w < .2 && ev[i] > 400) ev[i] = 400; qv[i] += ((tq[i] - q[i]) * (kk * .6 + 20) + (q[a] + q[c] - 2 * q[i]) * 190 - qv[i] * (cc * .7 + 3)) * h;
@@ -370,7 +371,7 @@ export default {
   // 침대로는 가장 가까운 친구가 뒷줄(718)로, 오른쪽으로는 가장 오른쪽 친구가 앞줄(770)로 가서 서로 막히지 않아요(friend.js bump는 줄이 46 넘게 다르면 안 밀어요). 한 번 옮긴 친구는 10초쯤 쉬어요. 침대도 오른쪽도 다 찼는데 등이나 누운 친구를 가리고 선 친구(z)는 부엌으로 놀러 가요
   // avoid 첫 칸의 셋째 수에는 지금 거기 선 수를 적어 둬요: 안에 있는 친구는 여기서만 옮기고, 밖에 있는 친구는 새로 들어오지 않아요
   host(p, dt) {
-    if ((p.hoT = (p.hoT || 1.5) - dt) > 0) return; p.hoT = 1.1; if (Dir.nap || p.napOn || p.morn || W.cam.to || W.focus || !W.seen(p.X(700), 0)) return;
+    if (W.ask || (p.hoT = (p.hoT || 1.5) - dt) > 0) return; p.hoT = 1.1; if (Dir.nap || p.napOn || p.morn || W.cam.to || W.focus || !W.seen(p.X(700), 0)) return;
     const E = TBX + 122, L = p.seats.filter(s => !s.in && !(s.hold > W.t)), F = W.friends.filter(f => f.mode === 'free' && !f.hide && f.s.cx > p.x && f.s.cx < p.x + p.w), R = F.filter(f => f.s.cx - p.x >= E), n = this.avoid[0][2] = F.length - R.length, ok = p.seats.every(s => s.in) ? F.length - 1 : 0; let b = null, s = null, r = null, z = null, v = 1e4;
     for (const f of F) {
       if (f.act || f.ptr || f.air || f.hid || f.sup || f.pausedMind || f.hoU > W.t || W.t - f.tchT < 14 || f.down2 > W.t) continue; const x = f.s.cx - p.x, l = x < E; if (x - f.w * .42 < LX + 40 || l && ok && R[1]) z = f;
@@ -381,7 +382,7 @@ export default {
   },
   // 침실로 넘어오는 동안 둘쯤 먼저 침대에 올라가 있어요: 하나는 이불 속에 숨고 하나는 앉아서(불을 껐으면 쌔근쌔근). 한 자리는 유주 몫으로 비워 둬요
   greet(p) {
-    if (Dir.nap || p.napOn || p.morn || W.seen(p.X(QX), 60) || W.seen(p.X(QX + QW), 60)) return; let n = 2 - p.list().length; if (n <= 0) return; const Z = p.seats.filter(s => !s.in).sort(() => Math.random() - .5);
+    if (W.ask || Dir.nap || p.napOn || p.morn || W.seen(p.X(QX), 60) || W.seen(p.X(QX + QW), 60)) return; let n = 2 - p.list().length; if (n <= 0) return; const Z = p.seats.filter(s => !s.in).sort(() => Math.random() - .5);
     for (const f of W.friends.filter(f => f.mode === 'free' && f.id !== 'yuju' && !f.hide && !f.air && !f.hid && !f.ptr && !f.temp && !f.pausedMind && !(f.mud > .1) && !W.seen(f.s.cx, 140)).sort(() => Math.random() - .5)) { if (n-- <= 0) return; const s = Z.pop(); f.act = null; f.s.stand(s.cx, SY); f.syncXY(); f.put(s); if (p.darkK > .45) f.sleep(true); else if (n) p.quilt.L[s.k] = 2; }
   },
   // 가득 찬 침대에 또 올라오면: 가장 오래 안 만진 친구가 폴짝 내려와 자리를 내줘요
@@ -540,7 +541,7 @@ export default {
   regrow(p, f) { if (!f.front) return; f.grow(f.base * f.front); W.after(.3, () => this.arrange(p), p.quilt); if (!awake(f)) return; const x = f.s.cx; S.play('grow', { x, v: .35 }); V.say('커졌다!', { again: 60, gap: 1 }); f.s.squash(-420); FX.stars(x, f.s.cy, 6); f.gape(.8, 1.6); W.after(.4, () => f.laugh(true), f); },
 
   // 들킨 친구가 신이 나서 스스로 또 숨어요(손이 쉬고 있을 때만, 두 번까지)
-  again(p, k, f) { if (W.t - (p.agT || -99) > 14) p.ag = 0; p.agT = W.t; if (p.agOn || p.darkK > .45) return; p.agOn = true; W.after(3.4, () => { p.agOn = false; if (p.ag > 1 || f.under || !f.slot || !f.slot.bed || !awake(f) || W.ptr.size || W.idle < 1.6 || p.napOn) return; p.ag++; f.say(['히히, 다시 숨을게!', '나도 숨을게!'], { again: 8 }) || S.play('giggle', { x: f.x, v: .2, p: f.low }); for (let i = 0; i < 3; i++) if (p.seats[i].in && awake(p.seats[i].in)) p.quilt.L[i] = 2; }, p.quilt); },
+  again(p, k, f) { if (W.ask) return; if (W.t - (p.agT || -99) > 14) p.ag = 0; p.agT = W.t; if (p.agOn || p.darkK > .45) return; p.agOn = true; W.after(3.4, () => { p.agOn = false; if (p.ag > 1 || f.under || !f.slot || !f.slot.bed || !awake(f) || W.ptr.size || W.idle < 1.6 || p.napOn) return; p.ag++; f.say(['히히, 다시 숨을게!', '나도 숨을게!'], { again: 8 }) || S.play('giggle', { x: f.x, v: .2, p: f.low }); for (let i = 0; i < 3; i++) if (p.seats[i].in && awake(p.seats[i].in)) p.quilt.L[i] = 2; }, p.quilt); },
 
   // ================= 깨우기 =================
   // 따르릉! 차례로 벌떡. 둘 이상 자고 있으면 두 번에 한 번은 하나가 이불을 뒤집어쓰고 버텨요. 그래도 어두우면 커튼이 열리거나 등이 켜져요
@@ -560,7 +561,7 @@ export default {
   leap(p, f) { if (!f.slot || !f.slot.bed || f.mode !== 'slot' || f.under) return; f.leave(); f.bedOk = W.t + 5; f.hopB = W.t + 4; f.launch(rnd(-60, 60), -rnd(800, 960), 0); f.gape(.8, 1.7); S.play('boing', { x: f.x, v: .6, p: f.low }); p.quilt.push(f.s.cx, -420, 80); FX.stars(f.s.cx, f.s.cy, 5); },
   on: {
     // 휙 던진 것은 가구에 맞는지 지켜봐요(flyTick). 친구를 조용한 때 침대 위에서 놓으면 철퍽 대신 폭
-    drop(p, t) { if ((t.isFriend ? t.s.speed : Math.hypot(t.vx, t.vy)) > 380 && p.fling.length < 4) p.fling.push({ t, at: W.t }); if (!t.isFriend) return; t.bedOk = W.t + 4; const u = t.s.cx - p.x; if (u < 0 || u > p.w) return; if (u > BX + 30 && u < BX + BW - 30 && t.s.cy > 340 && t.s.cy < 660 && t.s.speed < 900 && p.seats.every(s => s.in)) W.after(.04, () => { if (t.mode === 'free' && !t.slot) p.def.yield1(p, t); }, t); if (!p.def.calm(p, t)) return; t.landed = v => { delete t.landed; if (t.sup !== p.top) { t.landed(v); return; } t.thrown = t.flew = false; S.play('flop', { x: t.x, v: .2, p: t.low * .8 }); p.def.jump(p, t.s.cx, v, t); }; },
+    drop(p, t) { if ((t.isFriend ? t.s.speed : Math.hypot(t.vx, t.vy)) > 380 && p.fling.length < 4) p.fling.push({ t, at: W.t }); if (!t.isFriend) return; t.bedOk = W.t + 4; const u = t.s.cx - p.x; if (u < 0 || u > p.w) return; if (u > BX + 30 && u < BX + BW - 30 && t.s.cy > 340 && t.s.cy < 660 && t.s.speed < 900 && p.seats.every(s => s.in)) W.after(.04, () => { if (t.mode === 'free' && !t.slot) p.def.yield1(p, t); }, t); if (!p.def.calm(p, t)) return; t.landed = v => { t.landed = Object.getPrototypeOf(t).landed; if (t.sup !== p.top) { t.landed(v); return; } t.thrown = t.flew = false; S.play('flop', { x: t.x, v: .2, p: t.low * .8 }); p.def.jump(p, t.s.cx, v, t); }; },
     go(p, n) { if (n.p === p) p.def.greet(p); },
     eat(p, f, n) { const a = 'fo_' + n; if (typeof n === 'string' && FOODS.includes(n)) { p.menu = [a, ...p.menu.filter(b => b !== a)].slice(0, 4); } },
     // 잠들면 꿈 방울. 숨은 채 잠들었으면 얼굴이 나오게 이불을 내려 준 다음에

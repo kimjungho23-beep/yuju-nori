@@ -257,7 +257,7 @@ function draw() {
   $('mLow').hidden = quality() >= 1;
   const lg = call('log', 7), st = call('stat'), tm = s => s < 60 ? Math.round(s) + '초' : Math.round(s / 60) + '분'; $('mLikeRow').hidden = !(lg && lg.things.length > 2);
   if (lg) { $('mLike').textContent = lg.things.map(q => q[0] + ' ' + tm(q[1])).join(' · '); $('mRoom').textContent = '머문 곳: ' + lg.rooms.map(q => q[0] + ' ' + tm(q[1])).join(' · '); }
-  $('mRun').textContent = st && st.fps ? `화면 1초에 ${Math.round(st.fps)}장 · 버벅임 ${(st.slow * 100).toFixed(1)}% · 화질 ${Math.round(st.q * 100)}%` : '';
+  $('mRun').textContent = st && st.fps ? `화면 1초에 ${Math.round(st.fps)}장 · 버벅임 ${(st.slow * 100).toFixed(1)}% · 화질 ${Math.round(st.q * 100)}% · 셈 ${Math.round(st.step)} · 그리기 ${Math.round(st.draw)} · 느린 1% ${Math.round(st.step99 + st.draw99)} · 화면 ${st.hz}${st.lite ? ' · 가볍게' : ''}` : '';
 }
 // 메뉴에서는 마을이 멈춰 있어서, 고른 음악 크기를 한 곡 잠깐 틀어 들려줘요
 function sample(v) { if (!soundOn()) return; if (!demo) demo = new Audio('music/kids.mp3'); demo.volume = v; demo.play().catch(() => { }); clearTimeout(demoT); demoT = setTimeout(sampleOff, 6000); }

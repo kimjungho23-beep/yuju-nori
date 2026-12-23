@@ -5,6 +5,7 @@
 import { GLR, H, col } from './gl.js';
 import { FX, initFx, K } from './fx.js';
 import { S } from './sound.js';
+export { spare } from './sound.js';
 import { initSkin, dot } from './skin.js';
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], ease = t => t * t * (3 - 2 * t), smooth = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1)), chance = p => Math.random() < p;
@@ -14,7 +15,7 @@ export const G = 2500, STEP = 1 / 120;
 export const tell = e => { if (self.reportError) self.reportError(e); else setTimeout(() => { throw e; }); };
 export const W = {
   R: null, vw: 1280, len: 0, t: 0, dt: 0, n: 0, cam: { x: 0, v: 0, to: null, z: 1, cx: 0, cy: 400, shake: 0, sx: 0, sy: 0 },
-  places: [], P: {}, things: [], friends: [], slots: [], tops: [], waters: [], bins: [], surfs: [], ptr: new Map(), lights: [], timers: [],
+  places: [], P: {}, things: [], friends: [], slots: [], tops: [], waters: [], bins: [], surfs: [], covers: [], ptr: new Map(), lights: [], timers: [],
   hour: 10, night: 0, dusk: 0, sun: { x: -.5, y: -.75 }, sky: { amb: [1, 1, 1] }, idle: 0, focus: null, paused: false, ui: null, hooks: {},
 
   init(canvas) { const R = this.R = new GLR(canvas); initFx(R); initSkin(R); this.shTex = R.fromPixels(dot(64, 1.5), 64, 64); this.lightT = R.target(320, 200); this.vw = R.vw; bindInput(canvas); addEventListener('resize', () => { R.resize(); this.vw = R.vw; this.cam.x = this.stopNear(this.cam.x); this.cam.to = null; }); return this; },
@@ -58,7 +59,7 @@ export const W = {
   // cur: 지금 딛고 있는 윗면(눌려서 발이 파묻혀도 그대로 있어요), up: 올라가는 중(아래에서 위로는 윗면을 그냥 지나가요)
   under(x, y, lane, self, cur, up) {
     const p = this.placeAt(x); let gy = p.def.ground ? p.def.ground(p, x, lane) : lane, best = null;
-    for (const t of this.tops) { if (t.off || t.own === self || x < t.x0 || x > t.x1 || (t.no && t.no(self))) continue; const ty = t.fy ? t.fy(x) : t.y; if (ty >= y - (t === cur ? (t.tol || 14) + 64 : up ? -2 : t.tol || 14) && ty < gy) { gy = ty; best = t; } }
+    for (const t of this.tops) { if (x < t.x0 || x > t.x1 || t.off || t.own === self || (t.no && t.no(self))) continue; const ty = t.fy ? t.fy(x) : t.y; if (ty >= y - (t === cur ? (t.tol || 14) + 64 : up ? -2 : t.tol || 14) && ty < gy) { gy = ty; best = t; } }
     return best ? { y: gy, top: best } : { y: gy, top: null };
   },
   // 손을 놓은 발 자리에서 설 바닥 깊이(lane) 고르기
@@ -84,11 +85,13 @@ export const W = {
   tick(dt) {
     this.dt = dt; this.t += dt; this.n++; this.idle += dt; S.ear = this.cam.x + this.vw / 2; S.wide = this.vw; this.edge = 0;
     for (let i = this.timers.length - 1; i >= 0; i--) { const o = this.timers[i]; if (!o.fn || (o.own && o.own.dead)) { this.timers.splice(i, 1); continue; } o.t -= dt; if (o.t <= 0) { this.timers.splice(i, 1); const f = o.fn; o.fn = null; try { f(); } catch (e) { tell(e); } } }
+    if (this.n === 40) { this.pickAt(-1e4, -1e4); this.pickNear(-1e4, -1e4, 1); }   // 누른 것 찾기를 미리 한 번 해 둬요(처음 하는 셈은 느려서 첫 손길에 멈칫해요)
     this.skyTick(dt); this.camTick(dt); inputTick(dt); this.follow();
-    for (const p of this.places) { p.near = this.seen(p.x + p.w / 2, p.w / 2 + 500); p.vis = p.x < this.cam.x + this.vw + 40 && p.x + p.w > this.cam.x - 40; if (p.def.update && (p.near || p.def.always)) try { p.def.update(p, dt); } catch (e) { this.oops(p, e); } }
+    // 화면에 정말 걸친 방만 그려요(욕실에 서 있을 때 10점 옆의 마당과 부엌까지 통째로 그리던 일). 흔들리거나 가까이 보거나 옮겨 가는 동안만 조금 넉넉히. 기둥(edge)은 방 금에서 삐져나와 있어서 따로 넉넉히 봐요
+    const x0 = this.cam.x, x1 = x0 + this.vw, mg = this.cam.to || this.cam.z > 1.002 || this.cam.shake > .1 ? 62 : 2; for (const p of this.places) { p.near = this.seen(p.x + p.w / 2, p.w / 2 + 500); p.vis = p.x < x1 + mg && p.x + p.w > x0 - mg; p.by = p.x < x1 + 62 && p.x + p.w > x0 - 62; if (p.def.update && (p.near || p.def.always)) try { p.def.update(p, dt); } catch (e) { this.oops(p, e); } }
     for (const s of this.slots) s.hot += ((s.want ? 1 : 0) - s.hot) * Math.min(1, dt * 12), s.want = false;
     for (let i = 0; i < this.things.length; i++) { const t = this.things[i]; try { t.update(dt); } catch (e) { this.oops(t, e); } if (this.things[i] !== t) i--; }   // 스스로 사라진 것이 있으면 뒤의 것이 당겨져 와요
-    const n = Math.max(1, Math.ceil(Math.min(.05, dt) / STEP - .05)), h = Math.min(.05, dt) / n; for (let k = 0; k < n; k++) for (let i = 0; i < this.things.length; i++) { const t = this.things[i]; if (t.phys) try { t.phys(h); } catch (e) { this.oops(t, e); } if (this.things[i] !== t) i--; }   // 한 장면을 똑같은 걸음으로 나눠요(90번 화면에서도 움직임이 고르게)
+    const n = Math.max(1, Math.ceil(Math.min(.05, dt) / STEP - .05)), h = Math.min(.05, dt) / n, A = this.pl || (this.pl = []); let m = 0; for (const t of this.things) { const f = t.phys; if (f && !(f === still.phys && still(t))) A[m++] = t; } A.length = m; for (let k = 0; k < n; k++) for (let i = 0; i < m; i++) { const t = A[i]; if (!t.dead) try { t.phys(h); } catch (e) { this.oops(t, e); } }   // 한 장면을 똑같은 걸음으로 나눠요(90번 화면에서도 움직임이 고르게). 붙박이와 가만히 잠든 물건은 처음에 한 번만 걸러요
     FX.update(dt); S.update(dt); if ((this.gapT = (this.gapT || 0) - dt) < 0) { this.gapT = 1.5; this.ungap(); }
   },
   // 방과 방 사이, 어느 화면에서도 안 보이는 좁은 틈에 멈춘 물건은 안 볼 때 가까운 화면 안쪽으로 옮겨요(다시는 못 만지게 되지 않게)
@@ -114,19 +117,23 @@ export const W = {
   calcView() { const c = this.cam; let x = c.x, y = 0, w = this.vw, h = H; if (c.z > 1.002) { w = this.vw / c.z; h = H / c.z; const k = c.f; x = lerp(x + (this.vw - w) / 2, clamp(c.cx - w / 2, c.x - 60, c.x + this.vw - w + 60), k); y = lerp((H - h) / 2, clamp(c.cy - h / 2, 0, H - h), k); } return { x, y, w, h }; },
 
   draw() {
-    const R = this.R, c = this.cam, v0 = this.view = this.calcView(), w = v0.w, h = v0.h, x = clamp(v0.x + c.sx, 0, Math.max(0, this.len - w)), y = Math.min(v0.y + c.sy, H - h); this.bake(R, x, y, w, h); this.lights.length = 0; R.begin(0, 0, .55, .8, .95); R.setView(x, y, w, h);
+    const R = this.R, c = this.cam, v0 = this.view = this.calcView(), w = v0.w, h = v0.h, x = clamp(v0.x + c.sx, 0, Math.max(0, this.len - w)), y = Math.min(v0.y + c.sy, H - h); this.prep(R); this.bake(R, x, y, w, h); this.lights.length = 0; R.begin(0, 0, .55, .8, .95); R.setView(x, y, w, h);
     for (const p of this.places) if (p.vis && p.def.back) try { p.def.back(p, R); } catch (e) { this.oops(p, e); }
     const L = this.dl || (this.dl = []); L.length = 0; for (const t of this.things) if (!t.hide && t.x > c.x - 420 && t.x < c.x + this.vw + 420) L.push(t);
-    for (const p of this.places) if (p.vis) { if (p.layers) for (const l of p.layers) L.push(l); if (p.edge) L.push(p.edge); } L.push(FXB, FXF); L.sort((a, b) => a.z - b.z);
+    for (const p of this.places) { if (p.vis && p.layers) for (const l of p.layers) L.push(l); if (p.by && p.edge) L.push(p.edge); } L.push(FXB, FXF); L.sort((a, b) => a.z - b.z);
     for (const t of L) try { t.draw(R); } catch (e) { this.oops(t, e); } for (const t of L) if (t.isFriend) { const k = 1 - this.ambAt(t.s.cx); if (k > .08) this.light(t.s.cx, t.s.cy - t.h * .12, t.w * .78, MOONL, k * (t.mode === 'sleep' ? .55 : 1)); }   // 밤에도 친구 얼굴은 은은히 밝게
     for (const p of this.places) if (p.vis && p.def.front) try { p.def.front(p, R); } catch (e) { this.oops(p, e); }
     if (this.dark) { const gl = R.gl; R.flush(); gl.blendFunc(gl.DST_COLOR, gl.ZERO); R.spr(this.lightT, x + w / 2, y + h / 2, w, h, { uv: [0, 0, 1, 1] }); R.flush(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
     for (const p of this.places) if (p.vis && p.def.glow) try { p.def.glow(p, R); } catch (e) { this.oops(p, e); } FX.draw(2); for (const t of L) if (t.over) try { t.over(R); } catch (e) { this.oops(t, e); }
     if (this.glass && this.glass.dirty) { R.setView(0, 0, this.vw, H); this.glass.draw(R); } if (this.ui) { R.setView(0, 0, this.vw, H); this.ui.draw(R); } R.flush();
   },
+  // 창밖·거울처럼 다른 판에 그려 두는 것은 화면을 열기 전에 몰아서 해요: 태블릿 그래픽 칩은 화면을 그리다 말고 다른 판에 갔다 오면 화면을 통째로 내보냈다 다시 읽어요. 장소는 p.prep(R), 물건은 prep(R)
+  prep(R) { for (const p of this.places) if (p.vis && p.prep) try { p.prep(R); } catch (e) { this.oops(p, e); } for (const t of this.things) if (t.prep && !t.hide && this.seen(t.x, t.w / 2 + 90)) try { t.prep(R); } catch (e) { this.oops(t, e); } },
   // 빛 판: 장소마다 바탕 밝기를 깔고 등불을 더한 작은 판을 미리 구워 두었다가 화면에 곱해요(등불은 한 장면 전 것)
   bake(R, x, y, w, h) {
-    let dark = this.lights.length > 0; for (const p of this.places) if (p.vis && (p.amb[0] < .995 || p.amb[1] < .995 || p.amb[2] < .995)) dark = true; this.dark = dark; if (!dark) return; const gl = R.gl, T = this.lightT;
+    if (w > this.vw - .01) for (const c of this.covers) try { c.bake(R, x, w); } catch (e) { this.oops(c, e); }   // 눈밭·진흙은 바뀐 자리만 미리 구워 둬요(cover.js)
+    let dark = false; for (const p of this.places) if (p.vis && (p.amb[0] < .995 || p.amb[1] < .995 || p.amb[2] < .995 || p.lit && this.night >= .04 && this.lights.length)) dark = true; this.dark = dark;   // 바탕이 다 밝으면 등불을 더해도 1을 넘지 못해서(그대로) 화면 전체를 곱하는 일을 건너뛰어요
+    if (!dark) return; const gl = R.gl, T = this.lightT;
     R.into(T, w, h, [1, 1, 1, 1]); R.setView(x, y, w, h, true); gl.blendFunc(gl.ONE, gl.ZERO); for (const p of this.places) if (p.vis) { R.rect(p.x - 1, y - 10, p.w + 2, h + 20, col(p.amb[0], p.amb[1], p.amb[2])); if (p.lit) { R.flush(); p.lit(p, R); } }
     // 두 방의 밝기가 다르면 기둥 좌우에서 서서히 섞어요(기둥과 지나가는 친구가 반씩 갈리지 않게)
     R.flush(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (let i = 1; i < this.places.length; i++) { const a = this.places[i - 1].amb, b = this.places[i].amb, X = this.places[i].x; if (X < x - SEAM || X > x + w + SEAM || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < .02) continue; const m = [0, 1, 2].map(k => (a[k] + b[k]) / 2), c0 = col(m[0], m[1], m[2], 0), c1 = col(m[0], m[1], m[2]); R.gradX(X - SEAM, y - 10, SEAM, h + 20, c0, c1); R.gradX(X, y - 10, SEAM, h + 20, c1, c0); }
@@ -223,6 +230,7 @@ function inputTick(dt) {
 }
 
 // ================= 물건 =================
+let spD = -1, spE = 1;
 export class Thing {
   constructor(o = {}) { this.x = 0; this.y = 700; this.w = 80; this.h = 80; this.vx = 0; this.vy = 0; this.rot = 0; this.vr = 0; this.z = 700; this.lane = 700; this.a = 1; this.ptr = null; this.slot = null; this.dead = false; this.hide = false; this.k = 1; this.kv = 0; Object.assign(this, o); }
   get cy() { return this.y - this.h / 2; }
@@ -235,7 +243,7 @@ export class Thing {
   leave() { const s = this.slot; this.slot = null; if (s) { if (s.in === this) s.in = null; if (s.out) s.out(this); } }
   // 통통 튀는 크기(톡 반응). s는 세기
   boing(s = 6) { this.kv += s; }
-  spring(dt) { this.kv += (1 - this.k) * 420 * dt; this.kv *= Math.exp(-9 * dt); this.k += this.kv * dt; }
+  spring(dt) { const d = 1 - this.k; if (d < 1e-4 && d > -1e-4 && this.kv < .002 && this.kv > -.002) { this.k = 1; this.kv = 0; return; } if (dt !== spD) { spD = dt; spE = Math.exp(-9 * dt); } this.kv = (this.kv + d * 420 * dt) * spE; this.k += this.kv * dt; }
 }
 
 // 제자리에 있는 그림(가구·나무·장식). 톡하면 통통
@@ -248,6 +256,8 @@ export class Prop extends Thing {
   tap(p) { this.boing(this.jig || 5); if (this.snd) S.play(this.snd, { x: this.x }); if (this.onTap) this.onTap(p, this); }
 }
 
+// 지금 움직일 일이 없는 물건인지. 받침이 꺼지거나, 담긴 통이 움직이거나 물이 차면 깨어나요
+const still = t => { if (t.held || t.slot || t.fixed || t.hide) return true; if (!(t.sleep > 40 && t.on)) return false; const r = t.rest, i = t.ins; return !(r && (r.vx || r.vy || r.live || r.off)) && !(i && (i.vx || i.wet && !i.off || t.y !== i.bottom)); };
 // 집어 옮기는 물건: 떨어지고, 튀고, 구르고, 물에 뜨고, 다른 물건 위에 올라가요
 export class Item extends Thing {
   constructor(o) { super({ bounce: .32, wt: .3, floats: true, slop: 5, roll: false, drag: true, ...o }); this.kind = o.kind || 'toy'; this.tx = o.art ? W.tex(o.art) : null; this.r = o.r || Math.min(this.w, this.h || this.w) * .45; this.lane = this.z = o.lane || this.y; this.sleep = 0; this.rest = null; this.on = false; this.home = { x: this.x, y: this.y, lane: this.lane }; }
@@ -269,7 +279,7 @@ export class Item extends Thing {
   into(b) { this.ins = b; this.sleep = 0; const m = this.w * .45; this.x = clamp(this.x, b.x0 + m, Math.max(b.x0 + m, b.x1 - m)); if (b.got) b.got(this); }
   outof() { const b = this.ins; this.ins = null; if (b && b.lost) b.lost(this); }
   phys(h) {
-    if (this.held || this.slot || this.fixed || this.hide) return; if (this.sleep > 40 && this.on && !(this.rest && (this.rest.vx || this.rest.vy || this.rest.live || this.rest.off)) && !(this.ins && (this.ins.vx || this.ins.wet && !this.ins.off || this.y !== this.ins.bottom))) return;   // 받침이 꺼지거나, 담긴 통이 움직이거나 물이 차면 깨어나요
+    if (still(this)) return;
     const w = this.ins || W.waterAt(this.x, this.y); let g = G;
     if (w && !(this.ins && !w.wet)) { const s = w.top(this.x), d = clamp((this.y - s) / this.h, 0, 1); if (d > 0) { if (!this.wasIn) { this.wasIn = true; if (w.enter) w.enter(this, this.vy, this.x); } const f = this.floats ? 1.95 : .55; this.vy -= G * f * d * h * (this.floats && this.sinkK ? this.sinkK : 1); const dr = Math.exp(-(2.6 * d + .4) * h); this.vx *= dr; this.vy *= Math.exp(-(3.6 * d) * h); if (w.flow) this.vx += w.flow(this.x) * h; this.vr += (-(this.rot) * 26 - this.vr * 3 + (w.tilt ? w.tilt(this.x) * 18 : 0)) * h; this.inW = w; } } else { if (this.wasIn) { this.wasIn = false; this.inW = null; } }
     this.vy += g * h; const oy = this.y; this.x += this.vx * h; this.y += this.vy * h; this.rot += this.vr * h; if (!this.ins && this.vy > 0 && W.bins.length) { const b = W.binFall(this, this.x, oy, this.y); if (b) this.into(b); }
@@ -292,3 +302,4 @@ export class Item extends Thing {
   // 다른 물건·친구에게 밀리기
   shove(dx, v) { if (this.held || this.slot || this.fixed) return; this.vx += v; this.sleep = 0; if (this.on && Math.abs(v) > 120) this.vy = -Math.min(380, Math.abs(v) * .7); }
 }
+still.phys = Item.prototype.phys;

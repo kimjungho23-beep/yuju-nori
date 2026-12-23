@@ -7,6 +7,13 @@ const store = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 // 소리 식구: 이름은 달라도 귀에는 비슷한 소리끼리. 한 식구가 몰리면 함께 작아지고, 저절로 나는 것은 아예 쉬어요
 const FAM = {}; for (const [k, s] of [['drop', 'pop squish boop plop drip bubpop foampop bubble popone spit gulp splat mud hop tap snowstep stretch'], ['knock', 'tok clack wood bonk click dish clink cup lid can flop'], ['bell', 'ding sparkle magic star jingle heart scale']]) for (const n of s.split(' ')) FAM[n] = k;
 
+// 이어서 되풀이하는 소리들: 이음매를 미리 다듬어 둬요(처음 문지르는 순간에 하면 멈칫해요)
+const LOOP = 'stretchL wipe scrub squeakL fizz clothL wind sizzle towel stir shower rain boil windupL tumble spray snowrub popcorn fire faucet drain whoosh under tummy stretch sparkle ice honey chug bubble pour flap slide'.split(' ');
+// 급하지 않은 일은 장면과 장면 사이의 쉬는 틈에 하나씩(틈이 안 나도 0.3초 안에는 해요)
+const JOBS = []; let asked = false; const nap = self.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 300 }) : f => setTimeout(f, 30);
+const work = () => { asked = false; const f = JOBS.shift(); if (JOBS.length) { asked = true; nap(work); } if (f) f(); };
+export const spare = (f, first) => { if (first) JOBS.unshift(f); else JOBS.push(f); if (!asked) { asked = true; nap(work); } };
+
 export const S = {
   ctx: null, bus: {}, buf: new Map(), wait: new Map(), bad: new Map(), vq: [], list: {}, last: {}, ear: 0, wide: 1280, loops: new Set(), tr: {}, near: null, far: null, soft: 1, weep: 0, slim: false, lv: { sfx: .9, cry: .9, amb: .5, music: 1, band: .9 }, muted: false, base: 'world/sfx/',
   // 이름표 채우기: 낱개 이름, 같은 소리 여러 벌, 동물 울음
@@ -36,11 +43,16 @@ export const S = {
   // say=true면 목소리: 앞뒤 빈 소리를 자르고, 최근 것 24개만 간직해요. 못 읽은 소리는 3초 뒤에 다시 해 봐요
   load(url, say) {
     const h = this.buf.get(url); if (h) { if (say) this.recent(url); return Promise.resolve(h); } if (this.wait.has(url)) return this.wait.get(url); if (this.bad.get(url) > performance.now()) return Promise.resolve(null);
-    const p = fetch(url).then(r => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.arrayBuffer(); }).then(a => { this.init(); return this.ctx.decodeAudioData(a); }).then(b => { if (say) { b = tight(this.ctx, b); b.nk = level(b); this.recent(url); } this.buf.set(url, b); this.wait.delete(url); this.bad.delete(url); return b; }).catch(e => { this.wait.delete(url); this.bad.set(url, performance.now() + 3000); console.warn('소리를 못 읽음', url, e && e.message); return null; });
+    const p = fetch(url).then(r => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.arrayBuffer(); }).then(a => { this.init(); return this.ctx.decodeAudioData(a); }).then(b => { if (say) { b = tight(this.ctx, b); b.nk = level(b); this.recent(url); } else if (this.loopy(url)) spare(() => seamless(this.ctx, b)); this.buf.set(url, b); this.wait.delete(url); this.bad.delete(url); return b; }).catch(e => { this.wait.delete(url); this.bad.set(url, performance.now() + 3000); console.warn('소리를 못 읽음', url, e && e.message); return null; });
     this.wait.set(url, p); return p;
   },
   recent(url) { const q = this.vq, i = q.indexOf(url); if (i >= 0) q.splice(i, 1); q.push(url); while (q.length > 24) this.buf.delete(q.shift()); },
-  warm(names) { for (const n of names || Object.keys(this.list)) for (const u of [].concat(this.list[n] || [])) this.load(u); },
+  // 미리 풀어 두기: 백 개를 한꺼번에 받으면 켜자마자 멈칫해서 쉬는 틈마다 나눠서. 자주 쓰는 소리(names)는 첫 손길에 빠지지 않게 다른 일보다 먼저 여덟 개씩, 이어지는 소리는 뒤따라 세 개씩
+  warm(names) {
+    const seen = new Set(), of = L => L.flatMap(n => this.list[n] || []).filter(u => !this.buf.has(u) && !this.wait.has(u) && !seen.has(u) && seen.add(u)), cut = (L, n) => { const o = []; for (let i = 0; i < L.length; i += n) o.push(L.slice(i, i + n)); return o; }, job = L => () => { for (const u of L) this.load(u); };
+    for (const L of cut(of(names || Object.keys(this.list)), 8).reverse()) spare(job(L), true); if (names) for (const L of cut(of(LOOP), 3)) spare(job(L));
+  },
+  loopy(url) { return (this.lu || (this.lu = new Set(LOOP.flatMap(n => this.list[n] || [])))).has(url); },
   // 재생. o: v 크기, p 빠르기(높이), x 세상 좌표(왼쪽·오른쪽), d 늦게(초), loop, bus, rev 울림(0~1), gap 같은 소리 최소 간격(초), rnd 높이 흔들림
   play(name, o = {}) {
     if (this.heard && (o.v === undefined ? 1 : o.v) > .24) this.heard(name, o); if (!this.ok || document.hidden) return null; if (o.x !== undefined && !isFinite(o.x) || o.v !== undefined && !isFinite(o.v) || o.p !== undefined && !isFinite(o.p)) { this.odd(name); o = { ...o, x: isFinite(o.x) ? o.x : undefined, v: isFinite(o.v) ? o.v : .5, p: isFinite(o.p) ? o.p : 1 }; } const L = this.list[name]; if (!L) { if (!this.last['?' + name]) { this.last['?' + name] = 1; console.warn('없는 소리', name); } return null; }
@@ -121,7 +133,7 @@ function seamless(ac, b) {
 }
 // 말 앞의 빈 소리와 말 사이의 긴 틈을 잘라서 손짓에 바로 대답하게
 export function tight(ac, buf, maxGap = .4) {
-  const x = buf.getChannelData(0), sr = buf.sampleRate, h = Math.round(sr / 100), n = Math.floor(x.length / h), on = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * h, e = j + h; j < e; j++) s += x[j] * x[j]; if (s / h > 1.2e-4) on.push(i); } if (!on.length) return buf;
+  const x = buf.getChannelData(0), sr = buf.sampleRate, h = Math.round(sr / 100), n = Math.floor(x.length / h), on = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * h, e = j + h; j < e; j += 4) s += x[j] * x[j]; if (s * 4 / h > 1.2e-4) on.push(i); } if (!on.length) return buf;
   const cut = [], pad = 7; let a = Math.max(0, on[0] - pad), p = on[0]; for (const i of on) { if ((i - p) / 100 > maxGap) { cut.push([a, p + 12]); a = i - pad; } p = i; } cut.push([a, Math.min(n, p + 14)]);
   const g = Math.round(Math.max(0, maxGap - .16) * sr), len = cut.reduce((s, [b, e]) => s + (e - b) * h, 0) + g * (cut.length - 1), out = ac.createBuffer(1, len, sr), y = out.getChannelData(0); let o = 0; for (const [b, e] of cut) { y.set(x.subarray(b * h, e * h), o); o += (e - b) * h + g; } return out;
 }

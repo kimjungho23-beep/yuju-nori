@@ -27,6 +27,7 @@ cd tools/world/test
 | `novel.mjs` | 같은 물건을 14번 톡 했을 때 서로 다른 반응이 몇 가지인지. **기준은 15가지 안팎, 다섯 번째 뒤로도 새것 6가지 이상** | `node novel.mjs bath 14 8791` |
 | `play.mjs` | 장면 파일을 빨리 감기로 돌리고 사진 찍기. 고친 것 하나를 콕 집어 볼 때 | `node play.mjs 내장면.mjs all 2` |
 | `perf.mjs` | 장면마다 계산 시간과 무거운 함수 순위 | `node perf.mjs yard,bath 8` |
+| `weak.mjs` | 약한 태블릿 흉내(그래픽 카드 없이)로 방마다 1초에 몇 장 | `node weak.mjs 8791` |
 | `nomiss.mjs` | 코드에 적힌 말 가운데 녹음이 없는 것 | `node nomiss.mjs` |
 
 `t.html`은 방·친구·날씨·날짜를 골라 켜는 시험 화면입니다. 주소 꼬리: `?p=yard,bath,kit,bed`(방) `&s=bath`(처음 설 곳) `&f=pig,cat`(친구) `&mud=1`(진흙투성이) `&h=20`(시각) `&xmas=5`(크리스마스) `&hz=90`(주사율 흉내) `&real=1`(앱과 똑같은 친구 구성) `&ev=이름`(아침 장면 하나 골라 보기).

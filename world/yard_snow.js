@@ -398,7 +398,8 @@ function angel(f) { if (f.busy || f.air || !inYard(f.x)) return; f.flopOver(); c
 // ================= 매 장면 =================
 export function snowUpdate(p, dt) {
   // 눈이 내리면 파인 곳부터 다시 덮여요. 모래밭은 바람에 조금씩 고르게
-  const sn = WIN ? Sky.snowN : .10; if (sn > .08 && (p.fallT -= dt) < 0) { p.fallT = WIN ? .18 : .5; C.fall(WIN ? .0062 * sn : .0022, p.x, p.x + p.w); if (WIN) for (const f of W.friends) if (inYard(f.x) && !f.ins && f.mode !== 'held' && Math.abs(f.s.vcx) < 60 && chance(.3)) SE.skin(f, rnd(.2, .8), rnd(.02, .14), .10, .16); }
+  //  눈밭 전체를 한 장면에 셈하면 그 장면만 멈칫해서, 세로로 여섯 토막 내어 번갈아 셈해요
+  const sn = WIN ? Sky.snowN : .10; if (sn > .08 && (p.fallT -= dt) < 0) { const k = p.fallK = ((p.fallK || 0) + 1) % 6; p.fallT = (WIN ? .18 : .5) / 6; C.fall(WIN ? .0062 * sn : .0022, p.x, p.x + p.w, 1, k / 6, (k + 1) / 6); if (WIN && !k) for (const f of W.friends) if (inYard(f.x) && !f.ins && f.mode !== 'held' && Math.abs(f.s.vcx) < 60 && chance(.3)) SE.skin(f, rnd(.2, .8), rnd(.02, .14), .10, .16); }
   // 다 치운 채로 한참 두면 구름이 알아서 눈을 데려와요
   if ((p.lowT = (p.lowT || 9) - dt) < 0) { p.lowT = 6; const m = p.vis ? C.much(W.cam.x, W.cam.x + W.vw, 690, 790) : C.much(); if (WIN && m < .64 && W.idle > 8 && !Sky.snowTo) { Sky.snowfall(true, 20); if (p.vis && !(W.t < p.snowS)) { p.snowS = W.t + 300; V.say(['눈이 온다!', '하얀 눈이다!'], { pri: 0, again: 300 }); } } }
   for (const q of W.ptr.values()) squeeze(q, dt); for (const f of W.friends) friendTick(f, dt); C.settle(dt); for (let i = p.zs.length - 1; i >= 0; i--) if ((p.zs[i].t += dt) > 1.8) p.zs.splice(i, 1);
@@ -411,10 +412,10 @@ export function snowUnder(p, R) { for (const h of p.hid) { if (h.got) continue; 
 function shade(x, y, w, h, a, z) { if (nS >= 48 || a < .015) return; const i = nS++ * 6; SS[i] = x; SS[i + 1] = y; SS[i + 2] = w / 2; SS[i + 3] = h / 2; SS[i + 4] = a; SS[i + 5] = z; }
 function front(L, x, w, lane, sink, z) { if (lane < TOP + 24) return; const f = FR[nF] || (FR[nF] = new Front()); nF++; f.x0 = x - w * .5 - 36; f.x1 = x + w * .5 + 36; f.mud = mudAt(x, lane, .92); f.line = f.mud ? lane - Math.min(10, sink * .5) : lane + Math.max(0, C.up(x, Math.min(797, lane + 6)) - sink); f.z = z + .4; f.n = 0; L.push(f); }
 export function snowLayers(p, L) {
-  nF = nS = 0; let nh = 0; for (const t of W.things) {
-    if (t.hide || t.dead || t.x < p.x - 60 || t.x > p.x + p.w + 60) continue;
+  nF = nS = 0; let nh = 0; const x0 = Math.max(p.x - 60, W.cam.x - 340), x1 = Math.min(p.x + p.w + 60, W.cam.x + W.vw + 340); for (const t of W.things) {
+    const x = t.x; if (x < x0 || x > x1 || t.hide || t.dead) continue;
     if (t.isFriend) {
-      if (t.ins || t.glass || t.inW || t.slot && t.slot.noSh) continue; const s = t.s, held = t.mode === 'held', gy = held ? W.under(s.cx, s.cy + s.foot * .6, t.lane, t).y : t.sup ? (t.sup.fy ? t.sup.fy(s.cx) : t.sup.y) : W.under(s.cx, s.cy + s.foot * .5, t.lane, t).y, up = Math.max(0, gy - s.cy - s.foot); shade(s.cx, gy - 3, t.w * (.92 + up / 1100), t.h * .17, .33 * Math.max(.12, 1 - up / 560), t.z);
+      if (t.ins || t.glass || t.inW || t.slot && t.slot.noSh) continue; const s = t.s, held = t.mode === 'held', gy = !held && t.sup ? (t.sup.fy ? t.sup.fy(s.cx) : t.sup.y) : t.below().y, up = Math.max(0, gy - s.cy - s.foot); shade(s.cx, gy - 3, t.w * (.92 + up / 1100), t.h * .17, .33 * Math.max(.12, 1 - up / 560), t.z);
       if (!held && !t.slot && !t.sup && up < 90) front(L, s.cx, t.w * .9, t.lane, clamp(12 + t.c.wt * 4, 13, 24), t.z); if (t.burK > .02) { const h = HP[nh] || (HP[nh] = new Heap()); nh++; h.f = t; h.z = t.z + .6; L.push(h); } continue;
     }
     if (t instanceof Ball) { if (t.dn || t.ins || t.slot || t.inW) continue; const r = t.e, up = Math.max(0, (t.low || t.on ? t.y : W.under(t.x, t.y, t.lane, t).y) - t.y); shade(t.x, t.y + up - 3, r * 1.9, r * .44, .28 * Math.max(.15, 1 - up / 500), t.z); if (up < 40 && !t.rest && !t.mag && (!t.held || t.low)) front(L, t.x, r * 2, t.low ? t.y : t.lane, r * .24, t.z); continue; }

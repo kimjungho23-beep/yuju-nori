@@ -64,7 +64,7 @@ export const FX = {
   },
   // 여러 개 터뜨리기
   burst(k, x, y, n, o = {}) {
-    const sp = o.sp || 260, an = o.an !== undefined ? o.an : -Math.PI / 2, wd = o.wd !== undefined ? o.wd : TAU, s = o.s || 22, cs = o.cs;
+    if (this.lite) n = Math.ceil(n / 2); const sp = o.sp || 260, an = o.an !== undefined ? o.an : -Math.PI / 2, wd = o.wd !== undefined ? o.wd : TAU, s = o.s || 22, cs = o.cs;
     for (let i = 0; i < n; i++) { const a = an + (rnd() - .5) * wd, v = sp * (.35 + rnd() * .75); this.add({ ...o, k: Array.isArray(k) ? pick(k) : k, x: x + (rnd() - .5) * (o.rx || 0), y: y + (rnd() - .5) * (o.ry || 0), vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v + (o.vy || 0), s0: s * (.6 + rnd() * .7), s1: o.s1 !== undefined ? o.s1 * (.7 + rnd() * .6) : s * .35, life: (o.life || .8) * (.6 + rnd() * .7), rot: o.rot !== undefined ? o.rot : rnd() * TAU, vr: o.vr !== undefined ? o.vr * (rnd() - .5) * 2 : (rnd() - .5) * 8, st: o.gap ? rnd() * o.gap : o.st, c: cs ? pick(cs) : o.c, g: o.g !== undefined ? o.g : 900 }); }
   },
   // ---- 자주 쓰는 것 ----
@@ -72,7 +72,7 @@ export const FX = {
   splash(x, y, p = 1, c = [.75, .92, 1], o = {}) { const n = Math.min(34, 5 + p * 15 | 0), k = Math.max(.12, Math.min(1, (Math.min(...c) - .15) * 2.2)), up = v => c.map(q => q + (1 - q) * v * k); this.burst(K.drop, x, y, n, { sp: 210 + p * 330, wd: 1.9, s: 14 + p * 7, s1: 5, g: 1500, life: .75, cs: [c, c, up(.45), up(1)], gap: .04 + p * .05, a: .92, aim: true, rx: 24 + p * 34, fout: .2, ...o }); this.add({ k: K.ring, x, y, s0: 20, s1: 90 + p * 90, life: .4, c, a: .6, asp: .3, z: 1 }); },
   hearts(x, y, n = 5) { this.burst(K.heart, x, y, n, { sp: 170, wd: 1.6, s: 30, s1: 20, g: -90, dr: 1.4, life: 1.25, cs: [[1, .42, .6], [1, .6, .72], [1, .32, .45]], vr: 1.2, rot: 0, fin: .12, wob: 26 }); },
   stars(x, y, n = 10, o) { this.burst(K.star, x, y, n, { sp: 340, s: 28, s1: 8, g: 520, dr: 1, life: .9, cs: [[1, .86, .25], [1, .95, .55], [1, .7, .3]], ...o }); },
-  sparkle(x, y, n = 6, r = 60, o) { for (let i = 0; i < n; i++) this.add({ k: K.spark, x: x + (rnd() - .5) * r * 2, y: y + (rnd() - .5) * r * 2, s0: 6, s1: 26 + rnd() * 22, life: .35 + rnd() * .45, c: [1, 1, .9], add: true, a: .95, fin: .3, fout: .6, vr: 2, rot: rnd(), ...o }); },
+  sparkle(x, y, n = 6, r = 60, o) { if (this.lite) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) this.add({ k: K.spark, x: x + (rnd() - .5) * r * 2, y: y + (rnd() - .5) * r * 2, s0: 6, s1: 26 + rnd() * 22, life: .35 + rnd() * .45, c: [1, 1, .9], add: true, a: .95, fin: .3, fout: .6, vr: 2, rot: rnd(), ...o }); },
   poof(x, y, s = 1, c = [1, 1, 1], o) { for (let i = 0; i < 7 + s * 4; i++) { const a = rnd() * TAU; this.add({ k: K.puff, x, y, vx: Math.cos(a) * 150 * s, vy: Math.sin(a) * 100 * s - 30, dr: 4.5, s0: 28 * s, s1: 84 * s, life: .5 + rnd() * .25, c, a: .85, vr: (rnd() - .5) * 3, rot: a, fout: .7, ...o }); } },
   dust(x, y, s = 1, c = [.95, .9, .78]) { for (let i = 0; i < 4 + s * 4; i++) { const d = i % 2 ? 1 : -1; this.add({ k: K.puff, x: x + d * 20 * s, y: y - 4, vx: d * (60 + rnd() * 140) * s, vy: -20 - rnd() * 50, dr: 4, s0: 16 * s, s1: 44 * s, life: .35 + rnd() * .2, c, a: .55, rot: rnd() * 6, fout: .8 }); } },
   ring(x, y, s = 160, c = [1, 1, 1], life = .45, a = .8) { this.add({ k: K.ring, x, y, s0: s * .15, s1: s, life, c, a, fout: .8 }); },

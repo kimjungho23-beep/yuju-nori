@@ -28,11 +28,14 @@ function bubTex() {
   g.fillStyle = 'rgba(255,255,255,.93)'; g.beginPath(); g.ellipse(42, 32, 15, 8.5, -.62, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(27, 50, 4.4, 5.6, .2, 0, 7); g.fill(); return W.R.fromSource(c);
 }
 // 은하수: 뿌연 빛 띠(더하기만 하는 그림이라 투명도는 0)와 잔별. 첫 밤이 올 때 한 번만 그려 둬요
+const MKW = 1660 * 1086 / 1024, MKH = 560 * 452 / 384;   // 겹친 판의 점이 별 그림의 점과 딱 맞는 크기(어긋나면 잔별이 흐려져요)
 function milky() {
   const w = 192, h = 72, px = new Uint8Array(w * h * 4), B = [], n = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1; for (let i = 0; i < 34; i++) { const r = rnd(7, 16); B.push([lerp(26, w - 26, (i + .5) / 34), h / 2 + n() * 11, r * r, ...pick([[7, 8, 14], [15, 6, 13], [5, 13, 14]])]); }
   for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k += 4) { let r = 0, g = 0, b = 0; for (const q of B) { const d = ((x - q[0]) ** 2 + (y - q[1]) ** 2) / q[2]; if (d > 5) continue; const a = Math.exp(-d); r += q[3] * a; g += q[4] * a; b += q[5] * a; } const e = Math.random() - .5; px[k] = clamp(r + e, 0, 255); px[k + 1] = clamp(g + e, 0, 255); px[k + 2] = clamp(b + e, 0, 255); }
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 384; const g = c.getContext('2d'); for (let i = 0; i < 560; i++) { g.fillStyle = `rgba(255,255,255,${rnd(.25, 1)})`; g.beginPath(); g.arc(rnd(8, 1016), 192 + n() * 165, rnd(.45, 1.35), 0, 7); g.fill(); } return [W.R.fromPixels(px, w, h), W.R.fromSource(c)];
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 384; const g = c.getContext('2d'); for (let i = 0; i < 560; i++) { g.fillStyle = `rgba(255,255,255,${rnd(.25, 1)})`; g.beginPath(); g.arc(rnd(8, 1016), 192 + n() * 165, rnd(.45, 1.35), 0, 7); g.fill(); } // 띠와 별을 한 장으로 겹쳐 둬요(밤마다 화면 절반을 두 번 칠하지 않게)
+  const R = W.R, a = R.fromPixels(px, w, h), b = R.fromSource(c), T = R.target(1086, 452); R.into(T, MKW, MKH, [0, 0, 0, 0]); R.spr(a, MKW / 2, MKH / 2, 1760, 660); R.spr(b, MKW / 2, MKH / 2, 1660, 560); R.out(); R.free(a); R.free(b); return T;
 }
+const BGT = { ay: 0, uv: [0, 312 / 800, 1, 532 / 800] }, BGA = { ay: 0, uv: [0, 312 / 800, 1, 1] };
 const pool = (x, y, w, q, c, a) => { if (a > .01) FX.icon(K.dot, x, y, w, c, a, 0, false, q); };      // 빛 웅덩이(q 납작한 정도)
 class Orb extends Thing {
   constructor(p, moon) { super({ w: 136, h: 136, z: 310, slop: 6, carry: false }); this.p = p; this.moon = moon; this.tx = W.tex(moon ? 'sky_moon' : 'sky_sun'); this.held = false; this.low = 0; this.hap = 0; this.vis = 0; this.set(); }
@@ -82,7 +85,7 @@ class Cloud extends Thing {
 }
 
 export default {
-  id: 'yard', name: '마당', w: 1600, band: [700, 776], music: 'yard', stops: [640], out: true, warm: false, avoid: [[380, 500, 1], [1080, 1560, 1]],
+  id: 'yard', name: '마당', w: 1600, band: [700, 776], music: 'yard', get stops() { return [640, this.w - W.vw / 2]; }, out: true, warm: false, avoid: [[380, 500, 1], [1080, 1560, 1]],
   init(p) {
     p.bgT = W.tex(SE.bg); p.gT = WIN ? W.tex('ground_w') : null; p.houseT = W.tex('house'); p.capT = W.tex('sn_cap'); p.layers = []; p.fixL = []; p.skM = [0, 0, 0]; p.dk = 0; p.skyT = 0; p.shootT = 8; p.lampK = 0; p.lit = this.lit; p.roof = 1; p.roofT = 0; if (WIN !== Sky.winter) { Sky.winter = WIN; Sky.white = WIN ? 1 : 0; }
     p.sun = W.add(new Orb(p, false)); p.moon = W.add(new Orb(p, true)); p.clouds = [W.add(new Cloud(p, { art: 'cloud_face', x: p.X(760), y: 236, w: 236, ar: 344 / 467, v: 7 })), W.add(new Cloud(p, { art: 'cloud_wide', x: p.X(150), y: 190, w: 190, ar: 330 / 476, v: 10 })), W.add(new Cloud(p, { art: 'cloud_small', x: p.X(1230), y: 170, w: 142, ar: 256 / 355, v: 13 }))];
@@ -177,7 +180,7 @@ export default {
   // 구름·집·나무 뒤에 가려진 별(빛이 앞으로 새지 않게)
   veiled(p, x, y) { if (x > 1366 || x > 1256 && y > 64 || y > 196 && Math.abs(x - 560) < 16 + (y - 196) * .55 || Math.abs(x - 930) < 40 && y > 180 || Math.abs(x - 1240) < 40 && y > 180) return true; for (const c of p.clouds) if (Math.hypot((x + p.x - c.x) / (c.w * .52), (y - c.y + c.h * .5) / (c.h * .54)) < 1) return true; return false; },
   drawStars(p, R) {
-    const n = smooth(.25, .95, W.night) * (1 - Sky.cover * .8); if (n < .02) return; const m = p.mw || (p.mw = milky()); MW.c = col(1, 1, 1, n * (.86 + .14 * Math.sin(W.t * .6))); R.spr(m[0], p.X(690), 176, 1760, 660, MW); R.spr(m[1], p.X(690), 176, 1660, 560, MW); for (const s of Sky.stars) { const x = p.x + s.u * p.w, y = 14 + s.v * 400, tw = .55 + .45 * Math.sin(W.t * 1.7 + s.p); if (!W.seen(x, 20) || this.veiled(p, s.u * p.w, y)) continue; const b = s.b ? s.b = Math.max(0, s.b - W.dt) : 0, z = s.s * (1.25 + .45 * tw + b * 1.6); FX.icon(K.spark, x, y, z, [1, .97, .82], n * (.55 + .45 * tw), s.p + W.t * .1 * (b ? 6 : 0)); if (s.s > 10) W.light(x, y, z * .9 + 5, [.62, .55, .30], n * (.5 + .5 * tw)); }
+    const n = smooth(.25, .95, W.night) * (1 - Sky.cover * .8); if (n < .02) return; const m = p.mw || (p.mw = milky()); MW.c = col(1, 1, 1, n * (.86 + .14 * Math.sin(W.t * .6))); R.spr(m, p.X(690), 176, MKW, MKH, MW); for (const s of Sky.stars) { const x = p.x + s.u * p.w, y = 14 + s.v * 400, tw = .55 + .45 * Math.sin(W.t * 1.7 + s.p); if (!W.seen(x, 20) || this.veiled(p, s.u * p.w, y)) continue; const b = s.b ? s.b = Math.max(0, s.b - W.dt) : 0, z = s.s * (1.25 + .45 * tw + b * 1.6); FX.icon(K.spark, x, y, z, [1, .97, .82], n * (.55 + .45 * tw), s.p + W.t * .1 * (b ? 6 : 0)); if (s.s > 10) W.light(x, y, z * .9 + 5, [.62, .55, .30], n * (.5 + .5 * tw)); }
   },
   rainbow(p, R) { const a = Math.min(1, Sky.bow * 2) * (1 - W.night); if (a < .02) return; const n = 26, A = p.rb || (p.rb = Array.from({ length: 7 }, () => new Float32Array(n * 2))), C = [[1, .42, .42], [1, .68, .32], [1, .92, .42], [.52, .88, .50], [.42, .75, 1], [.72, .56, .98]], cx = p.X(700); for (let j = 0; j < 7; j++) { const r = 470 - j * 21; for (let i = 0; i < n; i++) { const t = Math.PI * (1 + i / (n - 1)); A[j][i * 2] = cx + Math.cos(t) * r * 1.16; A[j][i * 2 + 1] = 560 + Math.sin(t) * r; } } for (let j = 0; j < 6; j++) { const c = C[j], k = col(c[0], c[1], c[2], .62 * a); R.strip(null, A[j], A[j + 1], n, k, k); } },
 
@@ -185,12 +188,13 @@ export default {
   // 하늘: 낮과 밤에는 위아래 두 빛깔, 노을과 새벽에는 보라 → 분홍 → 금빛 세 겹
   sky(p, R) {
     const c = p.skM; if (!p.sk || W.n - p.skN > 5) { p.skN = W.n; const n = W.night, A = p.amb, e = p.dk = smooth(0, .8, clamp(W.dusk, 0, 1)) * (1 - Sky.cover * .6), [a, b] = p.sk = Sky.colors(A); for (let i = 0; i < 3; i++) { c[i] = Math.min(1, lerp((a[i] + b[i]) / 2, lerp(SET[1][i], SE2[1][i], n) / A[i], e)); a[i] = Math.min(1, lerp(a[i], lerp(SET[0][i], SE2[0][i], n) / A[i], e * .9)); b[i] = Math.min(1, lerp(b[i], lerp(SET[2][i], SE2[2][i], n) / A[i], e)); } }
-    const [a, b] = p.sk, ca = col(a[0], a[1], a[2]), cb = col(b[0], b[1], b[2]), cm = col(c[0], c[1], c[2]); R.grad(p.x, -20, p.w, 240, ca, cm); R.grad(p.x, 220, p.w, 240, cm, cb); R.rect(p.x, 459, p.w, 100, cb);
+    const [a, b] = p.sk, ca = col(a[0], a[1], a[2]), cb = col(b[0], b[1], b[2]), cm = col(c[0], c[1], c[2]); R.grad(p.x, -20, p.w, 240, ca, cm); R.grad(p.x, 220, p.w, 240, cm, cb); R.rect(p.x, 459, p.w, 30, cb);
     if (p.dk > .02) { const x = p.X(W.hour < 12 ? X0 : X1), k = p.dk * (1 - W.night * .5); FX.icon(K.glow, x, HILL - 6, 1250, [1, .52, .24], .50 * k, 0, true, .46); FX.icon(K.glow, x, HILL - 6, 560, [1, .80, .45], .50 * k, 0, true, .6); }
   },
+  // 언덕 그림은 위쪽 하늘 자리(0~312)가 텅 비었고 아래쪽(528~)은 땅 그림이 덮어서, 보이는 띠만 그려요
   back(p, R) {
     const X = p.X, T = p.bgT; this.sky(p, R);
-    this.drawStars(p, R); if (Sky.bow > .02) this.rainbow(p, R); if (!p.sun.held) p.sun.paint(R); if (!p.moon.held) p.moon.paint(R); for (const c of p.clouds) c.paint(R); if (T.ready) R.spr(T, X(800), 400, 1600, 800); else R.rect(p.x, 430, p.w, 380, WIN ? col(.93, .96, 1) : col(.55, .80, .42)); if (p.gT && p.gT.ready) R.spr(p.gT, X(800), 664, 1600, 272);
+    this.drawStars(p, R); if (Sky.bow > .02) this.rainbow(p, R); if (!p.sun.held) p.sun.paint(R); if (!p.moon.held) p.moon.paint(R); for (const c of p.clouds) c.paint(R); if (T.ready) R.spr(T, X(800), 312, 1600, p.gT && p.gT.ready ? 220 : 488, p.gT && p.gT.ready ? BGT : BGA); else R.rect(p.x, 430, p.w, 380, WIN ? col(.93, .96, 1) : col(.55, .80, .42)); if (p.gT && p.gT.ready) R.spr(p.gT, X(800), 664, 1600, 272);
     snowUnder(p, R); this.mudUnder(p, R); p.snow.draw(R); this.drawHouse(p, R); toysBack(p, R); const L = p.layers; L.length = 0; for (const l of p.fixL) L.push(l); snowLayers(p, L);
   },
   mudUnder(p, R) { const t = p.mudT, x = p.X(MUD.x); if (t.ready) R.spr(t, x, MUD.y + 2, MUD.w * 1.06, MUD.h * 1.12); p.mudC.draw(R); this.drawBub(p, R); this.rim(p, R); },
@@ -222,7 +226,7 @@ export default {
 
   // ================= 매 장면 =================
   update(p, dt) {
-    const n = W.night, d = clamp(W.dusk, 0, 1) * (1 - n * .5), m = smooth(.24, 1, n), A = p.amb; A[0] = lerp(1, .40, m); A[1] = lerp(1, .50, m) * (1 - d * .11); A[2] = lerp(1, .88, m) * (1 - d * .10);   // 노을은 분홍빛, 밤은 푸른빛
+    const n = W.night, d = clamp(W.dusk, 0, 1) * (1 - n * .5), m = smooth(.24, 1, n), A = p.amb; if (n > .2 && !p.mw) p.mw = milky(); A[0] = lerp(1, .40, m); A[1] = lerp(1, .50, m) * (1 - d * .11); A[2] = lerp(1, .88, m) * (1 - d * .10);   // 노을은 분홍빛, 밤은 푸른빛
     if (p.mudS.list.length || p.near) this.mudUpdate(p, dt); snowUpdate(p, dt); toysUpdate(p, dt); this.shootTick(p, dt);
     const auto = n > .5; if (p.autoL !== auto) { p.autoL = auto; if (!p.lampBy || W.t - p.lampBy > 20) p.lampOn = auto; } p.lampK += ((p.lampOn ? 1 : 0) - p.lampK) * Math.min(1, dt * 7); if (p.roof < 1 && (Sky.snowN > .2 || W.t - (p.roofT || 0) > 60)) p.roof = Math.min(1, p.roof + dt * (Sky.snowN > .2 ? .10 : .012)); if (n > .8 && p.vis && (p.shootT -= dt) < 0) { p.shootT = rnd(18, 32); this.shoot(p); }
     // 눈밭의 반짝임. 밤에는 달빛에 더 많이 반짝여요(빛 위에 그려서, 무엇이 가린 자리는 빼고)
@@ -253,7 +257,7 @@ export default {
     // 손에 묻은 진흙은 다음에 만지는 친구에게 옮겨 묻어요
     down(p, q, t) { if (p.handT > W.t && t && t.isFriend) { q.dirt = 1.6; q.dc = MC; q.dirtOf = null; if (!(f0.t > W.t)) { f0.t = W.t + 4; t.say(['으악, 차가워!', '히히!'], { again: 9 }); S.play('mud', { x: q.x, v: .4 }); } } },
     // 깨끗해진 돼지는 못 참고 진흙으로!
-    clean(p, f) { if (!f.c.joy.includes('mud') || f.id !== 'pig' && chance(.5) || Math.abs(f.x - p.X(MUD.x)) > 1100) return; W.after(2.6, () => { if (f.mode === 'held' || f.ptr || f.mode === 'sleep' || f.glass || p.mudS.list.length > 1) return; f.lookAt = { x: p.X(MUD.x), y: 720 }; f.say(['히히, 장난이야!', '히히!'], { again: 0 }) || f.laugh(true); W.after(1.1, () => { f.lookAt = null; if (f.mode === 'held' || f.ptr || f.mode === 'sleep') return; if (f.slot) { const d = f.x > p.X(MUD.x) ? -1 : 1; f.launch(d * 620, -1180, d * 2); } f.runMud = true; W.after(f.flew ? 1.1 : .1, () => f.mode === 'free' && p.def.run(p, f), f); }, f); }, f); },
+    clean(p, f) { if (W.ask || !f.c.joy.includes('mud') || f.id !== 'pig' && chance(.5) || Math.abs(f.x - p.X(MUD.x)) > 1100) return; W.after(2.6, () => { if (f.mode === 'held' || f.ptr || f.mode === 'sleep' || f.glass || p.mudS.list.length > 1) return; f.lookAt = { x: p.X(MUD.x), y: 720 }; f.say(['히히, 장난이야!', '히히!'], { again: 0 }) || f.laugh(true); W.after(1.1, () => { f.lookAt = null; if (f.mode === 'held' || f.ptr || f.mode === 'sleep') return; if (f.slot) { const d = f.x > p.X(MUD.x) ? -1 : 1; f.launch(d * 620, -1180, d * 2); } f.runMud = true; W.after(f.flew ? 1.1 : .1, () => f.mode === 'free' && p.def.run(p, f), f); }, f); }, f); },
     sit(p, f, s) { f.runMud = false; },
     blow(p, x, y, d, k) { snowBlow(p, x, y, d, k); }, toot(p, f, k) { snowToot(p, f, k); },
     shakeoff(p, f) { if (f.x < p.x + p.w && f.mud > .1) for (let i = 0; i < 5; i++) p.snow.stain(f.s.cx + rnd(-1, 1) * f.w, f.lane + rnd(-14, 14), rnd(8, 16), rnd(5, 8), .8); },

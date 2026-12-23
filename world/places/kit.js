@@ -94,7 +94,7 @@ export default {
   },
   comeOut(p, f) { f.launch(250, -640, 0); S.play('whee', { x: f.x, v: .2, p: f.low }); f.lane = 742; f.calm = W.t + 6; },
   // 유주가 부엌에 오기 전에 몰래 들어가 있기
-  hideIn(p) { const d = p.fr; if (d.open || p.frS.in || W.t < (p.snT || 0)) return; const f = this.spare(p, true); if (!f) return; p.snT = W.t + 150; p.sneak = f; p.snN = p.day[rnd(12) | 0]; f.put(p.frS); f.hide = true; d.shT = .6; },
+  hideIn(p) { const d = p.fr; if (W.ask || d.open || p.frS.in || W.t < (p.snT || 0)) return; const f = this.spare(p, true); if (!f) return; p.snT = W.t + 150; p.sneak = f; p.snN = p.day[rnd(12) | 0]; f.put(p.frS); f.hide = true; d.shT = .6; },
   fridgeTick(p, dt) {
     const d = p.fr, D = p.door, f = p.frS.in; d.jv += (-d.jx * 900 - d.jv * 9) * dt; d.jx += d.jv * dt;
     // 친구나 물건을 들고 냉장고 앞에 잠깐 있으면 문이 먼저 열려요
@@ -285,7 +285,7 @@ export default {
     if ((p.pt -= dt) > 0) return; p.pt = .5; let n = 0; for (const t of W.things) if (t.kind === 'food' && !t.cell && !t.held && !t.auto && !t.fly && !(t.gone > 0)) {
       if (t.rest === p.tabTop) { t.tabT = (t.tabT || 0) + .5; if (t.tabT > 7) { let b = null, bd = 230; for (const s of p.seats) { const f = s.in; if (f && !f.ptr && Math.abs(f.s.cx - t.x) < bd) { bd = Math.abs(f.s.cx - t.x); b = f; } } if (b) { t.tabT = 4; t.start(b); } } } else t.tabT = 0;
       if (!t.slot && ++n > 11) t.vanish();
-    } this.people(p);
+    } if (!W.ask) this.people(p);
   },
   // ---- 식탁에 앉는 친구들 ---- 둘은 스스로 와서 앉고, 한 자리는 유주가 앉힐 자리로 비워 둬요
   people(p, now) {
@@ -351,7 +351,7 @@ export default {
   glow(p, R) { const n = W.night, d = p.fr; if (n > .1 && d.o > .1) FX.icon(K.dot, d.x, 400, 900, COLD, .16 * n * d.o, 0, true); if (p.heat > .1) FX.icon(K.dot, p.X(SX), PB - 4, 300 + 14 * Math.sin(W.t * 13), BLUE, (.12 + .2 * n) * p.heat, 0, true, .5); },
   update(p, dt) {
     roomUpdate(p, dt); p.hand = p.toy = null; for (const q of W.ptr.values()) { const t = q.thing; if (t && q.mode === 'drag' && t.held) { if (!t.isFriend) p.toy = p.toy || t; if (!p.hand || t.isFriend && !p.hand.isFriend) p.hand = t; } }   // 두 손이면 친구를 든 손이 먼저(냄비·냉장고), 쓰레기통은 물건을 든 손
-    if (!p.first && W.friends.length) { p.first = true; p.vis = false; for (let i = 0; i < 2; i++) this.people(p, true); p.vis = W.seen(p.x + p.w / 2, p.w / 2); }
+    if (!p.first && W.friends.length) { p.first = true; p.vis = false; for (let i = 0; i < 2; i++) if (!W.ask) this.people(p, true); p.vis = W.seen(p.x + p.w / 2, p.w / 2); }
     this.fridgeTick(p, dt); this.potTick(p, dt); this.tableTick(p, dt); this.binTick(p, dt); if (W.night > .05) { if (p.fr.o > .05) W.light(p.fr.x + 40, 430, 780, COLD, p.fr.o); if (p.heat > .1) W.light(p.X(SX), PB - 20, 380, BLUE, p.heat * (.85 + .1 * Math.sin(W.t * 13))); }
   },
   on: {
@@ -375,7 +375,7 @@ export default {
     eat(p, f) { const i = p.seats.indexOf(f.slot); if (i < 0) return; f.ateT = W.t; if (p.seats.every(s => s.in && W.t - (s.in.ateT || -99) < 22) && !(p.allT > W.t)) { p.allT = W.t + 120; W.after(1.6, () => { V.say(['다 같이 냠냠! 같이 먹어서 맛있어요!'], { pri: 0, again: 90 }); for (const s of p.seats) if (s.in) { FX.hearts(s.in.s.cx, s.in.s.cy - s.in.h * .3, 4); s.in.laugh(true); } }); } },
   },
   // 심심한 친구가 스스로 하는 장난: 냉장고를 열고 하나 꺼내 먹거나, 냄비를 들여다보며 킁킁(유주가 놀고 있을 때는 안 해요)
-  lure(p, f) { if (!p.vis || W.idle < 6 || p.lureT > W.t || p.frS.in) return null; if (chance(.55)) { p.lureT = W.t + 45; return { x: p.X(BX + 30), lane: 752, done: f => this.raid(p, f) }; } p.lureT = W.t + 24; return { x: p.X(SX), lane: 742, done: f => this.sniff(p, f) }; },
+  lure(p, f) { if (W.ask || !p.vis || W.idle < 6 || p.lureT > W.t || p.frS.in) return null; if (chance(.55)) { p.lureT = W.t + 45; return { x: p.X(BX + 30), lane: 752, done: f => this.raid(p, f) }; } p.lureT = W.t + 24; return { x: p.X(SX), lane: 742, done: f => this.sniff(p, f) }; },
   raid(p, f) {
     const d = p.fr; if (p.frS.in) return; f.s.squash(-260); f.lookAt = { x: d.x, y: 380 }; d.qu = W.t + 2; this.swing(p, true); f.calm = Math.max(f.calm, W.t + 7); const ok = () => f.mode === 'free' && !f.ptr && !f.air;
     W.after(.8, () => { f.lookAt = null; if (!ok() || !d.open) return; const L = p.cells.filter(c => c.fr && c.th && !c.th.held), c = L.find(c => loves(f, c.n)) || pick(L); if (!c) return; const t = c.th; t.qv = .3; t.uncell(); t.start(f); S.play('grab', { x: c.x, v: .2, p: 1.2 }); }, f);
