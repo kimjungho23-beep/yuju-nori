@@ -1,5 +1,5 @@
 // 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요
-self.YJ_FILES={"v":"v86","f":{
+self.YJ_FILES={"v":"v87","f":{
 "chars/acc_bag.webp":"22118c133b50",
 "chars/acc_balloon.webp":"46eb323c2766",
 "chars/acc_bow.webp":"4b09a4ebc09c",
@@ -330,12 +330,12 @@ self.YJ_FILES={"v":"v86","f":{
 "chars/zz_whale.webp":"22304f172339",
 "chars/zz_yuju.webp":"0c6263d0359b",
 "chars/zz_yuju_play.webp":"28331d9634e0",
-"classic.html":"48b3054d9336",
+"classic.html":"874b0a1b8c28",
 "css/ego.css":"659a9daea637",
-"icons/icon-192.png":"c9932394cee1",
-"icons/icon-512.png":"85dbc477fe31",
-"icons/icon-maskable-512.png":"b36138549f45",
-"index.html":"8fa5bfbf14ac",
+"icons/icon-192.png":"d8cf80a44318",
+"icons/icon-512.png":"a6c742f43904",
+"icons/icon-maskable-512.png":"f6654061b54c",
+"index.html":"1dc75ae70e1d",
 "js/ego.js":"88d50a051e9c",
 "js/round.js":"90b3d401d7b7",
 "manifest.json":"dfb6e08b5768",
