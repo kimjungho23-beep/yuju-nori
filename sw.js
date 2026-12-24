@@ -10,7 +10,7 @@
 //   2. 다 받고 하나하나 맞춰 본 뒤에야 새 버전이 설치돼요. 받다가 끊기면 쓰던 버전이 그대로 남고, 받은 것은 다음에 이어 써요.
 //   3. 새 버전은 기다렸다가 아무도 안 볼 때만 바뀌어요. 화면이 'go'를 보내야 넘어가요(index.html의 지킴이, world/shell.js의 swap, classic.html).
 //   4. 앱은 늘 저장본으로 열어요. 인터넷을 기다리지 않아요.
-const VERSION = 'v87';
+const VERSION = 'v88';
 importScripts('./world/files.js');   // self.YJ_FILES = { v: 버전, f: { '경로': '해시' } }
 
 const STORE = 'yuju-files-1', FONT = 'yuju-font-1', OLD = /^yuju-(v\d+|music-2)$/;   // OLD: v81까지 쓰던 저장소

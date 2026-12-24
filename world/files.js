@@ -1,5 +1,5 @@
 // 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요
-self.YJ_FILES={"v":"v87","f":{
+self.YJ_FILES={"v":"v88","f":{
 "chars/acc_bag.webp":"22118c133b50",
 "chars/acc_balloon.webp":"46eb323c2766",
 "chars/acc_bow.webp":"4b09a4ebc09c",
@@ -21,6 +21,7 @@ self.YJ_FILES={"v":"v87","f":{
 "chars/ba_bomb1.webp":"3b16c2b41509",
 "chars/ba_bomb2.webp":"d457f04d4846",
 "chars/ba_bomb3.webp":"4163719a0b30",
+"chars/ba_dryer.webp":"3938aea5ab0d",
 "chars/ba_mud1.webp":"1d83c6c86d7c",
 "chars/ba_mud2.webp":"ba5f58aa54ce",
 "chars/ba_mud3.webp":"19b6f39f8dcf",
@@ -99,6 +100,7 @@ self.YJ_FILES={"v":"v87","f":{
 "chars/duck.webp":"3f24f47600c9",
 "chars/fd_brush.webp":"fd76bdaab228",
 "chars/fd_cup.webp":"50dbe010f020",
+"chars/fd_cup0.webp":"e9ce5adf37fc",
 "chars/fd_dirt1.webp":"4c66de01f9a9",
 "chars/fd_dirt2.webp":"c8960a3f172a",
 "chars/fd_dirt3.webp":"74d8d1e28f17",
@@ -330,12 +332,12 @@ self.YJ_FILES={"v":"v87","f":{
 "chars/zz_whale.webp":"22304f172339",
 "chars/zz_yuju.webp":"0c6263d0359b",
 "chars/zz_yuju_play.webp":"28331d9634e0",
-"classic.html":"874b0a1b8c28",
+"classic.html":"ff41269718d6",
 "css/ego.css":"659a9daea637",
 "icons/icon-192.png":"d8cf80a44318",
 "icons/icon-512.png":"a6c742f43904",
 "icons/icon-maskable-512.png":"f6654061b54c",
-"index.html":"1dc75ae70e1d",
+"index.html":"9a0f5aea32fe",
 "js/ego.js":"88d50a051e9c",
 "js/round.js":"90b3d401d7b7",
 "manifest.json":"dfb6e08b5768",

@@ -436,6 +436,29 @@ body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d
 .cubowl img{width:100%;height:100%;object-fit:contain;display:block}
 .cubowl.ready{pointer-events:auto;touch-action:none}   /* 갖다줄 때는 손으로 들 수 있어요 */
 .cubowl.lift,.fdtool.lift{animation:none;z-index:13}
+/* 밥 먹고 나서 욕실: 거울 · 세면대 · 발판 */
+.fdbath{position:absolute;inset:0;overflow:hidden;z-index:0}
+.fdbath .bg{position:absolute;inset:0;background:url(world/art/bg_bath.webp) 50% 0/auto 120% repeat-x}
+.fdbath .mir{position:absolute;touch-action:none}
+.fdbath .mir>img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 .8vmin .8vmin rgba(0,60,80,.2));pointer-events:none}
+.fdbath .gl{position:absolute;left:11%;right:11.5%;top:11.5%;bottom:13%;border-radius:50% 50% 9% 9%/56% 56% 9% 9%;overflow:hidden;background:linear-gradient(150deg,#f6fdff,#cfeaf4 55%,#e9f8fb)}
+.fdbath .gl img{position:absolute;left:14%;top:12%;width:88%;aspect-ratio:1;object-fit:contain;transform:scaleX(-1)}
+.fdbath .gl:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.5) 23% 33%,transparent 34% 39%,rgba(255,255,255,.35) 40% 43%,transparent 44%)}
+.fdstool{position:absolute;pointer-events:none;transition:translate .45s ease-in-out}
+.fdsink{position:absolute;z-index:2;touch-action:none}
+.fdsink img,.fdrim img{width:100%;height:100%;display:block}
+.fdrim{position:absolute;z-index:4;pointer-events:none;clip-path:polygon(0 36%,10% 36%,12% 39.5%,18% 42%,28% 44.2%,39% 45.3%,50% 45.6%,61% 45.3%,72% 44.2%,82% 42%,88% 39.5%,90% 36%,100% 36%,100% 100%,0 100%)}
+.fdflow{position:absolute;z-index:3;pointer-events:none;opacity:0;transform:scaleY(0);transform-origin:50% 0;border-radius:99px 99px 40% 40%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.75) 0 1vmin,rgba(150,215,250,0) 1vmin 3vmin),linear-gradient(90deg,#8fd3f7,#d9f3ff 45%,#7cc6f0);background-size:100% 6vmin,100% 100%;transition:transform .14s ease-in,opacity .12s}
+.fdflow.on{opacity:.92;transform:none;animation:fdflow .22s linear infinite}
+@keyframes fdflow{to{background-position:0 6vmin,0 0}}
+.fdtool.insink{z-index:3}.fdtool.insink.lift,.fdtool.insink.up{z-index:13}
+.fdtool.insink img{position:absolute;inset:0}
+.fdtool.insink .fw{opacity:0}
+.shark.inbath{transition:translate .45s ease-in-out}
+.fdmouth.mir{box-shadow:0 0 0 1vmin #fff,0 0 0 3vmin #96e3a4,0 0 0 3.6vmin #7ccf8d,0 2vmin 4vmin rgba(0,60,60,.3)}
+.mfoam{position:absolute;width:0;height:0;pointer-events:none;transition:opacity .25s,scale .25s}
+.mfoam.bye{opacity:0;scale:.3}
+.mfoam u{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 30%,#e8f7ff 70%,#cfeaf8);box-shadow:0 .2vmin .4vmin rgba(0,80,120,.18);animation:popsoft .35s backwards}
 .cubowl.lift img:first-child{filter:drop-shadow(0 0 1.2vmin #fff)}
 .cubowl .cufl{position:absolute;left:12%;top:11%;width:76%;height:43%;border-radius:50%;background:radial-gradient(ellipse at 42% 36%,color-mix(in srgb,var(--sc),#fff 40%),var(--sc) 70%);opacity:.5;pointer-events:none}   /* 고른 맛으로 물든 국물 */
 .cubowl .cufi{position:absolute;left:37%;top:-3%;width:26%;height:40%;object-fit:contain;transform:rotate(-14deg)}
@@ -1068,6 +1091,19 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .bashow.glow img{filter:drop-shadow(0 0 1.2vmin #fff) drop-shadow(0 0 2.6vmin #fff8b0)}
 .bashow.glow{animation:hint 1.2s ease-in-out infinite}
 .bashow.held{animation:none;z-index:9}   /* 손에 들었을 때 */
+.badryer{position:absolute;z-index:6;touch-action:none;transform-origin:50% 60%;transition:scale .18s ease-out}
+.badryer .dr{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.22))}
+.badryer.glow .dr{animation:hint 1.2s ease-in-out infinite}
+.badryer.held{z-index:9}
+.badryer.on .dr{animation:bahum .1s ease-in-out infinite alternate}
+@keyframes bahum{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.bawind{position:absolute;right:92%;top:14%;width:66%;transform:scaleX(-1);opacity:0;transition:opacity .15s;pointer-events:none}
+.bawind img{width:100%;display:block}
+.badryer.on .bawind{opacity:.85}
+.badryer.on .bawind img{animation:bawind .5s linear infinite}
+@keyframes bawind{from{transform:translateX(-22%) scale(.7);opacity:0}35%{opacity:1}to{transform:translateX(16%) scale(1.05);opacity:0}}
+.baf.windy{animation:bawindy .26s ease-in-out infinite alternate;transform-origin:50% 92%}
+@keyframes bawindy{from{transform:rotate(calc(var(--wd,1)*-1deg))}to{transform:rotate(calc(var(--wd,1)*-3.4deg))}}
 .wdrop{position:absolute;z-index:7;pointer-events:none;width:1.6vmin;height:3.4vmin;border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
   background:linear-gradient(#bfe8ff,#5fb8f0);opacity:.9;animation:wdrop var(--d) linear forwards}
 @keyframes wdrop{to{transform:translate(var(--dx),var(--dy));opacity:.3}}
@@ -3084,7 +3120,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v87';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v88';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -3107,6 +3143,7 @@ let rz,lastLand=innerWidth>=innerHeight;addEventListener('resize',()=>{clearTime
   if(S.screen==='draw')fitPaper();
   if(S.screen==='peek'&&PK.mode==='photo')pkPhotoLayout();
   if(S.screen==='game')pzResize();
+  if(S.screen==='feed'&&FD.bath&&($('fdArea').clientWidth!==FD.bath.W||$('fdArea').clientHeight!==FD.bath.H))fdBathLay();
   const land=innerWidth>=innerHeight;if(land===lastLand)return;lastLand=land;
   if(S.screen==='peek'){
     if(PK.mode==='hide'){if(PK.secret?.revealed)pkPhoto();else pkMyTurn(true);}
@@ -4667,12 +4704,12 @@ const FEEDS={
 const FD={fed:0,target:null,busy:false,last:0,fish:[],shark:null,S:0,timer:null,world:'sea',need:1,got:0,cycles:0,stage:'eat',act:false,n:0,tool:null,mv:false,gen:0};
 const FD_MEALS=3;   // 한 이야기에서 간식 먹는 횟수 (v45: 요리해서 먹은 다음이라 3번)
 // 진행 그림: 요리 · 간식 · 배 톡톡 · 칫솔 · 컵
-const fdProg=()=>stepBar('fdStars',['ck_pot',FW().items[0].img,'st_heart','fd_brush','fd_cup'],{cook:0,eat:1,burp:2,hic:2,brush:3,rinse:4,play:9}[FD.stage]||0);
+const fdProg=()=>stepBar('fdStars',['ck_pot',FW().items[0].img,'st_heart','fd_brush','fd_cup'],{cook:0,eat:1,burp:2,hic:2,brush:3,water:4,rinse:4,play:9}[FD.stage]||0);
 const FW=()=>FEEDS[FD.world];
 const fdSay=(t,kind,when)=>sayAs({id:FD.world==='sea'?'shark':'rabbit'},t,false,kind,when);   // 먹는 친구가 직접 하는 말
 const itemImg=(it,flip)=>`<img src="chars/${it.img}.webp" alt=""${flip?' style="transform:scaleX(-1)"':''}>`;
-function fdFace(kind){const sh=FD.shark;if(!sh)return;sh.querySelector('.so').src=`chars/${FW()[kind]}.webp`;sh.classList.add('open');}
-function fdStart(){show('feed');FD.fed=0;FD.stage='cook';FD.act=false;FD.mv=false;FD.busy=true;FD.gen++;document.body.classList.toggle('land',FD.world==='land');fdBuild();fdCook(FD.gen);
+function fdFace(kind){const sh=FD.shark;if(!sh)return;sh.querySelector('.so').src=`chars/${FW()[kind]}.webp`;sh.classList.add('open');if(FD.bath)FD.bath.ref.src=`chars/${FW()[kind]}.webp`;}
+function fdStart(){show('feed');FD.fed=0;FD.stage='cook';FD.act=false;FD.mv=false;FD.busy=true;FD.gen++;FD.bath=null;document.body.classList.toggle('land',FD.world==='land');fdBuild();fdCook(FD.gen);
   clearInterval(FD.timer);FD.idle=0;FD.off=0;FD.timer=setInterval(()=>{if(S.screen!=='feed'){clearInterval(FD.timer);FD.timer=null;return;}
     if(document.hidden)return;   // 창이 숨어 있는 동안은 저절로 하지 않아요
     if(FD.seen!==lastTouch){FD.seen=lastTouch;FD.idle=0;}   // 만지면 처음부터 다시 세요
@@ -4681,7 +4718,7 @@ function fdStart(){show('feed');FD.fed=0;FD.stage='cook';FD.act=false;FD.mv=fals
     if(FD.stage==='cook'){if(FD.ck&&FD.ck.act){FD.last=Date.now();FD.idle++;cuHint();}return;}
     if(FD.stage==='brush'){if(!FD.act||!FD.mouth)return;FD.last=Date.now();FD.idle++;fdScrubHint();say('쓱쓱 문질러서 닦아 줘요!');return;}
     if(FD.stage!=='eat'){if(!FD.act||FD.mv)return;FD.last=Date.now();FD.idle++;const el=FD.stage==='burp'||FD.stage==='hic'?FD.shark:FD.tool;if(!el)return;const c=ctr(el);   // 단계별 손가락 힌트
-      if(FD.tool){FD.tool.classList.remove('glow');void FD.tool.offsetWidth;FD.tool.classList.add('glow');setTimeout(()=>FD.tool&&FD.tool.classList.remove('glow'),2400);}
+      if(FD.tool){FD.tool.classList.remove('glow');void FD.tool.offsetWidth;FD.tool.classList.add('glow');const T=FD.tool,st=FD.stage;setTimeout(()=>{if(FD.tool===T&&FD.stage===st)T.classList.remove('glow');},2400);}
       if(FD.stage==='rinse'){const m=mouthXY();ghostHand(c.x,c.y,m.x,m.y,{src:'chars/fd_cup.webp',w:c.w,h:c.h});}
       else ghostHand(c.x+c.w*.35,c.y+c.h*.35,c.x,c.y,null);say(FD.stage==='burp'||FD.stage==='hic'?'배를 톡톡 두드려 줘요!':FD.stage==='brush'?'칫솔을 톡 눌러요! 치카치카':'컵을 톡 눌러요! 가글가글');return;}
     if(FD.care||FD.tray){fdChoiceHint();return;}
@@ -4693,6 +4730,7 @@ function fdHelp(){
   if(FD.stage==='cook')return cuAuto();
   if(FD.stage==='brush'){if(!FD.act||!FD.mouth)return false;fdBrushGo();return true;}
   if(FD.stage==='burp'||FD.stage==='hic'){if(!FD.act)return false;fdPoke();return true;}
+  if(FD.stage==='water'){if(!FD.act||FD.mv)return false;fdWaterGo();return true;}
   if(FD.stage==='rinse'){if(!FD.act||FD.mv)return false;fdRinseGo();return true;}
   if(FD.stage!=='eat')return false;
   if(FD.care){if(FD.care.done||FD.care.pouring||!FD.care.help)return false;FD.care.help();return true;}
@@ -4715,6 +4753,7 @@ function fdBring(el,o){
 function fdPlace(){
   const A=$('fdArea'),sh=FD.shark,ask=$('fdAsk'),W=A.clientWidth,H=A.clientHeight,land=W>=H;
   if(!sh||!ask||!W||!H)return;
+  if(FD.bath){fdBathLay();return;}
   const S0=land?Math.min(W*.46,H*.72):Math.min(W*.72,H*.42),Sz=S0*(FD.world==='land'?.85:1);FD.S=Sz;FD.land=land;   // 숲속 토끼는 조금 작게
   const sx=land?W-S0-W*.03+(S0-Sz)/2:(W-Sz)/2,sy=land?(H-S0)/2+H*.08+(S0-Sz):H-Sz-H*.03;
   Object.assign(sh.style,{left:sx+'px',top:sy+'px',width:Sz+'px',height:Sz+'px'});
@@ -4726,7 +4765,10 @@ function fdPlaceCup(cup){
   const R=FD.region,z=Math.min(R.w*.51,R.h*.63*IMG_AR.fd_cup),h=z/IMG_AR.fd_cup;
   Object.assign(cup.style,{width:z+'px',height:h+'px',left:R.x+(R.w-z)/2+'px',top:R.y+(R.h-h)/2+'px'});
 }
-function fdBuild(){const A=$('fdArea');A.innerHTML='';FD.tool=null;FD.mouth=null;FD.ck=null;FD.care=null;FD.tray=null;FD.fish=[];FD.pot=null;const w=FW();
+function fdBuild(){const A=$('fdArea'),ob=FD.bath,os=FD.shark;FD.bath=null;A.innerHTML='';
+  if(ob){[os,ob.sink,ob.rim].forEach(e=>e&&ob.el.append(e));Object.assign(ob.el.style,{zIndex:30,pointerEvents:'none'});A.append(ob.el);   // 욕실이 스르르 사라지며 부엌으로
+    ob.el.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).finished.then(()=>ob.el.remove(),()=>ob.el.remove());}
+  FD.tool=null;FD.mouth=null;FD.ck=null;FD.care=null;FD.tray=null;FD.fish=[];FD.pot=null;const w=FW();
   const sh=document.createElement('div');sh.className='shark open';
   sh.innerHTML=`<div class="sb"><img class="sc" src="chars/${w.chew}.webp" alt=""><img class="so" src="chars/${w.wait}.webp" alt=""><i class="mHit" style="left:${w.mouth[0]*100}%;top:${w.mouth[1]*100}%"></i></div>`;
   A.appendChild(sh);FD.shark=sh;
@@ -4966,12 +5008,12 @@ function fdMealDone(tasted=false){
   fdLater(2300,()=>fdBurp(g));
 }
 // 2단계: 배가 빵빵! 배를 톡톡 세 번 → 꺼억
-function fdBurp(g){if(FD.gen!==g||S.screen!=='feed')return;fdCleanTray();
+function fdBurp(g){if(FD.gen!==g||S.screen!=='feed')return;fdCleanTray();FD_BATH.concat('chars/fd_cup0.webp').forEach(p=>loadImg(p).catch(()=>{}));
   FD.stage='burp';FD.act=true;FD.n=0;FD.busy=false;FD.last=Date.now();FD.sur=surp();fdProg();say(`배가 빵빵해요! ${FW().who} 배를 톡톡 두드려 줘요`);}
 function fdPoke(){const sh=FD.shark;if(!sh)return;FD.last=Date.now();sh.classList.remove('squish');void sh.offsetWidth;sh.classList.add('squish');
   if(FD.stage==='cook'){const K=FD.ck;if(K&&K.act&&K.step==='give'){cuGive();return;}sfx.giggle();
     if(Date.now()-(FD.ckSay||0)>6000){FD.ckSay=Date.now();say('조금만 기다려요! 맛있게 만들고 있어요');}return;}
-  if(FD.stage==='brush'){fdBrushGo();return;}if(FD.stage==='rinse'){fdRinseGo();return;}
+  if(FD.stage==='brush'){fdBrushGo();return;}if(FD.stage==='water'){fdWaterGo();return;}if(FD.stage==='rinse'){fdRinseGo();return;}
   if(FD.stage==='play'){sfx.giggle();const r=sh.getBoundingClientRect();heartBurst(r.left+r.width/2,r.top+r.height*.35);return;}
   if(FD.stage==='hic'){fdHicPat();return;}
   if(FD.stage!=='burp'||!FD.act)return;const n=++FD.n,g=FD.gen;
@@ -4982,7 +5024,7 @@ function fdPoke(){const sh=FD.shark;if(!sh)return;FD.last=Date.now();sh.classLis
     tone({f:140,f2:70,d:.45,v:.35,type:'sawtooth'});tone({f:110,f2:60,t:.05,d:.4,v:.2,type:'triangle'});noise({f:300,d:.35,v:.15,q:.6});
     for(let i=0;i<4;i++)fdLater(i*90,()=>puffAt($('fdArea'),m.x-a.left-FD.S*.06*i,m.y-a.top-FD.S*.03*i,FD.S*.12));
     fdSay('꺼억! 아이, 시원해!');sh.classList.remove('shake');void sh.offsetWidth;sh.classList.add('shake');
-    setTimeout(()=>{if(FD.gen===g)fdFace('full');},900);setTimeout(()=>FD.sur?fdHic(g):fdBrush(g),1500);},250);}
+    setTimeout(()=>{if(FD.gen===g)fdFace('full');},900);setTimeout(()=>FD.sur?fdHic(g):fdWash(g),1500);},250);}
 // 깜짝: 딸꾹질이 나요! 배를 토닥토닥 세 번 해 주면 멈춰요
 function fdHic(g){if(FD.gen!==g||S.screen!=='feed')return;FD.stage='hic';FD.act=true;FD.n=0;FD.last=Date.now();fdProg();
   say('딸꾹! 딸꾹질이 나요! 배를 토닥토닥 해 줘요!');
@@ -4998,7 +5040,7 @@ function fdHicPat(){const sh=FD.shark;if(!sh||!FD.act)return;const n=++FD.n,g=FD
   FD.act=false;clearTimeout(FD.hicT);
   setTimeout(()=>{if(FD.gen!==g)return;fdFace('full');sfx.giggle();const r2=sh.getBoundingClientRect();heartBurst(r2.left+r2.width/2,r2.top+r2.height*.3);
     say('딸꾹질이 멈췄어요! 고마워요!');},450);
-  setTimeout(()=>fdBrush(g),2100);}
+  setTimeout(()=>fdWash(g),2100);}
 // 도구(칫솔·컵)를 밥 놓던 자리에 놓아요
 function fdTool(img,ar){const A=$('fdArea'),R=FD.region,z=Math.min(R.w*.5,R.h*.55,FD.S*.5),w=z,h=z/ar,el=document.createElement('div');el.className='fdtool';
   el.innerHTML=`<img src="chars/${img}.webp" alt="">`;Object.assign(el.style,{left:(R.x+R.w/2-w/2)+'px',top:(R.y+R.h/2-h/2)+'px',width:w+'px',height:h+'px'});
@@ -5185,16 +5227,74 @@ function cuAuto(){const K=FD.ck;if(!K||!K.act)return false;
 const TEETH={"sea":[[0.362,0.258,0.125,0.148],[0.513,0.258,0.125,0.148],[0.232,0.285,0.117,0.137],[0.651,0.285,0.117,0.137],[0.779,0.297,0.115,0.141],[0.104,0.301,0.115,0.137],[0.122,0.641,0.117,0.145],[0.763,0.641,0.115,0.148],[0.237,0.684,0.12,0.168],[0.646,0.684,0.12,0.168],[0.365,0.703,0.13,0.18],[0.508,0.703,0.13,0.18]],"land":[[0.346,0.266,0.151,0.207],[0.503,0.266,0.151,0.207],[0.253,0.316,0.086,0.117],[0.661,0.316,0.086,0.117],[0.164,0.344,0.081,0.098],[0.755,0.344,0.076,0.098],[0.195,0.691,0.083,0.121],[0.719,0.691,0.083,0.113],[0.281,0.738,0.089,0.125],[0.628,0.738,0.091,0.125],[0.375,0.758,0.102,0.137],[0.523,0.758,0.099,0.137]]};   // 이 자리 [x,y,w,h] (teeth_*.webp 비율)
 const TEETH_TOP=Math.min(...Object.values(TEETH).flatMap(a=>a.map(r=>r[1])));   // 맨 위 이가 시작하는 높이 (그 위는 상어 머리라 거울이 겹쳐도 돼요)
 let FD_DIRT=null;
+// ===== 밥 먹고 나서 세면대 앞에서 양치 (v88): 욕실로 폴짝 → 거울 보고 쓱쓱 → 컵에 물 받기 → 가글가글 퉤 =====
+const FD_BATH=['bg_bath','mirror_f','sink','stool'].map(n=>`world/art/${n}.webp`);
+function fdBath(){const A=$('fdArea'),mk=(c,h='')=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;return e;};if(FD.bath||!FD.shark)return;
+  const el=mk('fdbath',`<div class="bg"></div><div class="mir"><div class="gl"><img src="${FD.shark.querySelector('.so').getAttribute('src')}" alt=""></div><img src="${FD_BATH[1]}" alt=""></div>`);
+  const im=`<img src="${FD_BATH[2]}" alt="">`,sink=mk('fdsink',im),rim=mk('fdrim',im),flow=mk('fdflow'),stool=mk('fdstool',`<img src="${FD_BATH[3]}" alt="" style="width:100%;display:block">`),mir=el.querySelector('.mir');
+  el.append(stool);A.prepend(el);A.append(sink,rim,flow);FD.shark.classList.add('inbath');
+  FD.bath={el,mir,ref:mir.querySelector('.gl img'),sink,rim,flow,stool};
+  sink.addEventListener('pointerdown',()=>{FD.last=Date.now();if(FD.stage==='water')fdWaterGo();else if(FD.stage==='rinse'&&FD.act&&!FD.mv)fdRinseGo();else fdFlow(800);});   // 세면대를 톡 하면 언제나 물이 쪼르르
+  mir.addEventListener('pointerdown',()=>{FD.last=Date.now();const q=mir.getBoundingClientRect(),a=A.getBoundingClientRect();fdShine(q.left-a.left+q.width/2,q.top-a.top+q.height*.4,q.width*.5);});
+  fdBathLay();}
+// 욕실 그림 놓기: 세면대는 가운데에서 조금 왼쪽, 친구는 발판에 올라서서 세면대 쪽으로
+function fdBathLay(){const A=$('fdArea'),B=FD.bath,sh=FD.shark,W=A.clientWidth,H=A.clientHeight;if(!B||!sh||!W||!H)return;
+  const u=Math.min(H,W*.72),sH=u*.62,sW=sH*396/435,cx=W*.4,sT=H-u*.42,m=FW().mouth,z=u*(FD.world==='land'?.58:.64),mx=cx+sW*.62,my=H-u*.375,l=mx-m[0]*z,t=my-m[1]*z;
+  const put=(e,x,y,w,h)=>Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'}),mw=u*.47,mh=mw*402/418;
+  put(B.sink,cx-sW/2,sT,sW,sH);put(B.rim,cx-sW/2,sT,sW,sH);put(B.mir,cx-mw/2,sT-u*.02-mh,mw,mh);put(sh,l,t,z,z);
+  const st=z*.62;put(B.stool,l+z*.5-st/2,t+z*.93,st,st*334/346);
+  FD.S=z;FD.land=W>=H;Object.assign(B,{cx,sT,sW,sH,W,H});
+  const c=FD.tool;if(c&&c.classList.contains('insink'))fdCupLay(c);
+  fdFlowLay();}
+function fdCupLay(c){const B=FD.bath,w=B.sW*.3,h=w/IMG_AR.fd_cup;Object.assign(c.style,{left:B.cx-w/2+'px',top:B.sT+B.sH*.565-h+'px',width:w+'px',height:h+'px'});}
+function fdFlowLay(){const B=FD.bath,w=B.sW*.075,y0=B.sT+B.sH*.13,y1=FD.tool&&FD.tool.classList.contains('insink')&&!FD.tool.classList.contains('up')?FD.tool.offsetTop+FD.tool.offsetHeight*.16:B.sT+B.sH*.41;
+  Object.assign(B.flow.style,{left:B.cx-w/2+'px',top:y0+'px',width:w+'px',height:Math.max(10,y1-y0)+'px'});}
+// 수도꼭지에서 물이 쏴아
+function fdFlow(ms){const B=FD.bath;if(!B||B.run>Date.now())return;B.run=Date.now()+ms;fdFlowLay();B.flow.classList.add('on');
+  noise({f:1500,f2:1900,d:ms/1000+.1,v:.13,q:.5});noise({f:5200,d:ms/1000,v:.03,q:.4});tone({f:520,f2:300,d:.07,v:.12,type:'triangle'});
+  clearTimeout(B.ft);B.ft=setTimeout(()=>B.flow.classList.remove('on'),ms);}
+// 부엌에서 욕실로 폴짝
+function fdWash(g){if(FD.gen!==g||S.screen!=='feed')return;FD.stage='brush';FD.act=false;FD.mv=false;FD.n=0;FD.last=Date.now();if(FD.tool){FD.tool.remove();FD.tool=null;}fdProg();fdFace('wait');
+  const sh=FD.shark,a=sh.offsetLeft+sh.offsetWidth/2,b=sh.offsetTop+sh.offsetHeight/2,w=sh.offsetWidth;fdBath();const B=FD.bath;
+  [B.el,B.sink,B.rim].forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:380}));
+  const dx=a-sh.offsetLeft-sh.offsetWidth/2,dy=b-sh.offsetTop-sh.offsetHeight/2,k=w/sh.offsetWidth,N=10,f=[];
+  for(let i=0;i<=N;i++){const p=i/N;f.push({translate:`${dx*(1-p)}px ${dy*(1-p)-B.H*.5*p*(1-p)}px`,scale:k+(1-k)*p});}
+  sh.animate(f,{duration:620,easing:'ease-in-out'});tone({f:300,f2:760,d:.28,v:.16,type:'triangle'});
+  fdLater(620,()=>{tone({f:190,f2:110,d:.12,v:.2,type:'triangle'});sh.classList.remove('squish');void sh.offsetWidth;sh.classList.add('squish');});
+  say('밥 다 먹었어요! 아~ 입 속을 볼까요?');fdLater(1500,()=>fdBrush(g));}
+// 거울에서 이를 닦는 동안 친구는 옆으로 비켜서요
+function fdAside(x){if(!FD.bath)return;[FD.shark,FD.bath.stool].forEach(e=>{e.style.translate=x?x.toFixed(0)+'px 0':'';});}
+function fdMouthFoam(){const sb=FD.shark&&FD.shark.querySelector('.sb');if(!sb||sb.querySelector('.mfoam'))return;const m=FW().mouth,z=FD.S,f=document.createElement('div');f.className='mfoam';f.style.left=m[0]*100+'%';f.style.top=m[1]*100+'%';
+  f.innerHTML=[[-.085,.012,.05],[-.05,.045,.062],[-.005,.06,.07],[.045,.046,.06],[.083,.014,.048],[-.066,-.02,.034],[.066,-.018,.036]].map(([x,y,s],i)=>`<u style="left:${((x-s/2)*z).toFixed(1)}px;top:${((y-s/2)*z).toFixed(1)}px;width:${(s*z).toFixed(1)}px;height:${(s*z).toFixed(1)}px;animation-delay:${i*50}ms"></u>`).join('');sb.append(f);}
+// 컵에 물 받기: 컵이나 세면대, 친구 어디를 톡 해도 물이 쏴아 나와 컵이 차올라요
+function fdWater(g){if(FD.gen!==g||S.screen!=='feed')return;fdBath();FD.stage='water';FD.act=true;FD.mv=false;FD.n=0;FD.last=Date.now();fdProg();fdFace('full');
+  const mf=FD.shark.querySelector('.mfoam');if(mf&&FD.world!=='land')mf.style.translate=(-FD.S*.058).toFixed(1)+'px '+(-FD.S*.012).toFixed(1)+'px';   // 상어는 입을 다물면 입이 왼쪽으로 가요
+  const el=document.createElement('div');el.className='fdtool insink glow';el.innerHTML='<img src="chars/fd_cup0.webp" alt=""><img class="fw" src="chars/fd_cup.webp" alt="">';
+  if(FD.tool)FD.tool.remove();FD.tool=el;$('fdArea').insertBefore(el,FD.bath.flow);fdCupLay(el);
+  el.addEventListener('pointerdown',()=>{if(FD.stage==='water')fdWaterGo();});
+  say('이제 물로 가글가글! 컵을 톡 눌러요');}
+function fdWaterGo(){if(FD.stage!=='water'||!FD.act||FD.mv||!FD.tool)return;FD.mv=true;FD.last=Date.now();const g=FD.gen,el=FD.tool,ms=1500;
+  el.classList.remove('glow');document.querySelectorAll('.ghand').forEach(h=>h.remove());FD.bath.run=0;fdFlow(ms);
+  el.querySelector('.fw').animate([{opacity:0},{opacity:1}],{duration:ms,easing:'ease-in',fill:'forwards'});
+  for(let i=0;i<9;i++)tone({f:300+i*55,f2:380+i*60,t:i*ms/9000,d:.09,v:.07,type:'sine'});   // 차오르는 소리: 쪼르르르
+  fdLater(ms+150,()=>{const a=$('fdArea').getBoundingClientRect(),c=ctr(el);bell(1047,0,.16,.5);fdShine(c.x-a.left,c.y-a.top-c.h*.2,c.w);FD.mv=false;fdRinse(g);});}
+// 퉤: 물방울이 세면대로 포물선을 그리며 퐁당
+function fdSpitSink(x,y){const A=$('fdArea'),B=FD.bath,ty=B.sT+B.sH*.4;
+  for(let i=0;i<10;i++){const d=document.createElement('i'),tx=B.cx+B.sW*(.02+Math.random()*.3),up=B.H*(.02+Math.random()*.05),f=[];d.className='wdrop';d.style.cssText=`left:${x}px;top:${y}px;z-index:3;animation:none`;A.appendChild(d);
+    for(let k=0;k<=8;k++){const p=k/8;f.push({transform:`translate(${(tx-x)*p}px,${(ty-y)*p*p-up*4*p*(1-p)}px)`,opacity:k===8?0:1});}
+    d.animate(f,{duration:380+Math.random()*170,delay:i*22,fill:'both'}).finished.then(()=>d.remove(),()=>d.remove());}
+  fdLater(430,()=>{noise({f:1100,f2:500,d:.22,v:.14,q:.8});tone({f:420,f2:180,d:.14,v:.12});fdFlow(700);});}
 async function fdBrush(g){if(FD.gen!==g||S.screen!=='feed')return;FD.stage='brush';FD.act=false;FD.n=0;FD.mv=false;FD.last=Date.now();fdProg();fdFace('wait');
   if(FD.tool){FD.tool.remove();FD.tool=null;}
-  say('밥 다 먹었어요! 아~ 입 속을 볼까요?');
-  const A=$('fdArea'),W=A.clientWidth,H=A.clientHeight,cam=camOn(),dpr=Math.min(2,devicePixelRatio||1);
+  const A=$('fdArea'),B=FD.bath,W=A.clientWidth,H=A.clientHeight,cam=camOn(),dpr=Math.min(2,devicePixelRatio||1);
   // 손거울이 나오면 거울은 위쪽 가운데(태블릿 앞 카메라 가까이라 유주가 카메라 쪽을 봐요), 입은 그 아래 가운데로 조금 작게 내려가요.
   // 거울 머리는 입 창 위쪽(이가 없는 상어 머리)에만 겹치고, 손잡이는 흐려서 앞니를 가리지 않아요
   const mh=Math.min(H*.55,W*.34),mw=mh*MIRROR.ar,mt=H*.105-mh*MIRROR.top,mb=mt+mh*MIRROR.bot;   // 거울 높이·폭·위·테두리 아래 끝
-  const lay=c=>{let pw=Math.min(W*.8,H*.86*1.5);if(c)pw=Math.min(pw,(H*.98-mb-H*.008)/(1-TEETH_TOP)*1.5);const ph=pw/1.5;return {pw,ph,l:(W-pw)/2,t:c?H*.98-ph:(H-ph)/2};};
+  const lay=c=>{if(B&&!c){const pw=Math.min(H*.62*1.5,W*.6),ph=pw/1.5;return {pw,ph,l:W*.025,t:Math.max(H*.14,H*.44-ph/2)};}   // 욕실 거울이 크게 다가온 것처럼 왼쪽에
+    let pw=Math.min(W*.8,H*.86*1.5);if(c)pw=Math.min(pw,(H*.98-mb-H*.008)/(1-TEETH_TOP)*1.5);const ph=pw/1.5;return {pw,ph,l:(W-pw)/2,t:c?H*.98-ph:(H-ph)/2};};
   const L0=lay(false),{pw,ph,l,t}=lay(cam);
-  const P=document.createElement('div');P.className='fdmouth';P.id='fdMouth';
+  const side=()=>{const sh=FD.shark,x=sh.offsetLeft;fdAside(Math.max(0,Math.min(W*.985-x-sh.offsetWidth,L0.l+L0.pw-sh.offsetWidth*.02-x)));};if(B&&!cam)side();
+  const P=document.createElement('div');P.className='fdmouth'+(B?' mir':'');P.id='fdMouth';
   Object.assign(P.style,{left:l+'px',top:t+'px',width:pw+'px',height:ph+'px'});
   P.innerHTML=`<img class="tth" src="chars/teeth_${FD.world==='land'?'land':'sea'}.webp" alt=""><canvas></canvas><div class="fdbr"><b><img src="chars/fd_brush.webp" alt="">${[[63,18,10],[70,12.5,14],[79,9.5,15],[87.5,6.5,13],[92.5,12.5,9]].map(([x,y,z])=>`<u style="left:${x}%;top:${y}%;width:${z}%"></u>`).join('')}</b></div>`;
   const cv=P.querySelector('canvas');cv.width=Math.round(L0.pw*dpr);cv.height=Math.round(L0.ph*dpr);   // 거울이 안 열려 입 창이 커져도 흐려지지 않게 큰 크기로 그려요
@@ -5204,7 +5304,7 @@ async function fdBrush(g){if(FD.gen!==g||S.screen!=='feed')return;FD.stage='brus
     mr.innerHTML=`<div class="camface" style="left:${((gx-gr)*100).toFixed(2)}%;top:${((gy-gr*ar)*100).toFixed(2)}%;width:${(gr*200).toFixed(2)}%;height:${(gr*ar*200).toFixed(2)}%"></div><img src="chars/fd_mirror.webp" alt="">`;
     Object.assign(mr.style,{left:(W-mw)/2+'px',top:mt+'px',width:mw+'px',height:mh+'px'});A.appendChild(mr);M.mr=mr;
     camMount(mr.querySelector('.camface'),()=>{mr.remove();if(M.mr===mr)M.mr=null;if(FD.mouth!==M)return;   /* 카메라가 안 열리면 입은 원래 크기로 다시 가운데로 */
-      P.style.transition='left .4s,top .4s,width .4s,height .4s';Object.assign(P.style,{left:L0.l+'px',top:L0.t+'px',width:L0.pw+'px',height:L0.ph+'px'});M.pw=L0.pw;M.ph=L0.ph;if(!M.ptr.size)rest();});}
+      P.style.transition='left .4s,top .4s,width .4s,height .4s';Object.assign(P.style,{left:L0.l+'px',top:L0.t+'px',width:L0.pw+'px',height:L0.ph+'px'});M.pw=L0.pw;M.ph=L0.ph;if(!M.ptr.size)rest();if(B&&FD.stage==='brush')side();});}
   if(!FD_DIRT){try{FD_DIRT=await Promise.all([1,2,3,4].map(i=>loadImg(`chars/fd_dirt${i}.webp`)));}catch(e){FD_DIRT=[];}}
   if(FD.gen!==g||FD.mouth!==M)return;
   // 찌꺼기는 이 위에만 붙어요 (이 모양 밖으로 나가지 않게 잘라요)
@@ -5250,9 +5350,9 @@ function fdScrub(e,p){const M=FD.mouth;if(!M||FD.stage!=='brush'||!FD.act||FD.ge
   else if(left<.25&&M.said<2){M.said=2;fdLater(700,()=>{if(FD.mouth!==M||!FD.act)return;say('조금만 더 쓱쓱!');fdScrubHint();});}}   // 아직 남아 있으면 남은 이를 가리켜요
 function fdBrushDone(){const M=FD.mouth;if(!M||!FD.act||FD.stage!=='brush')return;FD.act=false;const g=FD.gen;M.ptr.clear();M.lead=null;M.rest();document.querySelectorAll('.ghand').forEach(h=>h.remove());   // 다 닦은 이를 가리키지 않게
   M.cv.getContext('2d').clearRect(0,0,M.cv.width,M.cv.height);fdShine(parseFloat(M.P.style.left)+M.pw/2,parseFloat(M.P.style.top)+M.ph*.45,M.pw);
-  say('이가 반짝반짝 깨끗해요!');cheer('반짝반짝 깨끗해요!');
+  fdMouthFoam();say('이가 반짝반짝 깨끗해요!');cheer('반짝반짝 깨끗해요!');
   setTimeout(()=>{if(FD.gen!==g)return;M.P.classList.add('out');if(M.mr)M.mr.classList.add('out');
-    setTimeout(()=>{M.P.remove();if(M.mr){M.mr.remove();M.mr=null;if(FD.gen===g)camClose();}if(FD.mouth===M)FD.mouth=null;},500);fdRinse(g);},1600);}
+    setTimeout(()=>{M.P.remove();if(M.mr){M.mr.remove();M.mr=null;if(FD.gen===g)camClose();}if(FD.mouth===M)FD.mouth=null;},500);fdAside(0);fdWater(g);},1600);}
 // 가만히 있으면 손가락이 찌꺼기가 가장 많이 남은 이를 쓱쓱 문질러 보여 줘요
 function fdScrubHint(){const M=FD.mouth;if(!M||!fdDirtLeft())return;const r=M.cv.getBoundingClientRect(),[a,b,c,d]=M.teeth[M.left.indexOf(Math.max(...M.left))];
   const y=r.top+(b+d/2)*r.height;ghostHand(r.left+(a-.05)*r.width,y,r.left+(a+c+.05)*r.width,y,null);}
@@ -5268,12 +5368,12 @@ function fdShine(x,y,span){const A=$('fdArea'),sp=span||FD.S*.2;sparkle();for(le
   A.appendChild(t);setTimeout(()=>t.remove(),2000);}}
 // 4단계: 컵을 입에 대고 있는 동안 가글가글, 떼면 퉤 (톡 누르면 저절로)
 function fdRinse(g){if(FD.gen!==g||S.screen!=='feed')return;FD.stage='rinse';FD.act=true;FD.n=0;FD.last=Date.now();fdProg();fdFace('full');
-  const el=fdTool('fd_cup',IMG_AR.fd_cup);let c=null;
-  fdBring(el,{can:()=>FD.stage==='rinse'&&FD.act&&!FD.mv,held:()=>FD.mv,touch:at=>{c=fdRinseGo(at,true);},drag:on=>{if(!on&&c)c.rel=true;},give:at=>fdRinseGo(at)});
-  say('이제 물로 가글가글! 컵을 톡 눌러요');}
+  const inS=FD.bath&&FD.tool&&FD.tool.classList.contains('insink'),el=inS?FD.tool:fdTool('fd_cup',IMG_AR.fd_cup);let c=null;
+  fdBring(el,{can:()=>FD.stage==='rinse'&&FD.act&&!FD.mv,held:()=>FD.mv,touch:at=>{c=fdRinseGo(at,true);},drag:on=>{if(!on&&c)c.rel=true;},give:at=>fdRinseGo(at)});if(inS)el.classList.add('glow');
+  say(inS?'컵을 톡 눌러요! 가글가글':'이제 물로 가글가글! 컵을 톡 눌러요');}
 function fdRinseGo(at,held){if(FD.stage!=='rinse'||!FD.act||FD.mv||!FD.tool)return null;FD.mv=true;FD.last=Date.now();const g=FD.gen,el=FD.tool,sh=FD.shark,A=$('fdArea'),a=A.getBoundingClientRect(),c={rel:!held};at=at||fdOff(el);
-  const r=el.getBoundingClientRect(),m=mouthXY(),[x0,y0]=at||[0,0],dx=x0+m.x-r.height*.27-(r.left+r.width*.5),dy=y0+m.y+r.height*.33-(r.top+r.height*.5),to=`translate(${dx}px,${dy}px) rotate(36deg) scale(.82)`,ms=at?200:520;   // 컵 입구가 입에 닿게 기울여요
-  el.style.animation='none';el.classList.remove('glow','lift');
+  const r=el.getBoundingClientRect(),m=mouthXY(),[x0,y0]=at||[0,0],z=el.classList.contains('insink')?1.25:.82,dx=x0+m.x-r.height*.33*z-(r.left+r.width*.5),dy=y0+m.y+r.height*.4*z-(r.top+r.height*.5),to=`translate(${dx}px,${dy}px) rotate(36deg) scale(${z})`,ms=at?200:520;   // 컵 입구가 입에 닿게 기울여요
+  el.style.animation='none';el.classList.remove('glow','lift');el.classList.add('up');
   const an=el.animate([{transform:`translate(${x0}px,${y0}px)`},...(at?[]:[{transform:`translate(${dx*.6}px,${dy*.6-r.height*.3}px)`,offset:.6}]),{transform:to}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
   fdLater(ms,()=>{fdFace('full');say('가글가글');const t0=Date.now();let k=0;
     const gl=setInterval(()=>{if(FD.gen!==g||S.screen!=='feed'){clearInterval(gl);return;}if(document.hidden)return;FD.last=Date.now();
@@ -5281,8 +5381,9 @@ function fdRinseGo(at,held){if(FD.stage!=='rinse'||!FD.act||FD.mv||!FD.tool)retu
       tone({f:260+Math.random()*260,d:.08,v:.12,type:'triangle'});
       if(k++%6===0){sh.classList.remove('squish');void sh.offsetWidth;sh.classList.add('squish');}},90);});
   const spit=()=>{fdFace('wait');say('퉤!');tone({f:500,f2:200,d:.15,v:.25});noise({f:1800,d:.2,v:.12,q:.8});
-    el.style.transform='';el.animate([{transform:to},{transform:'none'}],{duration:380,easing:'ease-in-out'});an.cancel();
-    for(let i=0;i<9;i++){const d=document.createElement('i');d.className='wdrop';d.style.cssText=`left:${m.x-a.left}px;top:${m.y-a.top}px;z-index:11;--dx:${((FW().flip?-1:1)*(-4-Math.random()*12)).toFixed(1)}vmin;--dy:${(4+Math.random()*12).toFixed(1)}vmin;--d:${(.45+Math.random()*.3).toFixed(2)}s`;
+    el.style.transform='';el.animate([{transform:to},{transform:'none'}],{duration:380,easing:'ease-in-out'});an.cancel();fdLater(300,()=>el.classList.remove('up'));
+    const mf=sh.querySelector('.mfoam');if(mf){mf.classList.add('bye');setTimeout(()=>mf.remove(),300);}
+    if(FD.bath)fdSpitSink(m.x-a.left,m.y-a.top);else for(let i=0;i<9;i++){const d=document.createElement('i');d.className='wdrop';d.style.cssText=`left:${m.x-a.left}px;top:${m.y-a.top}px;z-index:11;--dx:${((FW().flip?-1:1)*(-4-Math.random()*12)).toFixed(1)}vmin;--dy:${(4+Math.random()*12).toFixed(1)}vmin;--d:${(.45+Math.random()*.3).toFixed(2)}s`;
       d.addEventListener('animationend',()=>d.remove());A.appendChild(d);}
     fdLater(750,()=>{FD.mv=false;FD.act=false;fdFace('full');fdShine(m.x-a.left,m.y-a.top);fdLater(800,()=>fdFinale(g));});};
   return c;}
@@ -6202,7 +6303,7 @@ syncBadge();
 /* ================= v34 새 놀이 공통 ================= */
 // 코덱스로 만든 그림의 가로:세로 비율
 const MIRROR={ar:.758,g:[.499,.376,.318],top:.037,bot:.69};   // 손거울 그림 fd_mirror.webp: 폭/높이, [유리 가운데 x, y, 반지름/폭], 하트 꼭대기·동그란 테두리 아래 끝(높이 비율, 그 아래는 손잡이)
-const IMG_AR={bb_wand:.531,bb_tub:1.336,sh_wand:.94,pk_torch:1.023,pk_sand:1.787,fd_brush:1.021,fd_cup:.798,ck_table:1.604,pk_camera:1.155,fr_basin:1.627,ba_towel:1.411,ba_bed:1.1,ba_tub:1.948,ba_puddle:2.353,ba_paints:1.627,tr_signal:.433,tr_tunnel:1.911,tr_station:1.682,tr_car:1.928,tr_engine:1.261,tree:.819,basket:1.485,cake:1.06,candle:.228,tub:1.366,sponge:1.149,shower:.985,duck:1.047,gift:.869,ck_pot:1.233,ck_stove:1.285,ck_ladle:1.013,ck_bowl_empty:1.267,xm_star:1.014,xm_tree:.668,xm_sleigh:1.702,zz_bear:1};
+const IMG_AR={ba_dryer:.963,bb_wand:.531,bb_tub:1.336,sh_wand:.94,pk_torch:1.023,pk_sand:1.787,fd_brush:1.021,fd_cup:.798,ck_table:1.604,pk_camera:1.155,fr_basin:1.627,ba_towel:1.411,ba_bed:1.1,ba_tub:1.948,ba_puddle:2.353,ba_paints:1.627,tr_signal:.433,tr_tunnel:1.911,tr_station:1.682,tr_car:1.928,tr_engine:1.261,tree:.819,basket:1.485,cake:1.06,candle:.228,tub:1.366,sponge:1.149,shower:.985,duck:1.047,gift:.869,ck_pot:1.233,ck_stove:1.285,ck_ladle:1.013,ck_bowl_empty:1.267,xm_star:1.014,xm_tree:.668,xm_sleigh:1.702,zz_bear:1};
 Object.assign(IMG_AR,{tr_stop:.991,tr_balloons:.78,tr_coal:.864,tr_sign_sea:.826,tr_sign_snow:.826,tr_signal_red:.354,tr_signal_green:.354,
   tr_face_hard:.997,tr_face_wow:1,tr_face_yum:.997,tr_cow_sleep:1.429,tr_cow_up:.998,tr_fallen:1.386,xm_snowman:.718});
 const ga=w=>w+(hasBatchim(w)?'이':'가');
@@ -7454,11 +7555,11 @@ addEventListener('message',e=>{
 $('goTrain').onclick=()=>{sfx.tap();railOpen();};
 $('railBack').onclick=()=>{sfx.tap();show('home');};
 
-/* ================= 목욕 놀이: 밖에서 진흙(물감) 놀이 → 쓱쓱 비누 거품 → 샤워기로 쏴아 → 수건으로 뽀송뽀송 → 침대에서 코~ → 아침에 깨우기 ================= */
+/* ================= 목욕 놀이: 밖에서 진흙(물감) 놀이 → 쓱쓱 비누 거품 → 샤워기로 쏴아 → 수건으로 쓱쓱 → 드라이어로 뽀송뽀송 → 침대에서 코~ → 아침에 깨우기 ================= */
 const BA={round:0,gen:0,stage:'load',last:0,who:null,cv:null,cx:null,N:0,init:1,G:null,lp:null,pid:null,dist:0,lastSnd:0,chk:0,kind:'mud',st:0,noT:0,im:null,pat:0,mask:null,alpha:null,taps:0,ptr:new Map(),vis:.68,idle:0,off:0};
-// 진행 그림: 진흙(물감) · 비누 · 샤워 · 수건 · 침대 · 아침
-const baProg=()=>stepBar('baStars',[BA.kind==='mud'?'ba_puddle':'ba_paints','sponge','shower','ba_towel','ba_bed','st_sun'],
-  {load:0,pick:0,play:0,go:0,bomb:1,fizz:1,rub:1,rinse:2,done:2,dry:3,sleepy:4,sleep:4,night:4,morning:5,wake:5}[BA.stage]||0);
+// 진행 그림: 진흙(물감) · 비누 · 샤워 · 수건 · 드라이어 · 침대 · 아침
+const baProg=()=>stepBar('baStars',[BA.kind==='mud'?'ba_puddle':'ba_paints','sponge','shower','ba_towel','ba_dryer','ba_bed','st_sun'],
+  {load:0,pick:0,play:0,go:0,bomb:1,fizz:1,rub:1,rinse:2,done:2,dry:3,blow:4,blown:4,sleepy:5,sleep:5,night:5,morning:6,wake:6}[BA.stage]||0);
 function baStart(){show('bath');ngMark();baRound();}
 // 욕실 자리: 욕조는 아래 가운데, 샤워기는 친구 머리 바로 위, 친구는 아래쪽 20%만 욕조 뒤에 숨어요
 function baGeo(){const A=$('baArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H,AR=IMG_AR.ba_tub;
@@ -7468,7 +7569,7 @@ function baGeo(){const A=$('baArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H,
   const pz=land?H*.52:W*.6,feet=H*.89;   // 밖에서 놀 때: 풀밭 위에 크게
   return{W,H,land,tw,th,tx,ty,rim,fz,fx,fy,vis,sz,sh,sx,sy,hx,hy,dz:tw*.14,pz,feet};}
 function baRound(jump,keep){if(S.screen!=='bath')return;busHush('ba');bgmHold('lullaby',false);baSponge(null,false);const g=++BA.gen,A=$('baArea'),G=baGeo();A.style.removeProperty('--bub');A.style.removeProperty('--bubs');   // 문지르던 손가락은 놓아요
-  BA.ptr.clear();Object.assign(BA,{G,stage:'load',last:Date.now(),pid:null,wait:false,near:false,soap:false,auto:false,hold:null,shOn:false,wipe:false,tick:null,tickN:0,tickT:0,bomb:0,vis:G.vis-.12,st:0,taps:0,kind:BA.round%2?'paint':'mud',sur:surp(),surDone:false});
+  BA.ptr.clear();Object.assign(BA,{G,stage:'load',last:Date.now(),pid:null,wait:false,near:false,soap:false,auto:false,hold:null,shOn:false,blOn:false,wipe:false,tick:null,tickN:0,tickT:0,bomb:0,vis:G.vis-.12,st:0,taps:0,kind:BA.round%2?'paint':'mud',sur:surp(),surDone:false});
   const ch=keep?.who||pick(friendPool(Math.floor(BA.round/2)%2===1,4,'raw').filter(c=>c!==BA.who))||CHARS[0];BA.who=ch;
   // 욕실은 처음에 숨겨 두었다가, 목욕하러 들어오면 나타나요
   A.innerHTML=`<div class="bafloor bahid" style="top:${G.ty+G.th*.72}px"></div>`;
@@ -7924,15 +8025,15 @@ function baSponge(e,on){const s=$('sponge');if(!on||!BA.G||(BA.stage!=='rub'&&BA
   const dry=BA.stage==='dry',z=BA.G.fz*(dry?.42:.34),ar=dry?IMG_AR.ba_towel:IMG_AR.sponge,k=dry?'t':'s';   // 닦을 때는 수건
   if(s.dataset.k!==k){s.dataset.k=k;s.src=dry?'chars/ba_towel.webp':'chars/sponge.webp';}
   Object.assign(s.style,{display:'block',width:z+'px',height:(z/ar)+'px',transform:`translate(${e.clientX-z/2}px,${e.clientY-z/ar*.48}px) rotate(-12deg)`});}
-function baRub(e,p){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&!(st==='rinse'&&BA.soap))return;const dry=st==='dry',wet=st==='rinse';const r=BA.cv.getBoundingClientRect(),N=BA.N,k=N/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,R=N*(wet?.1:.085),x=BA.cx;
+function baRub(e,p){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&st!=='blow'&&!(st==='rinse'&&BA.soap))return;const dry=st==='dry',wet=st==='rinse',blow=st==='blow';const r=BA.cv.getBoundingClientRect(),N=BA.N,k=N/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,R=N*(blow?.115:wet?.1:.085),x=BA.cx;
   if(px<-R||py<-R||px>N+R||py>N*BA.G.vis+R){p.lp=null;return;}
   const lp=p.lp||{x:px,y:py},now=Date.now();BA.last=now;x.globalCompositeOperation='destination-out';x.beginPath();
   if(wet)for(let i=0,n=Math.max(1,Math.ceil(Math.hypot(px-lp.x,py-lp.y)/(R*.45)));i<n;i++){const t=(i+1)/n,cx=lp.x+(px-lp.x)*t,cy=lp.y+(py-lp.y)*t+Math.random()*N*.07,q=R*(.72+Math.random()*.42);const by=cy+N*(.1+Math.random()*.09);x.moveTo(cx+q,cy);x.arc(cx,cy,q,0,6.283);x.moveTo(cx+q*.6,by);x.arc(cx,by,q*.6,0,6.283);}   // 물은 아래로 흘러서 샤워기 밑의 거품도 몽글몽글하게 씻겨요
   else{x.moveTo(lp.x,lp.y);x.lineTo(px+.01,py);}
   if(wet)x.fill();else{x.lineCap='round';x.lineWidth=R*2;x.stroke();}
   x.globalCompositeOperation='source-over';BA.dist+=Math.hypot(px-lp.x,py-lp.y)/k;p.lp={x:px,y:py};
-  if(BA.dist>34){BA.dist=0;if(wet)baFall(e.clientX,e.clientY);else if(!dry)baFoam(e.clientX,e.clientY);}
-  if(!wet&&now-BA.lastSnd>110){BA.lastSnd=now;noise({f:dry?900+Math.random()*300:2200+Math.random()*600,d:.09,v:dry?.06:.07,q:dry?.6:1.2});if(Math.random()<.25)dry?tone({f:1500,f2:1900,d:.06,v:.05}):sfx.bubble();}
+  if(BA.dist>34){BA.dist=0;if(blow)baFluff(e.clientX,e.clientY);else if(wet)baFall(e.clientX,e.clientY);else if(!dry)baFoam(e.clientX,e.clientY);}
+  if(!wet&&!blow&&now-BA.lastSnd>110){BA.lastSnd=now;noise({f:dry?900+Math.random()*300:2200+Math.random()*600,d:.09,v:dry?.06:.07,q:dry?.6:1.2});if(Math.random()<.25)dry?tone({f:1500,f2:1900,d:.06,v:.05}):sfx.bubble();}
   if(st==='rub'&&BA.tick&&p.moved&&now-BA.tickT>1200&&Math.hypot(px/N-BA.tick.x,py/N-BA.tick.y)<.1)baTickle(e);
   if(now-BA.chk>300){BA.chk=now;baCheck();}}
 // 간지럼 자리: 판마다 다른 데를 문지르면 까르르 꿈틀! 두 번 찾으면 다른 자리로 옮겨요. 튀는 것은 고른 입욕제대로
@@ -7955,7 +8056,7 @@ function baSneeze(){const g=BA.gen,f=$('baF');if(!f)return;sneeze();BA.last=Date
       e.addEventListener('animationend',()=>e.remove());A.appendChild(e);}
     for(let k=0;k<3;k++)setTimeout(()=>{if(BA.gen===g)sfx.bubble();},k*110);
     if(BA.stage==='rub')say('에취! 거품이 코에 들어갔대요! 히히! 계속 쓱쓱 문질러요!');},430);}   // 그새 다 닦았으면 샤워기 말만
-function baCheck(){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&!(st==='rinse'&&BA.soap))return;const left=baCount(BA.vis)/BA.init,g=BA.gen;
+function baCheck(){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&st!=='blow'&&!(st==='rinse'&&BA.soap))return;const left=baCount(BA.vis)/BA.init,g=BA.gen;
   if(st==='rub'&&BA.sur&&!BA.surDone&&left<.6&&left>.12){BA.surDone=true;baSneeze();}
   if(left>.18){const now=Date.now();if(left<BA.best-.008){BA.best=left;BA.bestT=now;}
     // 조금 남았거나 깨끗한 데만 문지르고 있으면 남은 자리를 한 번 반짝
@@ -7963,7 +8064,7 @@ function baCheck(){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&!(st==='rinse'&&
     if(near){BA.near=true;setTimeout(()=>{if(BA.gen===g&&S.screen==='bath'&&BA.stage===st&&!BA.auto)point(st==='rinse'?'거품이 아직 남았어!':'조금만 더 쓱쓱!');},1100);}
     else if(now-BA.bestT>4500&&!BA.auto){if(BA.stuck++||left<.35){const s=baMost(),c=baXY(s.x,s.y),N=BA.N,x=BA.cx;x.globalCompositeOperation='destination-out';x.beginPath();x.arc(s.x*N,s.y*N,N*(.08+BA.stuck*.05),0,6.283);x.fill();x.globalCompositeOperation='source-over';burst(c.clientX,c.clientY,10,BA.G.fz*.2,true);sfx.bubble();}   // 그래도 못 찾으면 그 자리는 저절로 뽀득! 깨끗한 데만 문지르는 아이도 끝까지 가요
       point('여기야, 여기!');}return;}
-  if(st==='dry'){baSleep();return;}if(st==='rinse'){baRinsed();return;}
+  if(st==='dry'){baBlow(g);return;}if(st==='blow'){baBlown();return;}if(st==='rinse'){baRinsed();return;}
   // 얼룩이 다 지워지면 몸에 거품만 소복이 남아요 → 샤워기로 씻어내기
   BA.stage='rinse';BA.soap=BA.shTap=false;baProg();baSponge(null,false);BA.cv.style.transition='opacity .25s';BA.cv.style.opacity=0;sparkle();BA.last=Date.now();
   say('뽀득뽀득! 이제 샤워기를 톡 눌러요! 쏴아~');$('baShow').classList.add('glow');
@@ -7985,28 +8086,29 @@ baA.addEventListener('pointerdown',e=>{
   if(S.screen!=='bath'||e.target.closest('.baduck,.ba-toy,.chz')||(BA.stage!=='rinse'&&e.target.closest('.bashow')))return;e.preventDefault();
   if(BA.stage==='morning'){baWake();return;}
   if(BA.stage==='sleep'||BA.stage==='night'){baPat();return;}   // 잠자기: 어디를 눌러도 토닥토닥
-  const st=BA.stage,r=BA.cv&&BA.cv.getBoundingClientRect(),shw=!!e.target.closest('.bashow'),on=!!r&&!shw&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.top+r.height*BA.G.vis;
-  if(['fizz','rub','rinse','done','dry'].includes(st)){try{baA.setPointerCapture(e.pointerId);}catch(_){}}
+  const st=BA.stage,r=BA.cv&&BA.cv.getBoundingClientRect(),shw=!!e.target.closest('.bashow,.badryer'),on=!!r&&!shw&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.top+r.height*BA.G.vis;
+  if(['fizz','rub','rinse','done','dry','blow'].includes(st)){try{baA.setPointerCapture(e.pointerId);}catch(_){}}
   const p={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,lp:null,moved:false,t:Date.now(),shw,on,st};   // 손가락마다 마지막 자리를 따로 기억해요
-  if(['fizz','rub','rinse','done','dry'].includes(st))BA.ptr.set(e.pointerId,p);
-  if(st!=='rub'&&st!=='dry'&&st!=='rinse'){if(e.target.closest('.baf')){const f=$('baF');f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}return;}
+  if(['fizz','rub','rinse','done','dry','blow'].includes(st))BA.ptr.set(e.pointerId,p);
+  if(st!=='rub'&&st!=='dry'&&st!=='rinse'&&st!=='blow'){if(e.target.closest('.baf')){const f=$('baF');f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}return;}
   if(st==='rub'&&(on||BA.wait)&&egoHook('baDown',e)===true){BA.wait=true;return;}   // 도망간 동안은 안 닦여요. 장난이 끝나면 같은 손가락으로 이어서
   if(!on)return;   // 몸 밖에 댄 손은 움직여야 도구가 따라가요
   if(baTool(e,p))baRub(e,p);});
 const baEgo=()=>{const n=Date.now();if(n-(BA.egoT||0)<80)return true;BA.egoT=n;try{return window.EgoEngine.state().event==='bath';}catch(e){return false;}};
-// 도구(스펀지·샤워기·수건)는 한 손가락만 따라가요: 앞 손가락이 0.25초 넘게 쉬면 지금 움직이는 손가락으로
-function baTool(e,p){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&!(st==='rinse'&&BA.soap))return false;const q=BA.pid!=null&&BA.ptr.get(BA.pid);
-  if(!q||q===p||Date.now()-q.t>250){BA.pid=e.pointerId;if(st==='rinse'){BA.auto=false;baShGo();}else baSponge(e,true);}return true;}
+// 도구(스펀지·샤워기·수건·드라이어)는 한 손가락만 따라가요: 앞 손가락이 0.25초 넘게 쉬면 지금 움직이는 손가락으로
+function baTool(e,p){const st=BA.stage;if(st!=='rub'&&st!=='dry'&&st!=='blow'&&!(st==='rinse'&&BA.soap))return false;const q=BA.pid!=null&&BA.ptr.get(BA.pid);
+  if(!q||q===p||Date.now()-q.t>250){BA.pid=e.pointerId;if(st==='rinse'){BA.auto=false;baShGo();}else if(st==='blow'){if(BA.auto){BA.auto=false;BA.hold=null;}baBlGo();}else baSponge(e,true);}return true;}
 baA.addEventListener('pointermove',e=>{if(BA.stage==='play'){BA.yard?.move(e);return;}const p=BA.ptr.get(e.pointerId);if(!p||Math.hypot(e.clientX-p.x,e.clientY-p.y)<(p.moved?3:8))return;
   p.x=e.clientX;p.y=e.clientY;p.moved=true;p.t=Date.now();if(BA.wait){if(baEgo())return;BA.wait=false;BA.ptr.forEach(o=>{o.lp=null;});}
   if(baTool(e,p))baRub(e,p);});
 const baUp=e=>{if(BA.stage==='play'){BA.yard?.up(e);return;}const p=BA.ptr.get(e.pointerId);if(!p)return;BA.ptr.delete(e.pointerId);if(!BA.ptr.size)BA.wait=false;
   const lead=BA.pid===e.pointerId;if(lead){BA.pid=null;baSponge(e,false);}
   if(BA.stage==='rinse'&&!BA.soap&&p.shw&&e.type==='pointerup'&&Math.hypot(p.x-p.sx,p.y-p.sy)<30)BA.shTap=true;   // 거품이 깔리기 전에 누른 샤워기는 깔리자마자 틀어요
-  if(BA.stage==='rinse'&&BA.soap&&e.type==='pointerup'){
-    if(p.shw&&Math.hypot(p.x-p.sx,p.y-p.sy)<30){baRinseAuto();return;}   // 누르다 손이 조금 밀려도 톡
-    const tap=!p.moved&&p.on&&p.st==='rinse';if(lead||tap)BA.hold={x:p.x,y:p.y,lp:null,until:Date.now()+(tap?620:160)};   // 톡 하면 샤워기가 그 자리로 와서 쏴아
-    if(tap){baShGo();const N=BA.N,r=BA.cv.getBoundingClientRect(),x=BA.cx;x.globalCompositeOperation='destination-out';x.beginPath();x.arc((p.x-r.left)*N/r.width,(p.y-r.top)*N/r.height,N*.19,0,6.283);x.fill();x.globalCompositeOperation='source-over';BA.last=Date.now();}}
+  const blow=BA.stage==='blow';if((blow||BA.stage==='rinse'&&BA.soap)&&e.type==='pointerup'){
+    if(blow&&(BA.auto||p.shw&&p.st!=='blow'))return;   // 저절로 말리는 중에 뗀 손, 샤워 때부터 대고 있던 손은 모른 척
+    if(p.shw&&Math.hypot(p.x-p.sx,p.y-p.sy)<30){if(blow)baBlowAuto();else baRinseAuto();return;}   // 누르다 손이 조금 밀려도 톡
+    const tap=!p.moved&&p.on&&p.st===BA.stage;if(lead||tap)BA.hold={x:p.x,y:p.y,lp:null,until:Date.now()+(tap?620:160)};   // 톡 하면 샤워기가 그 자리로 와서 쏴아
+    if(tap){if(blow)baBlGo();else baShGo();const N=BA.N,r=BA.cv.getBoundingClientRect(),x=BA.cx;x.globalCompositeOperation='destination-out';x.beginPath();x.arc((p.x-r.left)*N/r.width,(p.y-r.top)*N/r.height,N*.19,0,6.283);x.fill();x.globalCompositeOperation='source-over';BA.last=Date.now();}}
   else if((BA.stage==='rub'||BA.stage==='dry')&&p.lp&&p.on&&e.type==='pointerup'&&Math.hypot(p.x-p.sx,p.y-p.sy)<30){   // 톡만 하는 아이도 너무 오래 걸리지 않게 한 번에 조금 넓게
     const N=BA.N,x=BA.cx;x.globalCompositeOperation='destination-out';x.beginPath();x.arc(p.lp.x,p.lp.y,N*.13,0,6.283);x.fill();x.globalCompositeOperation='source-over';}
   baCheck();};
@@ -8096,7 +8198,61 @@ function baDry(g){if(BA.gen!==g||S.screen!=='bath')return;BA.stage='dry';baProg(
   const f=$('baF');f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');
   [0,1,2].forEach(i=>tone({f:1100-i*150,f2:600,t:i*.16,d:.1,v:.12}));   // 똑 똑 똑
   say('어머, 몸이 다 젖었어요! 수건으로 쓱쓱 닦아 줘요!');}
-// 4단계: 밤이 되면 침대에 누워요 → 토닥토닥 세 번 → 자장가
+// 4단계: 닦아도 털은 아직 축축해요 → 드라이어로 위이잉 (축축한 데가 다 마르면 복슬복슬)
+function baDamp(){const N=BA.N,x=BA.cx,v=BA.G.vis;x.globalCompositeOperation='source-over';x.clearRect(0,0,N,N);baBody(x);
+  const m=document.createElement('canvas');m.width=m.height=N;const mx=m.getContext('2d');
+  mx.fillStyle='rgba(84,146,214,.4)';mx.fillRect(0,0,N,N*v);mx.lineCap='round';
+  for(let i=0;i<46;i++){const cx=N*(.08+Math.random()*.84),cy=N*(.04+Math.random()*(v-.12)),h=N*(.05+Math.random()*.05),b=N*(Math.random()-.5)*.03;   // 물에 젖어 뭉친 털 가닥
+    mx.strokeStyle=i%3?'rgba(48,104,178,.42)':'rgba(222,242,255,.7)';mx.lineWidth=N*(i%3?.012:.007);mx.beginPath();mx.moveTo(cx,cy);mx.quadraticCurveTo(cx+b,cy+h*.5,cx-b*.4,cy+h);mx.stroke();}
+  mx.clearRect(0,N*v,N,N);
+  x.globalCompositeOperation='source-in';x.drawImage(m,0,0);x.globalCompositeOperation='source-over';
+  BA.cv.style.transition='none';BA.cv.style.opacity=1;baInit();}
+function baBlow(g){if(BA.gen!==g||S.screen!=='bath')return;const G=BA.G,A=$('baArea'),w=G.fz*.62,h=w/IMG_AR.ba_dryer,d=document.createElement('div');
+  BA.stage='blow';BA.auto=BA.blOn=BA.near=false;BA.hold=null;BA.pid=null;baSponge(null,false);baProg();BA.last=Date.now();baDamp();
+  $('baShow').style.display='none';$('baDryer')?.remove();d.id='baDryer';d.className='badryer glow';
+  BA.dr={w,h,x:Math.min(G.W-w-8,G.fx+G.fz*1.1),y:G.fy+G.fz*.2};
+  Object.assign(d.style,{left:BA.dr.x+'px',top:BA.dr.y+'px',width:w+'px',height:h+'px'});
+  d.innerHTML='<i class="bawind"><img src="chars/rd_wind.webp" alt=""></i><img class="dr" src="chars/ba_dryer.webp" alt="">';A.appendChild(d);
+  d.animate([{translate:G.W*.4+'px 0'},{translate:'0 0'}],{duration:480,easing:'cubic-bezier(.2,1.1,.4,1)'});sfx.pick();
+  say('바람이 쌩쌩 불어요!');
+  setTimeout(()=>{if(BA.gen===g&&S.screen==='bath'&&BA.stage==='blow'&&!BA.blOn)baBlHint();},1500);}
+// 드라이어를 들고 축축한 데로 가는 손 힌트
+function baBlHint(){const d=$('baDryer');if(!d)return;const c=ctr(d),s=baMost(),t=baXY(s.x,s.y);ghostHand(c.x,c.y,t.clientX+c.w*.4,t.clientY+c.h*.14,{src:'chars/ba_dryer.webp',w:c.w,h:c.h});}
+// 보송해진 털이 하얗게 폴폴
+function baFluff(x,y){const A=$('baArea');if(A.querySelectorAll('.foam').length>10)return;const a=A.getBoundingClientRect(),z=BA.G.fz,s=z*(.035+Math.random()*.035),f=document.createElement('i');f.className='foam';
+  f.style.cssText=`animation:none;left:${x-a.left-s/2+(Math.random()-.5)*z*.12}px;top:${y-a.top-s/2+(Math.random()-.5)*z*.12}px;width:${s}px;height:${s}px`;A.appendChild(f);
+  f.animate([{transform:'scale(.6)',opacity:.95},{transform:`translate(${(BA.dr&&BA.dr.left?1:-1)*z*(.2+Math.random()*.2)}px,${-z*(.08+Math.random()*.14)}px) scale(1.2)`,opacity:0}],{duration:760,easing:'ease-out',fill:'forwards'}).finished.then(()=>f.remove(),()=>f.remove());}
+// 손에 든 드라이어: 바람구멍이 손가락 바로 옆에 오게 따라다니며 위이잉. 손을 떼면 옆자리로 돌아가요.
+// 손가락이 친구 왼쪽에 있으면 드라이어도 왼쪽으로 돌아서서 친구 얼굴을 가리지 않아요
+function baBlGo(){if(BA.blOn||BA.stage!=='blow')return;const d=$('baDryer');if(!d)return;BA.blOn=true;const g=BA.gen,G=BA.G,D=BA.dr,a=$('baArea').getBoundingClientRect(),f=$('baF');
+  d.getAnimations().forEach(n=>n.cancel());d.classList.remove('glow');d.classList.add('held');let x=0,y=0,t0=performance.now(),snd=0,rub=0,was=false;
+  const blow=v=>{if(v===was)return;was=v;d.classList.toggle('on',v);f.classList.toggle('windy',v);};
+  const turn=v=>{if(D.left===v)return;D.left=v;d.style.scale=v?'-1 1':'';f.style.setProperty('--wd',v?-1:1);};
+  const step=now=>{if(BA.gen!==g||S.screen!=='bath'||!d.isConnected){if(BA.gen===g)BA.blOn=false;return;}
+    const dt=Math.min(60,now-t0),on=BA.stage==='blow',h=BA.hold&&Date.now()<BA.hold.until?BA.hold:null,q=on?(BA.pid!=null&&BA.ptr.get(BA.pid))||h:null;t0=now;
+    const fx=q?q.x-a.left:0,off=fx-G.fx-G.fz*.5;if(!q)turn(false);else if(Math.abs(off)>G.fz*.07)turn(off<0);   // 가운데에서는 보던 쪽 그대로 (왔다 갔다 하지 않게)
+    const tx=q?Math.max(-D.w*.3,Math.min(G.W-D.w*.8,D.left?fx-D.w*1.08:fx+D.w*.08))-D.x:0,ty=q?Math.max(8-D.y,Math.min(G.H-D.h*.7-D.y,q.y-a.top-D.h*.36-D.y)):0,k=1-Math.exp(-dt/(q?40:90));
+    x+=(tx-x)*k;y+=(ty-y)*k;blow(!!q);
+    if(!q&&!BA.auto&&Math.abs(x)<.7&&Math.abs(y)<.7){d.style.translate='';d.classList.remove('held');BA.blOn=false;return;}
+    d.style.translate=`${x.toFixed(1)}px ${y.toFixed(1)}px`;
+    if(q){
+      if(now-snd>240){snd=now;noise({f:900,d:.34,v:.1,q:.5,type:'bandpass',out:busOut('ba')});tone({f:196,f2:200,d:.32,type:'triangle',v:.028,a:.05,out:busOut('ba')});}
+      if(now-rub>110){rub=now;baRub({clientX:q.x,clientY:q.y},q);if(Math.random()<.3)baFluff(q.x,q.y);}}   // 가만히 대고 있어도 그 자리는 말라요
+    requestAnimationFrame(step);};
+  requestAnimationFrame(step);}
+// 드라이어를 톡 하면 저절로: 머리부터 왔다 갔다 하며 말려요 (그동안 손을 대면 손으로 이어서)
+function baBlowAuto(){if(BA.stage!=='blow'||BA.auto)return;BA.auto=true;BA.pid=null;BA.last=Date.now();const g=BA.gen,h={x:0,y:0,lp:null,until:0};let u=0;   // 가만히 대고 있던 손가락은 놓아 줘요
+  const at=()=>{const row=Math.floor(u),m=u-row,c=baXY(row%2?.12+m*.76:.88-m*.76,.08+u*.15);h.x=c.clientX;h.y=c.clientY;h.until=Date.now()+400;};
+  at();BA.hold=h;baBlGo();
+  const iv=setInterval(()=>{if(BA.gen!==g||S.screen!=='bath'||BA.stage!=='blow'||!BA.auto||BA.hold!==h){clearInterval(iv);return;}if(document.hidden)return;
+    u+=.075;at();BA.last=Date.now();if(.08+u*.15>BA.vis+.04){clearInterval(iv);BA.auto=false;baBlown();}},60);}
+function baBlown(){if(BA.stage!=='blow')return;const g=BA.gen,f=$('baF');BA.stage='blown';BA.auto=false;BA.hold=null;BA.last=Date.now();BA.cv.style.transition='opacity .3s';BA.cv.style.opacity=0;
+  const r=f.getBoundingClientRect(),A=$('baArea'),a=A.getBoundingClientRect();
+  f.animate([{scale:'1'},{scale:'1.12 1.06',offset:.25},{scale:'.98 1.03',offset:.5},{scale:'1.07 1.03',offset:.75},{scale:'1'}],{duration:900,easing:'ease-in-out'});   // 복슬복슬 부풀어요
+  for(let i=0;i<8;i++)baFluff(r.left+r.width*(.15+Math.random()*.7),r.top+r.height*(.1+Math.random()*.5));
+  popWord(A,r.left-a.left+r.width*.9,r.top-a.top+r.height*.1,'복슬복슬!',6,'#ff7a3d');sfx.giggle();burst(r.left+r.width/2,r.top+r.height*.35,18,r.width*.5,true);
+  say('따뜻해졌어!');setTimeout(()=>{if(BA.gen===g&&S.screen==='bath')baSleep();},1500);}
+// 5단계: 밤이 되면 침대에 누워요 → 토닥토닥 세 번 → 자장가
 function baSleep(jump){const g=BA.gen,A=$('baArea'),G=BA.G;BA.stage='sleepy';bgmHold('lullaby',true);baProg();BA.cv.style.transition='opacity .5s';BA.cv.style.opacity=0;
   $('sponge').style.display='none';sparkle();cheer('뽀송뽀송!');say('뽀송뽀송! 이제 코 자러 가요');
   setTimeout(()=>{if(BA.gen!==g||S.screen!=='bath')return;
@@ -8104,7 +8260,7 @@ function baSleep(jump){const g=BA.gen,A=$('baArea'),G=BA.G;BA.stage='sleepy';bgm
     n.innerHTML='<i class="moon"></i>'+Array.from({length:16},(_,i)=>`<b style="left:${(4+Math.random()*92).toFixed(1)}%;top:${(4+Math.random()*(G.land?40:30)).toFixed(1)}%;font-size:${(1.8+Math.random()*2).toFixed(1)}vmin;animation-delay:-${(Math.random()*1.3).toFixed(2)}s">✦</b>`).join('');
     A.appendChild(n);if(xmas())n.insertAdjacentHTML('beforeend',xsnHTML(26));
     const tubFriend=$('baF').querySelector('img'),from=ctr(tubFriend);
-    [...A.querySelectorAll('.batub,.bashow,.baduck,.baf,.bafloor,.bafoam,.bath-bubble')].forEach(el=>{el.style.pointerEvents='none';el.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});});
+    [...A.querySelectorAll('.badryer,.batub,.bashow,.baduck,.baf,.bafloor,.bafoam,.bath-bubble')].forEach(el=>{el.style.pointerEvents='none';el.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'});});
     const AR=IMG_AR.ba_bed,bw=G.land?Math.min(G.W*.46,G.H*.74*AR):Math.min(G.W*.84,G.H*.42*AR),bh=bw/AR,fz=bw*.46,b=document.createElement('div');b.className='babed';
     Object.assign(b.style,{left:(G.W-bw)/2+'px',top:(G.H-bh-G.H*.05)+'px',width:bw+'px',height:bh+'px'});
     b.innerHTML=`<img class="bd" src="chars/ba_bed.webp" alt=""><img class="who" src="${BA.who.img||charSrc(BA.who)}" alt="" style="left:${(bw-fz)/2}px;top:${bh*.12}px;width:${fz}px;height:${fz}px"><img class="bd fr" src="chars/ba_bed.webp" alt="">`;
@@ -8159,18 +8315,19 @@ function baHelp(){const g=BA.gen,st=BA.stage,A=$('baArea');
   if(st==='pick'||st==='bomb'){const c=[...A.querySelectorAll('.chz')],i=Math.floor(Math.random()*c.length);if(!c.length)return false;
     c.forEach((b,j)=>{b.style.pointerEvents='none';if(st==='bomb'&&j===i)return;b.animate([{opacity:1},{opacity:0,transform:'scale(.5)'}],{duration:300,fill:'forwards'}).finished.then(()=>b.remove(),()=>{});});
     if(st==='pick')baKind(g,i?'paint':'mud');else baBombIn(g,i,c[i]);return true;}
-  if(st==='play')return !!BA.yard&&BA.yard.help();if(st==='rub'||st==='dry'){baWipe();return true;}if(st==='rinse'){baRinseAuto();return true;}
+  if(st==='play')return !!BA.yard&&BA.yard.help();if(st==='rub'||st==='dry'){baWipe();return true;}if(st==='rinse'){baRinseAuto();return true;}if(st==='blow'){baBlowAuto();return true;}
   if(st==='sleep'){baPat();return true;}if(st==='morning'){baWake();return true;}return false;}
 setInterval(()=>{if(S.screen!=='bath'||!BA.G||document.hidden)return;if(BA.seen!==lastTouch){BA.seen=lastTouch;BA.idle=0;}   // 만지면 처음부터 다시 세요. 손이 얹혀만 있는 것은 쉬는 것으로 봐요
   if(Date.now()-Math.max(lastTouch,BA.last)<(BA.idle>1?4000:6000))return;BA.last=Date.now();const G=BA.G;
   if(BA.idle>1&&BA.off!==lastTouch&&baHelp())return;   // 손 힌트를 두 번 봐도 가만히 있으면 한 가지씩 도와줘요
-  if(['pick','bomb','play','rub','dry','rinse','sleep','morning'].includes(BA.stage))BA.idle++;
+  if(['pick','bomb','play','rub','dry','blow','rinse','sleep','morning'].includes(BA.stage))BA.idle++;
   if(BA.stage==='pick'||BA.stage==='bomb'){const b=$('baArea').querySelector('.chz');if(b){const c=ctr(b);ghostHand(c.x+c.w*.6,c.y+c.h*.6,c.x,c.y,null);say(BA.stage==='pick'?'진흙 놀이? 물감 놀이? 톡 골라요!':'입욕제를 하나 톡 골라요!');}}
   else if(BA.stage==='play'){
     if(BA.kind==='mud'){const p=$('baProp');if(p){const c=ctr(p);ghostHand(c.x,c.y+c.h*.1,c.x,c.y,null);say('웅덩이를 톡톡 눌러 봐요!');}}
     else{const c=ctr($('baF'));ghostHand(c.x-c.w*.17,c.y,c.x+c.w*.17,c.y+c.h*.08,null);say('쓱쓱 문질러요!');}}
   else if(BA.stage==='rub'||BA.stage==='dry'){const s=baMost(),a=baXY(Math.max(.1,s.x-.17),s.y),b=baXY(Math.min(.9,s.x+.17),s.y+.04),t=BA.stage==='dry';   // 남은 자리를 가리켜요
     ghostHand(a.clientX,a.clientY,b.clientX,b.clientY,{src:t?'chars/ba_towel.webp':'chars/sponge.webp',w:G.fz*(t?.36:.3),h:G.fz*(t?.26:.26)});say(t?'수건으로 쓱쓱 닦아요!':'쓱쓱 문질러요!');}
+  else if(BA.stage==='blow'){baBlHint();say(BA.near?'조금만 더 쓱쓱!':'바람이 쌩쌩 불어요!');}
   else if(BA.stage==='rinse'){if(!BA.soap)return;baShHint();say(BA.wet?'거품이 아직 남았어!':'샤워기를 톡 눌러요!');}
   else if(BA.stage==='sleep'||BA.stage==='morning'){const w=document.querySelector('.babed .who');if(w){const c=ctr(w);ghostHand(c.x+c.w*.5,c.y+c.h*.3,c.x,c.y-c.h*.15,null);say(BA.stage==='sleep'?'토닥토닥 해 줘요!':'톡 눌러서 깨워 줘요!');}}},1000);
 $('goBath').onclick=()=>{sfx.tap();baStart();};
@@ -8611,7 +8768,7 @@ const v73Navigation={
     clearTimeout(FD.hicT);FD.tool=FD.ck=FD.care=null;FD.act=FD.mv=false;
     fdCleanTray();fdBuild();FD.fed=0;
     if(!i)fdCook(g);else if(i===1){FD.stage='eat';fdProg();fdRound();}
-    else if(i===2)fdBurp(g);else if(i===3)fdBrush(g);else fdRinse(g);
+    else if(i===2)fdBurp(g);else if(i===3)fdWash(g);else fdWater(g);
   }],
   bbStars:['bubble',['방울 만들기','방울 터뜨리기','색깔 방울','친구 구하기','무지개'],i=>{
     BB.gen++;v73Clean();clearInterval(BB.timer);clearInterval(BB.hintT);BB.timer=null;
@@ -8622,7 +8779,7 @@ const v73Navigation={
     document.querySelector('.pk-runner')?.remove();roundHook('jump');PK.step=i>=3?3:(PK.ord||[0,1,2])[i];
     if(i>=3)pkPhoto();else pkRound();   // 친구 숨겨 주기 때는 그림이 다섯 개라 카메라가 다섯 번째예요
   }],
-  baStars:['bath',['밖에서 놀기','입욕제와 거품','샤워','수건','자장가','아침'],i=>{
+  baStars:['bath',['밖에서 놀기','입욕제와 거품','샤워','수건','말리기','자장가','아침'],i=>{
     BA.gen++;v73Clean();
     const A=$('baArea');
     if(BA.pid!=null&&A.hasPointerCapture(BA.pid))A.releasePointerCapture(BA.pid);
@@ -8636,8 +8793,8 @@ const v73Navigation={
         baPaintCv();baInit();baBombs(g);
       }else if(i===2){
         BA.cx.clearRect(0,0,BA.N,BA.N);BA.init=1;BA.stage='rub';baCheck();
-      }else if(i===3)baDry(g);
-      else baSleep(i===5?()=>baMorning(g):undefined);
+      }else if(i===3)baDry(g);else if(i===4)baBlow(g);
+      else baSleep(i===6?()=>baMorning(g):undefined);
     }:undefined);
   }],
   ckStars:['cake',['꾸미기','초와 별','노래','촛불과 선물'],i=>{
