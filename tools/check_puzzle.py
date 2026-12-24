@@ -50,6 +50,7 @@ def run(browser, base, case):
     p = ctx.new_page()
     p.set_default_timeout(18000)
     p.add_init_script('Object.defineProperty(navigator,"onLine",{get:()=>false})')  # 음성 일괄 다운로드 방지
+    p.add_init_script('window.__twist=window.__twist??""')  # 판마다 섞이는 손놀이(모래·방울)는 끄고 조각 맞추기만 봅니다
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('response', lambda r: errors.append([r.status, r.url]) if r.status >= 400 and 'favicon' not in r.url else None)
@@ -218,8 +219,12 @@ def run(browser, base, case):
             rotate(390,844)
             enter(False)
             assert ev('G.P.length')==9
+            # 세 판을 넘기면 같은 조각을 두 번 눌러서는 붙지 않고, 두 번 놓친 뒤에는 붙어요
             a=piece()
-            p.touchscreen.tap(*a['from'])
+            for n in range(3):
+                p.touchscreen.tap(*a['from'])
+                sleep(900)
+                assert ev('G.draft.done.size')==0, n
             p.touchscreen.tap(*a['from'])
             sleep(460)
             assert ev('G.draft.done.size')==1

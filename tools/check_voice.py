@@ -356,45 +356,47 @@ def report(label):
     check_clean()
 def test_paint():
     tap('#goDraw')
-    wait("!!D.sil&&!!D.lineAlpha")
-    # Pick a visible interior pixel of an unfilled area, including narrow contours.
+    wait("!!D.sil&&!!D.box")
+    # 아직 하얀 곳 하나 (친구 모양 안쪽, 160x110으로 줄인 종이의 한 칸 = 종이 10)
     def spot():
         return e("""()=>{
-          const r=paintCv.getBoundingClientRect(),m=pctx.getImageData(0,0,PW,PH).data,spots=[];
-          for(let y=7;y<PH-7;y+=9)for(let x=7;x<PW-7;x+=9){
-            const i=y*PW+x;
-            if(D.sil[i]&&m[4*i+3]<16&&[0,3,-3,3*PW,-3*PW].every(k=>D.lineAlpha[i+k]<15))
-              spots.push([r.left+r.width*x/PW,r.top+r.height*y/PH]);
+          const r=paper.getBoundingClientRect(),m=paintLook(),spots=[];
+          for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){
+            const i=y*MW+x;
+            if([0,2,-2,2*MW,-2*MW].every(k=>D.sil[i+k])&&m[4*i+3]<16)
+              spots.push([r.left+r.width*(x+.5)/MW,r.top+r.height*(y+.5)/MH]);
           }return spots[spots.length>>1]||null;
         }""")
     pt0=spot()
     touch('Start',pt0)
     touch('Cancel')
-    assert e('D.fills===0&&D.strokes.size===0')
+    assert e('D.undo.length===0&&D.strokes.size===0&&paintState().r===0')
     p.touchscreen.tap(*pt0)
-    wait("D.fills===1")
+    wait("D.undo.length===1&&paintState().r>.02")
+    sleep(400)
     tap('#undoBtn')
-    wait("D.fills===0")
+    wait("D.undo.length===0&&paintState().r===0")
     rotate(True)
-    for j in range(36):
+    for j in range(60):
         if e('D.alive'):break
         loc=spot()
         if not loc:break
         if j in (1,3,5):
             tap('#colors .cbtn:nth-child('+str(j+1)+')')
         p.touchscreen.tap(*loc)
-        sleep(180)
+        sleep(420)
     wait("D.alive&&$('dmWand').classList.contains('on')")
-    print('paint',e('[D.page,D.fills]'))
+    print('paint',e('[D.page,paintState().r,paintState().n]'))
     tap('#dmWand')
     wait("!!document.querySelector('#drawMagic.on .dmFriend')")
     sleep(1300)
     tap('.dmFriend')
-    wait("DM.said")
+    wait("DM.n===1")
     sleep(3300)
     tap('#dmReturn')
     wait("!$('drawMagic').classList.contains('on')")
-    report('fill / undo / rotate / magic / return')
+    wait("!!document.querySelector('.dmNext')")
+    report('puff / undo / rotate / magic / return / next')
     go_home('drawBack')
 def test_music():
     tap('#goMusic')
@@ -796,13 +798,15 @@ def test_guides():
         tap('.pz-card.gift' if gift else '.pz-card:not(.gift)')
         heard('a233e8d8' if gift else 'bdfe5e3c')
         go_home('gameBack')
-    for kind,key in [('icepack','50eca9a4'),('roll','34543801')]:
+    # 얼음주머니(감기)와 붕대(꽈당)는 셋째 단계에서 써요. 이야기를 정해 두고 그 단계로 바로 가요
+    for story,kind,key in [('cold','icepack','50eca9a4'),('fall','roll','34543801')]:
         e("vmEvents.length=0")
+        e("k=>{HO.who=null;HO.queue=[HO_STORY.find(s=>s.k===k),...HO_STORY.filter(s=>s.k!==k)];}",story)
         tap('#goHosp')
-        heard('24bed9de')
-        if not e('HO.kit.opened'):tap('.kit-bag')
-        heard('c6ac6a63')
-        tap('.kit-tool[data-kind="'+kind+'"]')
+        wait("HO.stage===HO.story.steps[0]&&!HO.busy")
+        e("()=>{document.querySelectorAll('#hoArea .hotool').forEach(t=>t.remove());hoStep(2);}")
+        sleep(300)
+        tap('.hotool[data-k="'+kind+'"]')
         heard(key)
         go_home('hoBack')
     # Isolate optional bonus and menu combinations. Their paths from home are also tested in care_peek and food.

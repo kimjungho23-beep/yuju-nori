@@ -4,6 +4,12 @@
 {
 'use strict';
 
+// 지금 이 창에 닿아 있는 손가락. 앱이 기차 창을 닫기 전에 놓아 줘요 (classic.html의 railClose)
+const onGlass = window.__held = new Map();
+for (const n of ['pointerdown', 'gotpointercapture']) window.addEventListener(n, e => onGlass.set(e.pointerId, e.target), true);
+for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, e => onGlass.delete(e.pointerId), true);
+if (window.frameElement) window.frameElement.style.pointerEvents = '';   // 이제 손을 받아도 돼요 (앱이 창을 만들 때 막아 둬요)
+
 // ---------- 1) 설정 ----------
 const SEG = 200;              // 선로 한 구간 길이 (세계 단위)
 let DRAW = 150;               // 앞으로 그리는 구간 수 (폰이 느리면 저절로 줄임)
@@ -21,6 +27,7 @@ const FOG_D = 3.4;
 const TUN_W = 900, TUN_H = 1300;
 const STOP_SEG = 30;          // 역에서 서는 자리
 const HINT_IDLE = 6;          // 멈춘 채 몇 초 지나면 레버 힌트
+const AUTO_GO = 36;           // 힌트를 보고도 이만큼 가만히 있으면 저절로 출발
 
 const C = {
   grass1: [156, 214, 112], grass2: [143, 204, 101],
@@ -106,8 +113,10 @@ const NAME = { sea: '바다', snow: '눈나라', dino: '공룡나라', field: '�
 // 역 친구 [큰 친구, 크기, 작은 친구, 크기] — 역 건물이 다 보이도록 큰 친구는 건물 왼쪽, 작은 친구는 앞쪽
 const FRIENDS = { sea: ['deer', 1, 'rabbit', 1], snow: ['deer', 1, 'rabbit', 1], dino: ['dino', 0.6, 'egg', 0.85], field: ['cow', 0.95, 'rabbit', 1] };
 
-// 사건 열 가지: 할 일 다섯, 구경 다섯. 한 여행에 3~4개, 지난 여행에 나온 것은 뺌
-const DO = ['cow', 'red', 'tunnel', 'tree', 'duck'], SEE = ['balloon', 'whale', 'wave', 'birds', 'bridge'];
+// 사건 열한 가지: 할 일 여섯, 구경 다섯. 한 여행에 3~4개(생일 파티는 1개), 지난 여행에 나온 것은 뺌
+const DO = ['cow', 'red', 'tunnel', 'tree', 'duck', 'mud'], SEE = ['balloon', 'whale', 'wave', 'birds', 'bridge'];
+// 손으로 하는 사건(빵빵·톡톡·쓱쓱)과 나머지. 갈림길 앞 두 사건 중 하나는 꼭 손으로 하는 것
+const HAND = ['cow', 'tree', 'duck', 'mud'], REST = [...DO, ...SEE].filter(k => !HAND.includes(k));
 const NOT_IN = { cow: ['sea', 'snow', 'dino'], tree: ['sea'], bridge: ['sea'] };   // 안 어울리는 동네
 const PALS = ['rabbit', 'puppy', 'tiger', 'giraffe', 'raccoon', 'penguin'];        // 같이 타는 친구
 // 마을(world/)에서 태우고 온 친구: 주소의 ?pals=panda,cat. 앞의 둘까지 처음부터 앉아 있음. 그림은 img/p_<이름>.webp(tools/world/train_pals.py)
@@ -169,7 +178,7 @@ function stationBlock(kind, going) {
   clearSide(b + 31, b + 36, 2400);                     // 내린 친구가 설 자리
   const [big, bs, small, ss] = FRIENDS[kind];
   put(b + 40, big, 1100, { onPlat: true, hop: true, ph: 0, s: bs });
-  if (trip.pals.includes(small)) actor(b + 37, 'friend', 1420, { who: ['tiger', 'giraffe', 'penguin'].find(p => !trip.pals.includes(p)), hop: true, ph: 1.3 });
+  if (trip.pals.includes(small) || (HOST === 'party' && small === 'egg')) actor(b + 37, 'friend', 1420, { who: ['tiger', 'giraffe', 'penguin'].find(p => !trip.pals.includes(p)), hop: true, ph: 1.3 });
   else put(b + 37, small, 1420, { onPlat: true, hop: true, ph: 1.3, s: ss });
   return b;
 }
@@ -209,23 +218,23 @@ function canEv(k, zone, pre) {
   if (k === 'birds' && trip.wx === 'night') return false;
   return !(NOT_IN[k] && NOT_IN[k].includes(zone));
 }
-const fresh = zone => [...DO, ...SEE].filter(k => canEv(k, zone, false) && !lastEvs.includes(k)).length;
+const fresh = (zone, list = [...DO, ...SEE]) => list.filter(k => canEv(k, zone, false) && !lastEvs.includes(k)).length;
 function firstTwo(types) {
   let ks = [];
   for (let n = 0; n < 80; n++) {
     if (n === 40) trip.nJ = 1;                          // 새 사건이 모자라는 드문 날은 갈림길을 하나만
     evs = []; ks = types.map(t => { const k = chooseEv(t, '', true); evs.push({ k }); return k; });
-    if (KINDS.every(z => z === trip.from || fresh(z) >= trip.nJ)) break;
+    if (KINDS.every(z => z === trip.from || (fresh(z) >= trip.nJ && (n > 25 || fresh(z, HAND))))) break;   // 갈림길 뒤에 할 새 손 사건도 되도록 남겨 둠
   }
   evs = []; return ks;
 }
 function chooseEv(kind, zone, pre) {
   const want = trip.force && trip.force[evs.length];
   if (want && canEv(want, zone, pre)) return want;
-  const a = kind === 'do' ? DO : SEE, b = kind === 'do' ? SEE : DO;
-  for (const [list, strict] of [[a, true], [b, true], [a, false], [b, false]]) {
+  if (zone === 'sea' && canEv('whale', zone, pre) && !lastEvs.includes('whale') && rnd() < 0.4) return 'whale';   // 고래는 바다에서만 나오니 더 자주
+  for (const [list, strict] of kind === 'hand' ? [[HAND, true], [HAND, false], [REST, true]] : [[REST, true], [HAND, true], [REST, false]]) {
     const c = list.filter(k => canEv(k, zone, pre) && !(strict && lastEvs.includes(k)));
-    if (c.length) return c.includes('whale') && rnd() < 0.5 ? 'whale' : pick(c);   // 고래는 바다에서만 나오니 더 자주
+    if (c.length) return pick(c);
   }
   return 'red';
 }
@@ -242,8 +251,8 @@ function evBlock(k) {
     if (k === 'cow') e.act.push(actor(q + 7, 'cowz', 1, { f: true, s: 1.1 }));
     else if (k === 'red') { e.act.push(actor(q + 8, 'signal', 820)); }
     else if (k === 'tree') e.act.push(actor(q + 7, 'fallen', 0));
-    else for (let n = 0; n < 5; n++) e.act.push(actor(q + 7 - (n % 2), 'duck', 2100 + (n ? 250 : 0) + n * 400, { s: n ? 0.55 : 1, ph: n * 1.7 }));
-    stops.push({ seg: q, kind: 'event', e });
+    else if (k === 'duck') for (let n = 0; n < 5; n++) e.act.push(actor(q + 7 - (n % 2), 'duck', 2100 + (n ? 250 : 0) + n * 400, { s: n ? 0.55 : 1, ph: n * 1.7 }));
+    stops.push({ seg: q, kind: 'event', e });           // 진흙(mud)은 앞유리에 붙으므로 길에는 아무것도 안 놓음
   } else if (k === 'bridge') {
     road(0, 66, 0, 0, 0);
     for (let i = b + 22; i < b + 54; i++) { segs[i].riv = i === b + 22 || i === b + 53 ? 2 : 1; segs[i].nospr = true; }
@@ -273,26 +282,26 @@ function landmarks(kind, at) {
   } else if (kind === 'field') put(at + 6, 'sign', -1100, { v: 1 });
 }
 
-// 새 여행. from = 출발역('home'은 집 앞 역), nJ = 갈림길 수, first = 맨 처음 여행(맑은 날, 열기구와 터널), test = 시험 여행
+// 새 여행. from = 출발역('home'은 집 앞 역), nJ = 갈림길 수, first = 맨 처음 여행(맑은 날, 열기구와 소), test = 시험 여행
 function buildTrip(from, nJ, first, test) {
   if (evs.length) lastEvs = evs.map(e => e.k);
   evs = [];
   segs.length = 0; tunnels = []; stops = []; forks = []; stopIdx = 0; nextBig = 0;
   trip = { from, nJ, seed: seedOf(Date.now() + Math.random() * 1e9), bowAt: 0, wxOn: false };
   seed = trip.seed;
-  trip.force = test ? test.force : first ? ['balloon', 'tunnel', 'cow'] : null;
+  const one = trip.one = HOST === 'party' && !test;    // 생일 파티의 첫 순서일 때는 짧게: 사건은 갈림길 앞에 하나, 꼭 손으로 하는 것
+  trip.force = test ? test.force : first ? (one ? ['cow'] : ['balloon', 'cow', 'mud']) : null;
   trip.pals = [...new Set([...GUEST, ...(first ? ['rabbit', 'puppy'] : shuffle(PALS.filter(p => !GUEST.includes(p) && !lastPals.includes(p)))), ...PALS])].slice(0, 2); lastPals = trip.pals;
   trip.wx = test ? test.wx : first ? 'sunny' : pick(WX.filter(w => w !== lastWx)); lastWx = trip.wx;
-  trip.legs = first ? ['do', 'see'] : shuffle(['do', 'see']);
   stationBlock(from, true);
   zoneNow = from === 'home' ? 'home' : from;
   road(0, 30, 0, 0, 0);
-  const ks = firstTwo(shuffle(['do', 'see'])); let z0 = '';
-  for (let n = 0; n < 2; n++) {                        // 동네 두 곳, 동네마다 사건 하나 (할 일 하나·구경 하나)
+  const ks = firstTwo(one ? ['hand'] : shuffle(['hand', 'rest'])); let z0 = '';
+  for (let n = 0; n < ks.length; n++) {                // 동네 두 곳, 동네마다 사건 하나 (손으로 하는 것 하나·나머지 하나)
     const k = ks[n];
     zoneNow = k === 'tunnel' ? 'forest' : pick(SCENIC.filter(z => z !== z0 && (n || z !== 'forest')));
     z0 = zoneNow;
-    wander(n ? range(50, 62) : range(62, 72));         // 첫 동네는 날씨 말이 끝날 만큼 길게
+    wander(n ? range(50, 62) : one ? range(48, 56) : range(62, 72));   // 첫 동네는 날씨 말이 끝날 만큼 길게
     evBlock(k);
     if (!n) trip.bowAt = segs.length + 4;              // 무지개 날: 비가 오다 첫 사건을 지나면 갬
     if (rnd() < 0.35) gate();
@@ -323,8 +332,10 @@ function buildAfter(fi, choice) {
     road(0, 30, 0, 0, 0);
     const leg = segs.length;
     wander(range(40, 54));
-    evBlock(chooseEv(trip.legs[(forks.length - 1) % 2], kind, false));
-    wander(range(38, 50));
+    if (!trip.one) {
+      evBlock(chooseEv(evs.filter(e => HAND.includes(e.k)).length < 2 ? 'hand' : 'rest', kind, false));   // 손으로 하는 것이 아직 하나뿐이면 하나 더
+      wander(range(38, 50));
+    }
     landmarks(kind, leg);
     if (forks.length < trip.nJ) {                      // 갈림길 하나 더: 그대로 가거나 다른 곳으로
       road(0, 40, 0, 0, 0);
@@ -811,6 +822,9 @@ const SPR = {
 };
 // 톡 누르면 폴짝 뛰며 소리 내는 것들
 const TAP = { cow: 'moo', cowz: 'moo', duck: 'quack', whale: 'spout', fish: 'plop', hab: 'boing', deer: 'friend', rabbit: 'friend', friend: 'friend', dino: 'roar', egg: 'boing' };
+// 풍경도 톡 하면 흔들흔들·폴짝. 앞을 가리는 큰 나무가 뒤의 친구를 가로채지 않게 TAP을 먼저 찾고 없을 때만, 화면을 크게 덮는 것(BIG)은 맨 나중에 찾음
+const LAND = { tree: 'leaves', bush: 'leaves', fern: 'leaves', palm: 'leaves', snowtree: 'leaves', house: 'boing', flower: 'pop', mush: 'pop', hay: 'pop', stump: 'pop', sign: 'pop', rock: 'pop', pole: 'pop' }, BIG = { station: 'boing', volcano: 'roar' };
+const SLIM = { tree: 0.12, palm: 0.16, snowtree: 0.14, pole: 0.34 };   // 그림 네모보다 실제 모습이 홀쭉한 것들: 양옆을 이만큼 뺌
 for (const k in SPR) {
   const d = SPR[k];
   if (!d.img) continue;
@@ -821,6 +835,9 @@ Object.keys(TINT).forEach(t => loadImg('tree:' + t));
 loadImg('tn_balloon'); ['tn_bird1', 'tn_bird2', 'tn_bird3'].forEach(loadImg);
 Object.values(STATION_IMG).forEach(loadImg);
 ['tn_board', 'tn_piece_straight', 'tn_piece_curve', 'tree'].forEach(loadImg);   // 갈림길 화면
+// 앞유리에 붙는 얼룩: 앱의 다른 놀이(chars/)와 같이 쓰는 그림. 가을엔 낙엽, 눈나라엔 눈, 나머지는 진흙
+const MUD = { autumn: ['pk_leaf1', 'pk_leaf2', 'pk_leaf3'].map(n => '../../chars/' + n), snow: ['rd_snow'], '': ['ba_mud1', 'ba_mud2', 'ba_mud3'].map(n => '../../chars/' + n) };
+Object.values(MUD).flat().forEach(loadImg);
 [...PALS, ...GUEST.map(picOf), 'fish2', 'fish5', 'rd_rain', 'rd_snow', 'rd_rainbow', 'rd_night'].forEach(loadImg);       // 친구·물고기·날씨
 
 function drawSprite(s, sp) {
@@ -851,7 +868,8 @@ function drawImgSprite(s, sp, def, o, k) {
   if (sx + wpx < 0 || sx - wpx > W) return;
   let up = sp.y || 0;
   if (sp.jt) { const q = (clock - sp.jt) / 0.55; if (q < 1) up += Math.sin(q * Math.PI) * h * 0.3; else sp.jt = 0; }
-  if (sp.hop && cheer) up += Math.abs(Math.sin(clock * 7 + sp.ph)) * h * 0.14;
+  if (sp.glad && clock - sp.glad < 1.8) up += Math.abs(Math.sin((clock - sp.glad) / 1.8 * Math.PI * 3)) * h * 0.42;   // 가고 싶던 곳에 온 친구: 크게 세 번
+  else if (sp.hop && cheer) up += Math.abs(Math.sin(clock * 7 + sp.ph)) * h * 0.14;
   if (sp.wet && up < -h) return;
   if (sy - (h + up) * k > s.clip) return;
   setShade(s.d, false, s.fog);
@@ -861,7 +879,8 @@ function drawImgSprite(s, sp, def, o, k) {
   ctx.save(); ctx.translate(sx, sy); ctx.scale(!!(def.flip && sp.x > 0) !== !!sp.f ? -k : k, k);
   if (def.sh && !sp.wet) shadow(w * def.sh * Math.max(0.4, 1 - up / h * 0.5));
   if (up) ctx.translate(0, -up);
-  if (sp.r) { const c = -h * (sp.pv || 0); ctx.translate(0, c); ctx.rotate(sp.r); ctx.translate(0, -c); }
+  const rot = sp.sh && !sp.ev ? jiggle(sp) * (BIG[sp.k] ? 0.25 : 1) : sp.r;
+  if (rot) { const c = -h * (sp.pv || 0); ctx.translate(0, c); ctx.rotate(rot); ctx.translate(0, -c); }
   drawImg(o, -w / 2, -h * 0.97, w, h, wpx);
   ctx.restore();
   if (sp.k === 'whale' && up < 0) {                    // 물에 잠긴 자리에 하얀 물거품
@@ -869,8 +888,8 @@ function drawImgSprite(s, sp, def, o, k) {
     for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.ellipse(sx + i * wpx * 0.125, sy - wpx * 0.004, wpx * 0.085, wpx * (0.026 + 0.008 * Math.sin(clock * 3 + i)), 0, 0, 6.2832); ctx.fill(); }
   }
   if (clip) ctx.restore();
-  if (TAP[sp.k] || sp.ev) {
-    sp.box = { x: sx - wpx / 2, y: sy - (h * 0.97 + up) * k, w: wpx, h: h * k, at: clock };
+  if (TAP[sp.k] || sp.ev || ((LAND[sp.k] || BIG[sp.k]) && wpx > 36)) {
+    const b = sp.box || (sp.box = {}); b.x = sx - wpx / 2; b.y = sy - (h * 0.97 + up) * k; b.w = wpx; b.h = h * k; b.at = clock;
     if (wpx > 28) hits.push(sp);
   }
   if (sp.ring) {
@@ -1015,7 +1034,7 @@ function render() {
   }
   drawBeam();
   if (!inTunnel) { drawFlock(); drawFall(); }
-  drawFx(); drawGlass();
+  drawMud(); drawFx(); drawGlass();
   drawCab();
 }
 // 앞유리 테두리
@@ -1100,24 +1119,25 @@ function update(dt) {
 
   // 갈림길에서 잠깐 잠근 레버 풀기
   if (locked && !arriving && clock >= unlockAt) unlock();
-  // 멈춘 채 가만히 있으면 레버 힌트 (갈림길에서 아직 안 골랐으면 조각 고르기 안내가 먼저)
-  const waiting = v === 0 && lever === 'up' && !locked && !(fork.open && !fork.pick && fork.nag < 3);
+  // 멈춘 채 가만히 있으면 레버 힌트 (갈림길에서 아직 안 골랐으면 조각 고르기 안내가 먼저). 그래도 가만히 있으면 레버가 저절로 내려감
+  const waiting = v === 0 && lever === 'up' && !locked && !(fork.open && !fork.pick);
   if (waiting) idle += dt; else { idle = 0; nextHint = 12; }
   leverEl.classList.toggle('hint', idle > HINT_IDLE);
   if (idle > nextHint && nextHint < 60 && !voice.busy) {
     say(pos > STOP_SEG * SEG + 1 ? 'lever_again' : pals.some(p => p.st === 'wait') && nextHint < 20 ? 'ride' : 'lever');
     nextHint = idle + 16;
   }
+  if (idle > AUTO_GO) { letGo(); setLever('down'); }
   if (cheer && pos > cheerOff * SEG) cheer = false;
   forkTick(dt); askTick(dt);
 }
 function unlock() {                                     // 잠긴 동안 레버를 쥐고 있던 손은 없던 걸로 (다른 손가락으로 바로 당길 수 있게)
   locked = false; unlockAt = 0; leverEl.classList.remove('locked');
-  if (drag && drag.dead) { drag = null; knobTo(lever === 'down' ? 1 : 0, true); }
+  if (grips.size) { letGo(); knobTo(lever === 'down' ? 1 : 0, true); }
 }
 function startArrive(st) {
   arriving = true; locked = true; unlockAt = Infinity;
-  drag = null;                                         // 레버를 쥔 채 도착해도 손을 놓은 걸로 침 (저절로 다시 출발하지 않게)
+  letGo();                                             // 레버를 쥔 채 도착해도 손을 놓은 걸로 침 (저절로 다시 출발하지 않게)
   setLever('up', true); leverEl.classList.add('locked');
   if (st.kind === 'station') { cue('arrive'); say(700, 'next_' + st.st); }
   else if (st.kind === 'event') evStart(st.e);
@@ -1134,7 +1154,7 @@ function arrive(st) {
 function restart() {
   pos = STOP_SEG * SEG; v = 0; arriving = false; locked = false; unlockAt = 0; headOn = false; beam = tunMix = 0; inTunnel = false;
   idle = 0; nextHint = 12; lastSegIdx = STOP_SEG; cheer = false; cheerOff = Infinity;
-  drag = null; leverEl.classList.remove('locked'); setLever('up', true);
+  letGo(); leverEl.classList.remove('locked'); setLever('up', true);
   setWx('sunny', true); flock.on = false; fx.length = 0; glass.length = 0; glassT = 0; wipe.t = 0; rubs.clear(); soon = null; fastT = 0; fastSaid = false;
   palReset(); findLost();
 }
@@ -1220,6 +1240,9 @@ const snd = (() => {
     roll() { for (let i = 0; i < 5; i++) burst(260, 1, 'lowpass', 0.34, 0.12, i * 0.15); },
     chirp() { for (const o of [0, 0.12, 0.3, 0.42]) glide('sine', 2300, 3100, 0.1, 0.07, o); },
     pop() { glide('sine', 380, 900, 0.28, 0.1); },
+    splat() { burst(420, 0.8, 'lowpass', 0.5, 0.14); glide('sine', 260, 120, 0.22, 0.12); },     // 철퍽
+    wipe() { burst(2300, 0.7, 'bandpass', 0.13, 0.12); },                                         // 쓱
+    squeak() { glide('sine', 900, 1750, 0.15, 0.1); },                                            // 뽀득
     tada() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'triangle', 0.2, 0.22, i * 0.09)); },
   };
   return {
@@ -1242,7 +1265,7 @@ const snd = (() => {
       }
     },
     chime(notes) { notes.forEach((f, i) => tone(f, 'sine', 0.32, 0.6, i * 0.26)); },
-    clunk() { burst(700, 1, 'lowpass', 0.4, 0.06); tone(110, 'sine', 0.3, 0.12); },
+    clunk(k = 1) { burst(700, 1, 'lowpass', 0.4 * k, 0.06); tone(110, 'sine', 0.3 * k, 0.12); },
     click() { tone(1400, 'triangle', 0.15, 0.06); },
     hiss() { burst(4200, 0.7, 'highpass', 0.12, 0.9); },
     snap() { burst(1800, 2, 'bandpass', 0.35, 0.05); tone(900, 'square', 0.12, 0.04); burst(500, 1, 'lowpass', 0.3, 0.08, 0.05); },   // 선로 조각 찰칵
@@ -1270,7 +1293,8 @@ const voice = (() => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const get = u => fetch(u, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : undefined);   // 받다 멈추면 20초 뒤 그만두고 다음에 다시
   // 친구 태우기 말: 앱의 다른 놀이에서 이미 녹음해 둔 것을 그대로 씀 (voice_lines.json은 그대로 둠)
-  const MORE = { ride: '기차에 태워 줘요!', quack: '꽥꽥!', bye: '안녕!', on_rabbit: '토끼가 탔어요!', on_puppy: '강아지가 탔어요!',
+  const MORE = { ride: '기차에 태워 줘요!', off: '친구를 톡 눌러서 내려 줘요!', quack: '꽥꽥!', bye: '안녕!',
+    wipe: '쓱쓱 문질러서 닦아 줘요!', wipe_more: '조금만 더 쓱쓱!', wipe_ok: '뽀득! 깨끗해졌다!', duck_go: '앗, 오리 가족이 기찻길을 건너요! 오리를 톡 눌러서 건너게 도와줘요!', on_rabbit: '토끼가 탔어요!', on_puppy: '강아지가 탔어요!',
     on_tiger: '호랑이가 탔어요!', on_giraffe: '기린이 탔어요!', on_raccoon: '라쿤이 탔어요!', on_penguin: '펭귄이 탔어요!' };
   for (const g of GUEST) if (TOWN[g]) MORE['on_' + g] = TOWN[g] + ' 탔어요!';
   lines = MORE;
@@ -1341,7 +1365,8 @@ const voice = (() => {
       let seen = -1, still = 0;
       const guard = () => {                // onended가 안 오거나 소리가 멈춰 버린 폰 대비
         if (done) return;
-        still = document.hidden || ac.currentTime !== seen ? 0 : still + 1; seen = ac.currentTime;
+        if (document.hidden) { document.addEventListener('visibilitychange', guard, { once: true }); return; }   // 안 보이는 동안은 소리도 멈춰 있음
+        still = ac.currentTime !== seen ? 0 : still + 1; seen = ac.currentTime;
         if (ac.currentTime > end + 0.5 || still > 5) fin(); else tm = setTimeout(guard, 500);
       };
       src.onended = fin; cur = src; curFin = fin;
@@ -1415,11 +1440,12 @@ function audioTick(dt) {
 // ---------- 6) 갈림길 화면·도착 ----------
 // 갈림길: 위에서 내려다본 장난감 선로. 가상 1280×620 판에 그리고 화면에 맞춰 늘림
 const forkEl = document.getElementById('fork'), forkCv = document.getElementById('forkcv'), fctx = forkCv.getContext('2d');
-const fork = { open: false, closing: false, fi: 0, pick: '', t: 0, nag: 0, nagT: 0, popT: 0, gapA: 1, gapB: 1, sc: 1, ox: 0, oy: 0, tok: 0, spark: [], vig: null };
+const fork = { open: false, closing: false, fi: 0, pick: '', t: 0, nag: 0, nagT: 0, popT: 0, gapA: 1, gapB: 1, sc: 1, ox: 0, oy: 0, tok: 0, spark: [], vig: null, hopT: 0, hopH: 0, callT: 0 };
 const PILL = { sea: '#3a9bdc', snow: '#8fb4d9', dino: '#5aa83a', field: '#f0a830' };
 const THEME = { sea: 'tn_palm', snow: 'tn_snowtree', dino: 'tn_fern', field: 'l_hay' };
 const KS = 0.40, KC = 0.537;            // 곧은 조각(378×640)·굽은 조각(640×635) 줄임 비율
 const FX = 400, FY = 500, FR = 253;     // 갈라지는 곳, 굽은 길 반지름
+const WX0 = 300, WY0 = 208, WR = 98;    // 기차에 탄 친구의 생각 풍선 자리
 function sizeFork() {
   forkCv.width = Math.round(W * dpr); forkCv.height = Math.round(VH * dpr);
   fork.sc = Math.max(0.05, Math.min(W / 1280, (VH - 26) / 620));
@@ -1502,6 +1528,27 @@ function fLoco(x, y, t) {
   g.strokeStyle = '#ffc93c'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-56, -14); g.lineTo(24, -14); g.stroke();
   g.restore();
 }
+// 기차에 탄 친구와 생각 풍선: 가고 싶은 곳의 그림(역 옆에 있는 것과 같은 그림). 길을 고르면 고른 곳의 그림으로 바뀜
+function fWish(f, t) {
+  const g = fctx, w = f.want, o = IMG[picOf(w.who)], q = fork.hopT > 0 ? 1 - fork.hopT / fork.hopH : 1;
+  const up = q < 1 ? Math.abs(Math.sin(q * Math.PI * (fork.hopH > 0.8 ? 2 : 1))) * 58 : Math.abs(Math.sin(t * 2.2)) * 5;
+  if (o && o.ok) { const h = 150, wd = h / o.ar; g.drawImage(o.big, 146 - wd / 2, 462 - h - up, wd, h); }
+  const kind = fork.pick ? (fork.pick === 'B' ? f.b : f.a) : w.kind, glad = fork.pick && kind === w.kind;
+  const k = 1 + 0.02 * Math.sin(t * 2.6) + (q < 1 ? 0.1 * Math.sin(q * Math.PI) : 0);
+  fDot(196, 330, 9, '#fff'); fDot(220, 304, 14, '#fff');
+  g.save(); g.translate(WX0, WY0); g.scale(k, k);
+  g.fillStyle = 'rgba(0,60,0,.18)'; g.beginPath(); g.ellipse(4, 9, WR, WR * 0.9, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, 0, WR, WR * 0.9, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = glad ? '#ff8fb1' : PILL[kind]; g.lineWidth = 6; g.stroke();
+  const im = IMG[THEME[kind]]; if (im && im.ok) { const h = Math.min(132, 128 * im.ar), wd = h / im.ar; g.drawImage(im.big, -wd / 2, -h / 2, wd, h); }
+  g.restore();
+  if (!fork.pick) {                       // 깜빡 고리는 풍선 하나에만
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 8;
+    g.beginPath(); g.ellipse(WX0, WY0, WR + 17 + 7 * Math.sin(t * 4), WR * 0.9 + 17 + 7 * Math.sin(t * 4), 0, 0, Math.PI * 2); g.stroke();
+  }
+}
+// 친구나 풍선을 톡: 친구가 폴짝 울고, 가고 싶은 역이 한 번 크게 통 튐
+function wishTap(f) { fork.hopT = fork.hopH = 0.55; fork.callT = 0.5; fork.nagT = 0; buzz(10); cryPal(f.want.who); }
 function drawFork() {
   const g = fctx, f = forks[fork.fi], t = fork.t, pickd = fork.pick; if (!f) return;
   // 바탕 판 + 가장자리 살짝 어둡게
@@ -1516,7 +1563,7 @@ function drawFork() {
   g.fillStyle = fork.vig; g.fillRect(0, 0, W, VH);
   g.setTransform(dpr * fork.sc, 0, 0, dpr * fork.sc, dpr * fork.ox, dpr * fork.oy);
   // 둘레 장식
-  fPic('l_mushroom', 60, 190, 60); fPic('tree', 290, 225, 135); fPic('tree', 140, 310, 175); fPic('l_bush', 262, 405, 80);
+  fPic('l_mushroom', 60, 190, 60); fPic('tree', 48, 345, 150); fPic('l_bush', 330, 405, 70);
   fPic('tree', 1080, 190, 155); fPic('l_bush', 1210, 250, 90); fPic('l_flowers', 900, 330, 52);
   // 선로: 들어오는 길(고정) + 조각 둘. 안 고른 조각은 위·아래로 떨어져 있다가 고르면 찰칵 붙음
   for (let x = 278; x > -fork.ox / fork.sc - 125; x -= 241) fStraight(x, FY);   // 화면 왼쪽 끝까지
@@ -1530,20 +1577,18 @@ function drawFork() {
   // 역 두 곳: 고르기 전엔 번갈아 두근두근, 고르면 통 튀고, 안 고른 쪽은 흐려짐
   for (const [opt, kind, x, y, py, dx, dy] of [['B', f.b, 650, 262, 34, 835, 258], ['A', f.a, 1010, 575, 350, 1215, 565]]) {
     const pop = fork.popT / 0.3;
-    const k = !pickd ? 1 + 0.035 * Math.sin(t * 5 + (opt === 'A' ? Math.PI : 0)) : pickd === opt ? 1 + 0.12 * pop : 1;
+    const call = fork.callT > 0 && f.want && f.want.kind === kind ? 0.16 * Math.sin((1 - fork.callT / 0.5) * Math.PI) : 0;
+    const k = (!pickd ? 1 + 0.035 * Math.sin(t * 5 + (opt === 'A' ? Math.PI : 0)) : pickd === opt ? 1 + 0.12 * pop : 1) + call;
     g.globalAlpha = pickd && pickd !== opt ? 0.4 : 1;
     fPic(THEME[kind], dx, dy, 130);
     fStation(kind, x, y, k); fPill(kind, x, py);
     g.globalAlpha = 1;
   }
+  if (f.want) fWish(f, t);
   fLoco(200, FY + 26, t);
-  if (!pickd) {                           // 갈라지는 곳 깜빡 고리
-    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 7;
-    g.beginPath(); g.arc(FX + 20, FY - 10, 80 + 8 * Math.sin(t * 4), 0, Math.PI * 2); g.stroke();
-  }
   for (const s of fork.spark) {
     g.globalAlpha = Math.min(1, s.life * 2); g.fillStyle = s.c; g.beginPath();
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + s.life * 4, r = i % 2 ? 5 : 14; g.lineTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); }
+    if (s.heart) heartPath(g, s.x, s.y, 13); else for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + s.life * 4, r = i % 2 ? 5 : 14; g.lineTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); }
     g.closePath(); g.fill();
   }
   g.globalAlpha = 1;
@@ -1553,6 +1598,7 @@ forkCv.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (fork.popT > 0) return;             // 손가락 둘이 한꺼번에 닿아도 한 번만 고름
   const r = forkCv.getBoundingClientRect(), x = (e.clientX - r.left - fork.ox) / fork.sc, y = (e.clientY - r.top - fork.oy) / fork.sc;
+  if (forks[fork.fi].want && (Math.hypot(x - WX0, y - WY0) < WR + 22 || (x > 50 && x < 305 && y > 290 && y < 545))) { wishTap(forks[fork.fi]); return; }
   if (Math.hypot(x - FX, y - FY) < 90) { pickFork(fork.pick === 'B' ? 'A' : 'B'); return; }   // 갈라지는 곳 = 바꾸기
   const boxD = (l, t, rr, b) => Math.hypot(Math.max(l - x, 0, x - rr), Math.max(t - y, 0, y - b));
   const dA = Math.min(x < FX ? Math.hypot(x - FX, y - FY) : x > FX + 512 ? Math.hypot(x - FX - 512, y - FY) : Math.abs(y - FY), boxD(860, 325, 1160, 575));
@@ -1565,34 +1611,43 @@ forkCv.addEventListener('pointerdown', e => {
 function openFork(fi) {
   const f = forks[fi];
   fork.tok++; forkEl.classList.remove('bye'); forkEl.hidden = false;
-  Object.assign(fork, { open: true, closing: false, fi, pick: '', t: 0, nag: 0, nagT: 0, popT: 0, gapA: 1, gapB: 1, spark: [] });
+  Object.assign(fork, { open: true, closing: false, fi, pick: '', t: 0, nag: 0, nagT: 0, popT: 0, gapA: 1, gapB: 1, spark: [], hopT: 0, callT: 0 });
+  f.want = f.want || { who: trip.pals[fi % trip.pals.length], kind: Math.random() < 0.5 ? f.a : f.b };   // 탄 친구가 가고 싶은 곳 (둘째 갈림길에선 다른 친구)
   sizeFork();
   say('fork', 'fork_' + f.a + '_' + f.b, 'fork_tap');
 }
 function pickFork(opt) {
   if (!fork.open || fork.closing) return;
-  const f = forks[fork.fi], kind = opt === 'B' ? f.b : f.a, same = fork.pick === opt;
+  const f = forks[fork.fi], kind = opt === 'B' ? f.b : f.a, same = fork.pick === opt, first = !fork.pick;
   fork.pick = opt; fork.popT = 0.3;
   if (!same) buildAfter(fork.fi, opt);   // 앞길을 고른 쪽으로 다시 만듦
   snd.snap(); buzz(15); say('click', 'to_' + kind);
+  const glad = !!f.want && f.want.kind === kind;       // 가고 싶던 곳이면 두 번 폴짝·하트, 아니어도 한 번 통 튀고 신나게 감
+  if (!same) { fork.hopT = fork.hopH = glad ? 1 : 0.5; if (glad) snd.cry.tada(); else snd.cry.boing(); }
+  if (glad && !same) for (let i = 0; i < 9; i++) fork.spark.push({ x: 150 + Math.random() * 60, y: 330, vx: (Math.random() - 0.5) * 240, vy: -190 - Math.random() * 160, life: 1.1, c: HEART[i % 2], heart: true });
   const cx = opt === 'B' ? 650 : 1010, cy = opt === 'B' ? 160 : 475;
   for (let i = 0; i < 10; i++) {
     const a = Math.random() * Math.PI * 2, sp = 160 + Math.random() * 140;
     fork.spark.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, life: 0.8, c: i % 2 ? '#fff' : '#ffe14a' });
   }
   if (locked && !arriving) unlock();
-  idle = HINT_IDLE - 2; nextHint = HINT_IDLE + 4;   // 조금 뒤 레버 힌트
+  if (first || (!same && fork.t < 60)) { idle = HINT_IDLE - 2; nextHint = HINT_IDLE + 4; }   // 조금 뒤 레버 힌트. 고른 역을 또 누르거나 1분 넘게 바꿔 골라도 저절로 떠나는 때는 안 밀림
 }
 function forkTick(dt) {
   if (!fork.open && !fork.closing) return;
-  fork.t += dt; fork.popT = Math.max(0, fork.popT - dt);
+  fork.t += dt; for (const k of ['popT', 'hopT', 'callT']) fork[k] = Math.max(0, fork[k] - dt);
   const go = (g, on) => on ? Math.max(0, g - dt / 0.12) : Math.min(1, g + dt / 0.2);
   fork.gapA = go(fork.gapA, fork.pick === 'A'); fork.gapB = go(fork.gapB, fork.pick === 'B');
   for (const s of fork.spark) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 300 * dt; s.life -= dt; }
   fork.spark = fork.spark.filter(s => s.life > 0);
   if (fork.open && !fork.pick) {
     fork.nagT += dt;
-    if (fork.nagT > 14 && !voice.busy && fork.nag < 3) { fork.nag++; fork.nagT = 0; say('fork_tap'); }
+    const long = fork.t > 60;                          // 친구만 톡톡 하느라 안 고르고 있어도 1분이면 저절로
+    if (long || (fork.nagT > 14 && !voice.busy)) {
+      fork.nagT = 0;
+      if (!long && fork.nag++ < 2) say('fork_tap');
+      else { const f = forks[fork.fi]; pickFork(f.want && f.want.kind === f.b ? 'B' : 'A'); idle = AUTO_GO - 9; nextHint = idle + 4; }   // 내내 가만히 있으면 친구가 가고 싶은 길로
+    }
   }
 }
 function closeFork(instant) {
@@ -1608,23 +1663,30 @@ function leaveFork() {
   closeFork();
 }
 
-// 도착: 친구들이 반겨 준 뒤 「다른 길로」「처음부터」를 아이가 고름 (저절로 넘어가지 않음)
+// 도착: 탄 친구를 톡 해서 내려 주면(5초 동안 안 누르면 저절로) 「다른 길로」「처음부터」가 나옴. 고르는 것은 아이가 (저절로 넘어가지 않음)
 const askEl = document.getElementById('ask'), fadeEl = document.getElementById('fade');
-const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0 };
+const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0, at: 0, offBy: 0, doneAt: 0, glad: '', heart: null };
 function arriveStation(k) {
   remember();
   ask.kind = k; ask.wait = true; ask.t = 0; ask.nag = 0; cheer = true; cheerOff = Infinity;
-  pals.forEach((p, k) => { p.offAt = clock + 0.9 + k * 0.5; });   // 같이 온 친구들이 내려서 함께 반김
-  say('arrive_' + k, 'look_' + k, 'greet', 'good');
+  const w = forks.map(f => f.want).filter(w => w && w.kind === k).pop(); ask.glad = w ? w.who : '';   // 가고 싶던 곳에 온 친구
+  ask.offBy = clock + 5; ask.doneAt = clock + 3; ask.heart = null;
+  say('arrive_' + k, 'off');
 }
+// 아직 안 내린 친구. 가고 싶던 곳에 온 친구가 먼저
+const offList = () => pals.filter(p => p.st === 'in').sort((a, b) => (b.who === ask.glad) - (a.who === ask.glad));
 function askTick(dt) {
   if (ask.wait) {
     ask.t += dt;
-    if ((ask.t > 3 && !voice.busy) || ask.t > 14) {
+    const on = offList();
+    for (const p of pals) p.el.classList.toggle('off', p === on[0]);   // 하얀 고리는 한 번에 한 친구만
+    if (on.length) { if (clock > ask.offBy || ask.t > 14) palOff(on[0], true); }
+    else if (clock > ask.doneAt) {
       ask.wait = false; ask.t = 0;
       if (HOST === 'party') { partyDone(); return; }
-      ask.open = true; askEl.hidden = false; say('again_ask');
+      ask.open = true; ask.at = clock; askEl.hidden = false; say('look_' + ask.kind, 'again_ask');
     }
+    if (ask.heart && ask.heart.box) { const [x, y] = mid(ask.heart); ask.heart = null; burstFx(x, y, 14, HEART, { k: 'heart', r: 12, g: -60, up: 90, d: 1.3 }); }
   } else if (ask.open) {
     ask.t += dt;
     if (ask.t > 18 && !voice.busy && ask.nag < 2) { ask.nag++; ask.t = 0; say('again_ask'); }
@@ -1641,7 +1703,7 @@ function partyDone() {
   say();
   window.parent.postMessage({ yjTrain: 'done', pals: [...trip.pals, who] }, location.origin);
 }
-function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; }
+function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; pals.forEach(p => p.el.classList.remove('off')); }
 function pickAgain(other) {
   if (!ask.open) return;
   hideAsk(); snd.click(); buzz(15);
@@ -1655,8 +1717,9 @@ function pickAgain(other) {
     fadeEl.classList.remove('on');
   }, 380);
 }
-document.getElementById('ask-other').addEventListener('click', () => pickAgain(true));
-document.getElementById('ask-home').addEventListener('click', () => pickAgain(false));
+// 누르는 순간 바로 받음: 손가락이 조금 미끄러지거나 다른 손이 화면에 닿아 있어도 눌림. 단추가 뜨자마자(0.7초)는 두드리던 손이 우연히 누르지 않게 쉼
+for (const [id, other] of [['ask-other', true], ['ask-home', false]]) for (const n of ['pointerdown', 'click'])
+  document.getElementById(id).addEventListener(n, e => { e.preventDefault(); if (n === 'click' && e.detail) return; if (clock - ask.at > 0.7) pickAgain(other); });   // 손길 뒤에 따라오는 click은 건너뜀 (쉬는 동안 누른 손이 떼면서 눌리지 않게). 자판으로 누른 click만 받음
 
 // ---------- 7) 사건·날씨·친구 ----------
 // 말이 겹치지 않게: 하던 말이 끝나면 하고, ttl초 안에 틈이 없으면 그냥 넘김
@@ -1687,13 +1750,15 @@ function fxTick(dt, step) {
   }
   // 앞유리 빗방울과 와이퍼
   if (rain > 0.4 && !inTunnel) { glassT += dt * 9 * rain; while (glassT > 1) { glassT--; if (glass.length >= 40) glass.shift(); glass.push({ x: Math.random() * W, y: Math.random() * VH * 0.92, r: 3 + Math.random() * 6 }); } }
-  if (rain > 0.3 || wipe.t > 0) {
+  const mud = mudOn();
+  if ((rain > 0.3 && !mud) || wipe.t > 0) {
     const a0 = wipeA(wipe.t); wipe.t += dt; if (wipe.t > 4.2) wipe.t = 0;
     const a1 = wipeA(wipe.t), lo = Math.min(a0, a1), hi = Math.max(a0, a1), len = wipeLen();
     if (hi > lo) for (let i = glass.length - 1; i >= 0; i--) {
       const dx = glass[i].x - W2, dy = VH + 10 - glass[i].y, a = Math.atan2(dx, dy);
       if (a >= lo - 0.03 && a <= hi + 0.03 && Math.hypot(dx, dy) < len) glass.splice(i, 1);
     }
+    if (hi > lo && mud && mud.helped) for (const b of mud.blots) { const a = Math.atan2(b.x * W - W2, VH + 10 - b.y * VH); if (!b.gone && a >= lo && a <= hi) blotGone(b); }
   }
   if (rain < 0.1 && glass.length) glass.shift();
   // 쌩쌩 달릴 때 한 여행에 한 번
@@ -1701,12 +1766,13 @@ function fxTick(dt, step) {
   const st = stops[stopIdx];
   if (!fastSaid && fastT > 2 && !voice.busy && st && st.seg * SEG - pos > SEG * 90 && !evs.some(e => !e.over && e.at * SEG > pos && e.at * SEG - pos < SEG * 45)) { fastSaid = true; say('fast'); }
 }
+const heartPath = (g, x, y, r) => { g.moveTo(x, y + r); g.bezierCurveTo(x - r * 2, y - r * 0.5, x - r * 0.7, y - r * 1.7, x, y - r * 0.5); g.bezierCurveTo(x + r * 0.7, y - r * 1.7, x + r * 2, y - r * 0.5, x, y + r); };
 function drawFx() {
   for (const p of fx) {
     ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); ctx.fillStyle = p.c; ctx.beginPath();
     if (p.k === 'star') { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + p.a, r = i % 2 ? p.r * 0.45 : p.r * 1.3; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } ctx.closePath(); }
     else if (p.k === 'leaf') ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.6, p.a, 0, 6.2832);
-    else if (p.k === 'heart') { const r = p.r; ctx.moveTo(p.x, p.y + r); ctx.bezierCurveTo(p.x - r * 2, p.y - r * 0.5, p.x - r * 0.7, p.y - r * 1.7, p.x, p.y - r * 0.5); ctx.bezierCurveTo(p.x + r * 0.7, p.y - r * 1.7, p.x + r * 2, p.y - r * 0.5, p.x, p.y + r); }
+    else if (p.k === 'heart') heartPath(ctx, p.x, p.y, p.r);
     else ctx.arc(p.x, p.y, p.r, 0, 6.2832);
     ctx.fill();
   }
@@ -1794,6 +1860,78 @@ function drawGlass() {
 // 손가락으로 유리를 문질러도 빗방울이 닦임
 function rubGlass(x, y) { for (let i = glass.length - 1; i >= 0; i--) if (Math.hypot(glass[i].x - x, glass[i].y - y) < 55) glass.splice(i, 1); }
 
+// 앞유리 얼룩(진흙·낙엽·눈): 얼룩마다 작은 판을 따로 두고 손가락이 지나간 자리를 지움. 반 넘게 닦이면 통째로 사라짐
+const MUD_AT = [[0.21, 0.32], [0.4, 0.2], [0.6, 0.2], [0.79, 0.32], [0.33, 0.6], [0.5, 0.52], [0.67, 0.6]];   // 집 단추와 앉은 친구를 피한 자리
+const MUD_PAD = 1.4;                                     // 비스듬히 돌린 그림의 귀퉁이가 안 잘리게 판을 넉넉히
+const mudOn = () => evs.find(e => e.k === 'mud' && e.on && !e.rel && e.blots);
+const HAND_PIC = [new Path2D('M34 52 V14 Q34 5 41 5 Q48 5 48 14 V44 Q50 37 57 38 Q63 39 63 46 Q66 41 72 43 Q77 45 77 52 Q80 49 85 51 Q90 54 89 61 L86 78 Q82 94 64 95 L50 95 Q36 94 30 82 L19 64 Q15 56 21 53 Q28 50 34 58 Z'), new Path2D('M41 12 V30')];   // 앱의 손 힌트와 같은 손
+function mudSplat(e) {
+  const z = segs[Math.min(segs.length - 1, Math.floor(pos / SEG) + 8)].zone, pics = MUD[z] || MUD[''], big = m0();
+  e.blots = shuffle(MUD_AT).map(([x, y], i) => {
+    const r = big * (0.168 + Math.random() * 0.03), n = Math.ceil(r * 2 * MUD_PAD * Math.min(dpr, 1.5)), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = n;
+    g.translate(n / 2, n / 2); g.scale(n / 2 / MUD_PAD, n / 2 / MUD_PAD);    // 가운데가 (0,0), 얼룩 반지름이 1
+    let drawn = false;
+    const put1 = (name, px, py, s, a) => { const o = IMG[name]; if (!o || !o.ok) return; drawn = true; const w = o.ar > 1 ? s / o.ar : s, h = w * o.ar; g.save(); g.translate(px, py); g.rotate(a); g.drawImage(o.big, -w / 2, -h / 2, w, h); g.restore(); };
+    if (pics === MUD.snow) {                             // 유리에 달라붙은 눈: 하얀 뭉치 위에 눈송이 (하얀 풍경에서도 보이게 아래쪽에 파란 그늘)
+      g.fillStyle = '#a9c8ea'; for (let k = 0; k < 7; k++) { const a = k * 0.9, q = k ? 0.5 : 0; g.beginPath(); g.arc(Math.cos(a) * q, Math.sin(a) * q + 0.07, k ? 0.43 : 0.62, 0, 6.2832); g.fill(); }
+      for (let k = 0; k < 7; k++) { const a = k * 0.9, q = k ? 0.5 : 0; g.fillStyle = k % 2 ? 'rgba(236,246,255,.96)' : 'rgba(222,238,252,.96)'; g.beginPath(); g.arc(Math.cos(a) * q, Math.sin(a) * q, k ? 0.4 : 0.62, 0, 6.2832); g.fill(); }
+      put1(pics[0], 0, 0, 1.15, Math.random() * 0.8);
+    } else if (pics === MUD.autumn) for (let k = 0; k < 4; k++) { const a = k * 1.57 + Math.random() * 0.6; put1(pics[(i + k) % 3], Math.cos(a) * 0.4, Math.sin(a) * 0.4, 1.12, Math.random() * 6.28); }
+    else { put1(pics[i % 3], 0, 0, 1.94, i % 3 === 2 ? (Math.random() - 0.5) * 0.8 : Math.random() * 6.28); if (i % 3 === 1) put1(pics[0], 0.1, 0.12, 1.3, Math.random() * 6.28); }
+    if (!drawn && pics !== MUD.snow) {                   // 그림을 못 받았어도 닦을 것이 보이게
+      g.fillStyle = pics === MUD.autumn ? '#db8b37' : '#8a5a3c';
+      for (let k = 0; k < 8; k++) { const a = k * 0.9, q = k ? 0.56 : 0; g.beginPath(); g.arc(Math.cos(a) * q, Math.sin(a) * q, k ? 0.26 + k % 3 * 0.07 : 0.62, 0, 6.2832); g.fill(); }
+    }
+    const dots = [];                                     // 얼마나 닦였는지 세는 점들 (그림을 읽지 않음)
+    for (let gx = -3; gx <= 3; gx++) for (let gy = -3; gy <= 3; gy++) if (Math.hypot(gx, gy) < 3.3) dots.push([gx * 0.24, gy * 0.24]);
+    return { x: x + (Math.random() - 0.5) * 0.04, y: y + (Math.random() - 0.5) * 0.04, r, c, g, dots, all: dots.length, taps: 0, at: clock + i * 0.13, hit: false, gone: 0 };
+  });
+}
+function blotGone(b) {
+  b.gone = clock; snd.cry.squeak(); burstFx(b.x * W, b.y * VH, 9, GOLD, { r: 9, sp: 210 });
+}
+// 손가락이 (x0,y0)에서 (x1,y1)로 지나감. tap이면 톡: 같은 얼룩을 두 번 톡 하면 닦임. 얼룩에 닿았으면 true
+function rubMud(x0, y0, x1, y1, tap) {
+  const e = mudOn(); if (!e) return false;
+  const R = Math.max(38, m0() * 0.08); let hit = false;
+  for (const b of e.blots) {
+    if (b.gone || clock < b.at) continue;
+    const bx = b.x * W, by = b.y * VH, ax = (x0 - bx) / b.r, ay = (y0 - by) / b.r, cx = (x1 - bx) / b.r, cy = (y1 - by) / b.r;
+    const near1 = (px, py) => { const dx = cx - ax, dy = cy - ay, L = dx * dx + dy * dy, t = L ? clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1) : 0; return Math.hypot(px - ax - dx * t, py - ay - dy * t); };
+    if (near1(0, 0) > 0.95 + (tap ? 0.15 : 0)) continue;
+    hit = true; if (tap) b.taps++;
+    const w = R / b.r * (b.taps > 1 && tap ? 1.6 : 1);
+    b.g.globalCompositeOperation = 'destination-out'; b.g.lineCap = b.g.lineJoin = 'round'; b.g.lineWidth = w * 2;
+    b.g.beginPath(); b.g.moveTo(ax, ay); b.g.lineTo(cx + 0.001, cy); b.g.stroke();
+    b.dots = b.dots.filter(([px, py]) => near1(px, py) > w);
+    if (b.dots.length < b.all * 0.32 || (tap && b.taps > 1)) blotGone(b);
+  }
+  if (hit) { e.rubAt = clock; e.nagT = 0; e.n++; }
+  return hit;
+}
+function drawMud() {
+  const e = mudOn(); if (!e) return;
+  let first = null;
+  for (const b of e.blots) {
+    if (clock < b.at) continue;
+    if (!b.hit) { b.hit = true; if (e.blots.indexOf(b) % 2 === 0) snd.cry.splat(); }
+    const q = Math.min(1, (clock - b.at) / 0.16), out = b.gone ? (clock - b.gone) / 0.32 : 0; if (out >= 1) continue;
+    const sh = e.shake ? jiggle({ sh: e.shake }) * 1.6 : 0, r = b.r * MUD_PAD * (1.5 - 0.5 * q) * (1 + out * 0.16);
+    ctx.save(); ctx.translate(b.x * W, b.y * VH + out * 26); ctx.rotate(sh); ctx.globalAlpha = q * (1 - out);
+    ctx.drawImage(b.c, -r, -r, r * 2, r * 2); ctx.restore();
+    if (!b.gone && (!first || b.dots.length < first.dots.length)) first = b;   // 닦다 만 것부터
+  }
+  if (!first || !e.wait || e.helped) return;
+  const x = first.x * W, y = first.y * VH, still = clock - Math.max(e.rubAt || 0, e.stopAt || 0);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, first.r * (1.08 + 0.05 * Math.sin(clock * 5)), 0, 6.2832); ctx.stroke();
+  if (still > 4) {                                       // 가만히 있으면 손이 나와 쓱쓱 문지르는 시늉
+    const z = m0() * 0.17, a = Math.min(1, (still - 4) * 3), t = clock * 4.2;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x + Math.sin(t) * first.r * 0.62 - z * 0.41, y + Math.sin(t * 2) * first.r * 0.1 - z * 0.08); ctx.scale(z / 100, z / 100);
+    ctx.fillStyle = '#ffe0cc'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.fill(HAND_PIC[0]); ctx.stroke(HAND_PIC[0]);
+    ctx.strokeStyle = '#f5c6ad'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke(HAND_PIC[1]); ctx.restore();
+  }
+}
+
 // 새 떼: V자로 하늘을 가로지름
 const flock = { on: false, t: 0, jt: 0 };
 const VEE = [[0, 0], [-1, -0.55], [-1, 0.55], [-2, -1.05], [-2, 1.05], [-3, -1.5], [-3, 1.5]];
@@ -1808,7 +1946,7 @@ function drawFlock() {
   });
 }
 
-// 사건마다: on = 시작, tick = 움직임, horn = 경적을 들었을 때, tap = 눌렀을 때
+// 사건마다: on = 시작, tick = 움직임, horn = 경적을 들었을 때, tap = 주인공을 눌렀을 때, help = 오래 못 하면 저절로 풀기
 const wakeCow = e => { const c = e.act[0]; c.k = 'cow'; c.jt = clock; snd.cry.moo(); };
 const treeHit = e => {
   const c = e.act[0]; if (c.roll || e.ok) return;
@@ -1820,7 +1958,7 @@ const bye = (e, n) => { for (const a of e.act) a.jt = clock + Math.random() * 0.
 const EV = {
   cow: { say: 'cow', nag: ['horn', 'cow'], ok: ['cow_ok', 'lever_again'],
     tick(e, dt) {                                      // 첫 경적에 벌떡, 두 번째에 옆으로 비켜 줌
-      const c = e.act[0]; if (e.n < 2 || e.ok) return;
+      const c = e.act[0]; if (e.n < 2) c.r = jiggle(c); if (e.n < 2 || e.ok) return;
       c.x += 820 * dt; c.r = Math.sin(clock * 13) * 0.05; c.y = Math.abs(Math.sin(clock * 9)) * 45;
       if (c.x > 1300) { c.r = c.y = 0; e.ok = true; }
     },
@@ -1842,13 +1980,28 @@ const EV = {
     },
     horn(e) { if (!e.act[0].roll) { e.act[0].sh = clock; snd.cry.leaves(); } },
     help(e) { e.n = 2; treeHit(e); } },
-  duck: { say: 'duck', nag: ['duck'], ok: ['duck_ok'],
+  duck: { say: 'duck_go', nag: ['duck_go'], ok: ['duck_ok'],
     on() { snd.cry.quack(); },
-    tick(e, dt) {
+    tick(e, dt) {                                      // 가만히 두면 천천히, 톡 하면 그 오리가 폴짝 뛰며 성큼
+      let last = null;
+      for (const a of e.act) {
+        const go = Math.min(a.go || 0, 1500 * dt); a.go = (a.go || 0) - go; a.x -= go; a.ring = false;
+        if (a.x > -850 && a.box && clock - a.box.at < 0.3 && mid(a)[0] < W * 0.8 && (!last || a.x > last.x)) last = a;
+      }
+      if (last && e.wait) last.ring = true;             // 아직 못 건넌 맨 뒤의 오리 (오른쪽에 앉은 친구에게 가리지 않는 것 중에서)
       for (const a of e.act) { a.x -= 440 * dt; a.y = Math.abs(Math.sin(clock * 8 + a.ph)) * 34; a.r = Math.sin(clock * 8 + a.ph) * 0.07; if (a.x < -3200) a.hide = true; }
-      if (!e.ok && e.act[4].x < -850) e.ok = true;
+      if (!e.ok && e.act.every(a => a.x < -850)) e.ok = true;
     },
+    tap(e, a) { a.go = Math.min(1100, (a.go || 0) + 560); },
     horn(e) { for (const a of e.act) a.jt = clock; snd.cry.quack(); } },
+  mud: { say: 'wipe', nag: e => (e.blots.some(b => b.gone || b.taps || b.dots.length < b.all) ? 'wipe_more' : 'wipe'), ok: ['wipe_ok', 'lever_again'],
+    on(e) { mudSplat(e); },
+    tick(e) {
+      if (e.wait && !e.stopAt) e.stopAt = clock;
+      if (!e.ok && e.blots.every(b => b.gone && clock - b.gone > 0.3)) e.ok = true;
+    },
+    horn(e) { e.shake = clock; },
+    help() { wipe.t = 0.001; } },                       // 와이퍼가 대신 쓱
   balloon: { say: 'balloon',
     tick(e, dt) { for (const a of e.act) { a.y += 150 * dt; a.r = Math.sin(clock * 0.9 + a.ph) * 0.06; a.x += Math.sin(clock * 0.5 + a.ph) * 60 * dt; } },
     horn(e) { for (const a of e.act) a.jt = clock; } },
@@ -1884,8 +2037,8 @@ function evTick(dt, seg) {
     if (e.wait && !e.rel) {
       e.wt += dt; e.nagT += dt;
       if (e.ok) evDone(e);
-      else if (e.wt > 40 && d.help) { if (!e.helped) { e.helped = true; d.help(e); } }      // 오래 못 하면 저절로 풀림
-      else if (e.nagT > 9 && !voice.busy && e.nag < 4) { e.nagT = 0; say(d.nag[e.nag++ % d.nag.length]); }
+      else if (e.wt > 40 && d.help && !(e.rubAt && clock - e.rubAt < 5 && e.wt < 90)) { if (!e.helped) { e.helped = true; d.help(e); } }      // 오래 못 하면 저절로 풀림 (열심히 닦는 중이면 조금 더 기다림)
+      else if (e.nagT > 9 && !voice.busy && e.nag < 4) { e.nagT = 0; const n = e.nag++; say(typeof d.nag === 'function' ? d.nag(e) : d.nag[n % d.nag.length]); }
     }
     if ((e.k === 'cow' && e.n < 2 && e.wait) || (e.k === 'wave' && !e.n)) horn = true;
     if (seg > e.end) { e.on = false; e.over = true; }
@@ -1897,12 +2050,13 @@ function evDone(e) {
   say(...EV[e.k].ok); palHop(); if (e.k !== 'red') snd.cry.tada();
   burstFx(W2, HZ + (VH - HZ) * 0.35, 14, GOLD, { r: 11, sp: 320 });
   idle = HINT_IDLE - 2.5; nextHint = HINT_IDLE + 8;
+  if (e.helped) { idle = AUTO_GO - 9; nextHint = idle + 60; }   // 저절로 풀어 준 뒤에도 가만히 있으면 금방 저절로 출발
 }
 function evHorn() { for (const e of evs) if (e.on && !e.over && EV[e.k] && EV[e.k].horn) EV[e.k].horn(e); }
 
 // 같이 타는 친구 둘: 출발역에서 톡 누르면(또는 출발하면) 운전석 왼쪽·오른쪽에 탐
-const pals = ['pal', 'pal2'].map((id, k) => { const el = document.getElementById(id); return { k, el, face: el.firstElementChild, right: !!k, who: '', st: 'wait', t: 0, offAt: 0, x0: 0, sp: null }; });
-function palReset() { for (const p of pals) { p.who = trip.pals[p.k]; p.sp = palSps[p.k]; p.st = 'wait'; p.t = 0; p.offAt = 0; p.x0 = p.sp.x; p.el.classList.remove('in', 'hop'); } }
+const pals = ['pal', 'pal2'].map((id, k) => { const el = document.getElementById(id); return { k, el, face: el.firstElementChild, right: !!k, who: '', st: 'wait', t: 0, x0: 0, sp: null }; });
+function palReset() { for (const p of pals) { p.who = trip.pals[p.k]; p.sp = palSps[p.k]; p.st = 'wait'; p.t = 0; p.x0 = p.sp.x; p.el.classList.remove('in', 'hop', 'off'); } }
 palReset();
 for (const p of pals) if (GUEST.includes(p.who)) { p.st = 'in'; p.sp.hide = true; p.sp.ring = false; p.face.style.backgroundImage = `url(img/${picOf(p.who)}.webp)`; p.el.classList.add('in'); }   // 마을에서 태우고 온 친구는 처음부터 앉아 있음
 function palBoard(p) {
@@ -1923,6 +2077,16 @@ function hop(list) {
 }
 const palHop = () => hop(pals);
 const rideKey = () => { const p = pals.find(q => q.st === 'wait'); return p ? 'ride:' + p.who : 'ride'; };
+// 도착: 내려서 플랫폼 친구들과 함께 폴짝. 아이가 톡 하거나, 5초 동안 안 누르면 저절로(self). 가고 싶던 곳에 온 친구는 크게 세 번 뛰고 하트
+function palOff(p, self) {
+  if (p.st !== 'in') return;
+  const glad = p.who === ask.glad;
+  p.st = 'off'; p.el.classList.remove('in', 'hop', 'off'); snd.cry.boing(); if (!self) buzz(15);
+  const left = -Math.min(1750, W2 * 0.74 / (DEPTH / (6 * SEG) * U));   // 왼쪽 친구는 고르기 단추에 안 가리는 자리
+  const off = actor(Math.min(segs.length - 1, Math.floor(pos / SEG) + 6), 'friend', p.right ? 800 : left, { who: p.who, hop: true, ph: p.right ? 2 : 0.7 }); off.jt = clock;
+  if (glad) { off.jt = 0; off.glad = clock; ask.heart = off; snd.cry.tada(); }
+  ask.offBy = clock + (self ? 0.7 : 5); ask.doneAt = Math.max(ask.doneAt, clock + (glad ? 1.5 : 0.9) + (HOST === 'party' ? 0.6 : 0));   // 둘을 빨리 내려도 도착 인사와 폴짝이 안 잘리게
+}
 function palTick(dt) {
   for (const p of pals) {
     const sp = p.sp;
@@ -1932,14 +2096,6 @@ function palTick(dt) {
       sp.x = p.x0 + (to - p.x0) * q; sp.y = Math.sin(q * Math.PI) * 520 + q * 240; sp.r = -q * 0.35;
       if (q >= 1) { sp.hide = true; p.st = 'in'; p.el.classList.add('in'); snd.cry.pop(); if (v === 0 && pals.every(x => x.st === 'in')) { idle = HINT_IDLE - 1; nextHint = HINT_IDLE + 9; } }
     }
-    if (p.offAt && clock > p.offAt) {                  // 도착: 내려서 플랫폼 친구들과 함께 폴짝
-      p.offAt = 0;
-      if (p.st === 'in') {
-        p.st = 'off'; p.el.classList.remove('in', 'hop'); snd.cry.boing();
-        const left = -Math.min(1750, W2 * 0.74 / (DEPTH / (6 * SEG) * U));   // 왼쪽 친구는 고르기 단추에 안 가리는 자리
-        const off = actor(Math.min(segs.length - 1, Math.floor(pos / SEG) + 6), 'friend', p.right ? 800 : left, { who: p.who, hop: true, ph: p.right ? 2 : 0.7 }); off.jt = clock;
-      }
-    }
     p.el.classList.toggle('run', v > SEG * 2);
   }
 }
@@ -1948,14 +2104,29 @@ for (const { el, face } of pals.map(p => ({ el: p.el, face: p.face }))) {   // �
   el.addEventListener('pointerdown', e => {
     const p = pals.find(x => x.el === el);
     e.preventDefault(); if (p.st !== 'in') return;
+    if (ask.wait) { palOff(p); return; }                 // 도착: 톡 하면 내림
     hop([p]); cryPal(p.who); buzz(10);
     const r = el.getBoundingClientRect(), q = app.getBoundingClientRect();
     burstFx(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.3, 8, HEART, { k: 'heart', r: 10, g: -80, up: 120, sp: 130 });
   });
 }
 
-// 풍경 누르기: 친구 태우기, 쓰러진 나무 치우기, 동물·열기구·물고기는 폴짝. 문지르면 빗방울이 닦임
-const rubs = new Map();
+// 풍경 누르기: 친구 태우기, 쓰러진 나무 치우기, 동물·열기구·물고기는 폴짝, 나무·집·꽃은 흔들. 문지르면 빗방울과 앞유리 얼룩이 닦임
+const rubs = new Map();                                  // 손가락마다 마지막 자리를 따로 기억
+const LEAVES = { gold: ['#f2c53d', '#e0a92e'], autumn: ['#f0913a', '#d9632c'], pink: ['#ffa9c6', '#ffd0de'], snow: ['#fff', '#dcefff'] };
+let landAt = 0;
+function hitOf(list, x, y) {                             // 가까이 있는 것부터
+  for (let i = hits.length - 1; i >= 0; i--) {
+    const sp = hits[i], b = sp.box, cut = (SLIM[sp.k] || 0) * b.w;
+    if (list[sp.k] && near(b, x, y, sp.ev ? 34 : 14) && x > b.x + cut - 14 && x < b.x + b.w - cut + 14) return sp;
+  }
+}
+function landTap(sp, c, x, y) {
+  sp.sh = clock; buzz(8);
+  if (clock - landAt > 0.15) { landAt = clock; snd.cry[c](); }
+  if (c === 'leaves') burstFx(x, y, 7, sp.k === 'snowtree' ? LEAVES.snow : LEAVES[sp.t] || LEAF, { k: 'leaf', r: 10, sp: 130, up: 60, g: 260, d: 1.2 });
+  else { if (LAND[sp.k]) sp.jt = clock; burstFx(x, y, 7, GOLD); }
+}
 const onTree = (tr, x, y) => tr && near(tr.act[0].box, x, y, 60);
 const near = (b, x, y, m) => !!b && clock - b.at < 0.3 && x > b.x - m && x < b.x + b.w + m && y > b.y - m && y < b.y + b.h + m;
 const treeOn = () => evs.find(e => e.k === 'tree' && e.on && !e.over && !e.ok);
@@ -1963,33 +2134,39 @@ cv.addEventListener('pointerdown', e => {
   if (!running) return;
   e.preventDefault();
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  rubs.set(e.pointerId, { x, y, d: 0 }); rubGlass(x, y);
+  rubs.set(e.pointerId, { x, y, d: 0, type: e.pointerType }); rubGlass(x, y);
+  if (rubMud(x, y, x, y, true)) { snd.cry.wipe(); buzz(10); return; }
   const tr = treeOn();
   if (onTree(tr, x, y)) { if (clock - (tr.act[0].sh || -1) > 0.16) treeHit(tr); return; }
   const wait = pals.filter(p => p.st === 'wait' && near(p.sp.box, x, y, 40)).sort((a, b) => Math.abs(mid(a.sp)[0] - x) - Math.abs(mid(b.sp)[0] - x))[0];
   if (wait) { palTap(wait); return; }
   if (flock.on) { const [fx0, fy0, z] = flockLead(); if (x > fx0 - z * 3.4 && x < fx0 + z && Math.abs(y - fy0) < z * 1.6) { flock.jt = clock; snd.cry.chirp(); burstFx(x, y, 8, GOLD); return; } }
-  for (let i = hits.length - 1; i >= 0; i--) {
-    const sp = hits[i]; if (!TAP[sp.k] || !near(sp.box, x, y, 14)) continue;
+  const sp = hitOf(TAP, x, y);
+  if (sp) {
     const c = TAP[sp.k]; sp.jt = clock; buzz(10);
+    if (sp.ev) for (const q of evs) if (q.on && !q.over && EV[q.k] && EV[q.k].tap && q.act.includes(sp)) EV[q.k].tap(q, sp);
     if (c === 'friend') cryPal(sp.who || sp.k); else snd.cry[c](sp.who || sp.k);
     burstFx(x, y, 8, c === 'spout' || c === 'plop' ? DROP : GOLD, { k: c === 'spout' || c === 'plop' ? 'dot' : 'star' });
     return;
   }
+  const s1 = hitOf(LAND, x, y), s2 = s1 || hitOf(BIG, x, y);
+  if (s2) landTap(s2, LAND[s2.k] || BIG[s2.k], x, y);
+  else burstFx(x, y, 4, ['#fff', '#fff6c8'], { k: 'dot', r: 6, sp: 95, up: 30, g: 120, d: 0.5 });   // 빈 곳은 손끝에 조용히 톡
 });
 cv.addEventListener('pointermove', e => {
   const rub = rubs.get(e.pointerId); if (!rub) return;
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  rub.d += Math.hypot(x - rub.x, y - rub.y); rub.x = x; rub.y = y; rubGlass(x, y);
+  const wet = rubMud(rub.x, rub.y, x, y); if (!wet) rubGlass(x, y);
+  rub.d += Math.hypot(x - rub.x, y - rub.y); rub.x = x; rub.y = y;
   const tr = treeOn();                                 // 톡톡 대신 문질러도 나무가 치워짐
-  if (rub.d > 130) { rub.d = 0; if (onTree(tr, x, y)) treeHit(tr); }
+  if (rub.d > 130) { rub.d = 0; if (wet) { snd.cry.wipe(); buzz(8); } else if (onTree(tr, x, y)) treeHit(tr); }
 });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) cv.addEventListener(n, e => rubs.delete(e.pointerId));
 
-// 시험 여행: 네 번이면 사건 열 가지와 날씨를 다 볼 수 있음
+// 시험 여행: 네 번이면 사건 열한 가지와 날씨를 다 볼 수 있음
 const TOUR = [
   { force: ['cow', 'balloon', 'red'], wx: 'rain' }, { force: ['tree', 'wave', 'duck'], wx: 'snow' },
-  { force: ['tunnel', 'bridge', 'whale'], wx: 'night', a: 'sea' }, { force: ['birds', 'duck', 'cow'], wx: 'rainbow', a: 'field' },
+  { force: ['tunnel', 'bridge', 'whale'], wx: 'night', a: 'sea' }, { force: ['birds', 'mud', 'cow'], wx: 'rainbow', a: 'field' },
 ];
 let tourN = 0;
 
@@ -1998,6 +2175,8 @@ const knob = leverEl.querySelector('.knob');
 const lightBtn = document.getElementById('light');
 const needle = document.getElementById('needle');
 let lvRange = 100, drag = null, needleA = -95;
+const grips = new Map();                                 // 레버에 닿은 손마다 따로 기억. drag = 그중 지금 레버를 움직이는 손
+function letGo() { drag = null; grips.clear(); }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* 안 되는 폰 */ } };
 
@@ -2011,36 +2190,59 @@ function setLever(s, auto) {
   const wasStopped = v < 5;
   lever = s; leverEl.classList.toggle('go', s === 'down');
   if (!auto) { snd.clunk(); buzz(15); }
+  if (s === 'down' && !auto && wasStopped && Math.abs(pos - STOP_SEG * SEG) < 1) remember();   // 도착 전에 나가도 다음엔 다른 여행이 나오게, 떠날 때도 적어 둠
   if (s === 'down' && !auto) { if (fork.open) leaveFork(); else if (wasStopped) { cue('depart'); say(/^on_/, 550, ...palAll(), 'go'); } }
   if (!drag) knobTo(s === 'down' ? 1 : 0, true);
   idle = 0;
 }
 leverEl.addEventListener('pointerdown', e => {
-  if (drag || !running) return;
+  if (!running) return;
   e.preventDefault();
   try { leverEl.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
-  drag = { id: e.pointerId, y0: e.clientY, p0: Number(knob.dataset.p || 0), moved: false, dead: locked };   // 잠긴 동안 잡은 손은 풀린 뒤에도 출발시키지 않음
+  const g = { type: e.pointerType, y0: e.clientY, y: e.clientY, p0: Number(knob.dataset.p || 0), moved: false, dead: locked, tug: false, ask: ask.open && clock - ask.at > 0.7 };   // 잠긴 동안 잡은 손은 풀린 뒤에도 출발시키지 않음
+  grips.set(e.pointerId, g);
+  if (!drag || Math.abs(drag.y - drag.y0) < 24) { if (drag) drag.y0 = drag.y; drag = g; }   // 다른 손이 얹혀만 있으면 새로 잡은 손이 이어받고, 끌고 있는 중이면 그 손을 그대로 둠
   idle = 0;
 });
 leverEl.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const dy = e.clientY - drag.y0;
+  const g = grips.get(e.pointerId); if (!g) return;
+  g.y = e.clientY;
+  if (g !== drag) {                                    // 다른 손도 8px 넘게 움직이면 이어받음 (얹혀 있는 손바닥의 떨림은 무시)
+    const far = Math.abs(g.y - g.y0); if (far <= 8) return;
+    if (locked) { if (drag && far < Math.abs(drag.y - drag.y0)) return; }   // 잠겨 있을 땐 더 멀리 당긴 손
+    else { if (drag) drag.y0 = drag.y; g.p0 = Number(knob.dataset.p || 0); }   // 지금 손잡이 자리에서부터 이어서
+    drag = g;
+  }
+  const dy = drag.y - drag.y0;
   if (Math.abs(dy) > 8) drag.moved = true;
-  if (locked || drag.dead) return;
+  if (locked || drag.dead) {                           // 잠겨 있으면 조금만 따라오다가 놓으면 통 튕겨 돌아감. 고르기 단추가 나온 뒤에 새로 잡아 끝까지 당기면 다른 길로 떠남
+    const down = lever === 'down', q = clamp((down ? -dy : dy) / lvRange, 0, 1), part = drag.ask ? 1 : 0.25;
+    knobTo(down ? 1 - q * part : q * part, false);
+    if (q > 0.35 && !drag.tug) { drag.tug = true; snd.clunk(0.45); buzz(10); }
+    if (drag.ask && q > 0.85) pickAgain(true);
+    return;
+  }
   const p = clamp(drag.p0 + dy / lvRange, 0, 1);
   knobTo(p, false);
   if (p > 0.6 && lever === 'up') setLever('down');
   else if (p < 0.4 && lever === 'down') setLever('up');
 });
+// 잠긴 레버를 톡 하거나 당겼을 때: 지금 무엇을 할지 다시 알려 줌
+function leverAsk() {
+  if (ask.wait) { hop(offList().slice(0, 1)); if (!voice.busy) say('off'); return; }
+  if (ask.open) { if (!voice.busy) say('again_ask'); return; }   // 도착해선 먼저 다음 여행을 골라야 함
+  const w = evs.find(q => q.wait && !q.ok); if (!w) return;
+  for (const a of w.act) if (w.k === 'duck') a.jt = clock; else a.sh = clock;
+  if (w.k === 'mud') w.shake = clock;
+  if (!voice.busy) { w.nagT = 0; say(EV[w.k].say); }
+}
 function leverEnd(e) {
-  if (!drag || e.pointerId !== drag.id) return;
-  const tap = !drag.moved && e.type === 'pointerup', dead = drag.dead;   // 취소된 손길은 누른 걸로 치지 않음
+  const g = grips.get(e.pointerId); grips.delete(e.pointerId);
+  if (!g || g !== drag) return;
+  const up = e.type === 'pointerup', tap = !drag.moved && up, held = drag.dead || locked;   // 취소된 손길은 누른 걸로 치지 않음
   drag = null;
-  if (tap && !locked && !dead) setLever(lever === 'up' ? 'down' : 'up');
-  else if (tap && ask.open && !voice.busy) say('again_ask');   // 도착해선 먼저 다음 여행을 골라야 함
-  else if (tap) {                                      // 사건이 풀리기 전엔 무엇을 할지 다시 알려 줌
-    const w = evs.find(q => q.wait && !q.ok); if (w) { w.act[0].sh = clock; if (!voice.busy) { w.nagT = 0; say(EV[w.k].say); } }
-  }
+  if (tap && !held) setLever(lever === 'up' ? 'down' : 'up');
+  else if (up && held) leverAsk();
   knobTo(lever === 'down' ? 1 : 0, true);
 }
 leverEl.addEventListener('pointerup', leverEnd);
@@ -2069,6 +2271,12 @@ lightBtn.addEventListener('pointerdown', e => {
   headOn = !headOn; snd.click(); buzz(10);
   if (headOn && !arriving && !ask.wait && !ask.open) say(/^tunnel_in$/, 'light_on');   // 도착 인사는 끊지 않음
 });
+// 첫 손가락(isPrimary)인데 같은 종류의 옛 기록이 남아 있으면, 떼는 걸 놓친 유령이라 지움 (기차는 따로 열린 문서라 앱의 손가락 정리가 닿지 않음)
+document.addEventListener('pointerdown', e => {
+  if (!e.isPrimary) return;
+  for (const [id, r] of rubs) if (r.type === e.pointerType) rubs.delete(id);
+  for (const [id, g] of grips) if (g.type === e.pointerType) { grips.delete(id); if (g === drag) { drag = null; knobTo(lever === 'down' ? 1 : 0, true); } }
+}, true);
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault());
 
@@ -2107,6 +2315,7 @@ if (HOST) {
   for (const n of ['pointerdown', 'pointerup', 'touchend', 'click']) document.addEventListener(n, () => { if (running) snd.init(); }, true);   // 소리가 막혀 있었으면 손길에 깨움 (크롬은 손을 뗄 때 허락함)
   const t0 = performance.now();
   (function wait() {
+    if (document.hidden) { document.addEventListener('visibilitychange', wait, { once: true }); return; }   // 안 보이는 동안 뒤에서 혼자 말하지 않게
     if (performance.now() - t0 > 4000 || Object.values(IMG).every(o => o.ok)) begin(); else setTimeout(wait, 60);
   })();
 }
@@ -2160,7 +2369,7 @@ function frame(ts) {
 }
 document.addEventListener('visibilitychange', () => {
   cancelAnimationFrame(raf);
-  if (document.hidden) { drag = null; rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); snd.suspend(); }
+  if (document.hidden) { letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); snd.suspend(); }
   else { last = 0; snd.resume(); raf = requestAnimationFrame(frame); }
 });
 
@@ -2171,7 +2380,7 @@ raf = requestAnimationFrame(frame);
 window.__train = {
   update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palAll, TOUR, wx, fx, glass, flock, pals, pal: pals[0],
   get segs() { return segs; }, get evs() { return evs; }, get hits() { return hits; }, get palSp() { return palSps[0]; },
-  jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; pals.forEach(p => { p.offAt = 0; }); if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
+  jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
   state: () => ({ pos, v, lever, arriving, locked, headOn, inTunnel, seg: Math.floor(pos / SEG), len: segs.length, trip, stops, stopIdx, forks, tunnels, forkOpen: fork.open, pick: fork.pick, ask: ask.open, cheer, voiceBusy: voice.busy }),
 };
 }

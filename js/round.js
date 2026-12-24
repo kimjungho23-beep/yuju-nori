@@ -40,10 +40,10 @@
     different: '어? 오늘은 뭔가 달라요!',
     guestHi: '나도 구경할래!', guestCheer: '와, 잘한다!', guestJoin: '같이 놀자! 나도 왔어!',
     bbBig: '이번엔 큰 방울이에요! 톡 터뜨려요!', bbCount: '방울 세 개만 터뜨려요!', bbFriend: '친구가 들어 있는 방울을 터뜨려요!',
-    bbTrain: '방울 기차가 지나가요! 톡톡 터뜨려요!', bbWhale: '고래가 방울을 뿜었어요! 푸우~',
+    bbTrain: '방울 기차가 지나가요! 톡톡 터뜨려요!', bbWhale: '우와!',
     giftAsk: '선물 상자에 뭐가 들었을까? 톡 열어 봐요!',
     gift: { balloon: '와, 풍선이에요!', crown: '와, 반짝 왕관이에요!', flower: '와, 예쁜 꽃이에요!' },
-    balloon: '풍선이 날아가요! 톡 잡아요!', puff: '작은 친구가 촛불을 후~ 불었어요!',
+    balloon: '풍선이 날아가요! 톡 잡아요!', puff: '후~!',
     sneeze: '여기 숨었지롱!', achoo: '에취!'
   };
   function voiceLines() {
@@ -151,10 +151,11 @@
   function chooseStage(game) {
     const f = force('stage'); if (f !== undefined) return STAGES.includes(f) ? f : 'normal';
     const odds = isDec() ? CFG.stageOddsDec : CFG.stageOdds;
-    const ex = new Set((hist(game).stages || []).slice(-2)); if (LOG.lastStage) ex.add(LOG.lastStage); ex.delete('normal');
+    const field = game === 'party' && !!safe(() => winter()), no = k => field && (k === 'rain' || k === 'wind');   // 겨울 파티는 눈밭이라 비와 단풍 바람은 안 뽑아요 (넷만 남으니 바로 앞 무대만 빼요)
+    const ex = new Set((hist(game).stages || []).slice(field ? -1 : -2)); if (LOG.lastStage) ex.add(LOG.lastStage); ex.delete('normal');
     // 최근 무대를 빼도 보통 무대 몫은 처음 정한 비율(약 15~18%) 그대로: 남은 무대 무게에 맞춰 보통 무게를 다시 정해요
     const tot = Object.values(odds).reduce((a, w) => a + Math.max(0, w), 0) || 1, pN = Math.max(0, odds.normal || 0) / tot;
-    const pool = Object.entries(odds).filter(([k, w]) => w > 0 && k !== 'normal' && !ex.has(k));
+    const pool = Object.entries(odds).filter(([k, w]) => w > 0 && k !== 'normal' && !ex.has(k) && !no(k));
     if (!pool.length) return 'normal';
     if (pN > 0) pool.push(['normal', pN >= 1 ? 1 : pN * pool.reduce((a, [, w]) => a + w, 0) / (1 - pN)]);
     let x = Math.random() * pool.reduce((a, [, w]) => a + w, 0);
@@ -315,12 +316,21 @@
       { k: 'ml', x: m * .5, y: H * .48 - z / 2, dx: -z * .8, dy: 0 },
       { k: 'mr', x: W - z - m * .5, y: H * .48 - z / 2, dx: z * .8, dy: 0 }
     ];
-    c.forEach(p => { p.score = busyScore(p.x, p.y, z) + Math.random() * .5; });
+    const far = { fruit: { br: 9 }, cake: { br: 9, mr: 9, bl: 4 } }[scr()] || {};   // 파티: 곧 장식 쟁반(오른쪽)이나 친구가 설 자리는 비켜 앉아요 (쟁반 칸을 가리면 초를 못 잡아요)
+    c.forEach(p => { p.score = busyScore(p.x, p.y, z) + (far[p.k] || 0) + Math.random() * .5; });
     c.sort((a, b) => a.score - b.score);
     return c[0];
   }
+  // 파티: 과일을 다 딸 때까지, 노래하는 동안, 풍선이 떠 있는 동안에는 손님이 기다려요. 말하는 중이면 조금(여섯 번까지) 더 기다려요 (부탁하는 말을 가리지 않게)
+  function partyWait(r) {
+    try {
+      if ((scr() === 'fruit' && FT.stage === 'pick') || (scr() === 'cake' && CK.stage === 'song') || document.querySelector('.rd-balloon')) return true;
+      return (SAY.busy || !!SAY.q) && (r.guestTry = (r.guestTry || 0) + 1) <= 6;
+    } catch (e) { return false; }
+  }
   function guestShow() {
     const r = R; if (!r || r.guestEl || r.ending || !r.screens.includes(scr())) return;
+    if (r.game === 'party' && partyWait(r)) { laterR(1000, guestShow); return; }
     const ch = guestPick(r); if (!ch) return;
     keep(LOG.recentGuests, ch.id, 3); save();
     const z = Math.round(Math.min(innerWidth, innerHeight) * .17);
@@ -468,20 +478,31 @@
     const left = a.right - z * 1.02, top = a.bottom - z * .66;
     Object.assign(wl.style, { left: left + 'px', top: top + 'px', width: z + 'px', height: z + 'px' });
     anim(wl, [{ translate: `0 ${z * .7}px` }, { translate: '0 0' }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
-    const bx = left + z * .42, by = top + z * .12, s = z * .26;
-    setTimeout(() => {
+    const bx = left + z * .42, by = top + z * .12, s = z * .26; let bye = nowMs() + 750 + CFG.hintAt + 1800, gone = false;
+    const puff = n => {
       if (!wl.isConnected) return;
       safe(() => noise({ f: 900, f2: 300, d: .45, v: .14, q: .5 })); anim(wl, [{ scale: '1' }, { scale: '1.06 .94' }, { scale: '1' }], { duration: 420 });
-      for (let i = 0; i < 6; i++) {
-        const sz = s * rnd(.7, 1.15), b = bubbleEl(sz);
+      n = Math.min(n, 9 - document.querySelectorAll('body>.rd-bub').length);   // 한꺼번에 아홉 개까지 (처음에 저절로 뿜는 것도)
+      for (let i = 0; i < n; i++) {
+        const sz = s * rnd(.7, 1.15), b = bubbleEl(sz); b.classList.add('rd-rbw');   // 무지개 테두리: 배경에 떠다니는 장식 방울과 구별돼요
         Object.assign(b.style, { left: (bx - sz / 2) + 'px', top: (by - sz / 2) + 'px' });
         const dx = (Math.random() - .6) * a.width * .5, up = a.height * rnd(.55, .8);
         const m = anim(b, [{ translate: '0 0', scale: '.3' }, { translate: `${dx * .3}px ${-up * .25}px`, scale: '1', offset: .15 }, { translate: `${dx}px ${-up}px`, scale: '1' }],
           { duration: stayMs() + 1600 + i * 150, delay: i * 140, easing: 'ease-out', fill: 'both' });
         if (m) m.onfinish = () => b.remove();
       }
-    }, 750);
-    setTimeout(() => { if (!wl.isConnected) return; const m = anim(wl, [{ translate: '0 0', opacity: 1 }, { translate: `0 ${z * .8}px`, opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' }); if (m) m.onfinish = () => wl.remove(); else wl.remove(); }, 750 + CFG.hintAt + 1800);
+    };
+    setTimeout(() => puff(6), 750);
+    // 고래를 톡 하면 방울을 더 뿜어요. 톡 하는 동안은 조금 더 있다 가요
+    wl.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (gone || !tapOk(wl)) return;
+      sfxSafe('giggle'); puff(3); bye = Math.min(wl._t0 + 9000, Math.max(bye, nowMs() + 2200));
+    });
+    const leave = () => {
+      if (!wl.isConnected) return; const left = bye - nowMs(); if (left > 30) { setTimeout(leave, left); return; }
+      gone = true; const m = anim(wl, [{ translate: '0 0', opacity: 1 }, { translate: `0 ${z * .8}px`, opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' }); if (m) m.onfinish = () => wl.remove(); else wl.remove();
+    };
+    leave();
     talk(LN.bbWhale);
     return true;
   }
@@ -549,18 +570,18 @@
     return true;
   }
   // 케이크 선물 상자 속: 풍선 · 왕관 · 꽃 (같은 게 연달아 안 나와요)
-  const GIFTS = { balloon: { src: 'acc_balloon', ar: .477, k: 1.7 }, crown: { src: 'acc_crown', ar: 480 / 293, k: .62 }, flower: { src: 'st_flower', ar: 1, k: .95 } };
+  const GIFTS = { balloon: { src: 'acc_balloon', ar: .477, k: 1.25, dx: -.24 }, crown: { src: 'acc_crown', ar: 480 / 293, k: .62 }, flower: { src: 'st_flower', ar: 1, k: .95, min: .8 } };   // 뒤에서 나눠 먹는 친구 얼굴을 가리지 않는 크기와 자리
   function giftOpen(u, auto) {
     const G = u && u.gift; if (!G || G.open || !G.el.isConnected) return;
     G.open = true;
     const A = byId('ckArea'); if (!A) return;
     const gr = G.el.getBoundingClientRect(), ar = A.getBoundingClientRect(), info = GIFTS[G.kind];
-    const h = gr.height * info.k * (info.ar < 1 ? 1 : .8), w = info.ar < 1 ? h * info.ar : Math.max(gr.width * 1.05, h * info.ar);
+    const h = gr.height * info.k * (info.ar < 1 ? 1 : .8), w = info.ar < 1 ? h * info.ar : Math.max(gr.width * (info.min || 1.05), h * info.ar);
     const hh = w / info.ar;
     const im = new Image(); im.className = 'rd-giftin'; im.alt = ''; im.draggable = false; im.src = `chars/${info.src}.webp`;
     G.openAt = nowMs();
     im.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); safe(giftTap, u, im); });
-    Object.assign(im.style, { left: (gr.left - ar.left + gr.width / 2 - w / 2) + 'px', top: (gr.top - ar.top - hh * .92) + 'px', width: w + 'px', height: hh + 'px' });
+    Object.assign(im.style, { left: (gr.left - ar.left + gr.width * (.5 + (info.dx || 0)) - w / 2) + 'px', top: (gr.top - ar.top - hh * .92) + 'px', width: w + 'px', height: hh + 'px' });
     A.appendChild(im);
     anim(G.el, [{ scale: '1', rotate: '0deg' }, { scale: '1.12 .9', rotate: '-6deg', offset: .3 }, { scale: '.96 1.06', rotate: '5deg', offset: .6 }, { scale: '1', rotate: '0deg' }], { duration: 520 });
     anim(im, [{ translate: `0 ${hh * .7}px`, scale: '.2', opacity: 0 }, { translate: `0 ${-hh * .06}px`, scale: '1.08', opacity: 1, offset: .65 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' });
@@ -625,7 +646,7 @@
     return b.width >= innerWidth * .6 && b.height >= innerHeight * .5;   // 화면을 덮는 배경 층
   }
   function skyTap(e) {
-    if (off() || !R || !e.isPrimary || e.button > 0) return;
+    if (off() || !R || e.button > 0) return;   // 다른 손이 화면에 얹혀 있어도 눌려요
     const sc = scr(); if (!R.screens.includes(sc) || !['rain', 'night', 'wind', 'rainbow'].includes(R.stage)) return;
     if (!skyTarget(e.target, screenEl())) return;
     const st = byId('rdStage'); if (!st || !st.classList.contains('on')) return;
@@ -663,8 +684,8 @@
       }
     } else if (kind === 'bow') {   // 무지개가 통! + 올라가는 도레미 4개 + 반짝
       anim(el, [{ translate: '0 0', scale: '1' }, { translate: '0 -1.6vmin', scale: '1.03 .97', offset: .3 }, { translate: '0 .6vmin', scale: '.99 1.02', offset: .62 }, { translate: '0 0', scale: '1' }], { duration: 720, easing: 'ease-out' });
-      for (let i = 0; i < 4; i++) setTimeout(() => ding(i + 1), i * 120);
-      setTimeout(() => safe(() => sparkle()), 480);
+      for (let i = 0; i < 4; i++) laterR(i * 120, () => ding(i + 1));   // 놀이를 나가면 같이 멈춰요
+      laterR(480, () => sparkle());
       safe(() => burst(x, y, 12, vm() * 12));
     }
   }
@@ -688,7 +709,7 @@
       const up = Math.max(vm() * 12, c.r.top - vm() * 12);
       anim(im, [{ translate: '0 0', rotate: '0deg' }, { translate: `${vm() * 3}px ${-up * .45}px`, rotate: '7deg', offset: .45 }, { translate: `${-vm() * 2}px ${-up}px`, rotate: '-5deg' }], { duration: 1300, easing: 'ease-in', fill: 'forwards' });
       setTimeout(() => {
-        if (!im.isConnected) return;
+        if (!im.isConnected || scr() !== 'cake') return;   // 그새 집에 갔으면 소리 없이
         const b = im.getBoundingClientRect();
         safe(() => burst(b.left + b.width / 2, b.top + b.height * .28, 18, vm() * 14)); sfxSafe('pop');
         const a = anim(im, [{ scale: '1', opacity: 1 }, { scale: '1.5', opacity: 0 }], { duration: 160, fill: 'forwards' });
@@ -709,7 +730,7 @@
         const a = anim(im, [{ translate: '0 0', scale: '1', rotate: '0deg' }, { translate: `${tx * .5}px ${ty * .5 - vm() * 9}px`, scale: String((1 + s) / 2), rotate: '-14deg', offset: .5 }, { translate: `${tx}px ${ty}px`, scale: String(s), rotate: '0deg' }],
           { duration: 900, easing: 'cubic-bezier(.3,.8,.4,1)', fill: 'forwards' });
         const land = () => {
-          if (!im.isConnected) return;
+          if (!im.isConnected || scr() !== 'cake') return;
           const q = place();
           Object.assign(im.style, { left: q.l + 'px', top: q.t + 'px', width: q.w + 'px', height: q.hh + 'px' });
           if (a) a.cancel();
@@ -755,7 +776,8 @@
     r.cheerOn = on;
     const u = unit(scr());
     if (u && u.poll && !u.fired && nowMs() >= u.at) {
-      if (nowMs() - u.t0 > CFG.newWait) u.poll = false;
+      if (nowMs() - u.t0 > CFG.newWait || (r.game === 'party' && r.guestEl)) u.poll = false;   // 파티: 손님이 와 있으면 풍선은 쉬어요 (한 화면에 하나만)
+      else if (r.game === 'party' && SAY.busy) return;   // 부탁하는 말이 끝난 뒤에
       else if (balloonReady(u.s) && !egoBusy() && !document.querySelector('.ghand')) { u.poll = false; fire(u, balloon); }
     }
   }
@@ -771,7 +793,8 @@
           let fresh = false;
           if (!R || R.game !== 'party' || R.P !== P || R.pn !== P.n) {
             const r = beginRound('party', { P, pn: P.n }); fresh = true;
-            openingLine(r, false); guestPlan(r);
+            laterR(6000, () => { if (!SAY.busy && !SAY.q) openingLine(r, false); });   // 무대 그림은 바로, 말은 부탁하는 말이 끝난 뒤 조용할 때만
+            guestPlan(r);
           }
           const u = newUnit(id, R); R.subs[id] = u;
           if (u.kind === 'balloon') { u.poll = true; u.at = nowMs() + rint(CFG.newDelay[0], CFG.newDelay[1]); }
@@ -784,24 +807,34 @@
     bbBegin() {
       let world = 'sea'; try { world = BB.world; } catch (e) {}
       const r = beginRound('bubble', { world });
-      r.variant = chooseVariant('bubble', ['base', 'big', 'count', 'friend']); hist('bubble').variant = r.variant;
-      guestPlan(r); r.u = newUnit('bubble', r); r.surStep = rint(1, 2);
+      r.variant = chooseVariant('bubble', ['base', 'big', 'friend']); hist('bubble').variant = r.variant;
+      guestPlan(r); r.u = newUnit('bubble', r); r.surStep = 1;
       save(); openingLine(r, true);
     },
     bbStep(step, g) {
       const r = R; if (!r || r.game !== 'bubble') return;
-      if (step === 1) { const t = { big: LN.bbBig, count: LN.bbCount, friend: LN.bbFriend }[r.variant]; if (t) talk(t); }
+      if (step === 1) { const t = { big: LN.bbBig, friend: LN.bbFriend }[r.variant]; if (t) talk(t); }
       const u = r.u;
-      if (u && !u.fired && (u.kind === 'bbTrain' || u.kind === 'bbWhale') && step >= r.surStep && step <= 2) {
-        laterR(rint(CFG.newDelay[0], CFG.newDelay[1]), () => {
-          if (u.fired || BB.gen !== g || scr() !== 'bubble' || BB.party) return;   // 단계가 끝났으면 다음 단계(2단계까지)에서 다시
+      if (u && !u.fired && (u.kind === 'bbTrain' || u.kind === 'bbWhale') && step === r.surStep) {   // 마음껏 터뜨리는 단계에만. '초록만 터뜨려요' 중에는 끼어들지 않아요
+        laterR(rint(1500, 2800), () => {
+          if (u.fired || BB.gen !== g || scr() !== 'bubble' || BB.party) return;   // 단계가 벌써 끝났으면 이번 판은 없이 지나가요
           fire(u, u.kind === 'bbTrain' ? bbTrain : bbWhale);
         });
       }
     },
+    // 만들기 단계: 큰 방울 판은 큼직하게 다섯 개, 내가 만든 방울(n번째)에도 이번 판 구성을 입혀요
+    bbPlan() {
+      const r = R; return r && r.game === 'bubble' && r.variant === 'big' ? { need: 5, k: 1.35 } : undefined;
+    },
+    bbMade(b, n) {
+      const r = R; if (!r || r.game !== 'bubble' || !b) return;
+      if (r.stage === 'rainbow') b.classList.add('rd-rbw');
+      if (r.variant === 'big') b.classList.add('rd-big');
+      else if (r.variant === 'friend' && n % 3 === 0) { const im = b.querySelector('img'); if (im) im.remove(); b.classList.add('rd-empty'); }
+    },
     bbGoal(step) {
       const r = R; if (!r || r.game !== 'bubble' || step !== 1) return undefined;
-      return r.variant === 'count' ? 3 : r.variant === 'big' ? 4 : undefined;
+      return r.variant === 'big' ? 4 : undefined;
     },
     bbSpawn(b) {
       const r = R; if (!r || r.game !== 'bubble' || !b) return;
@@ -903,6 +936,7 @@
       Object.values(r.subs).concat(r.u ? [r.u] : []).forEach(u => { if (!u.fired) u.kind = null; u.poll = false; });
       r.ending = false;
       if (r.guestOn && !r.guestEl) laterR(rint(CFG.guestDelay[0], CFG.guestDelay[1]), guestShow);   // 손님이 아직이었으면 다시 불러요
+      else if (r.guestEl && r.guestEl.style.opacity === '0') guestMove();   // 자리를 옮기던 중이었으면 이어서 (안 보이는 채로 남지 않게)
       applyStage();
     }
   };
@@ -981,12 +1015,12 @@ body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
 .rd-guest>img{transform-origin:50% 100%}
 .rd-sur.rd-bub{border-radius:50%}
 .rd-sur.rd-bub.rd-glow .bbw{box-shadow:inset 0 0 2vmin rgba(255,255,255,.85),0 0 3.4vmin rgba(255,255,255,.95)}
-.rd-sur.rd-whale{pointer-events:none;z-index:64}
+.rd-sur.rd-whale{z-index:64}
 .rd-sur.rd-balloon{transform-origin:50% 100%}
 .rd-puff{position:fixed;left:0;top:0;z-index:67;width:3.2vmin;height:3.2vmin;margin:-1.6vmin 0 0 -1.6vmin;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 1.2vmin #fff;pointer-events:none}
 #ckArea .rd-giftin{position:absolute;z-index:40;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;object-fit:contain;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,0,.18))}
 #rdStage .rd-leafx{width:6vmin;height:6vmin}
-#bbArea .bb.rd-rbw .bbw::after{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;opacity:.6;
+#bbArea .bb.rd-rbw .bbw::after,.rd-sur.rd-rbw .bbw::after{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;opacity:.6;
   background:conic-gradient(from 20deg,#ff8fb1,#ffd65a,#8ee08a,#7ec8ff,#b8a6ff,#ff8fb1);
   -webkit-mask:radial-gradient(closest-side,transparent 82%,#000 90%,#000 96%,transparent 100%);mask:radial-gradient(closest-side,transparent 82%,#000 90%,#000 96%,transparent 100%)}
 body.rd-night #ckArea .ckn:not(.out) .flame::after{inset:-140%;background:radial-gradient(ellipse,#ffd27a99 0,#ffb54a40 40%,transparent 70%)}

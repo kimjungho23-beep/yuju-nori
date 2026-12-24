@@ -127,7 +127,9 @@
     let y = r.top - bh - 14, below = false;
     if (y < m + innerHeight * .08) { y = r.bottom + 14; below = true; }   // 위에 자리가 없으면 아래에
     if (y + bh > innerHeight - m) { y = Math.max(m, Math.min(r.top + r.height * .2, innerHeight - m - bh)); below = false; }
-    const x = Math.min(Math.max(m, cx - bw / 2), Math.max(m, innerWidth - m - bw));
+    let x = Math.min(Math.max(m, cx - bw / 2), Math.max(m, innerWidth - m - bw));
+    const ask = screenNow() === 'feed' && byId('fdAsk');   // 밥 주기: 부탁 말판과 글자가 겹치지 않게 옆으로 비켜요
+    if (ask && visible(ask)) { const q = ask.getBoundingClientRect(); if (y < q.bottom && y + bh > q.top && x < q.right + 8) x = Math.max(x, Math.min(q.right + 8, innerWidth - m - bw)); }
     b.style.setProperty('--tail', Math.min(Math.max(14, cx - x), Math.max(14, bw - 14)) + 'px');
     if (below) b.classList.add('ego-below');
     b.style.left = x + 'px'; b.style.top = y + 'px';
@@ -267,31 +269,31 @@
     if (ny < .78) return 'belly';
     return 'feet';
   }
-  let gest = null;
+  const gests = new Map();   // 손가락마다 누른 친구 (두 손으로 만져도 서로 지우지 않게)
   function hostOf(t) {
     for (const [h, L] of living) if (h.isConnected && (h === t || h.contains(t))) return [h, L];
     return null;
   }
   function onDown(e) {
     const hit = hostOf(e.target);
-    if (!hit) { gest = null; return; }
+    if (!hit) { gests.delete(e.pointerId); return; }
     const r = hit[1].img.getBoundingClientRect();
-    gest = { id: e.pointerId, lx: e.clientX, ly: e.clientY, ix: r.left, iy: r.top, path: 0, abs: 0, L: hit[1], rubbed: false, zone: zoneAt(hit[1].img, e.clientX, e.clientY) };
+    gests.set(e.pointerId, { lx: e.clientX, ly: e.clientY, ix: r.left, iy: r.top, path: 0, abs: 0, L: hit[1], rubbed: false, zone: zoneAt(hit[1].img, e.clientX, e.clientY) });
   }
   function onMove(e) {
-    const g = gest; if (!g || g.id !== e.pointerId) return;
+    const g = gests.get(e.pointerId); if (!g) return;
     // 친구를 끌고 가면 그림도 같이 움직여요. 그림에 대해 손가락이 움직인 거리만 세서, 끌기는 쓰다듬기로 치지 않아요
     const r = g.L.img.getBoundingClientRect();
     g.abs += Math.hypot(e.clientX - g.lx, e.clientY - g.ly);
-    g.path += Math.hypot((e.clientX - g.lx) - (r.left - g.ix), (e.clientY - g.ly) - (r.top - g.iy));
+    if (!g.L.img.closest('.steering,.held,.pulling')) g.path += Math.hypot((e.clientX - g.lx) - (r.left - g.ix), (e.clientY - g.ly) - (r.top - g.iy));
     g.lx = e.clientX; g.ly = e.clientY; g.ix = r.left; g.iy = r.top;
     if (!g.rubbed && g.path >= CFG.rubPx && inRect(r, e.clientX, e.clientY)) {
       g.rubbed = true; react(g.L, 'rub', zoneAt(g.L.img, e.clientX, e.clientY));
     }
   }
   function onUp(e) {
-    const g = gest; if (!g || g.id !== e.pointerId) return;
-    gest = null;
+    const g = gests.get(e.pointerId); if (!g) return;
+    gests.delete(e.pointerId);
     if (e.type !== 'pointercancel' && !g.rubbed && g.abs < CFG.tapPx) react(g.L, 'tap', g.zone);
   }
   function react(L, kind, zone) {
@@ -302,7 +304,7 @@
       if (L.taps.length >= CFG.dizzyTaps) {   // 마구 누르면 빙글빙글만(그 뒤 4초는 쉬어요)
         L.taps = []; dizzyUntil = n + CFG.dizzyCool;
         spin(img); SND.giggle(); talk(LN.dizzy, img, true);
-        setTimeout(() => SND.giggle(), 900);
+        const s = screenNow(); setTimeout(() => { if (img.isConnected && screenNow() === s) SND.giggle(); }, 900);   // 떠난 뒤에는 웃지 않아요
         return;
       }
       if (L.v74Tap && zone !== 'nose' && zone !== 'feet') return;   // 배·머리 톡은 v74 반응 그대로(겹치지 않게)
@@ -353,7 +355,7 @@
   }
   // v74 톡 반응보다 코·발 새 반응이 먼저예요(병원·상어·.pal2 친구). true면 v74는 이번 톡을 쉬어요
   function mine(e) {
-    const g = gest; if (!g || !e || g.id !== e.pointerId || !g.L.v74Tap) return false;
+    const g = e && gests.get(e.pointerId); if (!g || !g.L.v74Tap) return false;
     if (g.zone !== 'nose' && g.zone !== 'feet') return false;
     const n = nowMs();
     return !(cur || n - lastEnd < 400 || overlayOpen() || n < dizzyUntil || n - (g.L.lastT || 0) < 700 || !g.L.img.isConnected);
@@ -372,7 +374,7 @@
   function roundKey(s) {
     try {
       switch (s) {
-        case 'game': return G; case 'cake': return CK.gen; case 'bath': return BA.gen; case 'hosp': return HO.gen;
+        case 'game': return PZ_S.gen; case 'cake': return CK.gen; case 'bath': return BA.gen; case 'hosp': return HO.gen;
         case 'feed': return FD.gen; case 'train': return TR.gen; case 'peek': return PK.gen;
       }
       return S.visit;
@@ -386,6 +388,7 @@
     return r;
   }
   // 시험용: window.__ego = true(항상) / false(안 함)
+  let upId = null; window.addEventListener('pointerup', e => { upId = e.pointerId; }, true);   // 방금 뗀 손가락 (앱이 단추를 대신 눌러 줄 때의 click에는 손가락 번호가 없어요)
   const forced = () => window.__ego === true ? true : window.__ego === false ? false : null;
   function allow(type, o) {
     o = o || {};
@@ -432,6 +435,7 @@
   }
 
   // ── 구석 관중 친구 (퍼즐·요리·그림) ──
+  // 그림에서는 종이 왼쪽 아래에 서요. 오른쪽 아래는 요술봉 자리예요
   const spec = { el: null, scr: '', hideT: 0, clapAt: 0, pointAt: 0 };
   function specEnsure() {
     const s = screenNow();
@@ -440,9 +444,9 @@
     const ch = favChar() || randChar(); if (!ch) return null;
     const z = vmin() * 19, b = actor(ch, { w: z, h: z, cls: 'ego-spec' });
     const paper = s === 'draw' && byId('paper');
-    if (paper && visible(paper)) { const p = paper.getBoundingClientRect(); place(b, p.right - z * 1.02, p.bottom - z * .96); }
+    if (paper && visible(paper)) { const p = paper.getBoundingClientRect(); place(b, p.left + z * .02, p.bottom - z * .96); }
     else place(b, Math.max(6, innerWidth * .012), innerHeight - z * .98);
-    b.style.transition = 'translate .34s ' + SPRING + ', opacity .25s';
+    b.style.transition = 'translate .34s ' + SPRING + ', opacity .25s, scale .2s';
     hideSpecEl(b);
     spec.el = b; spec.scr = s; live(b, b._img, false);
     return b;
@@ -451,9 +455,18 @@
   function hideSpecEl(b) { Object.assign(b.style, { translate: '0 45%', opacity: '0', pointerEvents: 'none' }); }
   function specShow(ms) {
     const b = specEnsure(); if (!b) return null;
-    Object.assign(b.style, { translate: '0 0', opacity: '1', pointerEvents: '' });
+    const over = specOver(b);   // 퍼즐: 아직 남은 조각과 겹치면 작아져서 구석에서 빼꼼, 그래도 겹치면 톡은 밑의 조각이 받아요
+    Object.assign(b.style, { translate: '0 0', opacity: '1', pointerEvents: over === 2 ? 'none' : '', scale: over ? '.58' : '', transformOrigin: '0 100%' });
     clearTimeout(spec.hideT); spec.hideT = setTimeout(specHide, ms || 1800);
     return b;
+  }
+  // 0 안 겹침 · 1 작아지면 안 겹침 · 2 작아져도 겹침
+  function specOver(b) {
+    if (spec.scr !== 'game') return 0;
+    let L = []; try { L = G && !G.over ? G.P.filter(q => !q.locked && !q.el.hidden).map(q => (q.wrap ? q.wrap.el : q.el).getBoundingClientRect()) : []; } catch (e) {}
+    const x = parseFloat(b.style.left) || 0, y = parseFloat(b.style.top) || 0, w = b.offsetWidth, h = b.offsetHeight;
+    const hit = k => L.some(r => r.left < x + w * k - 4 && r.right > x + 4 && r.top < y + h - 4 && r.bottom > y + h * (1 - k) + 4);
+    return hit(1) ? (hit(.58) ? 2 : 1) : 0;
   }
   function specHide() { clearTimeout(spec.hideT); if (spec.el) hideSpecEl(spec.el); }
   function specDrop() { clearTimeout(spec.hideT); if (spec.el) { living.delete(spec.el); spec.el.remove(); } spec.el = null; spec.scr = ''; }
@@ -579,7 +592,17 @@
     const room = goLeft ? A.left - fr.left : A.right - fr.right;
     const dx = goLeft ? Math.max(room + fr.width * .2, -fr.width * .62) : Math.min(room - fr.width * .2 + fr.width * .4, fr.width * .62);
     const dy = -fr.height * .06;
-    SND.startle(); talk(LN.baRun, f, true);
+    SND.startle();
+    const w0 = safe(() => speaker(f)) || '';
+    if (recorded(LN.baRun, w0) || deviceVoice()) safe(() => say(LN.baRun, 'auto', null, { who: w0 }));
+    later(ev, 490, () => bubble(LN.baRun, f));   // 말풍선은 친구가 옮겨 간 자리에 띄워요(샤워기 얼굴을 가리지 않게)
+    // 문지르던 손가락으로 쫓아가 닿아도 톡과 똑같이 "히히, 잡혔다!"
+    listen(ev, area, 'pointermove', e2 => {
+      if (nowMs() - ev.t0 < 900) return;
+      const q = f.getBoundingClientRect();
+      if (Math.hypot((e2.clientX - q.left - q.width / 2) / q.width, (e2.clientY - q.top - q.height * .42) / q.height) > .36) return;
+      SND.giggle(); talk(LN.baTap, f, true); finishEv('tap');
+    });
     const hold = anim(f, [{ translate: '0 0', scale: '1', rotate: '0deg' },
       { translate: `${dx * .5}px ${dy - fr.height * .1}px`, scale: '.92', rotate: `${goLeft ? -8 : 8}deg`, offset: .5 },
       { translate: `${dx}px ${dy}px`, scale: '.85', rotate: '0deg' }], { duration: 480, easing: 'ease-out', fill: 'forwards' });
@@ -627,7 +650,7 @@
     let list = [];
     try {
       if (!G || G.over || G.done < 2 || (G.draft && G.draft.gift)) return;
-      list = G.P.filter(q => q !== p && !q.locked && !q.el.hidden && q.el.isConnected && visible(q.el));
+      list = G.P.filter(q => q !== p && !q.locked && !q.wrap && !q.el.hidden && q.el.isConnected && visible(q.el));
     } catch (e) { return; }
     if (list.length < 2) return;
     const r = allow('puzzle', { at: [1, 2] }); if (!r) return;
@@ -669,11 +692,12 @@
     if (screenNow() !== 'draw' || cur || !drawStroke) return;
     const paper = byId('paper'); if (!paper || !visible(paper)) return;
     const dm = byId('drawMagic'); if (dm && dm.classList.contains('on')) return;   // 그림 마법 중에는 쉬어요
+    const wand = byId('dmWand'); if ((wand && wand.classList.contains('on') && !wand.classList.contains('used')) || paper.querySelector('.dmNext')) return;   // 요술봉이나 다음 친구를 누를 차례에는 끼어들지 않아요
     if (nowMs() - Math.max(lastInput(), drawStroke) < drawIdleAt) return;
     let col = '', name = '';
     try { col = D.color; const c = COLORS.find(k => k[0] === col); name = c ? c[1] : ''; } catch (e) {}
     const stickers = paper.querySelectorAll('.ego-sticker').length;
-    const canTint = !!TINT[name], canGift = stickers < 4;
+    const canTint = !!TINT[name], canGift = stickers < 3;
     if (!canTint && !canGift) return;
     const r = allow('draw', { minRound: 1 }); if (!r) return;
     if (canTint && (!canGift || Math.random() < .5)) drawTint(r, col, TINT[name]); else drawGift(r, paper);
@@ -700,10 +724,10 @@
     const b = specShow(2600); if (!b) { finishEv('clean'); return; }
     ev.actor = b;
     const used = new Set([...paper.querySelectorAll('.ego-sticker')].map(s => s.dataset.spot));
-    const spots = [['86%', '2%'], ['2%', '2%'], ['86%', '78%'], ['2%', '78%']];
+    const spots = [['86%', '2%'], ['2%', '2%'], ['2%', '40%']];   // 오른쪽 아래는 요술봉, 왼쪽 아래는 다음 친구 자리라 비워 둬요
     const k = spots.findIndex((_, i) => !used.has(String(i)));
     if (k < 0) { finishEv('clean'); return; }
-    const s = new Image(); s.className = 'ego-sticker'; s.alt = ''; s.draggable = false; s.dataset.spot = String(k);
+    const s = new Image(); s.className = 'ego-sticker'; s.alt = ''; s.draggable = false; s.dataset.spot = String(k); s.style.pointerEvents = 'auto';   // 그림(img)은 원래 톡을 안 받아서 켜 줘요
     s.src = `chars/${pickOne(['st_heart', 'st_flower', 'st_butterfly', 'st_sun', 'st_rainbow', 'st_crown'])}.webp`;
     s.style.left = spots[k][0]; s.style.top = spots[k][1]; s.style.visibility = 'hidden';
     paper.appendChild(s);
@@ -831,21 +855,35 @@
     return true;
   }
 
+  // 놀이터에서 (x, y)가 친구 그림의 투명한 데이고 그 밑에 놀이 카드가 있으면 그 카드
+  function cardThrough(b, x, y) {
+    if (screenNow() !== 'home') return null;
+    const card = document.elementsFromPoint(x, y).map(e => e.closest('#home .card, #gift')).find(Boolean), im = b._img;
+    if (!card || !im.naturalWidth) return null;
+    const r = im.getBoundingClientRect(), k = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 1;
+    const g = c.getContext('2d'); g.drawImage(im, (r.left + r.width / 2 - x) / k - im.naturalWidth / 2, (r.top + r.height / 2 - y) / k - im.naturalHeight / 2);
+    return g.getImageData(0, 0, 1, 1).data[3] < 40 ? card : null;
+  }
   // 놀이터·까꿍: 유리창 너머 똑똑똑
-  function knockEv(r, ch) {
+  // away: 가리면 안 되는 자리(화면 x). 그 반대쪽 가장자리에서 나와요
+  function knockEv(r, ch, away) {
     if (!ch) return false;
     const ev = begin('knock', r, {});
     const z = Math.min(innerWidth * .8, vmin() * 78);
     const b = actor(ch, { w: z, h: z, cls: 'ego-giant' }); ev.actor = b;
     const gl = document.createElement('i'); gl.className = 'ego-glass'; b.appendChild(gl);
-    place(b, innerWidth / 2 - z / 2, Math.max(innerHeight * .14, innerHeight - z * .62));
+    place(b, away == null ? innerWidth / 2 - z / 2 : away > innerWidth / 2 ? -z * .28 : innerWidth - z * .72, Math.max(innerHeight * .14, innerHeight - z * .62));
     anim(b, [{ translate: `0 ${z * .6}px`, scale: '.8' }, { translate: '0 0', scale: '1.05', offset: .75 }, { translate: '0 0', scale: '1' }], { duration: 600, easing: 'ease-out' });
     later(ev, 520, () => {
       SND.knock(); talk(LN.knock, b, true);
       !still() && anim(b, [{ translate: '0 0' }, { translate: '0 -1.2%' }, { translate: '0 0' }, { translate: '0 -1.2%' }, { translate: '0 0' }, { translate: '0 -1.2%' }, { translate: '0 0' }], { duration: 600 });
     });
     later(ev, 1250, () => squint(b._img, 160));
-    listen(ev, b, 'pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!ready(ev)) return; SND.startle(); talk(LN.knockTap, b, true); finishEv('tap'); });
+    // 놀이터: 큰 친구 그림의 빈 데로 훤히 보이는 놀이 카드(병원·생일)를 누르면, 장난을 걷고 그 놀이를 열어요
+    const through = new Map();   // 손가락마다 누른 카드
+    b.addEventListener('pointerdown', e => { through.set(e.pointerId, safe(() => cardThrough(b, e.clientX, e.clientY))); });   // 물러나는 동안에도 카드는 눌려요
+    listen(ev, b, 'pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (through.get(e.pointerId) || !ready(ev)) return; SND.startle(); talk(LN.knockTap, b, true); finishEv('tap'); });
+    b.addEventListener('click', e => { const id = e.isTrusted ? e.pointerId : upId, c = through.get(id); through.delete(id); if (!c || !c.isConnected || screenNow() !== 'home') return; finishEv('clean'); c.click(); });
     ev.end = how => {
       if (how === 'clean') { b.remove(); return; }
       if (how === 'tap') hop(b._img, -6);
@@ -886,15 +924,15 @@
     if (screenNow() !== 'home' || overlayOpen() || cur) return false;
     const ch = favChar() || randChar(); if (!ch) return false;
     greeted = true;
-    const v = vmin(), z = v * 22, x = innerWidth * .62, y = innerHeight - z * 1.02 - v * 2;
-    const b = actor(ch, { w: z, h: z }); place(b, x, y);
+    const v = vmin(), z = v * 18, x = innerWidth * .51, y = innerHeight * .55;   // 병원과 생일 사이 빈 모래밭: 놀이 카드를 하나도 가리지 않는 자리
+    const b = actor(ch, { w: z, h: z }); place(b, x, y); b.style.pointerEvents = 'none';   // 오가는 동안에는 오른쪽 카드들 앞을 지나가니 누르기를 막지 않아요
     const off = innerWidth - x + z;
     anim(b, [{ translate: `${off}px 0` }, { translate: `${off * .5}px -6%`, offset: .35 }, { translate: `${off * .25}px 0`, offset: .6 }, { translate: '0 -4%', offset: .85 }, { translate: '0 0' }], { duration: 950, easing: 'ease-out' });
     homeBusyUntil = nowMs() + 6500;
-    setTimeout(() => { if (!b.isConnected) return; jelly(b._img); talk(back ? pickOne([LN.back, LN.back2]) : LN.hello, b, true); live(b, b._img, false); }, 980);
+    setTimeout(() => { if (!b.isConnected) return; b.style.pointerEvents = ''; jelly(b._img); talk(back ? pickOne([LN.back, LN.back2]) : LN.hello, b, true); live(b, b._img, false); }, 980);
     setTimeout(() => {
       if (!b.isConnected) return;
-      living.delete(b);
+      living.delete(b); b.style.pointerEvents = 'none';
       leaveAndRemove(b, [{ translate: '0 0' }, { translate: `${off}px 0` }], 800);
     }, 5600);
     return true;
@@ -939,7 +977,7 @@
   }
   // 놀이터 배경 소품(기차역·터널)을 처음 만지면: 작은 기차가 칙칙폭폭 지나가요(놀이터에 올 때마다 한 번)
   function homeProp(e) {
-    if (screenNow() !== 'home' || homePropUsed || cur || (e.target.closest && e.target.closest('button'))) return;
+    if (screenNow() !== 'home' || homePropUsed || cur || overlayOpen() || (e.target.closest && e.target.closest('button'))) return;   // 잠자는 화면·부모 설정 뒤에서는 안 나와요
     const st = document.querySelector('#home .v73-station'), tn = document.querySelector('#home .v73-tunnel');
     const hit = [st, tn].find(el => el && visible(el) && inRect(el.getBoundingClientRect(), e.clientX, e.clientY));
     if (!hit) return;
@@ -976,14 +1014,22 @@
   }
   function peekTick() {
     if (screenNow() !== 'peek' || cur || overlayOpen()) return;
-    try { if (PK.busy || PK.grab || PK.mode === 'photo') return; } catch (e) { return; }
     const n = nowMs();
-    if (n - lastInput() < peekIdleAt) return;
+    // 숨는 모습을 구경한 시간과 술래가 찾아다니는 시간은 '가만히 있은 시간'이 아니에요
+    try { if (PK.busy || PK.mode === 'hide' || PK.mode === 'photo') { peekFreeAt = n; return; } if (PK.grab) return; } catch (e) { return; }
+    if (n - Math.max(lastInput(), peekFreeAt) < peekIdleAt) return;
     peekIdleAt = rnd(...CFG.peekIdle);
     const r = allow('knock', {}); if (!r) return;
-    if (!knockEv(r, randChar())) r.used = true;
+    if (!knockEv(r, randChar(), peekSpotX())) r.used = true;
   }
-  let peekIdleAt = 8500;
+  // 지금 찾고 있는 친구가 있는 자리(가로)
+  function peekSpotX() {
+    try {
+      const el = PK.mode === 'tap' ? byId('pkArea').children[PK.ans[0]] : PK.mode === 'dig' ? PK.dig.f : null, q = PK.mode === 'night' ? PK.nt.pals.find(p => !p.ok) : null;
+      if (q) return q.x; const b = el && el.getBoundingClientRect(); return b ? b.left + b.width / 2 : null;
+    } catch (e) { return null; }
+  }
+  let peekIdleAt = 8500, peekFreeAt = 0;
   let cookN = -1;
   function cookTick() {   // 요리(밥 주기의 냄비): 재료를 넣을 때마다 구석 친구가 짝짝
     if (screenNow() !== 'feed') { cookN = -1; return; }
@@ -1002,7 +1048,7 @@
     document.querySelectorAll('#paper .ego-sticker').forEach(e => e.remove());
     if (bubbleEl) { bubbleEl.remove(); bubbleEl = null; }
     for (const h of [...living.keys()]) if (h.classList && h.classList.contains('ego-actor')) living.delete(h);
-    gest = null;
+    gests.clear();
   }
   function onScreen(id) {
     const prev = prevScreen; prevScreen = id;

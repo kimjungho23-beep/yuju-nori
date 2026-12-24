@@ -86,41 +86,45 @@ def run(browser,case):
         assert ev("!SAY.busy&&(!VA||VA.paused)"),'voice continued at home'
     def hospital():
         tap('#goHosp')
-        wait("HO.stage==='bag'&&HO.kit")
+        wait("HO.stage===HO.story.steps[0]&&!HO.busy")
         sleep(500)
-        shot('bag')
-        tap('.kit-bag')
-        wait("HO.kit?.opened")
-        sleep(570)
-        shot('choice')
-        assert ev("document.querySelectorAll('.kit-tool').length===2")
+        shot('start')
     def care(kind):
+        # 얼음주머니는 감기, 붕대는 꽈당 이야기의 셋째 단계에서 써요. 이야기를 정해 두고 그 단계로 바로 가요
+        story='cold' if kind=='icepack' else 'fall'
+        ev("k=>{HO.who=null;HO.queue=[HO_STORY.find(s=>s.k===k),...HO_STORY.filter(s=>s.k!==k)];}",story)
         hospital()
-        sel='.kit-tool[data-kind="'+kind+'"]'
-        x,y=pt('#hoF')
+        assert ev('HO.story.k')==story
+        ev("()=>{document.querySelectorAll('#hoArea .hotool').forEach(t=>t.remove());hoStep(2);}")
+        sel='.hotool[data-k="'+kind+'"]'
+        sleep(300)
+        x,y=pt('#hoArea .hotarget')
         drag(pt(sel),[x,y],True)
-        sleep(180)
-        assert ev("HO.stage==='bag'&&!HO.kit.kind&&HO.kit.pointer===null")
+        sleep(620)
+        assert ev("!HO.busy&&!HO.ice&&!HO.wrap&&![...document.querySelectorAll('#hoArea .hotool')].some(t=>t._drag)")
         if kind=='icepack':
             tap(sel)
+            wait("HO.ice&&!HO.busy")
         else:
             drag(pt(sel),[x,y])
-        wait("HO.stage==='care'&&HO.kit?.level===1")
-        sleep(620)
+            wait("HO.wrap&&!HO.busy")
+        sleep(300)
         shot(kind)
-        x,y=pt('.kit-tool.use')
         if kind=='icepack':
             touch('Start',[x,y])
-            sleep(620)
+            wait("!HO.ice",timeout=4000)
             touch('End')
+            wait("HO.stage==='med'&&!HO.busy")
+            assert ev("!!document.querySelector('#hoF .ice')&&!document.querySelector('#hoF.fever')")
         else:
-            drag([x-120,y],[x+120,y])
-        wait("HO.kit?.level===3")
+            for _ in range(6):
+                if ev('!HO.wrap'):
+                    break
+                drag([x-90,y],[x+90,y])
+                sleep(260)
+            wait("!HO.wrap&&HO.band===1&&!HO.busy")
         shot(kind+'-done')
-        wait("HO.stage===HO.story.steps[0]&&!HO.busy")
-        assert ev("!HO.kit&&!document.querySelector('.ho-kit')")
-        print('care',kind,'->',ev('HO.story.k'))
-        shot('first-step')
+        print('care',kind,'->',ev('HO.stage'))
         back('#hoBack')
     try:
         if offline:
@@ -227,27 +231,17 @@ def run(browser,case):
             back('#pkBack')
             assert ev("!PK.grab&&!document.querySelector('#pkArea *,.pk-runner')")
         if case=='skip':
-            # Auto-start if the child does nothing, or skip by touching the friend.
-            tap('#goHosp')
-            wait("HO.kit?.opened")
-            wait("HO.stage===HO.story.steps[0]&&!HO.busy")
+            # 아무것도 안 해도 첫 단계가 시작돼요. 금방 다시 들어오거나 화면을 돌려도 같은 친구와 같은 이야기
+            hospital()
+            actor=ev('[HO.who.id,HO.story.k]')
             back('#hoBack')
             hospital()
-            tap('#hoF')
-            wait("HO.stage===HO.story.steps[0]&&!HO.busy")
-            back('#hoBack')
-            hospital()
-            tap('.kit-tool[data-kind="roll"]')
-            wait("HO.kit?.level===1")
-            actor=ev('HO.who.id')
+            assert ev('[HO.who.id,HO.story.k]')==actor
             w,h=800,1280
             p.set_viewport_size({'width':w,'height':h})
-            wait("HO.G.W===800&&HO.kit?.kind==='roll'&&HO.kit.level===1")
-            assert ev('HO.who.id')==actor
+            wait("HO.G.W===800&&HO.stage===HO.story.steps[0]&&!HO.busy")
+            assert ev('[HO.who.id,HO.story.k]')==actor
             sleep(570)
-            tap('.kit-tool.use')
-            tap('.kit-tool.use')
-            wait("HO.stage===HO.story.steps[0]&&!HO.busy")
             back('#hoBack')
             tap('#goPeek')
             wait("PK.mode==='tap'&&!PK.busy")
@@ -275,11 +269,7 @@ def run(browser,case):
         if case=='rounds':
             stories=[]
             for r in range(4):
-                tap('#goHosp')
-                wait("HO.stage==='bag'&&HO.kit")
-                sleep(420)
-                tap('#hoF')
-                wait("HO.stage===HO.story.steps[0]&&!HO.busy")
+                hospital()
                 story=ev('HO.story.k')
                 assert story not in stories
                 stories.append(story)
@@ -308,6 +298,12 @@ def run(browser,case):
                                 drag([x-z*.15,y+z*offset],[x+z*.15,y+z*offset])
                     elif stage=='thermo':
                         tap('.hotool[data-k="thermo"]')
+                    elif stage=='ice':
+                        tap('.hotool[data-k="icepack"]')
+                        wait('HO.ice&&!HO.busy')
+                        for i in range(3):
+                            tap('#hoF')
+                            sleep(420)
                     elif stage=='med':
                         tap('.hotool[data-k="spoon"]')
                         wait("HO.spoon===1&&!HO.busy")
