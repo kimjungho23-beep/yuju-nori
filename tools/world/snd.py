@@ -55,14 +55,30 @@ def loopable(x, fade=.25):
     n = int(fade * SR); w = np.sin(np.linspace(0, np.pi / 2, n)) ; y = x[:-n].copy(); y[:n] = x[:n] * w + x[-n:] * np.cos(np.linspace(0, np.pi / 2, n)); return y
 def save(name, x, peak=.8, rms=None, br='96k', trim=True):
     """크기를 맞추고 mp3로 저장. 짧은 소리는 peak, 이어지는 소리는 rms(예: .12)로 맞춤"""
-    x = np.asarray(x, float); x = x - x.mean() if len(x) > SR // 4 else x; x = hp(x, 35)
-    if trim and rms is None:
-        e = np.abs(x) > np.abs(x).max() * .004; j = np.where(e)[0]; x = x[max(0, j[0] - 40):j[-1] + 400]
-        n = min(len(x), 200); x[-n:] *= np.linspace(1, 0, n)
+    x = np.asarray(x, float); x = x - x.mean() if len(x) > SR // 4 else x
+    if rms is not None or not trim:
+        # 루프 이음매 보존: 양쪽에 원형 패딩을 붙여 하이패스 필터 과도응답이 경계를 망가뜨리지 않게 함
+        pad = min(len(x), SR // 4)
+        x = hp(np.concatenate([x[-pad:], x, x[:pad]]), 35)[pad:pad + len(x)]
+    else:
+        x = hp(x, 35)
+        mx = np.abs(x).max()
+        if mx > 0:
+            j = np.where(np.abs(x) > mx * .004)[0]
+            if len(j): x = x[max(0, j[0] - 40):j[-1] + 400]
+        ni = min(len(x), 132); no = min(len(x), 200)
+        if ni: x[:ni] *= np.linspace(0, 1, ni)
+        if no: x[-no:] *= np.linspace(1, 0, no)
     x = x / (np.abs(x).max() + 1e-9) * peak if rms is None else np.tanh(x / (np.sqrt((x ** 2).mean()) + 1e-9) * rms * 1.1) * .95
-    os.makedirs(OUT, exist_ok=True); w = tempfile.mktemp(suffix='.wav')
-    with wave.open(w, 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
-    import imageio_ffmpeg; p = os.path.join(OUT, name + '.mp3'); subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-i', w, '-c:a', 'libmp3lame', '-b:a', br, '-ac', '1', p], check=True); os.remove(w); return f'{name} {len(x) / SR:.2f}초 {os.path.getsize(p) // 1024}KB'
+    os.makedirs(OUT, exist_ok=True)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tf:
+        w = tf.name
+    try:
+        with wave.open(w, 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
+        import imageio_ffmpeg; p = os.path.join(OUT, name + '.mp3'); subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-i', w, '-c:a', 'libmp3lame', '-b:a', br, '-ac', '1', p], check=True)
+    finally:
+        if os.path.exists(w): os.remove(w)
+    return f'{name} {len(x) / SR:.2f}초 {os.path.getsize(p) // 1024}KB'
 def run(jobs, only=None):
     """jobs={이름: 함수}. 여러 개를 동시에"""
     import sys; from concurrent.futures import ThreadPoolExecutor

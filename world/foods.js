@@ -51,9 +51,9 @@ export function bulge(f, v, r, a) { const s = f.s; for (let j = 1; j < 7; j++) {
 // 씹는 소리: 음식마다 결이 달라요. 바삭한 것은 와그작(crunch), 얼음은 딱딱, 나머지는 오물오물(소리 한 조각만 잘라 써요). bite 면 크게 한 입, 아니면 작게
 export function crunch(d, x, p = 1, v = 1, bite = true) {
   const q = d.q || 0; if (q === 1) { S.play(bite ? 'crunch' : 'crunchS', { x, v: (bite ? 1 : .62) * v, p, rnd: .09, gap: .05 }); return; }
-  const h = q === 2 ? S.play('icecrack', { x, v: (bite ? .9 : .7) * v, p: .78 * p, at: bite ? .07 : .26, gap: .05 }) : S.play('munch', { x, v: (bite ? 1 : .8) * v, p: (q === 3 ? .8 : 1) * p, at: bite ? 0 : chance(.5) ? .26 : .52, gap: .05 });
-  if (q === 2) S.play('clack', { x, v: (bite ? .4 : .25) * v, p: .72 * p, gap: .05 }); if (!h || !h.g) return;
-  h.g.gain.setTargetAtTime(0, S.now() + (bite ? .24 : .18), .02); h.src.stop(S.now() + .45);
+  const dur = bite ? .24 : .18;
+  if (q === 2) { S.play('icecrack', { x, v: (bite ? .9 : .7) * v, p: .78 * p, at: bite ? .07 : .26, gap: .05, dur }); S.play('clack', { x, v: (bite ? .4 : .25) * v, p: .72 * p, gap: .05 }); }
+  else S.play('munch', { x, v: (bite ? 1 : .8) * v, p: (q === 3 ? .8 : 1) * p, at: bite ? 0 : chance(.5) ? .26 : .52, gap: .05, dur });
 }
 // 볼 빵빵: 그리기 바로 앞에 그물을 옮겨서 한쪽 볼씩 번갈아 부풀려요(그물은 장면마다 새로 계산돼서 되돌릴 것이 없어요)
 function cheeks(f, e) { if (e.ck < .03) return; const s = f.s, v = lipOf(f)[1] + .01, A = f.w * .10 * e.ck, c = Math.cos(s.a), n = Math.sin(s.a); for (let j = 1; j < 7; j++) { const g = Math.exp(-(((j / 6 - v) / .15) ** 2)); if (g < .05) continue; for (let i = 0; i < 7; i++) { const d = i / 6 - s.ccx, q = Math.sign(d) * Math.min(1, Math.abs(d) / .22) * g * A * (d > 0 ? e.cr : e.cl), k = j * 7 + i; s.x[k] += q * c; s.y[k] += q * n; } } }

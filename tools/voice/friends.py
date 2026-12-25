@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.stdout.reconfigure(encoding='utf-8')
 APP = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(APP, 'voice', 'f1'); RAW = os.environ.get('FRIEND_RAW', ''); KEEP = os.environ.get('FRIEND_KEEP', '')
 CFG = json.load(open(os.path.join(HERE, 'friend_cast.json'), encoding='utf-8')); CAST = CFG['cast']; MODEL = CFG['model']
-src = open(os.path.join(APP, 'index.html'), encoding='utf-8').read().replace('\r\n', '\n')
+src = open(os.path.join(APP, 'classic.html'), encoding='utf-8').read().replace('\r\n', '\n')
 ids = [k for k in CAST if k != 'friend']
 blk = lambda a: src[src.index(a):src.index('};', src.index(a))]
 INTRO = dict(re.findall(r"(\w+):'([^']+)'", blk('const INTRO={')))
@@ -53,17 +53,20 @@ def key():
     c = [p for p in glob.glob(os.path.join(os.path.expanduser('~'), 'Desktop', '*')) if re.search(r'gemini.*key', os.path.basename(p), re.I) and os.path.getsize(p) < 4000]
     if len(c) != 1: raise SystemExit('열쇠 파일을 못 찾음')
     return re.findall(r'[A-Za-z0-9_\-.]{30,}', open(c[0], encoding='utf-8-sig').read())[0]
-K = key(); gate = [0.0]; lk = threading.Lock(); stop = threading.Event(); used = [0, 0]
+K = [None]; gate = [0.0]; lk = threading.Lock(); stop = threading.Event(); used = [0, 0]
 def call(path, body):
+    if K[0] is None:
+        with lk:
+            if K[0] is None: K[0] = key()
     for n in range(9):
         if stop.is_set(): raise RuntimeError('멈춤')
         w = gate[0] - time.time()
         if w > 0: time.sleep(w)
         try:
-            rq = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/' + path, data=json.dumps(body).encode(), headers={'x-goog-api-key': K, 'Content-Type': 'application/json'})
+            rq = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/' + path, data=json.dumps(body).encode(), headers={'x-goog-api-key': K[0], 'Content-Type': 'application/json'})
             with urllib.request.urlopen(rq, timeout=90) as r: return json.load(r)
         except urllib.error.HTTPError as e:
-            m = e.read().decode('utf-8', 'replace').replace(K, '***')
+            m = e.read().decode('utf-8', 'replace').replace(K[0], '***')
             if e.code == 429:
                 if re.search(r'per day|PerDay', m): stop.set(); raise RuntimeError('하루 한도: ' + ' '.join(m.split())[:200])
                 with lock429: gate[0] = max(gate[0], time.time() + min(60, 6 * (n + 1)))
@@ -81,9 +84,11 @@ def dur(p):
 def tempo(sec, text):   # 같은 문장의 안내 목소리(g5)보다 1.3배 넘게 길면 말을 조금 당겨요(높이는 그대로, 많아야 1.3배) — 놀이가 늘어지지 않게
     g = dur(os.path.join(APP, 'voice', 'g5', vhash(text) + '.mp3')); return min(1.3, max(1, sec / (g * 1.3))) if g else 1
 def save(pcm, rate, p, text):   # 앞뒤 조용한 곳을 자르고 크기를 맞춰 저장
+    os.makedirs(OUT, exist_ok=True)
     loud = np.flatnonzero(np.abs(pcm.astype(int)) > 200); k = tempo((loud[-1] - loud[0]) / rate, text) if len(loud) else 1
     b = io.BytesIO(); w = wave.open(b, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm.astype('<i2').tobytes()); w.close(); t = p + '.tmp.mp3'
-    subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'pipe:0', '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,' + (f'atempo={k:.3f},' if k > 1.02 else '') + 'loudnorm=I=-18:TP=-2,apad=pad_dur=0.1',
+    # afade로 자음 시작 클릭을 줄이고, 짧은 감탄사는 1패스 loudnorm 펌핑 방지를 위해 주의해서 정규화
+    subprocess.run([FF, '-y', '-loglevel', 'error', '-i', 'pipe:0', '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.008,' + (f'atempo={k:.3f},' if k > 1.02 else '') + 'loudnorm=I=-18:TP=-2,apad=pad_dur=0.1',
                     '-ar', '24000', '-ac', '1', '-b:a', '40k', t], input=b.getvalue(), check=True); os.replace(t, p)
 def read(wav):
     w = wave.open(io.BytesIO(wav)); return np.frombuffer(w.readframes(w.getnframes()), '<i2'), w.getframerate()

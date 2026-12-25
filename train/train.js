@@ -1165,13 +1165,19 @@ function reset(test) {
 
 // ---------- 5) 소리·목소리 (Web Audio 효과음 + 녹음 대사) ----------
 const snd = (() => {
-  let ac = null, out = null, noise = null, rumbleG = null, muted = false;
+  let ac = null, out = null, noise = null, rumbleG = null;
+  let muted = (() => { try { return localStorage.getItem('yj_sound') === '0'; } catch (e) { return false; } })();
+  const CRYV = { bear: 1.06, cat: 1, chick: .75, cow: 1.12, crab: 1.6, deer: .94, dolphin: .75, duck: .84, elephant: 1.26, fish: 1.06, fox: 1.12, lion: .75, monkey: .79, octo: 1.6, panda: .42, penguin: 1.12, pig: 1.06, puppy: .8, rabbit: 1, raccoon: .89, shark: 1.33, sheep: .84, squirrel: .94, tiger: .94, turtle: 1.6, whale: 1.12 };
   function init() {
-    if (ac) { ac.resume && ac.resume(); return; }
+    if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume && ac.resume().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { ac = new AC(); } catch (e) { return; }
-    out = ac.createGain(); out.gain.value = muted ? 0 : 0.9; out.connect(ac.destination);
-    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -9; comp.knee.value = 8; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.16;
+    const end = ac.createGain(); end.gain.value = 0.86;
+    out = ac.createGain(); out.gain.value = muted ? 0 : 0.9;
+    out.connect(comp); comp.connect(end); end.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
@@ -1182,25 +1188,32 @@ const snd = (() => {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
   }
   function burst(freq, q, type, peak, dec, off) {
-    if (!ac || muted) return; const t = ac.currentTime + (off || 0);
-    const s = ac.createBufferSource(); s.buffer = noise;
+    if (!ac || muted || document.hidden) return; const t = ac.currentTime + (off || 0);
+    const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
     const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
     const g = ac.createGain(); env(g, t, 0.01, peak, dec);
-    s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.08);
+    s.connect(f); f.connect(g); g.connect(out);
+    s.onended = () => { try { f.disconnect(); g.disconnect(); } catch (e) {} };
+    s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.08);
   }
   function tone(freq, type, peak, dec, off) {
-    if (!ac || muted) return; const t = ac.currentTime + (off || 0);
+    if (!ac || muted || document.hidden) return; const t = ac.currentTime + (off || 0);
     const o = ac.createOscillator(); o.type = type; o.frequency.value = freq;
     const g = ac.createGain(); env(g, t, 0.006, peak, dec);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dec + 0.05);
+    o.connect(g); g.connect(out);
+    o.onended = () => { try { g.disconnect(); } catch (e) {} };
+    o.start(t); o.stop(t + dec + 0.05);
   }
   // 미끄러지는 소리: f0에서 f1로. lp를 주면 뭉툭하게
   function glide(type, f0, f1, peak, dec, off, lp) {
-    if (!ac || muted) return; const t = ac.currentTime + (off || 0);
+    if (!ac || muted || document.hidden) return; const t = ac.currentTime + (off || 0);
     const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dec);
     const g = ac.createGain(); env(g, t, 0.02, peak, dec);
-    if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); f.connect(g); } else o.connect(g);
-    g.connect(out); o.start(t); o.stop(t + dec + 0.08);
+    let fl = null;
+    if (lp) { fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); fl.connect(g); } else o.connect(g);
+    g.connect(out);
+    o.onended = () => { try { if (fl) fl.disconnect(); g.disconnect(); } catch (e) {} };
+    o.start(t); o.stop(t + dec + 0.08);
   }
   // 진짜 동물 소리(앱과 같이 쓰는 sfx/cry_<이름>.mp3): 한 번 받으면 풀어서 기억. 같은 동물이 다시 울면 앞의 소리는 그침
   const REAL = ['cow', 'duck', 'whale', 'fish', 'deer', 'rabbit', 'puppy', 'tiger', 'raccoon', 'penguin'], reals = {}, now = {};
@@ -1213,15 +1226,29 @@ const snd = (() => {
   }
   function animal(id) {
     if (!REAL.includes(id)) return null;
-    if (!ac || muted) return Promise.resolve();
+    if (!ac || muted || document.hidden) return Promise.resolve();
     hush(id); const t0 = performance.now(), my = now[id] = {};
-    return Promise.race([real(id), new Promise(ok => setTimeout(ok, 900))]).then(b => {   // 늦게 오는 소리는 기다리지도 내지도 않음
-      if (!b || muted || now[id] !== my || performance.now() - t0 > 900) return;
-      const s = my.s = ac.createBufferSource(); s.buffer = b; s.connect(out); s.start();
-      return new Promise(done => { s.onended = done; setTimeout(done, b.duration * 1000 + 500); });
+    let waitT = 0;
+    return Promise.race([real(id), new Promise(ok => { waitT = setTimeout(ok, 900); })]).then(b => {   // 늦게 오는 소리는 기다리지도 내지도 않음
+      clearTimeout(waitT);
+      if (!b || muted || document.hidden || now[id] !== my || performance.now() - t0 > 900) return;
+      const g = my.g = ac.createGain(); g.gain.value = CRYV[id] || 1;
+      const s = my.s = ac.createBufferSource(); s.buffer = b; s.connect(g); g.connect(out); s.start();
+      return new Promise(done => {
+        let endT = 0;
+        const fin = () => { clearTimeout(endT); try { g.disconnect(); } catch (e) {} done(); };
+        s.onended = fin; endT = setTimeout(fin, b.duration * 1000 + 500);
+      });
     });
   }
-  function hush(id) { const q = now[id]; delete now[id]; if (q && q.s) try { q.s.stop(); } catch (e) { /* 이미 끝남 */ } }
+  function hush(id) {
+    const q = now[id]; delete now[id];
+    if (q && q.s) try {
+      if (q.g && ac && ac.state === 'running') { const t = ac.currentTime; q.g.gain.cancelScheduledValues(t); q.g.gain.setValueAtTime(q.g.gain.value, t); q.g.gain.setTargetAtTime(0, t, 0.025); q.s.stop(t + 0.09); }
+      else q.s.stop();
+    } catch (e) { /* 이미 끝남 */ }
+  }
+  function hushAll() { Object.keys(now).forEach(hush); }
   // 동물·물건 소리
   const cry = {
     moo() { animal('cow'); },
@@ -1246,32 +1273,41 @@ const snd = (() => {
     tada() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'triangle', 0.2, 0.22, i * 0.09)); },
   };
   return {
-    init, cry, loadCries() { if (ac) REAL.forEach(real); },
+    init, cry, hushAll, loadCries() { if (ac) REAL.forEach(real); },
     get on() { return !!ac && !muted; },
     get muted() { return muted; },
-    mute(m) { muted = m; if (m) Object.keys(now).forEach(hush); if (out) out.gain.value = m ? 0 : 0.9; },
+    mute(m) {
+      muted = m; if (m) hushAll();
+      if (out && ac) {
+        const t = ac.currentTime; out.gain.cancelScheduledValues(t);
+        if (ac.state === 'running') { out.gain.setValueAtTime(out.gain.value, t); out.gain.setTargetAtTime(m ? 0 : 0.9, t, 0.02); }
+        else out.gain.value = m ? 0 : 0.9;
+      }
+    },
     get ctx() { return ac; }, get out() { return out; },
     chuff(vol, accent) { burst(accent ? 520 : 650, 0.9, 'bandpass', vol, accent ? 0.2 : 0.13); },
-    clack() { burst(2600, 1.2, 'bandpass', 0.1, 0.05); burst(2900, 1.2, 'bandpass', 0.08, 0.05, 0.09); },
+    clack(dk = 1) { burst(2600, 1.2, 'bandpass', 0.1 * dk, 0.05); burst(2900, 1.2, 'bandpass', 0.08 * dk, 0.05, 0.09); },
     horn() {
-      if (!ac || muted) return; const t = ac.currentTime;
+      if (!ac || muted || document.hidden) return; const t = ac.currentTime;
       const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.04);
       g.gain.setValueAtTime(0.3, t + 0.42); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
       const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600; lp.connect(g); g.connect(out);
+      let first = null;
       for (const f of [330, 415]) {
         const o = ac.createOscillator(); o.type = 'sawtooth';
         o.frequency.setValueAtTime(f * 0.96, t); o.frequency.linearRampToValueAtTime(f, t + 0.06);
-        o.connect(lp); o.start(t); o.stop(t + 0.66);
+        o.connect(lp); if (!first) first = o; o.start(t); o.stop(t + 0.66);
       }
+      if (first) first.onended = () => { try { lp.disconnect(); g.disconnect(); } catch (e) {} };
     },
     chime(notes) { notes.forEach((f, i) => tone(f, 'sine', 0.32, 0.6, i * 0.26)); },
     clunk(k = 1) { burst(700, 1, 'lowpass', 0.4 * k, 0.06); tone(110, 'sine', 0.3 * k, 0.12); },
     click() { tone(1400, 'triangle', 0.15, 0.06); },
     hiss() { burst(4200, 0.7, 'highpass', 0.12, 0.9); },
-    snap() { burst(1800, 2, 'bandpass', 0.35, 0.05); tone(900, 'square', 0.12, 0.04); burst(500, 1, 'lowpass', 0.3, 0.08, 0.05); },   // 선로 조각 찰칵
-    rumble(level) { if (rumbleG) rumbleG.gain.setTargetAtTime(muted ? 0 : level, ac.currentTime, 0.15); },
-    suspend() { ac && ac.suspend && ac.suspend(); },
-    resume() { ac && ac.resume && ac.resume(); },
+    snap() { burst(1800, 2, 'bandpass', 0.35, 0.05); tone(900, 'triangle', 0.12, 0.04); burst(500, 1, 'lowpass', 0.3, 0.08, 0.05); },   // 선로 조각 찰칵
+    rumble(level) { if (rumbleG && ac) rumbleG.gain.setTargetAtTime(muted || document.hidden ? 0 : level, ac.currentTime, 0.15); },
+    suspend() { ac && ac.suspend && ac.suspend().catch(() => {}); },
+    resume() { ac && ac.resume && !document.hidden && ac.resume().catch(() => {}); },
   };
 })();
 // 안내 소리(딩동) — 말은 아래 목소리가 맡음
@@ -1283,8 +1319,15 @@ function cue(kind) {
 // 녹음 대사: voice_lines.json(키→글)의 글을 FNV-1a로 바꾼 이름의 mp3를 차례로 들려줌. 숫자는 쉼(ms)
 const voice = (() => {
   const BASES = location.pathname.includes('/train/') ? ['../voice/', 'voice/'] : ['voice/', '../voice/'];
-  let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curFin = null, curKey = '', curP = null, vg = null, crying = '', run = null;
+  let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curG = null, curFin = null, curKey = '', curP = null, vg = null, crying = '', run = null;
   const bytes = {}, loading = {}, opening = {}, buf = new Map();
+  const voiceRate = () => { try { const r = localStorage.getItem('yj_rate'); return r === '.8' ? 0.9 : r === '1' ? 1.15 : 1; } catch (e) { return 1; } };
+  const level = b => {
+    const x = b.getChannelData(0), n = 512, e = []; let m = 0;
+    for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = 0; j < n; j += 2) s += x[i + j] * x[i + j]; s = Math.sqrt(s * 2 / n); e.push(s); if (s > m) m = s; }
+    let a = 0, c = 0; for (const v of e) if (v > m * 0.12) { a += v * v; c++; }
+    return c ? Math.max(0.42, Math.min(1.8, 0.15 / Math.sqrt(a / c))) : 1;
+  };
   const fnv = s => {
     let h = 0x811c9dc5;
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -1343,25 +1386,33 @@ const voice = (() => {
     return opening[key];
   }
   function stop() {
-    run = null;
+    run = null; curKey = ''; curP = null;
     if (crying) { snd.cry.hush(crying); crying = ''; }
-    if (cur) { cur.onended = null; try { cur.stop(); } catch (e) { /* 이미 끝남 */ } }
-    const f = curFin; cur = null; curFin = null; if (f) f();
+    if (cur) {
+      cur.onended = null;
+      try {
+        if (curG && snd.ctx && snd.ctx.state === 'running') { const t = snd.ctx.currentTime; curG.gain.cancelScheduledValues(t); curG.gain.setValueAtTime(curG.gain.value, t); curG.gain.setTargetAtTime(0, t, 0.02); cur.stop(t + 0.07); }
+        else cur.stop();
+      } catch (e) { /* 이미 끝남 */ }
+    }
+    const f = curFin; cur = null; curG = null; curFin = null; if (f) f();
   }
   function play(b) {
     const ac = snd.ctx;
     return new Promise(res => {
-      if (!ac || !snd.out) { res(); return; }
+      if (!ac || !snd.out || document.hidden) { res(); return; }
       if (!vg) { vg = ac.createGain(); vg.gain.value = 1; vg.connect(snd.out); }
-      const src = ac.createBufferSource(); src.buffer = b; src.connect(vg);
+      const rate = voiceRate(), lv = level(b), t0 = ac.currentTime;
+      const g = ac.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(lv, t0 + 0.01);
+      const src = ac.createBufferSource(); src.buffer = b; src.playbackRate.value = rate; src.connect(g); g.connect(vg);
       let done = false, tm = 0;
       const fin = () => {
         if (done) return; done = true; clearTimeout(tm);
-        try { src.disconnect(); } catch (e) { /* 이미 끊김 */ }
-        if (cur === src) { cur = null; curFin = null; }
+        try { src.disconnect(); g.disconnect(); } catch (e) { /* 이미 끊김 */ }
+        if (cur === src) { cur = null; curG = null; curFin = null; }
         res();
       };
-      const end = ac.currentTime + b.duration;
+      const dur = b.duration / rate, end = t0 + dur;
       let seen = -1, still = 0;
       const guard = () => {                // onended가 안 오거나 소리가 멈춰 버린 폰 대비
         if (done) return;
@@ -1369,8 +1420,8 @@ const voice = (() => {
         still = ac.currentTime !== seen ? 0 : still + 1; seen = ac.currentTime;
         if (ac.currentTime > end + 0.5 || still > 5) fin(); else tm = setTimeout(guard, 500);
       };
-      src.onended = fin; cur = src; curFin = fin;
-      tm = setTimeout(guard, b.duration * 1000 + 600);
+      src.onended = fin; cur = src; curG = g; curFin = fin;
+      tm = setTimeout(guard, dur * 1000 + 600);
       src.start();
     });
   }
@@ -1431,10 +1482,10 @@ function audioTick(dt) {
   snd.rumble(v > 1 ? (0.05 + 0.14 * sp) * (inTunnel ? 1.7 : 1) * dk : 0);
   if (v > SEG * 0.3) {
     chuffPh += dt * (1.2 + sp * 6.5);
-    if (chuffPh >= 1) { chuffPh %= 1; chuffN++; snd.chuff((0.1 + 0.22 * sp) * dk, chuffN % 4 === 0); }
+    if (chuffPh >= 1) { chuffPh %= 1; chuffN++; snd.chuff((0.08 + 0.14 * sp) * dk, chuffN % 4 === 0); }
   }
   const ci = Math.floor(pos / (SEG * 6));
-  if (ci !== clackIdx) { if (v > SEG * 2 && clackIdx !== -1) snd.clack(); clackIdx = ci; }
+  if (ci !== clackIdx) { if (v > SEG * 2 && clackIdx !== -1) snd.clack(dk); clackIdx = ci; }
 }
 
 // ---------- 6) 갈림길 화면·도착 ----------
@@ -1700,7 +1751,7 @@ function partyDone() {
     if (['deer', 'penguin', ...PALS].includes(w) && !trip.pals.includes(w) && !met.includes(w)) met.push(w);
   }
   const who = met[0] || pick(PALS.filter(p => !trip.pals.includes(p)));
-  say();
+  running = false; say(); snd.rumble(0);
   window.parent.postMessage({ yjTrain: 'done', pals: [...trip.pals, who] }, location.origin);
 }
 function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; pals.forEach(p => p.el.classList.remove('off')); }
@@ -2292,6 +2343,7 @@ testPanel.addEventListener('click', e => {
   else if (t.dataset.t === 'reset') reset();
   else if (t.dataset.t === 'mute') { snd.mute(!snd.muted); if (snd.muted) say(); t.textContent = snd.muted ? '소리 켜기' : '소리 끄기'; }
 });
+{ const mb = testPanel.querySelector('[data-t="mute"]'); if (mb && snd.muted) mb.textContent = '소리 켜기'; }
 
 function begin() {
   snd.init();
@@ -2367,18 +2419,20 @@ function frame(ts) {
     fpsN = 0; fpsT = 0;
   }
 }
+const trainHush = () => { running = false; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); };
 document.addEventListener('visibilitychange', () => {
   cancelAnimationFrame(raf);
-  if (document.hidden) { letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); snd.suspend(); }
+  if (document.hidden) { letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); voice.stop(); snd.hushAll(); snd.rumble(0); snd.suspend(); }
   else { last = 0; snd.resume(); raf = requestAnimationFrame(frame); }
 });
+window.addEventListener('pagehide', trainHush);
 
 resize();
 raf = requestAnimationFrame(frame);
 
 // 시험 도구용 (화면에는 영향 없음)
 window.__train = {
-  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palAll, TOUR, wx, fx, glass, flock, pals, pal: pals[0],
+  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palAll, TOUR, wx, fx, glass, flock, pals, pal: pals[0], hush: trainHush,
   get segs() { return segs; }, get evs() { return evs; }, get hits() { return hits; }, get palSp() { return palSps[0]; },
   jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
   state: () => ({ pos, v, lever, arriving, locked, headOn, inTunnel, seg: Math.floor(pos / SEG), len: segs.length, trip, stops, stopIdx, forks, tunnels, forkOpen: fork.open, pick: fork.pick, ask: ask.open, cheer, voiceBusy: voice.busy }),

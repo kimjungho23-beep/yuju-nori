@@ -1028,7 +1028,7 @@ body.rd-night #ckArea .ckn:not(.out) .flame::after{inset:-140%;background:radial
   safe(() => { const st = document.createElement('style'); st.id = 'rdCss'; st.textContent = css; document.head.appendChild(st); });
 
   setInterval(() => safe(tick), 500);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && R) safe(() => { R.els.forEach(e => e.remove()); R.els = []; }); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && R) safe(() => { R.timers.forEach(clearTimeout); R.timers = []; R.els.forEach(e => e.remove()); R.els = []; }); });
 
   window.RoundEngine = {
     on, egoGate, egoDone, voiceLines,

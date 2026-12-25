@@ -490,7 +490,7 @@ export default {
     W.after(.95, () => { if (f.mode !== 'sleep') return; at(P2); FX.ring(P2.x, P2.y, s * 1.5, [.9, .96, 1], .22, .8); FX.burst(K.drop, P2.x, P2.y, 5, { sp: 130, s: 9, s1: 4, g: 500, life: .35, c: [.75, .9, 1] }); S.play('bubpop', { x: P2.x, v: .12 }); f.s.squash(170); }, f);
   },
   // 잠꾸러기: 이불을 머리끝까지 뒤집어써요. 톡톡하거나 걷어 주면 까꿍, 가만두면 조금 뒤에 스스로 나와요
-  lazy(p, f) { if (f.mode !== 'sleep' || !f.slot || !f.slot.bed || f.under) return; f.lazy = 1; f.tkN = 0; p.quilt.L[f.slot.k] = 2; this.tuck(p, f); S.play('cloth', { x: f.x, v: .45, p: .8, gap: .05 }); f.s.squash(-220); if (p.lampOn || p.sunK > .4) f.say('조금만 더….', { again: 20 }); },
+  lazy(p, f) { if (f.mode !== 'sleep' || !f.slot || !f.slot.bed || f.under) return; f.lazy = 1; f.tkN = 0; p.quilt.L[f.slot.k] = 2; this.tuck(p, f); S.play('cloth', { x: f.x, v: .45, p: .8, gap: .05 }); f.s.squash(-220); if (p.lampOn || p.sunK > .4) f.say('조금만 더…', { again: 20 }); },
 
   // ================= 이불 까꿍 =================
   seatTick(p, dt) {

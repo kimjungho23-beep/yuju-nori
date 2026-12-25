@@ -32,7 +32,7 @@ export const V = {
   },
   speak(u, s, pri, o) {
     if (!u) return; const me = this.now = { pri, f: o.f || null, s, t: this.t, max: 9 }; if (!o.f) S.duck(true); if (this.caption) this.caption(s, o.f);
-    S.load(u, true).then(b => { if (this.now !== me) return; if (!b) { this.end(me); return; } me.max = b.duration / (this.rate * (o.p || 1)) + .4; me.t = this.t; const id = 'v'; S.list[id] = u; me.h = S.play(id, { bus: 'voice', v: (o.v || (o.f ? .62 * (CALM[s] ? CALM[s][0] : 1) : .9)) * (b.nk || 1), fade: .025, p: this.rate * (o.p || 1), rnd: 0, gap: 0, x: o.f ? o.f.x : undefined, late: true, end: () => this.end(me) }); if (!me.h) { this.end(me); return; } if (o.f) { o.f.mouthTo = 1; o.f.talking = me; } if (o.start) o.start(); });
+    S.load(u, true).then(b => { if (this.now !== me) return; if (!b) { this.end(me); return; } me.max = b.duration / (this.rate * (o.p || 1)) + .4; me.t = this.t; const id = 'v'; S.list[id] = u; me.h = S.play(id, { bus: 'voice', v: (o.v !== undefined ? o.v : (o.f ? .62 * (CALM[s] ? CALM[s][0] : 1) : .9)) * (b.nk || 1), fade: .025, p: this.rate * (o.p || 1), rnd: 0, gap: 0, x: o.f ? o.f.x : undefined, late: true, end: () => this.end(me) }); if (!me.h) { this.end(me); return; } if (o.f) { o.f.mouthTo = 1; o.f.talking = me; } if (o.start) o.start(); });
     me.done = o.end;
   },
   end(me) { if (this.now !== me) return; this.now = null; this.lastEnd = me.f ? this.lastEnd : this.t; if (me.f) { me.f.talking = null; me.f.mouthTo = 1; } else S.duck(false); if (this.caption) this.caption('', null); if (me.done) me.done(); },

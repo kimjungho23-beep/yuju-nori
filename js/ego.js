@@ -89,12 +89,12 @@
     boing() { snd(j => tone({ f: 260 * j, f2: 640 * j, d: .18, v: .13, type: 'triangle' })); },
     knock() { snd(j => [0, .2, .4].forEach(t => { tone({ f: 210 * j, f2: 140 * j, t, d: .07, v: .3, type: 'triangle' }); noise({ t, d: .04, v: .1, f: 1100 * j, q: 1.2 }); })); },
     achoo() { snd(j => { noise({ f: 2600 * j, f2: 900 * j, d: .25, v: .14, q: .5 }); tone({ f: 520 * j, f2: 300 * j, t: .02, d: .18, v: .08, type: 'triangle' }); }); },
-    startle() { snd(j => tone({ f: 520 * j, f2: 1250 * j, d: .14, v: .1, type: 'square' })); },
+    startle() { snd(j => tone({ f: 520 * j, f2: 1250 * j, d: .14, v: .12, type: 'triangle' })); },
     pop() { snd(j => [0, .06, .12, .18].forEach(t => tone({ f: (600 + Math.random() * 500) * j, f2: 1500 * j, t, d: .07, v: .12 }))); },
     clap() { snd(j => [0, .18].forEach(t => noise({ t, d: .06, v: .18, f: 1800 * j, q: .9 }))); },
-    thump() { snd(j => { tone({ f: 90 * j, f2: 50, d: .16, v: .5 }); tone({ f: 78 * j, f2: 44, t: .2, d: .16, v: .38 }); }); },
-    boom() { snd(j => { tone({ f: 110 * j, f2: 48, d: .5, v: .45, type: 'triangle' }); noise({ f: 300 * j, f2: 120, d: .45, v: .12, q: .5 }); }); },
-    toot() { snd(j => { tone({ f: 620 * j, d: .16, v: .08, type: 'square' }); tone({ f: 780 * j, t: .2, d: .22, v: .08, type: 'square' }); }); },
+    thump() { snd(j => { tone({ f: 90 * j, f2: 52, d: .15, v: .34 }); tone({ f: 180 * j, f2: 104, d: .13, v: .14, type: 'triangle' }); tone({ f: 78 * j, f2: 46, t: .19, d: .15, v: .26 }); tone({ f: 156 * j, f2: 92, t: .19, d: .13, v: .11, type: 'triangle' }); }); },
+    boom() { snd(j => { tone({ f: 110 * j, f2: 48, d: .5, v: .32, type: 'triangle' }); noise({ f: 300 * j, f2: 120, d: .45, v: .12, q: .5 }); }); },
+    toot() { snd(j => { tone({ f: 620 * j, d: .16, v: .1, type: 'triangle' }); tone({ f: 780 * j, t: .2, d: .22, v: .1, type: 'triangle' }); }); },
     sparkle() { safe(() => sparkle()); }
   };
 
@@ -304,7 +304,7 @@
       if (L.taps.length >= CFG.dizzyTaps) {   // 마구 누르면 빙글빙글만(그 뒤 4초는 쉬어요)
         L.taps = []; dizzyUntil = n + CFG.dizzyCool;
         spin(img); SND.giggle(); talk(LN.dizzy, img, true);
-        const s = screenNow(); setTimeout(() => { if (img.isConnected && screenNow() === s) SND.giggle(); }, 900);   // 떠난 뒤에는 웃지 않아요
+        const s = screenNow(); setTimeout(() => { if (img.isConnected && screenNow() === s && !overlayOpen()) SND.giggle(); }, 900);   // 떠난 뒤에는 웃지 않아요
         return;
       }
       if (L.v74Tap && zone !== 'nose' && zone !== 'feet') return;   // 배·머리 톡은 v74 반응 그대로(겹치지 않게)

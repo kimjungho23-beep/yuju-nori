@@ -1,10 +1,10 @@
-# 1단계: index.html에서 say()/sayNow()로 말하는 고정 문장을 모아 literals.json에 저장해요.
+# 1단계: classic.html에서 say()/sayNow()로 말하는 고정 문장을 모아 literals.json에 저장해요.
 #   값이 바뀌는 문장(이름·색·과일 등)은 gen.js가 앱의 진짜 표로 펼쳐요 → run_gen.mjs
 #   python tools/voice/collect.py
 import re, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-s = open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()
+s = open(os.path.join(ROOT, 'classic.html'), encoding='utf8').read()
 
 # say( ... ) 인자를 괄호 짝을 맞춰 꺼내요 (문자열·템플릿 안의 괄호는 건너뛰어요)
 calls = []

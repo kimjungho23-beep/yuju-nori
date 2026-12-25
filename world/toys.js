@@ -305,14 +305,16 @@ function more(q) { const n = q.toy; if (toys.filter(t => t.toy === n).length >= 
 const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5], nt = i => PENTA[clamp(Math.round(i), 0, 10)]; let nzB = null;
 // 찰찰·칙칙: 걸러 낸 잡음 한 번
 function hiss(v, f, len, q = 1.2, d = 0, bus = 'sfx') {
-  if (!S.ok) return; const c = S.ctx, t = c.currentTime + d; if (!nzB) { nzB = c.createBuffer(1, c.sampleRate * .4 | 0, c.sampleRate); const y = nzB.getChannelData(0); for (let i = 0; i < y.length; i++) y[i] = Math.random() * 2 - 1; }
-  const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = nzB; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b); b.connect(g); g.connect(S.bus[bus]); s.start(t, Math.random() * .1, len + .03);
+  if (!S.ok) return; const c = S.ctx, t = c.currentTime + d; if (!nzB) { nzB = c.createBuffer(1, c.sampleRate * 1 | 0, c.sampleRate); const y = nzB.getChannelData(0); for (let i = 0; i < y.length; i++) y[i] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = nzB; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b); b.connect(g); g.connect(S.bus[bus]); s.onended = () => { try { b.disconnect(); g.disconnect(); } catch { } }; s.start(t, Math.random() * .1, len + .03);
 }
 // 나팔: 톱니 소리 둘이 입술처럼 열리는 문을 지나요
 function brass(f, len, v, d = 0) {
   if (!S.ok) return; const c = S.ctx, t = c.currentTime + d, g = c.createGain(), b = c.createBiquadFilter(), L = c.createOscillator(), lg = c.createGain(), r = c.createGain(); b.type = 'lowpass'; b.Q.value = 1.1; b.frequency.setValueAtTime(f * 1.5, t); b.frequency.linearRampToValueAtTime(f * 5.2, t + .07); b.frequency.setTargetAtTime(f * 3, t + .1, .12);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setTargetAtTime(v * .8, t + .06, .08); g.gain.setTargetAtTime(0, t + len, .045); L.frequency.value = 5.6; lg.gain.value = f * .007; L.connect(lg);
-  for (const [k, a] of [[1, .6], [1.004, .4]]) { const o = c.createOscillator(), q = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k * .94, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .05); lg.connect(o.frequency); q.gain.value = a; o.connect(q); q.connect(b); o.start(t); o.stop(t + len + .3); } b.connect(g); g.connect(S.bus.sfx); r.gain.value = .35; g.connect(r); r.connect(S.rev); L.start(t); L.stop(t + len + .3);
+  let first = null;
+  for (const [k, a] of [[1, .6], [1.004, .4]]) { const o = c.createOscillator(), q = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k * .94, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .05); lg.connect(o.frequency); q.gain.value = a; o.connect(q); q.connect(b); if (!first) first = o; o.start(t); o.stop(t + len + .3); } b.connect(g); g.connect(S.bus.sfx); r.gain.value = .35; g.connect(r); r.connect(S.rev); L.start(t); L.stop(t + len + .3);
+  if (first) first.onended = () => { try { b.disconnect(); g.disconnect(); r.disconnect(); lg.disconnect(); } catch { } };
 }
 const pno = (f, v, d) => S.tone(f, { v, d, len: 1.1, rev: .25, parts: [[1, 1, 'triangle'], [2, .28, 'sine'], [3.01, .10, 'sine'], [5.1, .03, 'sine']] });
 const bongo = (f, v, d, bus) => S.tone(f * 1.9, { v, d, bus, f2: f, fl: .5, len: .34, parts: [[1, 1, 'sine'], [1.5, .3, 'sine'], [2.7, .12, 'triangle']] });

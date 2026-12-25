@@ -8,7 +8,7 @@ const store = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const FAM = {}; for (const [k, s] of [['drop', 'pop squish boop plop drip bubpop foampop bubble popone spit gulp splat mud hop tap snowstep stretch'], ['knock', 'tok clack wood bonk click dish clink cup lid can flop'], ['bell', 'ding sparkle magic star jingle heart scale']]) for (const n of s.split(' ')) FAM[n] = k;
 
 // 이어서 되풀이하는 소리들: 이음매를 미리 다듬어 둬요(처음 문지르는 순간에 하면 멈칫해요)
-const LOOP = 'stretchL wipe scrub squeakL fizz clothL wind sizzle towel stir shower rain boil windupL tumble spray snowrub popcorn fire faucet drain whoosh under tummy stretch sparkle ice honey chug bubble pour flap slide'.split(' ');
+const LOOP = 'stretchL wipe scrub squeakL fizz clothL wind sizzle towel stir shower rain boil windupL tumble spray snowrub popcorn fire faucet drain whoosh under tummy stretch sparkle ice honey chug bubble pour flap slide fart1'.split(' ');
 // 급하지 않은 일은 장면과 장면 사이의 쉬는 틈에 하나씩(틈이 안 나도 0.3초 안에는 해요)
 const JOBS = []; let asked = false; const nap = self.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 300 }) : f => setTimeout(f, 30);
 const work = () => { asked = false; const f = JOBS.shift(); if (JOBS.length) { asked = true; nap(work); } if (f) f(); };
@@ -55,19 +55,21 @@ export const S = {
   loopy(url) { return (this.lu || (this.lu = new Set(LOOP.flatMap(n => this.list[n] || [])))).has(url); },
   // 재생. o: v 크기, p 빠르기(높이), x 세상 좌표(왼쪽·오른쪽), d 늦게(초), loop, bus, rev 울림(0~1), gap 같은 소리 최소 간격(초), rnd 높이 흔들림
   play(name, o = {}) {
-    if (this.heard && (o.v === undefined ? 1 : o.v) > .24) this.heard(name, o); if (!this.ok || document.hidden) return null; if (o.x !== undefined && !isFinite(o.x) || o.v !== undefined && !isFinite(o.v) || o.p !== undefined && !isFinite(o.p)) { this.odd(name); o = { ...o, x: isFinite(o.x) ? o.x : undefined, v: isFinite(o.v) ? o.v : .5, p: isFinite(o.p) ? o.p : 1 }; } const L = this.list[name]; if (!L) { if (!this.last['?' + name]) { this.last['?' + name] = 1; console.warn('없는 소리', name); } return null; }
+    if (!this.ok || document.hidden) return null; if (o.x !== undefined && !isFinite(o.x) || o.v !== undefined && !isFinite(o.v) || o.p !== undefined && !isFinite(o.p)) { this.odd(name); o = { ...o, x: isFinite(o.x) ? o.x : undefined, v: isFinite(o.v) ? o.v : .5, p: isFinite(o.p) ? o.p : 1 }; } const L = this.list[name]; if (!L) { if (!this.last['?' + name]) { this.last['?' + name] = 1; console.warn('없는 소리', name); } return null; }
+    if (!this.muted && this.heard && (o.v === undefined ? 1 : o.v) > .24) this.heard(name, o);
     const dim = o.x === undefined ? 1 : this.dim(o.x); if (!dim) return null;   // 너무 멀어 안 들리는 소리가 가까운 같은 소리를 막지 않게 먼저 봐요
     const t = this.ctx.currentTime, t0 = performance.now(), gap = o.gap !== undefined ? o.gap : .035; if (this.last[name] && t - this.last[name] < gap) return null; this.last[name] = t;
-    const url = Array.isArray(L) ? L[Math.random() * L.length | 0] : L, b = this.buf.get(url), base = this.gain(name), h = { dead: false, stop: null, g: null, src: null, base };
+    const url = Array.isArray(L) ? L[Math.random() * L.length | 0] : L, b = this.buf.get(url), base = this.gain(name), h = { dead: false, stop: null, g: null, src: null, base, wantV: undefined, wantP: undefined };
     const go = b => {
       if (!b) h.stop(); if (h.dead) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.loop ? seamless(c, b) : b; s.loop = !!o.loop;
-      s.playbackRate.value = (o.p || 1) * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { if (!name.startsWith('cry_')) { v *= this.tired(name, o.x) * this.soft; v *= this.crowd(v); } if (v < .012) { h.dead = true; return; } } g.gain.value = v;
-      let n = g; if (o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (o.x - this.ear) / this.wide * 1.3)); g.connect(p); n = p; h.pan = p; } s.connect(g); n.connect(this.bus[o.bus || (name.startsWith('cry_') ? 'cry' : 'sfx')]); if (o.rev) { const r = c.createGain(); r.gain.value = o.rev; n.connect(r); r.connect(this.rev); }
-      if (o.fade) { g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(v, c.currentTime + o.fade); }
-      s.start(c.currentTime + (o.d || 0), o.at || 0); h.src = s; h.g = g; s.onended = () => { h.dead = true; this.loops.delete(h); try { g.disconnect(); } catch { } if (o.end) o.end(); }; if (o.loop) this.loops.add(h);
+      s.playbackRate.value = h.wantP !== undefined ? h.wantP : (o.p || 1) * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = h.wantV !== undefined ? h.wantV * base : (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { if (!name.startsWith('cry_')) { v *= this.tired(name, o.x) * this.soft; v *= this.crowd(v); } if (v < .012) { h.dead = true; return; } } g.gain.value = v;
+      let n = g, rv = null; if (o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (o.x - this.ear) / this.wide * 1.3)); g.connect(p); n = p; h.pan = p; } s.connect(g); n.connect(this.bus[o.bus || (name.startsWith('cry_') ? 'cry' : 'sfx')]); if (o.rev) { rv = c.createGain(); rv.gain.value = o.rev; n.connect(rv); rv.connect(this.rev); }
+      const st = c.currentTime + (o.d || 0), fade = o.fade !== undefined ? o.fade : (o.loop ? .015 : 0);
+      if (fade > 0) { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(v, st + fade); }
+      s.start(st, o.at || 0); if (o.dur > 0) { g.gain.setTargetAtTime(0, st + o.dur, .02); try { s.stop(st + o.dur + .2); } catch { } } h.src = s; h.g = g; s.onended = () => { h.dead = true; this.loops.delete(h); try { g.disconnect(); } catch { } try { if (h.pan) h.pan.disconnect(); } catch { } try { if (rv) rv.disconnect(); } catch { } if (o.end) o.end(); }; if (o.loop) this.loops.add(h);
     };
-    h.stop = (f = .05) => { h.dead = true; this.loops.delete(h); if (h.src) { const c = this.ctx, n = c.currentTime; h.g.gain.cancelScheduledValues(n); h.g.gain.setTargetAtTime(0, n, f / 3); try { h.src.stop(n + f + .05); } catch { } } };
-    h.set = (v, p) => { if (!h.g) return; const n = this.ctx.currentTime; if (v !== undefined && isFinite(v)) h.g.gain.setTargetAtTime(v * base, n, .04); if (p !== undefined && isFinite(p)) h.src.playbackRate.setTargetAtTime(p, n, .05); };
+    h.stop = (f = .05) => { h.dead = true; this.loops.delete(h); if (h.src) { const c = this.ctx, n = c.currentTime; h.g.gain.cancelScheduledValues(n); h.g.gain.setValueAtTime(h.g.gain.value, n); h.g.gain.setTargetAtTime(0, n, f / 3); try { h.src.stop(n + f + .05); } catch { } } };
+    h.set = (v, p) => { if (v !== undefined && isFinite(v)) h.wantV = v; if (p !== undefined && isFinite(p)) h.wantP = p; if (!h.g) return; const n = this.ctx.currentTime; if (v !== undefined && isFinite(v)) { h.g.gain.cancelScheduledValues(n); h.g.gain.setValueAtTime(h.g.gain.value, n); h.g.gain.setTargetAtTime(v * base, n, .04); } if (p !== undefined && isFinite(p)) h.src.playbackRate.setTargetAtTime(p, n, .05); };
     if (b) go(b); else { if (o.loop) this.loops.add(h); this.load(url).then(b => { if (!this.ok || document.hidden || !o.loop && !o.late && performance.now() - t0 > 250) h.stop(); go(b); }); } return h;   // 받는 사이 화면이 꺼졌거나 늦은 소리는 내지 않아요
   },
   // 화면 밖에서 나는 소리: 화면 끝에서 멀어질수록 빨리 작아지고, 반 화면 더 가면 안 들려요
@@ -87,7 +89,7 @@ export const S = {
   // 이어지는 소리(물, 샤워, 문지르기): 매번 부르면 살아 있고, 안 부르면 스르르 꺼져요
   // 같은 열쇠로 다른 소리를 0.15초 넘게 부르면(다 닦여서 쓱쓱이 뽀드득으로) 그 소리로 갈아타요
   keep(id, name, v = 1, p = 1, x) {
-    if (!isFinite(v) || !isFinite(p) || x !== undefined && !isFinite(x)) { this.odd(name); return; } const M = this.keeps || (this.keeps = new Map()); let k = M.get(id); if (k && k.n === name) k.d = 0; else if (k && k.t < .12 && ++k.d > 8) { k.h.stop(.12); k = null; } if (!k || k.h.dead) { const h = this.play(name, { loop: true, v: 0, p, x, gap: 0, fade: .02 }); if (!h) return; k = { h, n: name, d: 0, t: 0, v: 0 }; M.set(id, k); }
+    if (!isFinite(v) || !isFinite(p) || x !== undefined && !isFinite(x)) { this.odd(name); return; } const M = this.keeps || (this.keeps = new Map()); let k = M.get(id); if (k && k.n === name) k.d = 0; else if (k && k.t < .12 && ++k.d > 8) { k.h.stop(.12); k = null; } if (!k || k.h.dead) { const h = this.play(name, { loop: true, v: 0, p, x, gap: 0, fade: 0 }); if (!h) return; k = { h, n: name, d: 0, t: 0, v: 0 }; M.set(id, k); }
     if (x !== undefined) v *= this.dim(x); k.t = .12; k.v = v; let n = 0; for (const q of M.values()) if (q.t > 0) n++; k.h.set(n > 1 ? v / Math.pow(n, .5) : v, p); if (k.h.pan && x !== undefined) k.h.pan.pan.value = Math.max(-.8, Math.min(.8, (x - this.ear) / this.wide * 1.3));
   },
   update(dt) {
@@ -114,9 +116,11 @@ export const S = {
   // 숫자가 깨진 소리 하나 때문에 놀이가 멈추지 않게: 기본값으로 내고 한 번만 적어 둬요
   odd(n) { if (!this.last['!' + n]) { this.last['!' + n] = 1; console.warn('소리 값이 깨짐', n); } },
   tone(f, o = {}) {
-    if (!this.ok) return; if (!(f > 0 && isFinite(f))) { this.odd('음'); f = 784; } const c = this.ctx, t = c.currentTime + (o.d || 0), v = (o.v !== undefined ? o.v : .2) * (f > 600 ? Math.pow(600 / f, .45) : 1) * (o.bus && o.bus !== 'sfx' ? 1 : this.soft), L = o.len || .5, g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .009); g.gain.exponentialRampToValueAtTime(.0008, t + L);
-    for (const [m, a, ty] of o.parts || [[1, 1, 'sine'], [3.01, .22, 'sine'], [6.2, .07, 'sine']]) { const s = c.createOscillator(), q = c.createGain(); s.type = ty; s.frequency.setValueAtTime(f * m, t); if (o.f2) s.frequency.exponentialRampToValueAtTime(o.f2 * m, t + L * (o.fl || 1)); const A = f * m > 2600 ? a * Math.pow(2600 / (f * m), 1.4) : a; q.gain.setValueAtTime(A, t); if (m > 1.2) q.gain.exponentialRampToValueAtTime(Math.max(1e-5, A * .002), t + L / (1 + .55 * (m - 1))); s.connect(q); q.connect(g); s.start(t); s.stop(t + L + .05); }
-    g.connect(this.bus[o.bus || 'sfx']); if (o.rev) { const r = c.createGain(); r.gain.value = o.rev; g.connect(r); r.connect(this.rev); }
+    if (!this.ok) return; if (!(f > 0 && isFinite(f))) { this.odd('음'); f = 784; } const c = this.ctx, t = c.currentTime + (o.d || 0), v = Math.max(.001, (o.v !== undefined ? o.v : .2) * (f > 600 ? Math.pow(600 / f, .45) : 1) * (o.bus && o.bus !== 'sfx' ? 1 : this.soft)), L = Math.max(.02, +o.len || .5), g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .009); g.gain.exponentialRampToValueAtTime(.0008, t + L);
+    let rv = null, first = null;
+    for (const [m, a, ty] of o.parts || [[1, 1, 'sine'], [3.01, .22, 'sine'], [6.2, .07, 'sine']]) { const s = c.createOscillator(), q = c.createGain(); s.type = ty; s.frequency.setValueAtTime(f * m, t); if (o.f2 > 0 && isFinite(o.f2)) s.frequency.exponentialRampToValueAtTime(o.f2 * m, t + L * (o.fl || 1)); const A = f * m > 2600 ? a * Math.pow(2600 / (f * m), 1.4) : a; q.gain.setValueAtTime(Math.max(1e-5, A), t); if (m > 1.2) q.gain.exponentialRampToValueAtTime(Math.max(1e-5, A * .002), t + L / (1 + .55 * (m - 1))); s.connect(q); q.connect(g); if (!first) first = s; s.start(t); s.stop(t + L + .05); }
+    g.connect(this.bus[o.bus || 'sfx']); if (o.rev) { rv = c.createGain(); rv.gain.value = o.rev; g.connect(rv); rv.connect(this.rev); }
+    if (first) first.onended = () => { try { g.disconnect(); } catch { } try { if (rv) rv.disconnect(); } catch { } };
   },
 };
 
@@ -128,19 +132,20 @@ function level(b) {
 
 // 이어지는 소리의 이음매 없애기: 앞뒤 빈 곳을 자르고 끝을 처음에 겹쳐 붙여요(한 번만 만들어 둠)
 function seamless(ac, b) {
-  if (b._loop) return b._loop; const x = b.getChannelData(0), sr = b.sampleRate; let a = 0, e = x.length - 1; while (a < e && Math.abs(x[a]) < .003) a++; while (e > a && Math.abs(x[e]) < .003) e--; const n = e - a + 1; if (n < sr * .15) return b._loop = b;
+  if (b._loop) return b._loop; const x = b.getChannelData(0), sr = b.sampleRate, maxTrim = Math.min(x.length >> 3, Math.round(sr * .06)); let a = 0, e = x.length - 1; while (a < maxTrim && a < e && Math.abs(x[a]) < .003) a++; while (e > x.length - 1 - maxTrim && e > a && Math.abs(x[e]) < .003) e--; const n = e - a + 1; if (n < sr * .15) return b._loop = b;
   const f = Math.min(n >> 2, sr * .06 | 0), o = ac.createBuffer(1, n - f, sr), y = o.getChannelData(0); y.set(x.subarray(a, a + n - f)); for (let i = 0; i < f; i++) { const k = i / f * Math.PI / 2; y[i] = x[a + i] * Math.sin(k) + x[a + n - f + i] * Math.cos(k); } return b._loop = o;
 }
 // 말 앞의 빈 소리와 말 사이의 긴 틈을 잘라서 손짓에 바로 대답하게
 export function tight(ac, buf, maxGap = .4) {
   const x = buf.getChannelData(0), sr = buf.sampleRate, h = Math.round(sr / 100), n = Math.floor(x.length / h), on = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * h, e = j + h; j < e; j += 4) s += x[j] * x[j]; if (s * 4 / h > 1.2e-4) on.push(i); } if (!on.length) return buf;
   const cut = [], pad = 7; let a = Math.max(0, on[0] - pad), p = on[0]; for (const i of on) { if ((i - p) / 100 > maxGap) { cut.push([a, p + 12]); a = i - pad; } p = i; } cut.push([a, Math.min(n, p + 14)]);
-  const g = Math.round(Math.max(0, maxGap - .16) * sr), len = cut.reduce((s, [b, e]) => s + (e - b) * h, 0) + g * (cut.length - 1), out = ac.createBuffer(1, len, sr), y = out.getChannelData(0); let o = 0; for (const [b, e] of cut) { y.set(x.subarray(b * h, e * h), o); o += (e - b) * h + g; } return out;
+  const g = Math.round(Math.max(0, maxGap - .16) * sr), len = cut.reduce((s, [b, e]) => s + (e - b) * h, 0) + g * (cut.length - 1), out = ac.createBuffer(1, len, sr), y = out.getChannelData(0); let o = 0; for (const [b, e] of cut) { const sl = x.subarray(b * h, e * h), fd = Math.min(Math.round(sr * .005), sl.length >> 2); y.set(sl, o); for (let i = 0; i < fd; i++) { const k = i / fd; y[o + i] *= k; y[o + sl.length - 1 - i] *= k; } o += sl.length + g; } return out;
 }
 
 // ---- 배경음악: 장소마다 곡이 다르고, 옮겨 가면 스르르 바뀌어요 ----
+const readBgVol = () => { try { const v = parseFloat(localStorage.getItem('yj_bgmvol')); return isFinite(v) ? Math.max(0, Math.min(1, (v - .055) / .16)) : .7; } catch { return .7; } };
 export const Music = {
-  on: true, vol: store('yj_bgvol', .7), el: null, key: null, pos: {}, hold: 0, lists: {},
+  on: true, vol: readBgVol(), el: null, key: null, pos: {}, holds: new Set(), get hold() { return this.holds.size > 0; }, lists: {},
   init(lists) { this.lists = lists; this.on = store('yj_music', true); },
   want(key) { if (key === this.key) return; this.key = key; this.swap(); },
   swap() {
@@ -149,14 +154,14 @@ export const Music = {
   },
   start(u, k) {
     if (!S.ctx || !S.awake) return; const a = new Audio(); a._u = u; a.crossOrigin = 'anonymous'; a.preload = 'auto'; a.src = u; const src = S.ctx.createMediaElementSource(a), g = S.ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(S.bus.music); a._g = g; this.el = a; const p = this.pos[u]; if (p > 3) a.addEventListener('loadedmetadata', () => { try { if (p < a.duration - 8) a.currentTime = p; } catch { } }, { once: true });
-    a.onended = () => { if (this.el !== a) return; this.el = null; this.i[k] = (this.i[k] + 1) % this.lists[k].length; this.pos[u] = 0; if (this.key === k) this.start(this.lists[k][this.i[k]], k); }; a.onerror = () => { if (this.el === a) this.el = null; }; a.play().then(() => { if (this.el === a) this.fade(a, this.gain(), 1600); }).catch(() => { if (this.el === a) { this.el = null; this.retry = true; } });
+    a.onended = () => { if (this.el !== a) return; this.el = null; this.i[k] = (this.i[k] + 1) % this.lists[k].length; this.pos[u] = 0; if (this.key === k) this.start(this.lists[k][this.i[k]], k); }; a.onerror = () => { if (this.el === a) this.el = null; }; a.play().then(() => { if (this.el === a) this.fade(a, this.gain(), 1600); }).catch(() => { if (this.el === a) this.el = null; });
   },
   gain() { return .055 + .16 * this.vol; },
   fade(a, v, ms, done) { if (!a || !a._g) return done && done(); const t = S.ctx.currentTime, g = a._g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + ms / 1000); if (done) setTimeout(done, ms + 60); },
   setVol(v) { this.vol = v; if (this.el) this.fade(this.el, this.gain(), 200); },
-  toggle(on = !this.on) { this.on = on; try { localStorage.setItem('yj_music', JSON.stringify(on)); } catch { } if (on) { this.hold = 0; if (!this.el) this.swap(); } else this.swap(); return on; },
-  // 무대 노래·자장가 동안 쉬기
-  pause(on) { this.hold = on ? 1 : 0; if (on) { const a = this.el; if (a) { this.pos[a._u] = a.currentTime; this.el = null; this.fade(a, 0, 500, () => { a.pause(); a.removeAttribute('src'); a.load(); }); } } else if (!this.el) this.swap(); },
+  toggle(on = !this.on) { this.on = on; try { localStorage.setItem('yj_music', on ? '1' : '0'); } catch { } if (on) { if (!this.el && !this.hold) this.swap(); } else this.swap(); return on; },
+  // 무대 노래·자장가 동안 쉬기 (껍데기/기차 일시정지와 겹쳐도 태그별로 따로 기억해요)
+  pause(on, tag = 'room') { on ? this.holds.add(tag) : this.holds.delete(tag); if (this.hold) { const a = this.el; if (a) { this.pos[a._u] = a.currentTime; this.el = null; this.fade(a, 0, 500, () => { a.pause(); a.removeAttribute('src'); a.load(); }); } } else if (!this.el && this.on) this.swap(); },
   kick() { if (this.on && !this.el && !this.hold && this.key && S.ok) this.swap(); else if (this.el && this.el.paused && !document.hidden) this.el.play().catch(() => { }); },
   hidden(h) { if (h) { if (this.el) this.el.pause(); } else if (this.el) this.el.play().catch(() => { }); else if (this.on && !this.hold) this.swap(); },
 };

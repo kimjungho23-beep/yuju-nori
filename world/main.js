@@ -42,7 +42,7 @@ export async function boot(canvas, o = {}) {
     pause(on) { if (on === W.paused) return; W.paused = !!on; if (on) { for (const id of [...W.ptr.keys()]) W.up(id, true); S.hush(); V.cut(); Store.save(); } last = performance.now(); },
     home() { if (Ask.live) Ask.home(); else W.goHome(); }, save() { return Store.save(); }, reset() { Store.clear(); }, lead: () => (W.lead && !W.lead.drawn ? W.lead.id : 'yuju'),
     sunset(done) { Dir.sunset(done); }, sunrise() { Dir.sunrise(); }, arrived(ids) { Dir.arrived(ids || []); },
-    music(on) { return Music.toggle(on); }, sound(on) { S.mute(!on); }, blow(k) { Dir.blow(k); },
+    music(on) { return Music.toggle(on); }, musicHold(on, tag = 'shell') { Music.pause(on, tag); }, sound(on) { S.mute(!on); }, blow(k) { Dir.blow(k); },
   };
   await Dir.start(game, o); await Store.load(o); Ask.start(o); game.first = !Store.had; prepare(); S.init(); S.warm(o.warm || WARM);   // 음식 효과 그림판과 소리 장치는 여기서 미리(첫 손길에 멈칫하거나 소리가 빠지지 않게)
   // 화면을 덮거나 앱을 나가면: 손을 모두 떼고, 소리를 멈추고, 저장해요

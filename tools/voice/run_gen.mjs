@@ -28,7 +28,7 @@ try {
   await new Promise(r => ws.onopen = r);
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id).res(d.result || {}); pend.delete(d.id); } };
   await send('Page.enable'); await send('Runtime.enable');
-  await send('Page.navigate', { url: 'http://localhost:8765/index.html?gen=' + Date.now() });
+  await send('Page.navigate', { url: 'http://localhost:8765/classic.html?gen=' + Date.now() });
   for (let i = 0; i < 50; i++) { await sleep(200); if (await ev(`typeof ALLCH!=='undefined'&&typeof COOK!=='undefined'`)) break; }
   const lits = fs.readFileSync(path.join(DIR, 'literals.json'), 'utf8');
   const gen = fs.readFileSync(path.join(DIR, 'gen.js'), 'utf8');

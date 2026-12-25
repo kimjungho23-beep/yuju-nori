@@ -51,7 +51,8 @@ function applyMusic() {
   const v = +bgm() || .12;
   if (has('musicVol')) call('musicVol', v);
   else if (Music && Music.setVol && Music.gain) { const M = Music, o = M.vol; M.vol = 0; const a = M.gain(); M.vol = 1; const b = M.gain(); M.vol = o; if (b > a) M.setVol((v - a) / (b - a)); }   // 예전과 같은 크기가 되게
-  call('music', music && !held && !breeze);
+  call('music', music);
+  call('musicHold', held || breeze, 'shell');
   set('yj_music', music ? '1' : '0');   // 마을이 true/false로 적었어도 예전 놀이터가 읽는 1/0으로
   $('note').classList.toggle('off', !music);
 }
@@ -61,7 +62,7 @@ function audio() { const C = window.AudioContext; if (!AC && C) AC = new C(); if
 let notes = 0;   // 소리 장치가 아직 안 깨어났을 때 두드린 소리가 쌓였다가 한꺼번에 나지 않게 여섯 개까지만
 function tone(f, f2, d, v, t = 0) {
   const c = soundOn() && audio(); if (!c || notes > 5) return; notes++; const s = c.currentTime + t, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f2, s + d * .8);
-  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .006); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(c.destination); o.onended = () => { notes--; }; o.start(s); o.stop(s + d + .05);
+  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .006); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(c.destination); o.onended = () => { notes--; try { g.disconnect(); } catch { } }; o.start(s); o.stop(s + d + .05);
 }
 const tick = () => { tone(660, 990, .1, .18); tone(1320, 1320, .07, .06, .04); };
 
@@ -173,19 +174,22 @@ function railRest(on) { const w = train(); if (!w) return; const d = w.document;
 
 async function railOpen(ids) {
   if (rail.f) return; ids = (Array.isArray(ids) ? ids : []).slice(0, 3); if (night || leaving || !$('menu').hidden) { setTimeout(() => call('arrived', ids, { done: false, met: null }), 300); return; }   // 못 떠나면 친구를 바로 돌려보내요
-  call('save'); micClose(); const f = document.createElement('iframe'), R = $('rail'), t0 = performance.now(); Object.assign(rail, { f, ids, done: false }); f.title = '기차'; f.allow = 'autoplay'; f.src = 'train/index.html?pals=' + ids.slice(0, 2).map(encodeURIComponent).join(',') + '#party';   // 유주가 태운 친구 둘은 기차에도 앉아 있어요(train/train.js의 GUEST)
+  call('save'); micClose(); if (S && S.hush) S.hush(); call('musicHold', true, 'train');
+  const f = document.createElement('iframe'), R = $('rail'), t0 = performance.now(); Object.assign(rail, { f, ids, done: false }); f.title = '기차'; f.allow = 'autoplay'; f.src = 'train/index.html?pals=' + ids.slice(0, 2).map(encodeURIComponent).join(',') + '#party';   // 유주가 태운 친구 둘은 기차에도 앉아 있어요(train/train.js의 GUEST)
   const look = () => {
     if (rail.f !== f) return; clearTimeout(rail.t); let w = null; try { w = f.contentWindow; if (!w.__train) w = null; } catch { w = null; } if (!w) { console.warn('기차를 못 열었어요'); railClose({ done: false }); return; }
-    w.addEventListener('pointerdown', use, true); railSound(); if (!$('menu').hidden) railRest(true);   // 기차 안의 손길은 바깥에서 안 보여서 따로 들어요
+    w.addEventListener('pointerdown', use, true); railSound(); if (!$('menu').hidden || talking()) railRest(true);   // 기차 안의 손길은 바깥에서 안 보여서 따로 들어요
     (function go() { if (rail.f !== f) return; const s = w.document.getElementById('start'), t = performance.now() - t0; if (t > 700 && (!s || s.hidden || t > 5200)) cover(false); else setTimeout(go, 60); })();   // 기차가 달릴 준비가 되면 토끼 화면을 걷음(너무 빨리 걷어 깜빡이지 않게 0.7초는 보여 줌)
   };
   f.onload = look; rail.t = setTimeout(look, 12000); cover(true); R.classList.remove('off'); R.replaceChildren(f); R.hidden = false; document.body.classList.add('ride');
   if (V && V.say && !talking()) V.say('출발! 칙칙폭폭!', { pri: 1, again: 20, gap: 0 });
   for (let i = 0; i < 26 && rail.f === f && talking(); i++) await wait(100);   // 하던 말은 마저 듣고(길어도 2.6초) 마을을 멈춰요
-  if (rail.f === f) { quiet(); hold('train', true); }
+  if (rail.f === f) { quiet(); if ($('menu').hidden) railRest(false); hold('train', true); }
 }
 function railClose(info) {
-  const f = rail.f, R = $('rail'); if (!f) return; rail.f = null; clearTimeout(rail.t); cover(false); document.body.classList.remove('ride'); hold('train', false);
+  const f = rail.f, R = $('rail'); if (!f) return;
+  try { const w = train(); if (w && w.__train && w.__train.hush) w.__train.hush(); } catch { }
+  railRest(true); rail.f = null; clearTimeout(rail.t); cover(false); document.body.classList.remove('ride'); call('musicHold', false, 'train'); hold('train', false);
   const met = info && info.met || null; call('arrived', met && !rail.ids.includes(met) ? [...rail.ids, met] : rail.ids, { done: !!(info && info.done), met });   // 끝까지 다녀왔으면 기차길에서 새로 만난 친구도 함께 내려요
   R.classList.add('off'); setTimeout(() => { f.remove(); if (!rail.f) R.hidden = true; }, 450); if (lost) reboot('기차를 타는 동안 그래픽을 잃음');
 }
@@ -344,9 +348,9 @@ function watchGL(cv) {
 // ================= 숨기고 보이기, 뒤로 가기 =================
 function watchPage() {
   document.addEventListener('visibilitychange', () => {
-    clearTimeout(goT); if (document.hidden) { micEnd(); micClose(); sampleOff(); call('save'); hold('hidden', true); for (const c of [AC, S && S.ctx]) try { if (c) c.suspend(); } catch { } goes(); return; }
+    clearTimeout(goT); if (document.hidden) { micEnd(); micClose(); sampleOff(); call('save'); hold('hidden', true); for (const c of [AC, S && S.ctx]) try { if (c) c.suspend().catch(() => { }); } catch { } goes(); return; }
     if (today() !== bornDay && game && !rail.f && $('menu').hidden) { reload(); return; }   // 켜 둔 채 밤이 지났으면 새로 켜서 새 아침부터(어제 것은 저장돼 있어요)
-    shownAt = performance.now(); if (!leaving) { hold('hidden', false); if (!held) try { if (S && S.ctx) S.ctx.resume(); } catch { } if (night) { over() ? rest() : dawn(); } }
+    shownAt = performance.now(); if (!leaving) { hold('hidden', false); if (!held) for (const c of [AC, S && S.ctx]) try { if (c && c.state === 'suspended') c.resume().catch(() => { }); } catch { } if (night) { over() ? rest() : dawn(); } }
     setTimeout(() => watchGL.look && watchGL.look(), 800); look(); swap(); setTimeout(warm, 5000);
   });
   addEventListener('pagehide', () => { if (!leaving) call('save'); });
