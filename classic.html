@@ -2092,15 +2092,15 @@ function synthStart(){const c=audio();if(!c||bgmTimer)return;AU.bgm.gain.cancelS
   PL.loop=0;loadSeg();PL.start=c.currentTime+.15;bgmTick();bgmTimer=setInterval(bgmTick,90);}
 function synthStop(){if(!bgmTimer)return;clearInterval(bgmTimer);bgmTimer=null;const c=AU.ctx;
   AU.bgm.gain.setTargetAtTime(0,c.currentTime,.05);}
-// 배경음악 (v63): 놀이마다 다른 노래(Pixabay 12곡, 출처는 인수인계). 같은 놀이로 돌아오면 듣던 곳부터 이어서,
-// 크리스마스 무렵(xmas())엔 집 화면에서 캐럴부터. 못 읽은 곡은 건너뛰고, 놀이 노래를 다 못 읽으면 집 노래로,
+// 배경음악 (v90): 놀이마다 다른 유아 오리지널 10곡(tools/world/make_bgm.py). 같은 놀이로 돌아오면 듣던 곳부터 이어서,
+// 크리스마스 무렵(xmas())엔 집 화면에서 징글벨부터. 못 읽은 곡은 건너뛰고, 놀이 노래를 다 못 읽으면 집 노래로,
 // 그것도 다 못 읽으면 직접 만든 오르골 음악으로
-const BGM_LISTS={home:['kids','baby','lofi'],puzzle:['fairy','toyhouse'],draw:['lofi','toyhouse'],dress:['comedy','playful'],
-  bubble:['playful','spider'],peek:['comedy','spider'],feed:['spider','comedy'],shadow:['dell','lofi'],sea:['fairy','dell'],
-  hosp:['sleep','baby'],bath:['musicbox','sleep'],party:['playful','kids']};
+const BGM_LISTS={home:['sunshine','picnic','cuddle'],puzzle:['picnic','twinkle'],draw:['picnic','cuddle'],dress:['hopscotch','peekaboo'],
+  bubble:['bubbles','peekaboo'],peek:['peekaboo','hopscotch'],feed:['yummy','sunshine'],shadow:['twinkle','picnic'],sea:['twinkle','bubbles'],
+  hosp:['cuddle','lullaby'],bath:['bubbles','lullaby'],party:['hopscotch','sunshine']};
 const BGM_OF={select:'puzzle',game:'puzzle',train:'party',fruit:'party'};   // 나머지 놀이는 화면 이름 그대로
 const bgmKey=id=>id==='music'||id==='cake'||id==='rail'?null:(BGM_OF[id]||(BGM_LISTS[id]?id:'home'));   // 악단·케이크는 쉬니까 그대로 둬요
-const bgmList=k=>(k==='home'&&xmas()?['xmas']:[]).concat(BGM_LISTS[k]||BGM_LISTS.home).map(n=>'music/'+n+'.mp3');
+const bgmList=k=>(k==='home'&&xmas()?['jingle']:[]).concat(BGM_LISTS[k]||BGM_LISTS.home).map(n=>'music/'+n+'.mp3');
 const BGA_BAD=new Set(),bgaPos={};   // 못 읽은 곡 · 놀이마다 {f:듣던 곡, t:어디까지}
 let BGA=null,bgaOn=false,bgaCur=null,bgaWant='home',bgaF=null,bgaTok=0;
 const bgaVol=()=>+store.get('yj_bgmvol','.12')||.12;
@@ -3137,7 +3137,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v89';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v90';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요

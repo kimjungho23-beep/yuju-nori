@@ -16,6 +16,7 @@
      - 동물 울음(`sfx/cry_*.mp3`)은 원본 파일을 손실 재인코딩하지 않고 `CRYV`/`CRY_V` 테이블로 재생 크기만 맞춘다.
      - 화면 이동·숨김(`visibilitychange`/`pagehide`)·기차 전환(`classic`/`world` ↔ `train`) 시 소리가 겹치거나 뚝 끊기지 않게 페이드와 정리를 확인한다.
   4. **음성 연결 확인**: `tools/world/test/nomiss.mjs`, `voice/list.js`(`g5`), `voice/friends.js`(`f1`), `train/voice_lines.json`과 누락·해시 일치 여부를 확인한다.
+- 여러 모듈·파일·음원을 동시에 점검하거나, 수정 후 단계별 검증·교차 확인이 필요할 때는 워크플로(`run_workflow`, flow)를 적극 활용한다.
 
 ## 건드리지 말아야 할 의도된 설계
 - `world/places/bed.js`의 `S.play('squish', { x: f.x, v: 0 })`, `S.play('yawn', { x: f.x, v: 0 })`는 직후 기본 효과음을 `gap` 쿨타임으로 막는 의도된 트릭이므로 삭제하지 않는다.

@@ -21,7 +21,7 @@ import './wake_bed.js';
 import './powers_a.js';   // 친구마다 다른 재주(powers_b도 여기서 따라와요). 친구를 만들기 전에 채워 둬야 해요
 
 const M = (...a) => a.map(n => 'music/' + n + '.mp3'), D0 = new Date(), XMAS = D0.getMonth() === 11 && D0.getDate() < 27;
-const SONGS = { yard: XMAS ? M('xmas', 'kids', 'playful') : M('kids', 'playful'), bath: M('toyhouse', 'comedy'), kit: M('dell', 'spider', 'playful'), bed: M('musicbox', 'lofi', 'fairy'), sleep: M('sleep', 'baby') };
+const SONGS = { yard: XMAS ? M('jingle', 'sunshine', 'hopscotch') : M('sunshine', 'hopscotch'), bath: M('bubbles', 'peekaboo'), kit: M('yummy', 'picnic', 'sunshine'), bed: M('twinkle', 'cuddle', 'lullaby'), sleep: M('lullaby', 'cuddle') };
 // 켜기. o: {places 장소 목록(시험용), start 처음 장소, manual 저절로 안 돌림, songs 배경음악 목록, friends 처음 친구들}
 export async function boot(canvas, o = {}) {
   W.init(canvas);
