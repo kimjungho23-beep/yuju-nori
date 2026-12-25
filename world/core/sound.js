@@ -8,7 +8,8 @@ const store = (k, d) => { try { const v = localStorage.getItem(k); return v === 
 const FAM = {}; for (const [k, s] of [['drop', 'pop squish boop plop drip bubpop foampop bubble popone spit gulp splat mud hop tap snowstep stretch'], ['knock', 'tok clack wood bonk click dish clink cup lid can flop'], ['bell', 'ding sparkle magic star jingle heart scale']]) for (const n of s.split(' ')) FAM[n] = k;
 
 // 이어서 되풀이하는 소리들: 이음매를 미리 다듬어 둬요(처음 문지르는 순간에 하면 멈칫해요)
-const LOOP = 'stretchL wipe scrub squeakL fizz clothL wind sizzle towel stir shower rain boil windupL tumble spray snowrub popcorn fire faucet drain whoosh under tummy stretch sparkle ice honey chug bubble pour flap slide fart1'.split(' ');
+const LOOP = 'stretchL wipe scrub squeakL fizz clothL wind sizzle towel stir shower rain crickets boil windupL tumble spray snowrub popcorn fire faucet drain whoosh under tummy stretch sparkle ice honey chug bubble pour flap slide fart1'.split(' ');
+const PENTA5 = [1, 1.1225, 1.2599, 1.4983, 1.6818, 2];
 // 급하지 않은 일은 장면과 장면 사이의 쉬는 틈에 하나씩(틈이 안 나도 0.3초 안에는 해요)
 const JOBS = []; let asked = false; const nap = self.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 300 }) : f => setTimeout(f, 30);
 const work = () => { asked = false; const f = JOBS.shift(); if (JOBS.length) { asked = true; nap(work); } if (f) f(); };
@@ -58,11 +59,12 @@ export const S = {
     if (!this.ok || document.hidden) return null; if (o.x !== undefined && !isFinite(o.x) || o.v !== undefined && !isFinite(o.v) || o.p !== undefined && !isFinite(o.p)) { this.odd(name); o = { ...o, x: isFinite(o.x) ? o.x : undefined, v: isFinite(o.v) ? o.v : .5, p: isFinite(o.p) ? o.p : 1 }; } const L = this.list[name]; if (!L) { if (!this.last['?' + name]) { this.last['?' + name] = 1; console.warn('없는 소리', name); } return null; }
     if (!this.muted && this.heard && (o.v === undefined ? 1 : o.v) > .24) this.heard(name, o);
     const dim = o.x === undefined ? 1 : this.dim(o.x); if (!dim) return null;   // 너무 멀어 안 들리는 소리가 가까운 같은 소리를 막지 않게 먼저 봐요
-    const t = this.ctx.currentTime, t0 = performance.now(), gap = o.gap !== undefined ? o.gap : .035; if (this.last[name] && t - this.last[name] < gap) return null; this.last[name] = t;
+    const t = this.ctx.currentTime, t0 = performance.now(), gap = o.gap !== undefined ? o.gap : .035, lk = o.key || name; if (this.last[lk] && t - this.last[lk] < gap) return null; this.last[lk] = t;
+    let cp = 1; if (o.combo) { const C = this.cm || (this.cm = {}), q = C[o.combo] || (C[o.combo] = { n: 0, t: -9 }); q.n = t - q.t < (o.comboT || 1.4) ? Math.min(PENTA5.length - 1, q.n + 1) : 0; q.t = t; cp = PENTA5[q.n]; }
     const url = Array.isArray(L) ? L[Math.random() * L.length | 0] : L, b = this.buf.get(url), base = this.gain(name), h = { dead: false, stop: null, g: null, src: null, base, wantV: undefined, wantP: undefined };
     const go = b => {
       if (!b) h.stop(); if (h.dead) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.loop ? seamless(c, b) : b; s.loop = !!o.loop;
-      s.playbackRate.value = h.wantP !== undefined ? h.wantP : (o.p || 1) * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = h.wantV !== undefined ? h.wantV * base : (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { if (!name.startsWith('cry_')) { v *= this.tired(name, o.x) * this.soft; v *= this.crowd(v); } if (v < .012) { h.dead = true; return; } } g.gain.value = v;
+      s.playbackRate.value = h.wantP !== undefined ? h.wantP : (o.p || 1) * cp * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = h.wantV !== undefined ? h.wantV * base : (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { if (!name.startsWith('cry_')) { v *= this.tired(name, o.x) * this.soft; v *= this.crowd(v); } if (v < .012) { h.dead = true; return; } } g.gain.value = v;
       let n = g, rv = null; if (o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (o.x - this.ear) / this.wide * 1.3)); g.connect(p); n = p; h.pan = p; } s.connect(g); n.connect(this.bus[o.bus || (name.startsWith('cry_') ? 'cry' : 'sfx')]); if (o.rev) { rv = c.createGain(); rv.gain.value = o.rev; n.connect(rv); rv.connect(this.rev); }
       const st = c.currentTime + (o.d || 0), fade = o.fade !== undefined ? o.fade : (o.loop ? .015 : 0);
       if (fade > 0) { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(v, st + fade); }
@@ -88,8 +90,8 @@ export const S = {
   cry(id, o = {}) { const n = 'cry_' + id; if (!this.list[n] || !this.ok || this.far && this.far(o.x)) return false; const c = this.cr; if (c && !c.dead && c.id === id && this.now() - c.t0 < .55) return true; const h = this.play(n, { rnd: .01, gap: .3, ...o }); if (!h) return false; if (c && !c.dead) c.stop(.12); h.id = id; h.t0 = this.now(); this.cr = h; queueMicrotask(() => this.update(0)); return true; },   // me(유주가 누른 친구인지)는 부른 쪽(friend.js)이 바로 뒤에 적어요. 다 적힌 다음에 비켜요
   // 이어지는 소리(물, 샤워, 문지르기): 매번 부르면 살아 있고, 안 부르면 스르르 꺼져요
   // 같은 열쇠로 다른 소리를 0.15초 넘게 부르면(다 닦여서 쓱쓱이 뽀드득으로) 그 소리로 갈아타요
-  keep(id, name, v = 1, p = 1, x) {
-    if (!isFinite(v) || !isFinite(p) || x !== undefined && !isFinite(x)) { this.odd(name); return; } const M = this.keeps || (this.keeps = new Map()); let k = M.get(id); if (k && k.n === name) k.d = 0; else if (k && k.t < .12 && ++k.d > 8) { k.h.stop(.12); k = null; } if (!k || k.h.dead) { const h = this.play(name, { loop: true, v: 0, p, x, gap: 0, fade: 0 }); if (!h) return; k = { h, n: name, d: 0, t: 0, v: 0 }; M.set(id, k); }
+  keep(id, name, v = 1, p = 1, x, o) {
+    if (!isFinite(v) || !isFinite(p) || x !== undefined && !isFinite(x)) { this.odd(name); return; } const M = this.keeps || (this.keeps = new Map()); let k = M.get(id); if (k && k.n === name) k.d = 0; else if (k && k.t < .12 && ++k.d > 8) { k.h.stop(.12); k = null; } if (!k || k.h.dead) { const h = this.play(name, { loop: true, v: 0, p, x, gap: 0, fade: 0, ...(o || {}) }); if (!h) return; k = { h, n: name, d: 0, t: 0, v: 0 }; M.set(id, k); }
     if (x !== undefined) v *= this.dim(x); k.t = .12; k.v = v; let n = 0; for (const q of M.values()) if (q.t > 0) n++; k.h.set(n > 1 ? v / Math.pow(n, .5) : v, p); if (k.h.pan && x !== undefined) k.h.pan.pan.value = Math.max(-.8, Math.min(.8, (x - this.ear) / this.wide * 1.3));
   },
   update(dt) {
@@ -116,11 +118,14 @@ export const S = {
   // 숫자가 깨진 소리 하나 때문에 놀이가 멈추지 않게: 기본값으로 내고 한 번만 적어 둬요
   odd(n) { if (!this.last['!' + n]) { this.last['!' + n] = 1; console.warn('소리 값이 깨짐', n); } },
   tone(f, o = {}) {
-    if (!this.ok) return; if (!(f > 0 && isFinite(f))) { this.odd('음'); f = 784; } const c = this.ctx, t = c.currentTime + (o.d || 0), v = Math.max(.001, (o.v !== undefined ? o.v : .2) * (f > 600 ? Math.pow(600 / f, .45) : 1) * (o.bus && o.bus !== 'sfx' ? 1 : this.soft)), L = Math.max(.02, +o.len || .5), g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .009); g.gain.exponentialRampToValueAtTime(.0008, t + L);
-    let rv = null, first = null;
+    if (!this.ok) return; if (!(f > 0 && isFinite(f))) { this.odd('음'); f = 784; }
+    const dim = o.x === undefined || !isFinite(o.x) ? 1 : this.dim(o.x); if (!dim) return;
+    const c = this.ctx, t = c.currentTime + (o.d || 0), v = Math.max(.001, (o.v !== undefined ? o.v : .2) * dim * (f > 600 ? Math.pow(600 / f, .45) : 1) * (o.bus && o.bus !== 'sfx' ? 1 : this.soft)), L = Math.max(.02, +o.len || .5), g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .009); g.gain.exponentialRampToValueAtTime(.0008, t + L);
+    let rv = null, pan = null, first = null, out = g;
     for (const [m, a, ty] of o.parts || [[1, 1, 'sine'], [3.01, .22, 'sine'], [6.2, .07, 'sine']]) { const s = c.createOscillator(), q = c.createGain(); s.type = ty; s.frequency.setValueAtTime(f * m, t); if (o.f2 > 0 && isFinite(o.f2)) s.frequency.exponentialRampToValueAtTime(o.f2 * m, t + L * (o.fl || 1)); const A = f * m > 2600 ? a * Math.pow(2600 / (f * m), 1.4) : a; q.gain.setValueAtTime(Math.max(1e-5, A), t); if (m > 1.2) q.gain.exponentialRampToValueAtTime(Math.max(1e-5, A * .002), t + L / (1 + .55 * (m - 1))); s.connect(q); q.connect(g); if (!first) first = s; s.start(t); s.stop(t + L + .05); }
-    g.connect(this.bus[o.bus || 'sfx']); if (o.rev) { rv = c.createGain(); rv.gain.value = o.rev; g.connect(rv); rv.connect(this.rev); }
-    if (first) first.onended = () => { try { g.disconnect(); } catch { } try { if (rv) rv.disconnect(); } catch { } };
+    if (o.x !== undefined && isFinite(o.x) && c.createStereoPanner) { pan = c.createStereoPanner(); pan.pan.value = Math.max(-.8, Math.min(.8, (o.x - this.ear) / this.wide * 1.3)); g.connect(pan); out = pan; }
+    out.connect(this.bus[o.bus || 'sfx']); if (o.rev) { rv = c.createGain(); rv.gain.value = o.rev; out.connect(rv); rv.connect(this.rev); }
+    if (first) first.onended = () => { try { g.disconnect(); } catch { } try { if (pan) pan.disconnect(); } catch { } try { if (rv) rv.disconnect(); } catch { } };
   },
 };
 
@@ -148,20 +153,21 @@ export const Music = {
   on: true, vol: readBgVol(), el: null, key: null, pos: {}, holds: new Set(), get hold() { return this.holds.size > 0; }, lists: {},
   init(lists) { this.lists = lists; this.on = store('yj_music', true); },
   want(key) { if (key === this.key) return; this.key = key; this.swap(); },
+  kill(a) { if (!a) return; try { a.pause(); a.removeAttribute('src'); a.load(); } catch { } try { a._src && a._src.disconnect(); } catch { } try { a._g && a._g.disconnect(); } catch { } a._src = a._g = null; },
   swap() {
-    clearTimeout(this.tm); const old = this.el, k = this.key; if (old) { this.pos[old._u] = old.currentTime; this.fade(old, 0, 900, () => { old.pause(); old.removeAttribute('src'); old.load(); }); this.el = null; }
+    clearTimeout(this.tm); const old = this.el, k = this.key; if (old) { this.pos[old._u] = old.currentTime; this.fade(old, 0, 900, () => this.kill(old)); this.el = null; }
     const L = k && this.lists[k]; if (!L || !L.length || !this.on || this.hold) return; this.tm = setTimeout(() => { if (this.key !== k || this.hold || document.hidden) return; this.i = this.i || {}; this.i[k] = this.i[k] === undefined ? Math.random() * L.length | 0 : this.i[k]; this.start(L[this.i[k] % L.length], k); }, old ? 500 : 60);
   },
   start(u, k) {
-    if (!S.ctx || !S.awake) return; const a = new Audio(); a._u = u; a.crossOrigin = 'anonymous'; a.preload = 'auto'; a.src = u; const src = S.ctx.createMediaElementSource(a), g = S.ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(S.bus.music); a._g = g; this.el = a; const p = this.pos[u]; if (p > 3) a.addEventListener('loadedmetadata', () => { try { if (p < a.duration - 8) a.currentTime = p; } catch { } }, { once: true });
-    a.onended = () => { if (this.el !== a) return; this.el = null; this.i[k] = (this.i[k] + 1) % this.lists[k].length; this.pos[u] = 0; if (this.key === k) this.start(this.lists[k][this.i[k]], k); }; a.onerror = () => { if (this.el === a) this.el = null; }; a.play().then(() => { if (this.el === a) this.fade(a, this.gain(), 1600); }).catch(() => { if (this.el === a) this.el = null; });
+    if (!S.ctx || !S.awake) return; const a = new Audio(); a._u = u; a.crossOrigin = 'anonymous'; a.preload = 'auto'; a.src = u; const src = S.ctx.createMediaElementSource(a), g = S.ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(S.bus.music); a._src = src; a._g = g; this.el = a; const p = this.pos[u]; if (p > 3) a.addEventListener('loadedmetadata', () => { try { if (p < a.duration - 8) a.currentTime = p; } catch { } }, { once: true });
+    a.onended = () => { if (this.el !== a) { this.kill(a); return; } this.el = null; this.kill(a); this.i[k] = (this.i[k] + 1) % this.lists[k].length; this.pos[u] = 0; if (this.key === k) this.start(this.lists[k][this.i[k]], k); }; a.onerror = () => { if (this.el === a) this.el = null; this.kill(a); }; a.play().then(() => { if (this.el === a) this.fade(a, this.gain(), 1600); }).catch(() => { if (this.el === a) this.el = null; this.kill(a); });
   },
   gain() { return .055 + .16 * this.vol; },
   fade(a, v, ms, done) { if (!a || !a._g) return done && done(); const t = S.ctx.currentTime, g = a._g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + ms / 1000); if (done) setTimeout(done, ms + 60); },
   setVol(v) { this.vol = v; if (this.el) this.fade(this.el, this.gain(), 200); },
   toggle(on = !this.on) { this.on = on; try { localStorage.setItem('yj_music', on ? '1' : '0'); } catch { } if (on) { if (!this.el && !this.hold) this.swap(); } else this.swap(); return on; },
   // 무대 노래·자장가 동안 쉬기 (껍데기/기차 일시정지와 겹쳐도 태그별로 따로 기억해요)
-  pause(on, tag = 'room') { on ? this.holds.add(tag) : this.holds.delete(tag); if (this.hold) { const a = this.el; if (a) { this.pos[a._u] = a.currentTime; this.el = null; this.fade(a, 0, 500, () => { a.pause(); a.removeAttribute('src'); a.load(); }); } } else if (!this.el && this.on) this.swap(); },
+  pause(on, tag = 'room') { on ? this.holds.add(tag) : this.holds.delete(tag); if (this.hold) { const a = this.el; if (a) { this.pos[a._u] = a.currentTime; this.el = null; this.fade(a, 0, 500, () => this.kill(a)); } } else if (!this.el && this.on) this.swap(); },
   kick() { if (this.on && !this.el && !this.hold && this.key && S.ok) this.swap(); else if (this.el && this.el.paused && !document.hidden) this.el.play().catch(() => { }); },
   hidden(h) { if (h) { if (this.el) this.el.pause(); } else if (this.el) this.el.play().catch(() => { }); else if (this.on && !this.hold) this.swap(); },
 };

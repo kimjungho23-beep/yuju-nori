@@ -135,7 +135,7 @@ export class Bubble extends Thing {
   down() { this.pop(); }
   tap() { }
   pop(quiet) {
-    if (this.dead) return; const f = this.in; W.remove(this); if (!quiet) { S.play('bubpop', { x: this.x, v: .75, p: clamp(1.7 - this.r / 90, .6, 1.8) }); FX.burst(K.drop, this.x, this.y, 8 + this.r / 10 | 0, { sp: 160 + this.r * 2, s: 10, s1: 4, g: 500, life: .4, c: [.85, .95, 1] }); FX.ring(this.x, this.y, this.r * 2.5, [1, 1, 1], .25, .6); FX.sparkle(this.x, this.y, 3, this.r); W.emit('bubpop', this); }
+    if (this.dead) return; const f = this.in; W.remove(this); if (!quiet) { const inBath = W.placeAt(this.x).id === 'bath'; S.play('bubpop', { x: this.x, v: .75, p: clamp(1.15 - this.r / 200, .72, 1.22), combo: 'bub', rev: inBath ? .22 : 0 }); FX.burst(K.drop, this.x, this.y, 8 + this.r / 10 | 0, { sp: 160 + this.r * 2, s: 10, s1: 4, g: 500, life: .4, c: [.85, .95, 1] }); FX.ring(this.x, this.y, this.r * 2.5, [1, 1, 1], .25, .6); FX.sparkle(this.x, this.y, 3, this.r); W.emit('bubpop', this); }
     this.in = null; if (f && f.inBub === this) { f.inBub = null; f.s.grav = G; if (f.mode !== 'bubble') return; f.mode = 'free'; f.z = f.lane; f.flew = true; f.mouthTo = 1; S.play('whee', { x: f.x, v: .4, p: .8 }); }
     for (const b of bubbles.slice()) if (b !== this && !quiet && Math.hypot(b.x - this.x, b.y - this.y) < b.r + this.r + 8) W.after(rnd(.05, .13), () => b.pop(), b);
   }

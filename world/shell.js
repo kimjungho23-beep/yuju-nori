@@ -175,9 +175,9 @@ function railRest(on) { const w = train(); if (!w) return; const d = w.document;
 async function railOpen(ids) {
   if (rail.f) return; ids = (Array.isArray(ids) ? ids : []).slice(0, 3); if (night || leaving || !$('menu').hidden) { setTimeout(() => call('arrived', ids, { done: false, met: null }), 300); return; }   // 못 떠나면 친구를 바로 돌려보내요
   call('save'); micClose(); if (S && S.hush) S.hush(); call('musicHold', true, 'train');
-  const f = document.createElement('iframe'), R = $('rail'), t0 = performance.now(); Object.assign(rail, { f, ids, done: false }); f.title = '기차'; f.allow = 'autoplay'; f.src = 'train/index.html?pals=' + ids.slice(0, 2).map(encodeURIComponent).join(',') + '#party';   // 유주가 태운 친구 둘은 기차에도 앉아 있어요(train/train.js의 GUEST)
+  const f = document.createElement('iframe'), R = $('rail'), t0 = performance.now(); Object.assign(rail, { f, ids, done: false }); f.title = '기차'; f.allow = 'autoplay'; f.style.pointerEvents = 'none'; f.src = 'train/index.html?pals=' + ids.slice(0, 2).map(encodeURIComponent).join(',') + '#party';   // 유주가 태운 친구 둘은 기차에도 앉아 있어요(train/train.js의 GUEST)
   const look = () => {
-    if (rail.f !== f) return; clearTimeout(rail.t); let w = null; try { w = f.contentWindow; if (!w.__train) w = null; } catch { w = null; } if (!w) { console.warn('기차를 못 열었어요'); railClose({ done: false }); return; }
+    if (rail.f !== f) return; clearTimeout(rail.t); f.style.pointerEvents = ''; let w = null; try { w = f.contentWindow; if (!w.__train) w = null; } catch { w = null; } if (!w) { console.warn('기차를 못 열었어요'); railClose({ done: false }); return; }
     w.addEventListener('pointerdown', use, true); railSound(); if (!$('menu').hidden || talking()) railRest(true);   // 기차 안의 손길은 바깥에서 안 보여서 따로 들어요
     (function go() { if (rail.f !== f) return; const s = w.document.getElementById('start'), t = performance.now() - t0; if (t > 700 && (!s || s.hidden || t > 5200)) cover(false); else setTimeout(go, 60); })();   // 기차가 달릴 준비가 되면 토끼 화면을 걷음(너무 빨리 걷어 깜빡이지 않게 0.7초는 보여 줌)
   };
@@ -188,7 +188,7 @@ async function railOpen(ids) {
 }
 function railClose(info) {
   const f = rail.f, R = $('rail'); if (!f) return;
-  try { const w = train(); if (w && w.__train && w.__train.hush) w.__train.hush(); } catch { }
+  try { const w = train(); if (w && w.__train && w.__train.hush) w.__train.hush(); if (w && w.__held) w.__held.forEach((el, id) => { for (let n = el; n && n.hasPointerCapture; n = n.parentElement) try { if (n.hasPointerCapture(id)) n.releasePointerCapture(id); } catch { } }); } catch { }
   railRest(true); rail.f = null; clearTimeout(rail.t); cover(false); document.body.classList.remove('ride'); call('musicHold', false, 'train'); hold('train', false);
   const met = info && info.met || null; call('arrived', met && !rail.ids.includes(met) ? [...rail.ids, met] : rail.ids, { done: !!(info && info.done), met });   // 끝까지 다녀왔으면 기차길에서 새로 만난 친구도 함께 내려요
   R.classList.add('off'); setTimeout(() => { f.remove(); if (!rail.f) R.hidden = true; }, 450); if (lost) reboot('기차를 타는 동안 그래픽을 잃음');
@@ -264,7 +264,7 @@ function draw() {
   $('mRun').textContent = st && st.fps ? `화면 1초에 ${Math.round(st.fps)}장 · 버벅임 ${(st.slow * 100).toFixed(1)}% · 화질 ${Math.round(st.q * 100)}% · 셈 ${Math.round(st.step)} · 그리기 ${Math.round(st.draw)} · 느린 1% ${Math.round(st.step99 + st.draw99)} · 화면 ${st.hz}${st.lite ? ' · 가볍게' : ''}` : '';
 }
 // 메뉴에서는 마을이 멈춰 있어서, 고른 음악 크기를 한 곡 잠깐 틀어 들려줘요
-function sample(v) { if (!soundOn()) return; if (!demo) demo = new Audio('music/kids.mp3'); demo.volume = v; demo.play().catch(() => { }); clearTimeout(demoT); demoT = setTimeout(sampleOff, 6000); }
+function sample(v) { if (!soundOn()) return; if (!demo) demo = new Audio('music/sunshine.mp3'); demo.volume = v; demo.play().catch(() => { }); clearTimeout(demoT); demoT = setTimeout(sampleOff, 6000); }
 function sampleOff() { clearTimeout(demoT); if (demo) demo.pause(); }
 function micEnd(t) { clearTimeout(micT); if (MIC.job && MIC.job.test) micClose(); $('mBar').hidden = true; if (t) $('mMicMsg').textContent = t; }
 function micTry() {   // 실제로 열린 뒤에만 켜짐으로 저장해요

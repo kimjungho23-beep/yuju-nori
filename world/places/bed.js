@@ -197,7 +197,7 @@ class Orgel extends Thing {
   play() { if (!this.on) { if (this.i === 0) this.song = (this.song + 1) % SONGS.length; this.nt = .22; } this.on = true; this.wind = Math.max(3, this.wind); }
   update(dt) {
     this.spring(dt); this.jig = Math.max(0, this.jig - dt * 4); this.sv += ((this.on ? 4.2 : 0) - this.sv) * Math.min(1, dt * 3); this.star += this.sv * dt; const p = this.p; if (!this.on) return; this.key -= dt * 2.6; p.tune = W.t + 2.4; this.nt -= dt; if (this.nt > 0) return;
-    const T = SONGS[this.song], m = T[this.i], b = T[this.i + 1], slow = this.wind < 6 ? 1 + (6 - this.wind) * .10 : 1; this.i = (this.i + 2) % T.length; this.nt += b * .46 * slow; this.wind--; S.tone(hz(m), { v: .15, len: 1.25, parts: MBP, rev: .3 }); if (b >= 1) S.tone(hz(m - 17 - (m % 2)), { v: .035, len: 1.2, parts: MBP, rev: .3 });
+    const T = SONGS[this.song], m = T[this.i], b = T[this.i + 1], slow = this.wind < 6 ? 1 + (6 - this.wind) * .10 : 1; this.i = (this.i + 2) % T.length; this.nt += b * .46 * slow; this.wind--; S.tone(hz(m), { x: this.x, v: .15, len: 1.25, parts: MBP, rev: .3 }); if (b >= 1) S.tone(hz(m - 17 - (m % 2)), { x: this.x, v: .035, len: 1.2, parts: MBP, rev: .3 });
     this.boing(1.6); FX.notes(this.x, this.y - 170, 1); p.def.sway(p, b); if (this.wind <= 0 || this.i === 0 && this.wind < 10) { this.on = false; this.wind = 0; this.i = 0; S.play('click', { x: this.x, v: .3 }); }
   }
   draw(R) {
@@ -490,7 +490,7 @@ export default {
     W.after(.95, () => { if (f.mode !== 'sleep') return; at(P2); FX.ring(P2.x, P2.y, s * 1.5, [.9, .96, 1], .22, .8); FX.burst(K.drop, P2.x, P2.y, 5, { sp: 130, s: 9, s1: 4, g: 500, life: .35, c: [.75, .9, 1] }); S.play('bubpop', { x: P2.x, v: .12 }); f.s.squash(170); }, f);
   },
   // 잠꾸러기: 이불을 머리끝까지 뒤집어써요. 톡톡하거나 걷어 주면 까꿍, 가만두면 조금 뒤에 스스로 나와요
-  lazy(p, f) { if (f.mode !== 'sleep' || !f.slot || !f.slot.bed || f.under) return; f.lazy = 1; f.tkN = 0; p.quilt.L[f.slot.k] = 2; this.tuck(p, f); S.play('cloth', { x: f.x, v: .45, p: .8, gap: .05 }); f.s.squash(-220); if (p.lampOn || p.sunK > .4) f.say('조금만 더…', { again: 20 }); },
+  lazy(p, f) { if (f.mode !== 'sleep' || !f.slot || !f.slot.bed || f.under) return; f.lazy = 1; f.tkN = 0; p.quilt.L[f.slot.k] = 2; this.tuck(p, f); S.play('cloth', { x: f.x, v: .45, p: .8, gap: .05 }); f.s.squash(-220); if (p.lampOn || p.sunK > .4) f.say(['조금만 더…', '히히, 장난이야!', '음~ 좋아!'], { again: 20 }); },
 
   // ================= 이불 까꿍 =================
   seatTick(p, dt) {
@@ -692,6 +692,7 @@ export default {
   update(p, dt) {
     roomUpdate(p, dt); const n = W.night, k = p.lampK, du = clamp(W.dusk, 0, 1) * (1 - n), D = p.room.dark; p.shutK = (p.dl.c + p.dr.c) / 2; const sun = p.sunK = (1 - n) * (1 - .94 * p.shutK); p.darkK = (1 - sun) * (1 - k); for (let i = 0; i < 3; i++) p.amb[i] = lerp(lerp(D[i], LIT[i], k), i === 1 ? 1 - du * .06 : i === 2 ? 1 - du * .14 : 1, sun);
     toysTick(dt); this.dayTick(p, dt); this.seatTick(p, dt); this.gagTick(p, dt); this.onBed(p, dt); this.host(p, dt); this.snackTick(p, dt); if (p.fling.length) this.flyTick(p); if (p.darkK > .6) p.was = true; else if (p.was && p.darkK < .3) { p.was = false; this.bright(p); } p.moonT = Math.max(0, p.moonT - dt); p.sunT = Math.max(0, (p.sunT || 0) - dt); const h = p.tune > W.t; if (h !== !!p.hush) { p.hush = h; Music.pause(h); }
+    if (p.vis && n > .52 && p.shutK < .75 && !h) S.keep('bed_night', 'crickets', .07 * (1 - p.shutK * .6), .95, p.X(WX), { bus: 'amb' });
   },
   // 가만히 있으면 방 안에서 먼저 일이 벌어져요. 이불 속으로 숨기 → 상자 덜컹 → 오르골 한 소절
   hint(p, L) {

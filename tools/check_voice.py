@@ -27,7 +27,7 @@ args=parser.parse_args()
 cases=['inventory','clips','games','quick','fallback','offline']
 extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','food','bath','birthday','xmas']
 if not set(args.cases)<=set(cases+extra):parser.error(', '.join(cases+extra))
-version=re.search(r"const APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
+version=re.search(r"(?:const|window\.)\s*APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):
         pass
@@ -36,7 +36,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             super().handle()
     def send_head(self):
         path=urlsplit(self.path).path
-        if '..' in path or not re.fullmatch(r'/(?:index\.html|sw\.js|manifest\.json|(?:chars|music|icons|voice)/[a-zA-Z0-9_./-]+)?',path):
+        if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|sw\.js|manifest\.json|(?:chars|js|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?',path):
             self.send_error(404)
             return None
         return super().send_head()

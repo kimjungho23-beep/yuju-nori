@@ -718,6 +718,9 @@ const STAND_IN = { tr_fallen() {
 const lost = new Set();
 function findLost() { const l = [...lost]; lost.clear(); l.forEach(f => f()); }
 window.addEventListener('online', findLost);
+const SHARED_CHARS = new Set('deer duck fish0 fish1 fish2 fish5 giraffe l_bush l_flowers l_hay l_mushroom l_rock l_stump penguin puppy rabbit raccoon rd_night rd_rain rd_rainbow rd_snow tiger tr_cow_sleep tr_cow_up tr_fallen tr_signal_green tr_signal_red tree whale'.split(' '));
+const ROOT_PREFIX = location.pathname.includes('/train/') ? '../' : '';
+const imgUrl = file => (SHARED_CHARS.has(file) ? ROOT_PREFIX + 'chars/' : 'img/') + file + '.webp';
 function loadImg(name) {
   if (IMG[name]) return IMG[name];
   const o = IMG[name] = { ok: false, ar: 1 };
@@ -733,9 +736,10 @@ function loadImg(name) {
   if (STAND_IN[name]) use(STAND_IN[name]());
   im0.onload = () => use(tint ? (RECOL[tint] ? recolored(im0, RECOL[tint]) : tinted(im0, TINT[tint])) : im0);
   let tries = 0;                                       // 못 받으면 조금 뒤 다시 다섯 번, 그래도 안 되면 다음 여행 때나 인터넷이 돌아왔을 때
-  const again = () => { im0.src = 'img/' + file + '.webp?r=' + tries; };
+  const base = imgUrl(file);
+  const again = () => { im0.src = base + '?r=' + tries; };
   im0.onerror = () => { if (++tries % 6) setTimeout(again, 800 * (tries % 6)); else lost.add(again); };
-  im0.src = 'img/' + file + '.webp';
+  im0.src = base;
   return o;
 }
 // 화면 크기에 맞는 사본으로 그림. 어둠은 검은 판, 먼 느낌은 아지랑이 색 판을 위에 덮음 (그림 자체는 비치지 않게)
@@ -823,7 +827,7 @@ const SPR = {
 // 톡 누르면 폴짝 뛰며 소리 내는 것들
 const TAP = { cow: 'moo', cowz: 'moo', duck: 'quack', whale: 'spout', fish: 'plop', hab: 'boing', deer: 'friend', rabbit: 'friend', friend: 'friend', dino: 'roar', egg: 'boing' };
 // 풍경도 톡 하면 흔들흔들·폴짝. 앞을 가리는 큰 나무가 뒤의 친구를 가로채지 않게 TAP을 먼저 찾고 없을 때만, 화면을 크게 덮는 것(BIG)은 맨 나중에 찾음
-const LAND = { tree: 'leaves', bush: 'leaves', fern: 'leaves', palm: 'leaves', snowtree: 'leaves', house: 'boing', flower: 'pop', mush: 'pop', hay: 'pop', stump: 'pop', sign: 'pop', rock: 'pop', pole: 'pop' }, BIG = { station: 'boing', volcano: 'roar' };
+const LAND = { tree: 'leaves', bush: 'leaves', fern: 'leaves', palm: 'leaves', snowtree: 'leaves', house: 'boing', flower: 'pop', mush: 'pop', hay: 'pop', stump: 'pop', sign: 'pop', rock: 'pop', pole: 'pop' }, BIG = { station: 'boing', volcano: 'eruption' };
 const SLIM = { tree: 0.12, palm: 0.16, snowtree: 0.14, pole: 0.34 };   // 그림 네모보다 실제 모습이 홀쭉한 것들: 양옆을 이만큼 뺌
 for (const k in SPR) {
   const d = SPR[k];
@@ -1165,11 +1169,72 @@ function reset(test) {
 
 // ---------- 5) 소리·목소리 (Web Audio 효과음 + 녹음 대사) ----------
 const snd = (() => {
-  let ac = null, out = null, noise = null, rumbleG = null;
+  let ac = null, out = null, noise = null, rumbleG = null, hornCur = null;
   let muted = (() => { try { return localStorage.getItem('yj_sound') === '0'; } catch (e) { return false; } })();
-  const CRYV = { bear: 1.06, cat: 1, chick: .75, cow: 1.12, crab: 1.6, deer: .94, dolphin: .75, duck: .84, elephant: 1.26, fish: 1.06, fox: 1.12, lion: .75, monkey: .79, octo: 1.6, panda: .42, penguin: 1.12, pig: 1.06, puppy: .8, rabbit: 1, raccoon: .89, shark: 1.33, sheep: .84, squirrel: .94, tiger: .94, turtle: 1.6, whale: 1.12 };
+  const CRYV = { bear: 1.06, cat: 1.22, chick: .75, cow: 1.12, crab: .85, deer: 1.24, dolphin: 1.22, duck: 1.06, elephant: 1.26, fish: 1.06, fox: 1.12, lion: .75, monkey: .79, octo: 1.33, panda: .42, penguin: 1.12, pig: 1.06, puppy: .88, rabbit: 1, raccoon: 1.18, shark: 1.33, sheep: .84, squirrel: .82, tiger: .94, turtle: 1.33, whale: 1.32 };
+  // 기차 전용 잔잔한 배경음악(이미 캐시된 music/*.mp3 활용) + 날씨 환경음(world/sfx/rain.mp3, crickets.mp3)
+  const BGM_SONGS = ['picnic', 'hopscotch', 'sunshine'];
+  let bgmEl = null, bgmIdx = Math.floor(Math.random() * BGM_SONGS.length), bgmCurV = 0;
+  const musicOn = () => { try { return localStorage.getItem('yj_music') !== '0'; } catch (e) { return true; } };
+  const bgmBase = () => { try { const v = parseFloat(localStorage.getItem('yj_bgmvol')); return isFinite(v) ? Math.max(0.04, Math.min(0.30, v * 0.72)) : 0.095; } catch (e) { return 0.095; } };
+  function bgmStart() {
+    if (muted || !musicOn() || document.hidden || !running) return;
+    if (!bgmEl) {
+      bgmEl = new Audio(); bgmEl.preload = 'auto'; bgmEl.volume = 0;
+      bgmEl.src = ROOT_PREFIX + 'music/' + BGM_SONGS[bgmIdx] + '.mp3';
+      bgmEl.addEventListener('ended', () => {
+        bgmIdx = (bgmIdx + 1) % BGM_SONGS.length;
+        bgmEl.src = ROOT_PREFIX + 'music/' + BGM_SONGS[bgmIdx] + '.mp3';
+        if (!muted && musicOn() && !document.hidden && running) bgmEl.play().catch(() => {});
+      });
+    }
+    if (bgmEl.paused) bgmEl.play().catch(() => {});
+  }
+  function bgmStop() { if (bgmEl) { bgmEl.pause(); bgmEl.volume = 0; bgmCurV = 0; } }
+  function bgmTick(dt, dk, inTun) {
+    if (!bgmEl || muted || !musicOn() || document.hidden || !running) { if (bgmEl && !bgmEl.paused) bgmStop(); return; }
+    if (bgmEl.paused) bgmEl.play().catch(() => {});
+    const target = bgmBase() * (dk < 1 ? 0.38 : 1) * (inTun ? 0.72 : 1);
+    bgmCurV += (target - bgmCurV) * Math.min(1, dt * (target < bgmCurV ? 6 : 2.2));
+    try { bgmEl.volume = Math.max(0, Math.min(1, bgmCurV)); } catch (e) {}
+  }
+  // 날씨 환경음(비/밤) 루프
+  const ambBufs = {}, ambLoad = {};
+  let ambKey = '', ambNode = null, ambG = null;
+  function loadAmb(k) {
+    if (ambBufs[k] || ambLoad[k] || !ac) return;
+    ambLoad[k] = fetch(ROOT_PREFIX + 'world/sfx/' + k + '.mp3').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
+      .then(d => { delete ambLoad[k]; if (d) ambBufs[k] = d; }).catch(() => { delete ambLoad[k]; });
+  }
+  function ambStop() {
+    ambKey = '';
+    if (ambNode) {
+      const s = ambNode, g = ambG; ambNode = null; ambG = null;
+      try {
+        if (g && ac && ac.state === 'running') { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0.0001, t, 0.08); s.stop(t + 0.35); }
+        else s.stop();
+      } catch (e) {}
+    }
+  }
+  function wxAmb(w, dk) {
+    if (!ac || muted || document.hidden || !running) { if (ambNode) ambStop(); return; }
+    const want = w === 'rain' ? 'rain' : w === 'night' ? 'crickets' : '';
+    if (!want) { if (ambNode) ambStop(); return; }
+    if (!ambBufs[want]) { loadAmb(want); return; }
+    if (ambKey !== want || !ambNode) {
+      ambStop(); ambKey = want;
+      const s = ac.createBufferSource(), g = ac.createGain();
+      s.buffer = ambBufs[want]; s.loop = true; g.gain.value = 0.0001;
+      s.connect(g); g.connect(out); s.start();
+      s.onended = () => { try { g.disconnect(); } catch (e) {} };
+      ambNode = s; ambG = g;
+    }
+    const target = (want === 'rain' ? 0.19 : 0.13) * dk;
+    ambG.gain.setTargetAtTime(target, ac.currentTime, 0.25);
+  }
   function init() {
-    if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume && ac.resume().catch(() => {}); return; }
+    if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume && ac.resume().catch(() => {}); bgmStart(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { ac = new AC(); } catch (e) { return; }
     const comp = ac.createDynamicsCompressor();
@@ -1180,9 +1245,10 @@ const snd = (() => {
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 270;   // 태블릿 스피커에서도 진동감이 들리게 270Hz까지 배음 확보
     rumbleG = ac.createGain(); rumbleG.gain.value = 0;
     src.connect(lp); lp.connect(rumbleG); rumbleG.connect(out); src.start();
+    bgmStart();
   }
   function env(g, t, a, peak, dec) {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
@@ -1259,25 +1325,26 @@ const snd = (() => {
       glide('triangle', 720, 1080, 0.22, 0.11); glide('triangle', 864, 1296, 0.22, 0.14, 0.14); return new Promise(ok => setTimeout(ok, 400));
     },
     hush,
-    roar() { glide('sawtooth', 130, 80, 0.3, 0.6, 0, 520); burst(300, 1, 'lowpass', 0.25, 0.5); },
+    roar() { glide('sawtooth', 145, 88, 0.28, 0.58, 0, 560); glide('triangle', 290, 176, 0.12, 0.48, 0.02, 700); burst(340, 1, 'lowpass', 0.24, 0.48); },
+    eruption() { burst(240, 0.7, 'lowpass', 0.42, 0.85); burst(680, 0.9, 'bandpass', 0.24, 0.55, 0.08); glide('triangle', 170, 82, 0.24, 0.65, 0, 480); glide('sine', 240, 115, 0.16, 0.55, 0.05); },
     boing() { glide('sine', 240, 620, 0.3, 0.18); glide('sine', 560, 380, 0.2, 0.2, 0.16); },
     plop() { animal('fish'); },
-    spout() { burst(2600, 0.6, 'bandpass', 0.3, 0.9); glide('sine', 300, 520, 0.16, 0.5); animal('whale'); },
-    leaves() { burst(3800, 0.8, 'bandpass', 0.24, 0.16); burst(2900, 0.8, 'bandpass', 0.2, 0.18, 0.1); },
-    roll() { for (let i = 0; i < 5; i++) burst(260, 1, 'lowpass', 0.34, 0.12, i * 0.15); },
-    chirp() { for (const o of [0, 0.12, 0.3, 0.42]) glide('sine', 2300, 3100, 0.1, 0.07, o); },
+    spout() { burst(1500, 0.8, 'bandpass', 0.24, 0.78); glide('sine', 300, 540, 0.16, 0.48); animal('whale'); },
+    leaves() { burst(1750, 0.9, 'bandpass', 0.22, 0.15); burst(1350, 0.9, 'bandpass', 0.18, 0.16, 0.09); },
+    roll() { for (let i = 0; i < 5; i++) burst(280, 1, 'lowpass', 0.34, 0.12, i * 0.15); },
+    chirp() { for (const o of [0, 0.12, 0.3, 0.42]) glide('sine', 1950, 2650, 0.09, 0.07, o); },
     pop() { glide('sine', 380, 900, 0.28, 0.1); },
-    splat() { burst(420, 0.8, 'lowpass', 0.5, 0.14); glide('sine', 260, 120, 0.22, 0.12); },     // 철퍽
-    wipe() { burst(2300, 0.7, 'bandpass', 0.13, 0.12); },                                         // 쓱
-    squeak() { glide('sine', 900, 1750, 0.15, 0.1); },                                            // 뽀득
+    splat() { burst(420, 0.8, 'lowpass', 0.48, 0.14); glide('sine', 260, 120, 0.22, 0.12); },     // 철퍽
+    wipe() { burst(1650, 0.8, 'bandpass', 0.13, 0.12); },                                         // 쓱
+    squeak() { glide('sine', 850, 1550, 0.14, 0.1); },                                            // 뽀득
     tada() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'triangle', 0.2, 0.22, i * 0.09)); },
   };
   return {
-    init, cry, hushAll, loadCries() { if (ac) REAL.forEach(real); },
+    init, cry, hushAll, bgmStart, bgmStop, bgmTick, wxAmb, ambStop, loadCries() { if (ac) REAL.forEach(real); },
     get on() { return !!ac && !muted; },
     get muted() { return muted; },
     mute(m) {
-      muted = m; if (m) hushAll();
+      muted = m; if (m) { hushAll(); bgmStop(); ambStop(); } else bgmStart();
       if (out && ac) {
         const t = ac.currentTime; out.gain.cancelScheduledValues(t);
         if (ac.state === 'running') { out.gain.setValueAtTime(out.gain.value, t); out.gain.setTargetAtTime(m ? 0 : 0.9, t, 0.02); }
@@ -1285,29 +1352,34 @@ const snd = (() => {
       }
     },
     get ctx() { return ac; }, get out() { return out; },
-    chuff(vol, accent) { burst(accent ? 520 : 650, 0.9, 'bandpass', vol, accent ? 0.2 : 0.13); },
-    clack(dk = 1) { burst(2600, 1.2, 'bandpass', 0.1 * dk, 0.05); burst(2900, 1.2, 'bandpass', 0.08 * dk, 0.05, 0.09); },
+    chuff(vol, accent) { const j = 0.92 + Math.random() * 0.16; burst((accent ? 520 : 650) * j, 0.9, 'bandpass', vol, accent ? 0.2 : 0.13); },
+    clack(dk = 1) { const j = 0.93 + Math.random() * 0.14; burst(1800 * j, 1.3, 'bandpass', 0.09 * dk, 0.05); burst(2100 * j, 1.3, 'bandpass', 0.075 * dk, 0.05, 0.09); },
     horn() {
       if (!ac || muted || document.hidden) return; const t = ac.currentTime;
-      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.04);
-      g.gain.setValueAtTime(0.3, t + 0.42); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600; lp.connect(g); g.connect(out);
-      let first = null;
+      if (hornCur) {   // 연타 시 이전 기적을 부드럽게 끊어 컴프레서 펌핑 방지
+        try { const prev = hornCur; prev.g.gain.cancelScheduledValues(t); prev.g.gain.setValueAtTime(prev.g.gain.value, t); prev.g.gain.setTargetAtTime(0.0001, t, 0.015); prev.os.forEach(o => o.stop(t + 0.06)); } catch (e) {}
+        hornCur = null;
+      }
+      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 0.04);
+      g.gain.setValueAtTime(0.28, t + 0.42); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 980; lp.connect(g); g.connect(out);
+      const os = [];
       for (const f of [330, 415]) {
         const o = ac.createOscillator(); o.type = 'sawtooth';
         o.frequency.setValueAtTime(f * 0.96, t); o.frequency.linearRampToValueAtTime(f, t + 0.06);
-        o.connect(lp); if (!first) first = o; o.start(t); o.stop(t + 0.66);
+        o.connect(lp); os.push(o); o.start(t); o.stop(t + 0.66);
       }
-      if (first) first.onended = () => { try { lp.disconnect(); g.disconnect(); } catch (e) {} };
+      const cur = hornCur = { g, os };
+      if (os[0]) os[0].onended = () => { if (hornCur === cur) hornCur = null; try { lp.disconnect(); g.disconnect(); } catch (e) {} };
     },
-    chime(notes) { notes.forEach((f, i) => tone(f, 'sine', 0.32, 0.6, i * 0.26)); },
-    clunk(k = 1) { burst(700, 1, 'lowpass', 0.4 * k, 0.06); tone(110, 'sine', 0.3 * k, 0.12); },
-    click() { tone(1400, 'triangle', 0.15, 0.06); },
-    hiss() { burst(4200, 0.7, 'highpass', 0.12, 0.9); },
-    snap() { burst(1800, 2, 'bandpass', 0.35, 0.05); tone(900, 'triangle', 0.12, 0.04); burst(500, 1, 'lowpass', 0.3, 0.08, 0.05); },   // 선로 조각 찰칵
+    chime(notes) { notes.forEach((f, i) => tone(f, 'sine', 0.30, 0.58, i * 0.25)); },
+    clunk(k = 1) { burst(680, 1, 'lowpass', 0.36 * k, 0.06); tone(110, 'sine', 0.24 * k, 0.12); tone(220, 'triangle', 0.16 * k, 0.09); tone(330, 'sine', 0.08 * k, 0.06); },
+    click() { tone(1320, 'triangle', 0.14, 0.055); },
+    hiss() { burst(1350, 0.7, 'bandpass', 0.15, 0.65); },
+    snap() { burst(1700, 1.8, 'bandpass', 0.32, 0.05); tone(900, 'triangle', 0.12, 0.04); burst(500, 1, 'lowpass', 0.28, 0.08, 0.05); },   // 선로 조각 찰칵
     rumble(level) { if (rumbleG && ac) rumbleG.gain.setTargetAtTime(muted || document.hidden ? 0 : level, ac.currentTime, 0.15); },
-    suspend() { ac && ac.suspend && ac.suspend().catch(() => {}); },
-    resume() { ac && ac.resume && !document.hidden && ac.resume().catch(() => {}); },
+    suspend() { bgmStop(); ambStop(); ac && ac.suspend && ac.suspend().catch(() => {}); },
+    resume() { ac && ac.resume && !document.hidden && ac.resume().catch(() => {}); if (!document.hidden && running) bgmStart(); },
   };
 })();
 // 안내 소리(딩동) — 말은 아래 목소리가 맡음
@@ -1321,7 +1393,7 @@ const voice = (() => {
   const BASES = location.pathname.includes('/train/') ? ['../voice/', 'voice/'] : ['voice/', '../voice/'];
   let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curG = null, curFin = null, curKey = '', curP = null, vg = null, crying = '', run = null;
   const bytes = {}, loading = {}, opening = {}, buf = new Map();
-  const voiceRate = () => { try { const r = localStorage.getItem('yj_rate'); return r === '.8' ? 0.9 : r === '1' ? 1.15 : 1; } catch (e) { return 1; } };
+  const voiceRate = () => { try { const r = localStorage.getItem('yj_rate'); return r === '.8' ? 0.95 : r === '1' ? 1.25 : 1.1; } catch (e) { return 1.1; } };
   const level = b => {
     const x = b.getChannelData(0), n = 512, e = []; let m = 0;
     for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = 0; j < n; j += 2) s += x[i + j] * x[i + j]; s = Math.sqrt(s * 2 / n); e.push(s); if (s > m) m = s; }
@@ -1479,6 +1551,8 @@ function audioTick(dt) {
   if (!snd.on) return;
   const sp = v / MAX_V;
   const dk = voice.busy ? 0.5 : 1;         // 말할 땐 기차 소리를 줄임
+  snd.bgmTick(dt, dk, inTunnel);
+  snd.wxAmb(wx.now, dk);
   snd.rumble(v > 1 ? (0.05 + 0.14 * sp) * (inTunnel ? 1.7 : 1) * dk : 0);
   if (v > SEG * 0.3) {
     chuffPh += dt * (1.2 + sp * 6.5);
@@ -1722,7 +1796,7 @@ function arriveStation(k) {
   ask.kind = k; ask.wait = true; ask.t = 0; ask.nag = 0; cheer = true; cheerOff = Infinity;
   const w = forks.map(f => f.want).filter(w => w && w.kind === k).pop(); ask.glad = w ? w.who : '';   // 가고 싶던 곳에 온 친구
   ask.offBy = clock + 5; ask.doneAt = clock + 3; ask.heart = null;
-  say('arrive_' + k, 'off');
+  if (HOST === 'party') say('arrive_' + k, 'off'); else say('arrive_' + k, 'greet', 'off');
 }
 // 아직 안 내린 친구. 가고 싶던 곳에 온 친구가 먼저
 const offList = () => pals.filter(p => p.st === 'in').sort((a, b) => (b.who === ask.glad) - (a.who === ask.glad));
@@ -1751,7 +1825,7 @@ function partyDone() {
     if (['deer', 'penguin', ...PALS].includes(w) && !trip.pals.includes(w) && !met.includes(w)) met.push(w);
   }
   const who = met[0] || pick(PALS.filter(p => !trip.pals.includes(p)));
-  running = false; say(); snd.rumble(0);
+  running = false; cancelAnimationFrame(raf); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend();
   window.parent.postMessage({ yjTrain: 'done', pals: [...trip.pals, who] }, location.origin);
 }
 function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; pals.forEach(p => p.el.classList.remove('off')); }
@@ -2096,9 +2170,11 @@ function evTick(dt, seg) {
   }
   hornBtn.classList.toggle('hint', horn);
 }
+let evDoneCount = 0;
 function evDone(e) {
-  e.rel = true; unlock();
-  say(...EV[e.k].ok); palHop(); if (e.k !== 'red') snd.cry.tada();
+  e.rel = true; unlock(); evDoneCount++;
+  const extra = !e.helped && evDoneCount % 2 === 0 ? ['good'] : [];
+  say(...EV[e.k].ok, ...extra); palHop(); if (e.k !== 'red') snd.cry.tada();
   burstFx(W2, HZ + (VH - HZ) * 0.35, 14, GOLD, { r: 11, sp: 320 });
   idle = HINT_IDLE - 2.5; nextHint = HINT_IDLE + 8;
   if (e.helped) { idle = AUTO_GO - 9; nextHint = idle + 60; }   // 저절로 풀어 준 뒤에도 가만히 있으면 금방 저절로 출발
@@ -2109,13 +2185,13 @@ function evHorn() { for (const e of evs) if (e.on && !e.over && EV[e.k] && EV[e.
 const pals = ['pal', 'pal2'].map((id, k) => { const el = document.getElementById(id); return { k, el, face: el.firstElementChild, right: !!k, who: '', st: 'wait', t: 0, x0: 0, sp: null }; });
 function palReset() { for (const p of pals) { p.who = trip.pals[p.k]; p.sp = palSps[p.k]; p.st = 'wait'; p.t = 0; p.x0 = p.sp.x; p.el.classList.remove('in', 'hop', 'off'); } }
 palReset();
-for (const p of pals) if (GUEST.includes(p.who)) { p.st = 'in'; p.sp.hide = true; p.sp.ring = false; p.face.style.backgroundImage = `url(img/${picOf(p.who)}.webp)`; p.el.classList.add('in'); }   // 마을에서 태우고 온 친구는 처음부터 앉아 있음
+for (const p of pals) if (GUEST.includes(p.who)) { p.st = 'in'; p.sp.hide = true; p.sp.ring = false; p.face.style.backgroundImage = `url(${imgUrl(picOf(p.who))})`; p.el.classList.add('in'); }   // 마을에서 태우고 온 친구는 처음부터 앉아 있음
 function palBoard(p) {
   if (p.st !== 'wait') return false;
   const o = pals[1 - p.k];                             // 먼저 탄 친구가 왼쪽 자리 (오른쪽에 앉으면 기다리는 친구를 가릴 수 있음)
   if (o.st === 'wait' && p.right) { [p.el, o.el] = [o.el, p.el]; [p.face, o.face] = [o.face, p.face]; p.right = false; o.right = true; }
   p.st = 'board'; p.t = 0; p.sp.ring = false; p.sp.hop = false; p.sp.jt = 0; snd.cry.boing();
-  p.face.style.backgroundImage = `url(img/${picOf(p.who)}.webp)`;
+  p.face.style.backgroundImage = `url(${imgUrl(picOf(p.who))})`;
   return true;
 }
 const palAll = () => pals.filter(palBoard).map(p => 'on_' + p.who);   // 아직 안 탄 친구 모두 태우고 그 이름 말을 돌려줌
@@ -2419,11 +2495,11 @@ function frame(ts) {
     fpsN = 0; fpsT = 0;
   }
 }
-const trainHush = () => { running = false; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); };
+const trainHush = () => { running = false; cancelAnimationFrame(raf); ask.tok++; fadeEl.classList.remove('on'); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); };
 document.addEventListener('visibilitychange', () => {
   cancelAnimationFrame(raf);
-  if (document.hidden) { letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); voice.stop(); snd.hushAll(); snd.rumble(0); snd.suspend(); }
-  else { last = 0; snd.resume(); raf = requestAnimationFrame(frame); }
+  if (document.hidden) { letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); ask.tok++; fadeEl.classList.remove('on'); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); }
+  else { last = 0; snd.resume(); if (running) raf = requestAnimationFrame(frame); }
 });
 window.addEventListener('pagehide', trainHush);
 

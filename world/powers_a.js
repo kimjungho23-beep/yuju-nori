@@ -343,7 +343,7 @@ class Chicky extends Thing {
     if (s.air || (this.hT -= dt) > 0) return; const tx = home ? m.s.cx : m.s.cx - (q.kd || 1) * (m.w * .5 + 40 + this.i * 66), d = tx - s.cx, e = Math.abs(d); if (home && e < 46) { this.bye(); return; }
     if (e > 24) { s.setV(clamp(d * 3.4, e > 400 ? -900 : -330, e > 400 ? 900 : 330), e > 400 ? -520 : -270); s.squash(-130); this.hT = .04; if (chance(.3)) S.play('hop', { x: this.x, v: .1, p: 1.6 }); } else if ((this.pt -= dt) < 0) { this.pt = rnd(2, 6); s.setV(0, -380); this.peep(.35); }
   }
-  peep(v) { S.play('cry_chick', { x: this.x, v, gap: .3 }); FX.notes(this.x, this.y - this.h, 1, [1, .8, .3]); }
+  peep(v) { S.cry('chick', { x: this.x, v, gap: .3 }); FX.notes(this.x, this.y - this.h, 1, [1, .8, .3]); }
   tap() { this.s.setV(rnd(-80, 80), -820); this.s.spin(chance(.5) ? 10 : -10); this.s.squash(-300); this.peep(.8); feather(this.x, this.y - 40, 3); }
   draw() { const s = this.s, p = W.placeAt(s.cx); W.shadow(s.cx, this.lane - 3, this.w * .95, .3 * clamp(1 - (this.lane - this.y) / 400, .2, 1)); this.m.skin.draw(s, p.def.lamp && p.def.lamp(p, this.m) || SUN); }
 }

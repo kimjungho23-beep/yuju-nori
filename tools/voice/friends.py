@@ -68,7 +68,7 @@ def call(path, body):
         except urllib.error.HTTPError as e:
             m = e.read().decode('utf-8', 'replace').replace(K[0], '***')
             if e.code == 429:
-                if re.search(r'per day|PerDay', m): stop.set(); raise RuntimeError('하루 한도: ' + ' '.join(m.split())[:200])
+                if re.search(r'per day|PerDay|spending cap|quota', m, re.I): stop.set(); raise RuntimeError('한도 도달: ' + ' '.join(m.split())[:200])
                 with lock429: gate[0] = max(gate[0], time.time() + min(60, 6 * (n + 1)))
             elif e.code < 500: raise RuntimeError(f'HTTP {e.code} ' + ' '.join(m.split())[:160])
             else: time.sleep(2 + n * 2)

@@ -72,7 +72,7 @@ class Cloud extends Thing {
   // 가렸던 해(달)가 까꿍. 아이가 구름을 치워 줬으면 더 크게 웃어요
   peek(o) { if (!this.p.vis || o.vis < .35 || !W.seen(o.x, 0)) return; const by = W.t - (this.hT || -9) < 1.2; o.kv -= by ? 9 : 5; o.hap = by ? 1.6 : .7; if (!by) return; FX.ring(o.x, o.cy1, 210, o.moon ? [.85, .92, 1] : [1, .9, .45], .5, .7); FX.sparkle(o.x, o.cy1, 8, 96); S.play(o.moon ? 'sparkle' : 'giggle', { x: o.x, v: .5 }); V.say('까꿍!', { pri: 0, again: 20 }); }
   // 온 마당에 펑펑
-  big() { this.tot = 0; this.kv -= 10; const x = this.x; if (WIN) { Sky.snowfall(true, 26); V.say(['눈이 온다!', '하얀 눈이다!', '어? 눈이 와요! 하얀 눈이 펑펑!'], { pri: 0, again: 25 }); } else { Sky.rain(true, 13); V.say(['비가 온다!'], { pri: 0, again: 25 }); } S.play('magic', { x, v: .5 }); FX.ring(x, this.y - this.h / 2, 340, [1, 1, 1], .6, .6); for (const c of this.p.clouds) c.sn = 1.2; W.emit('bigsnow', this.p); }
+  big() { this.tot = 0; this.kv -= 10; const x = this.x; if (WIN) { Sky.snowfall(true, 26); V.say(['눈이 온다!', '하얀 눈이다!', '어? 눈이 와요! 하얀 눈이 펑펑!'], { pri: 0, again: 25 }); } else { Sky.rain(true, 13); S.play('thunder', { x, v: .26, d: .25, bus: 'amb' }); V.say(['비가 온다!'], { pri: 0, again: 25 }); } S.play('magic', { x, v: .5 }); FX.ring(x, this.y - this.h / 2, 340, [1, 1, 1], .6, .6); for (const c of this.p.clouds) c.sn = 1.2; W.emit('bigsnow', this.p); }
   update(dt) {
     this.spring(dt); this.tot = Math.max(0, this.tot - dt * 40); const p = this.p; this.sv += (-this.s * 90) * dt; this.sv *= Math.exp(-3.5 * dt); this.s += this.sv * dt; const o = W.night > .5 ? p.moon : p.sun, cov = o.held ? 0 : clamp(1.35 - Math.hypot((o.x - this.x) / (this.w * .5 + 40), (o.cy1 - this.y + this.h * .5) / (this.h * .5 + 40)), 0, 1);
     if (this.held) this.hT = W.t; if (cov > .5) this.hid = true; else if (cov < .22 && this.hid) { this.hid = false; this.peek(o); }
@@ -113,7 +113,7 @@ export default {
       put(f) { const L = this.list; if (!L.includes(f)) L.push(f); const o = L.find(q => q !== f), d = o ? (o.mudX < 0 ? 1 : -1) : f.s.cx < cx ? -1 : 1; f.mudX = d; f.sitAt(cx + d * (o ? 104 : 46), 768, { floor: 768, big: 1.06, k: .10 }); const v = Math.max(520, f.s.vcy); f.s.setV(f.s.vcx * .3, v); f.mudIn = W.t; f.mudW = 1.5; f.mudN = 0; f.mudSt = f.id === 'pig' ? rnd(24, 32) : rnd(15, 22); W.after(.10, () => f.slot === p.mudS && self.plop(p, f, clamp(v / 1100, .5, 1.5)), f); W.after(.5, () => f.slot === p.mudS && f.say(['히히!', '음~ 좋아!'], { again: 6 }), f); },
       out(f) { const i = this.list.indexOf(f); if (i >= 0) this.list.splice(i, 1); f.s.want = 0; f.mudF = 1; S.play('foampop', { x: f.x, v: .1 + .4 * f.loud, p: .62 }); S.play('mud', { x: f.x, v: .05 + .15 * f.loud, p: 1.3 }); FX.burst(K.ball, f.s.cx, 744, 9, { sp: 320, wd: 2, s: 17, s1: 8, g: 1300, life: .6, c: MD }); f.s.squash(-260); p.mudC.press(f.s.cx, 752, f.w * .4, 16, .8); },
       rub(f, u, v, l, q, tool) { if (tool) return false; f.skin.put('paint', u, v, .085, Math.min(.6, l * .035), MC); q.dirt = .5; q.dc = MC; q.dirtOf = null; p.handT = W.t + 6; S.keep('mudrub', 'stir', clamp(l / 18, .12, .7), clamp(.8 + l / 60, .8, 1.3), q.x); if (chance(l * .012)) FX.burst(K.ball, q.x, q.y, 1, { sp: 220, s: 14, s1: 6, g: 1200, life: .5, c: MD }); return f.rubA < 380; },
-      tap(f) { if (chance(.4)) { self.roll(p, f); return true; } return false; },
+      tap(f) { if (chance(.4)) { self.roll(p, f); return true; } S.play('mud', { x: f.x, v: .28, p: 1.25 }); return false; },
     });
     p.fixL.push({ z: 598, draw: R => this.sill(p, R) }, { z: 737, draw: R => { if (p.mudS.list.length) this.mudFront(p, R, 752); } });
     // 손으로 휘젓기
@@ -232,6 +232,11 @@ export default {
     // 눈밭의 반짝임. 밤에는 달빛에 더 많이 반짝여요(빛 위에 그려서, 무엇이 가린 자리는 빼고)
     if (WIN && p.vis && chance(dt * (2.6 + 7 * n))) { const x = W.cam.x + rnd(W.vw), y = rnd(n > .5 ? 640 : 580, 790), z = n > .5 ? 2 : 0; if (x < p.x + p.w - 20 && p.snow.on(x, y) && !(z && this.covered(x, y))) FX.add({ k: K.spark, x, y: y - 14, s0: 4, s1: rnd(14, 24) + 6 * n, life: .7 + .3 * n, c: n > .5 ? [.86, .94, 1] : [1, 1, 1], a: .95, add: z > 0, fin: .4, fout: .5, z, rot: rnd(1), vr: 1.5 }); }
     this.flies(p, dt);
+    if (p.vis) {
+      if (Sky.rainN > .12) S.keep('yard_rain', 'rain', clamp(Sky.rainN * .36, .08, .36), 1, p.X(800), { bus: 'amb' });
+      else if (!WIN && n > .45) S.keep('yard_night', 'crickets', clamp((n - .45) * .42, .04, .22), 1, p.X(800), { bus: 'amb' });
+      else if (n < .25 && Sky.snowN <= .1 && (p.birdT = (p.birdT || rnd(12, 22)) - dt) < 0) { p.birdT = rnd(16, 28); S.play('birds', { x: p.X(rnd(200, 1400)), v: .16, bus: 'amb', gap: 8 }); }
+    }
   },
   covered(x, y) { for (const t of W.things) if (!t.ghost && !t.hide && t.z > 600 && Math.abs(x - t.x) < t.w * .5 + 14 && y > t.y - t.h - 10 && y < t.y + 22) return true; return Math.hypot((x - W.P.yard.X(MUD.x)) / (MUD.w * .52), (y - MUD.y) / (MUD.h * .6)) < 1; },
   // 봄·여름 밤에는 반딧불이. 손가락을 대면 모여들어 둘레를 빙글빙글 돌아요

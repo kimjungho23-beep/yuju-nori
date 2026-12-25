@@ -81,20 +81,20 @@
   }
   const lastInput = () => { try { return lastTouch; } catch (e) { return 0; } };
 
-  // ── 소리: 장난 소리는 매번 높이를 0.95~1.06배로 살짝 바꿔요 ──
+  // ── 소리: 장난 소리는 매번 높이를 0.95~1.06배로 살짝 바꾸고 ego 통로로 내요(화면 이탈 시 바로 정리) ──
   const jit = () => rnd(.95, 1.06);
-  const snd = fn => { try { fn(jit()); } catch (e) {} };
+  const snd = fn => { try { if (typeof inBus === 'function') inBus('ego', () => fn(jit())); else fn(jit()); } catch (e) {} };
   const SND = {
-    giggle() { snd(j => [0, .1, .2, .31].forEach((t, i) => tone({ f: (760 + (i % 2) * 170) * j, f2: (1040 + (i % 2) * 120) * j, t, d: .08, v: .1, type: 'triangle' }))); },
-    boing() { snd(j => tone({ f: 260 * j, f2: 640 * j, d: .18, v: .13, type: 'triangle' })); },
-    knock() { snd(j => [0, .2, .4].forEach(t => { tone({ f: 210 * j, f2: 140 * j, t, d: .07, v: .3, type: 'triangle' }); noise({ t, d: .04, v: .1, f: 1100 * j, q: 1.2 }); })); },
-    achoo() { snd(j => { noise({ f: 2600 * j, f2: 900 * j, d: .25, v: .14, q: .5 }); tone({ f: 520 * j, f2: 300 * j, t: .02, d: .18, v: .08, type: 'triangle' }); }); },
-    startle() { snd(j => tone({ f: 520 * j, f2: 1250 * j, d: .14, v: .12, type: 'triangle' })); },
-    pop() { snd(j => [0, .06, .12, .18].forEach(t => tone({ f: (600 + Math.random() * 500) * j, f2: 1500 * j, t, d: .07, v: .12 }))); },
-    clap() { snd(j => [0, .18].forEach(t => noise({ t, d: .06, v: .18, f: 1800 * j, q: .9 }))); },
-    thump() { snd(j => { tone({ f: 90 * j, f2: 52, d: .15, v: .34 }); tone({ f: 180 * j, f2: 104, d: .13, v: .14, type: 'triangle' }); tone({ f: 78 * j, f2: 46, t: .19, d: .15, v: .26 }); tone({ f: 156 * j, f2: 92, t: .19, d: .13, v: .11, type: 'triangle' }); }); },
-    boom() { snd(j => { tone({ f: 110 * j, f2: 48, d: .5, v: .32, type: 'triangle' }); noise({ f: 300 * j, f2: 120, d: .45, v: .12, q: .5 }); }); },
-    toot() { snd(j => { tone({ f: 620 * j, d: .16, v: .1, type: 'triangle' }); tone({ f: 780 * j, t: .2, d: .22, v: .1, type: 'triangle' }); }); },
+    giggle() { snd(j => { if (typeof wsfx === 'function' && wsfx('giggle1', { v: .5, p: j })) return; [0, .1, .2, .31].forEach((t, i) => tone({ f: (760 + (i % 2) * 170) * j, f2: (1040 + (i % 2) * 120) * j, t, d: .08, v: .1, type: 'triangle' })); }); },
+    boing() { snd(j => { if (typeof wsfx === 'function' && wsfx('boing', { v: .48, p: j })) return; tone({ f: 260 * j, f2: 640 * j, d: .18, v: .13, type: 'triangle' }); }); },
+    knock() { snd(j => { if (typeof wsfx === 'function' && wsfx('tok1', { v: .55, p: j })) return; [0, .2, .4].forEach(t => { tone({ f: 210 * j, f2: 140 * j, t, d: .07, v: .3, type: 'triangle' }); noise({ t, d: .04, v: .1, f: 1100 * j, q: 1.2 }); }); }); },
+    achoo() { snd(j => { if (typeof wsfx === 'function' && wsfx('sneeze', { v: .52, p: j })) return; noise({ f: 2200 * j, f2: 850 * j, d: .25, v: .14, q: .6 }); tone({ f: 520 * j, f2: 300 * j, t: .02, d: .18, v: .08, type: 'triangle' }); }); },
+    startle() { snd(j => { if (typeof wsfx === 'function' && wsfx('boop', { v: .48, p: 1.2 * j })) return; tone({ f: 520 * j, f2: 1250 * j, d: .14, v: .12, type: 'triangle' }); }); },
+    pop() { snd(j => { if (typeof wsfx === 'function' && wsfx('bubpop1', { v: .52, p: j })) return; [0, .06, .12, .18].forEach(t => tone({ f: (600 + Math.random() * 500) * j, f2: 1500 * j, t, d: .07, v: .12 })); }); },
+    clap() { snd(j => [0, .18].forEach(t => noise({ t, d: .06, v: .16, f: 1500 * j, q: .9 }))); },
+    thump() { snd(j => { if (typeof wsfx === 'function' && wsfx('heartbeat', { v: .65, p: j })) return; tone({ f: 90 * j, f2: 52, d: .15, v: .34 }); tone({ f: 180 * j, f2: 104, d: .13, v: .14, type: 'triangle' }); tone({ f: 78 * j, f2: 46, t: .19, d: .15, v: .26 }); tone({ f: 156 * j, f2: 92, t: .19, d: .13, v: .11, type: 'triangle' }); }); },
+    boom() { snd(j => { if (typeof wsfx === 'function' && wsfx('thud', { v: .62, p: .88 * j })) return; tone({ f: 110 * j, f2: 48, d: .5, v: .32, type: 'triangle' }); noise({ f: 300 * j, f2: 120, d: .45, v: .12, q: .5 }); }); },
+    toot() { snd(j => { if (typeof wsfx === 'function' && wsfx('toot', { v: .48, p: j })) return; tone({ f: 620 * j, d: .16, v: .1, type: 'triangle' }); tone({ f: 780 * j, t: .2, d: .22, v: .1, type: 'triangle' }); }); },
     sparkle() { safe(() => sparkle()); }
   };
 

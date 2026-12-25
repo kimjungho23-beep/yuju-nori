@@ -156,7 +156,7 @@ export const SC = {
       R.sort((a, b) => a.w - b.w).forEach((f, i) => { put(f, p.X(at[i]), 736 + i * 24); stay(f, 11); f.lookAt = eye; });
       let k = 0; for (const f of d.pool) if (!R.includes(f) && !L.includes(f) && f.mode === 'free' && f.x < p.X(1330)) put(f, bx(120 + k++ * 210), 740 + k % 2 * 24);   // 철길과 터널 앞은 비워 둬요
       if (t && t.st === 'home') { t.hold(true); t.st = 'far'; t.T = 0; t.tv = 0; }
-      return { max: 24, solo: true, steps: [[.7, () => Dir.arrived(ids)], [1.3, () => R[0] && R[0].say('저기 온다!', { again: 0 })]], touch: f => { f.lookAt = null; }, end() { for (const f of R) if (f.lookAt === eye) f.lookAt = null; }, tick() { if (t && t.loco && t.st !== 'far') { eye.x = t.loco.x; eye.y = 640; } } };
+      return { max: 24, solo: true, steps: [[.7, () => Dir.arrived(ids)], [1.3, () => R[0] && R[0].say(['저기 온다!', '칙칙폭폭! 안녕!', '나도 구경할래!'], { again: 0 })]], touch: f => { f.lookAt = null; }, end() { for (const f of R) if (f.lookAt === eye) f.lookAt = null; }, tick() { if (t && t.loco && t.st !== 'far') { eye.x = t.loco.x; eye.y = 640; } } };
     },
   },
 };
