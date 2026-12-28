@@ -5,13 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>새 기차 3단계 시험판</title>
 <meta name="claude:search" content="장난감 기차 운전 시험판. 친구를 태우고 레버를 당겨 달리다가 소·빨간불·쓰러진 나무·오리 가족 같은 사건을 만나고, 비·눈·밤·무지개 날씨를 지나, 갈림길에서 길을 골라 역에 도착하는 아기용 놀이">
-<meta name="theme-color" content="#d9573f">
+<meta name="theme-color" content="#e23a34">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="train.css">
 </head>
 <body>
 <div id="app">
   <canvas id="world" aria-label="기차 앞 풍경"></canvas>
+  <!-- 운전석: 창틀·차양·기관차 앞머리. 그림일 뿐 손길은 뒤의 풍경으로 지나감 -->
+  <div id="cab" aria-hidden="true">
+    <div class="nose">
+      <b class="smk"></b><b class="smk"></b><b class="smk"></b><b class="smk"></b><b class="smk"></b>
+      <svg viewBox="0 0 300 150">
+        <defs>
+          <linearGradient id="gB" x1="0" x2="1"><stop offset="0" class="s3"/><stop offset=".2" class="s2"/><stop offset=".42" class="s1"/><stop offset=".72" class="s2"/><stop offset="1" class="s3"/></linearGradient>
+          <linearGradient id="gG" x1="0" x2="1"><stop offset="0" stop-color="#c98414"/><stop offset=".36" stop-color="#fff0a0"/><stop offset=".6" stop-color="#ffc930"/><stop offset="1" stop-color="#b8720c"/></linearGradient>
+          <linearGradient id="gK" x1="0" x2="1"><stop offset="0" stop-color="#2f2a3a"/><stop offset=".36" stop-color="#7d7690"/><stop offset=".62" stop-color="#4a4459"/><stop offset="1" stop-color="#262130"/></linearGradient>
+        </defs>
+        <path d="M124 74L130 30H170L176 74Z" fill="url(#gK)"/>
+        <rect x="117" y="14" width="66" height="19" rx="9.5" fill="url(#gG)"/><ellipse cx="150" cy="17.5" rx="25" ry="4.6" fill="#3a2f3c"/>
+        <path d="M22 150C24 100 82 66 150 66S276 100 278 150Z" fill="url(#gB)"/>
+        <path d="M66 95C88 77 117 68 150 68S212 77 234 95" fill="none" stroke="url(#gG)" stroke-width="7" stroke-linecap="round"/>
+        
+        <path d="M76 108C88 96 102 91 118 88" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="win"></div>
+    <div class="awn"></div>
+  </div>
+  <button id="bell" type="button" aria-label="딸랑딸랑 종"><svg viewBox="0 0 100 112" aria-hidden="true">
+    <defs><linearGradient id="gBell" x1="0" x2="1"><stop offset="0" stop-color="#d9920f"/><stop offset=".34" stop-color="#fff2a8"/><stop offset=".6" stop-color="#ffc930"/><stop offset="1" stop-color="#c27a08"/></linearGradient></defs>
+    <path d="M50 0V26" stroke="#8a4a1c" stroke-width="7" stroke-linecap="round"/>
+    <g class="clap"><path d="M50 40V92" stroke="#8a4a1c" stroke-width="6"/><circle cx="50" cy="94" r="10" fill="#b0670c"/></g>
+    <path d="M50 20C30 20 25 38 24 56C23 70 16 76 11 82Q8 90 17 90H83Q92 90 89 82C84 76 77 70 76 56C75 38 70 20 50 20Z" fill="url(#gBell)" stroke="#a9660a" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M20 79H80" stroke="#a9660a" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+  </svg></button>
   <button id="pal" class="pal" type="button" aria-label="같이 탄 친구"><i></i></button>
   <button id="pal2" class="pal" type="button" aria-label="같이 탄 다른 친구"><i></i></button>
   <div id="fork" hidden><canvas id="forkcv" aria-label="갈림길: 선로 조각을 눌러 길을 골라요"></canvas></div>
@@ -21,6 +49,7 @@
   <div id="dash">
     <button id="horn" class="pad" type="button" aria-label="경적"></button>
 
+    <span class="bulbs l" aria-hidden="true"><i></i><i></i><i></i></span><span class="bulbs r" aria-hidden="true"><i></i><i></i><i></i></span>
     <div id="gauge" aria-hidden="true">
       <svg viewBox="0 0 100 100">
         <g id="needle"><path d="M48 56 L50 24 L52 56 Z" class="nd"/></g>
@@ -28,14 +57,16 @@
       </svg>
     </div>
 
-    <div id="lever" role="button" tabindex="0" aria-label="레버: 아래로 당기면 출발, 위로 올리면 멈춤">
+    <div id="lever" role="button" tabindex="0" aria-label="레버: 아래로 당기거나 톡 누르면 출발, 위로 올리면 멈춤">
       <div class="slot"></div>
       <div class="knob"><i></i></div>
-      <div class="arrow"></div>
+      <svg class="arrow" viewBox="0 0 40 62" aria-hidden="true"><path d="M7 9l13 13L33 9M7 36l13 13 13-13" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="hand" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 52V14Q34 5 41 5Q48 5 48 14V44Q50 37 57 38Q63 39 63 46Q66 41 72 43Q77 45 77 52Q80 49 85 51Q90 54 89 61L86 78Q82 94 64 95L50 95Q36 94 30 82L19 64Q15 56 21 53Q28 50 34 58Z" fill="#fff" stroke="#6b4038" stroke-width="5" stroke-linejoin="round"/></svg>
     </div>
   </div>
 
   <div id="ask" hidden>
+    <button id="ask-play" type="button" aria-label="같이 놀기" hidden><img alt=""><span>같이 놀기</span></button>
     <button id="ask-other" type="button" aria-label="다른 길로"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 92V58M50 58C50 40 30 34 26 12M50 58C50 40 70 34 74 12" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg><span>다른 길로</span></button>
     <button id="ask-home" type="button" aria-label="처음부터"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 50L50 18l36 32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 46v40h48V46" fill="#fff"/><rect x="43" y="62" width="14" height="24" rx="3" fill="#e0702a"/></svg><span>처음부터</span></button>
   </div>

@@ -126,7 +126,7 @@ def priorities(rows):
              '파티 하는 날이에요!','비눗방울을 만들어요!','숨을게, 잘 봐!','간식 준비 끝!','누구 그림자일까요?','유주야 안녕!','유주야 좋은 아침!']
     return sorted(set(added)|{h(r['t']) for r in rows if r['tag'] in ('name','num') or r['t'] in fixed or any(m in r['t'] for m in markers)})
 
-cards=[('Puzzle','gameBack'),('Draw','drawBack'),('Hosp','hoBack'),('Bubble','bbBack'),('Peek','pkBack'),('Music','muBack'),('Shadow','shBack'),('Cake','railBack')]
+cards=[('Puzzle','gameBack'),('Draw','drawBack'),('Hosp','hoBack'),('Bubble','bbBack'),('Peek','pkBack'),('Music','muBack'),('Shadow','shBack')]
 
 def audit_decode():
     import base64, hashlib
@@ -217,7 +217,7 @@ def audit_queue():
     assert events[3][1]==h('친구를 톡 누르고, 같은 그림자를 톡 눌러요!') and events[2][-1]<=events[3][-1],events
     go_home('shBack')
     e("vmEvents.length=0")
-    tap('#goCake')
+    e("()=>{S.party={n:0,pals:[],from:'',play:''};trStart()}")   # 카드는 없어졌고, 새 기차가 안 열릴 때만 나오는 옛 기차
     wait("TR.stage==='ride'")
     wait("vmEvents.some(z=>z[0]==='ended'&&z[1]==='dd4ce133')")
     assert e("vmEvents.filter(x=>x[0]==='playing'&&x[1]==='dd4ce133').length") == 1
@@ -509,7 +509,7 @@ def go_party(christmas,pace=None):
     if pace=='fast':
         # Leave the duck announcement audible until the fork; use the slow setting offered in the parent menu.
         e("store.set('yj_rate','.8')")
-    tap('#goCake')
+    e("()=>{S.party={n:0,pals:[],from:'',play:''};trStart()}")   # 카드는 없어졌고, 새 기차가 안 열릴 때만 나오는 옛 기차
     def stage(t):
         wait("TR.stage==="+repr(t),timeout=21000)
         print('train',t,flush=True)
@@ -599,7 +599,7 @@ def go_party(christmas,pace=None):
         tap('#fbask')
         sleep(410)
     wait("FT.stage==='scrub'")
-    for _ in range(3):
+    for _ in range(4):
         tap('#fbasin')
         sleep(340)
     wait("FT.stage==='share'&&FT.act")

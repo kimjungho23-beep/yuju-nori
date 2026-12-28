@@ -139,7 +139,7 @@ def run(browser,case):
         print(case,ev("[APP_VERSION,document.querySelectorAll('#home .card').length]"),flush=True)
         # 까꿍 놀이는 열 때마다 순서가 바뀌어요(js/round.js). 시험은 늘 같은 순서로 돌려요
         ev('()=>{pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')
-        assert ev("document.querySelectorAll('#home .card').length===11")
+        assert ev("document.querySelectorAll('#home .card').length===10")
         if offline:
             wait('navigator.serviceWorker?.controller',timeout=90000)
             count = ev("async()=> (await (await caches.open('yuju-'+APP_VERSION)).keys()).length")

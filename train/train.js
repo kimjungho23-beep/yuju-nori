@@ -26,8 +26,10 @@ const RUMBLE = 3;
 const FOG_D = 3.4;
 const TUN_W = 900, TUN_H = 1300;
 const STOP_SEG = 30;          // 역에서 서는 자리
-const HINT_IDLE = 6;          // 멈춘 채 몇 초 지나면 레버 힌트
-const AUTO_GO = 36;           // 힌트를 보고도 이만큼 가만히 있으면 저절로 출발
+const HINT_IDLE = 3;          // 멈춘 채 몇 초 지나면 레버가 커지며 빛남
+const HAND_IDLE = 7;          // 그래도 가만히 있으면 손이 나와 당기는 시범
+const URGE_IDLE = 14;         // 그래도 가만히 있으면 탄 친구가 폴짝거리며 재촉
+const AUTO_GO = 26;           // 다 보고도 이만큼 가만히 있으면 저절로 출발
 
 const C = {
   grass1: [156, 214, 112], grass2: [143, 204, 101],
@@ -116,6 +118,8 @@ const FRIENDS = { sea: ['deer', 1, 'rabbit', 1], snow: ['deer', 1, 'rabbit', 1],
 // 사건 열한 가지: 할 일 여섯, 구경 다섯. 한 여행에 3~4개(생일 파티는 1개), 지난 여행에 나온 것은 뺌
 const DO = ['cow', 'red', 'tunnel', 'tree', 'duck', 'mud'], SEE = ['balloon', 'whale', 'wave', 'birds', 'bridge'];
 // 손으로 하는 사건(빵빵·톡톡·쓱쓱)과 나머지. 갈림길 앞 두 사건 중 하나는 꼭 손으로 하는 것
+// 서서 구경하는 것 (v93): 갈림길을 지난 동네마다 하나. 기차가 스스로 서고, 톡톡 누르면 더 신나게 움직임. 보다가 레버를 당기면 언제든 떠남(행진만 다 건널 때까지 기다림)
+const SHOW = { leap: ['sea'], egg: ['dino'], march: ['field', 'snow', 'dino'], fire: ['snow', 'field', 'sea'] };
 const HAND = ['cow', 'tree', 'duck', 'mud'], REST = [...DO, ...SEE].filter(k => !HAND.includes(k));
 const NOT_IN = { cow: ['sea', 'snow', 'dino'], tree: ['sea'], bridge: ['sea'] };   // 안 어울리는 동네
 const PALS = ['rabbit', 'puppy', 'tiger', 'giraffe', 'raccoon', 'penguin'];        // 같이 타는 친구
@@ -123,6 +127,11 @@ const PALS = ['rabbit', 'puppy', 'tiger', 'giraffe', 'raccoon', 'penguin'];     
 const TOWN = { bear: '곰이', cat: '고양이가', chick: '병아리가', crab: '꽃게가', deer: '사슴이', dolphin: '돌고래가', elephant: '코끼리가', fish: '물고기가', fox: '여우가', koala: '코알라가', lion: '사자가',
   monkey: '원숭이가', octo: '문어가', panda: '판다가', pig: '돼지가', shark: '상어가', sheep: '양이', squirrel: '다람쥐가', turtle: '거북이가', whale: '고래가', yuju: '유주가' };
 const GUEST = [...new Set((new URLSearchParams(location.search).get('pals') || '').split(','))].filter(p => PALS.includes(p) || Object.hasOwn(TOWN, p)).slice(0, 2);
+const ASKED = new URLSearchParams(location.search), FROM = KINDS.includes(ASKED.get('from')) ? ASKED.get('from') : '';
+let quick = !!FROM;                                    // 놀이를 하고 다시 탄 첫 여행은 짧게 (다음 놀이가 빨리 나오게)
+// 역마다 기다리는 놀이의 그림: 앱이 정해 준 것만(모르는 이름은 무시), 없으면 「다른 길로」「처음부터」
+const PLAY_ART = { party: 'ic_cake', bubble: 'ic_bubble', tree: 'ic_xmas', wand: 'sh_wand', hide: 'p_shell', dig: 'pk_leaf1', night: 'pk_torch' }, PLAY = {};
+for (const p of (ASKED.get('go') || '').split(',')) { const [k, id] = p.split('.'); if (KINDS.includes(k) && Object.hasOwn(PLAY_ART, id)) PLAY[k] = PLAY_ART[id]; }
 const picOf = who => Object.hasOwn(TOWN, who) ? 'p_' + who : who;
 const WX = ['sunny', 'rain', 'snow', 'night', 'rainbow'];
 
@@ -178,7 +187,7 @@ function stationBlock(kind, going) {
   clearSide(b + 31, b + 36, 2400);                     // 내린 친구가 설 자리
   const [big, bs, small, ss] = FRIENDS[kind];
   put(b + 40, big, 1100, { onPlat: true, hop: true, ph: 0, s: bs });
-  if (trip.pals.includes(small) || (HOST === 'party' && small === 'egg')) actor(b + 37, 'friend', 1420, { who: ['tiger', 'giraffe', 'penguin'].find(p => !trip.pals.includes(p)), hop: true, ph: 1.3 });
+  if (trip.pals.includes(small) || (HOST && small === 'egg') || rnd() < 0.6) actor(b + 37, 'friend', 1420, { who: pick(['tiger', 'giraffe', 'penguin', 'raccoon', 'puppy'].filter(p => !trip.pals.includes(p))), hop: true, ph: 1.3 });   // 마중 친구도 그때그때 다르게
   else put(b + 37, small, 1420, { onPlat: true, hop: true, ph: 1.3, s: ss });
   return b;
 }
@@ -238,13 +247,18 @@ function chooseEv(kind, zone, pre) {
   }
   return 'red';
 }
+function chooseShow(zone) {
+  const want = trip.force && trip.force[evs.length]; if (Object.hasOwn(SHOW, want || '')) return want;
+  const c = Object.keys(SHOW).filter(k => SHOW[k].includes(zone) && !(k === 'leap' && evs.some(e => e.k === 'whale'))), n = c.filter(k => !lastEvs.includes(k));
+  return pick(n.length ? n : c);
+}
 // 사건 자리 만들기. 멈추는 사건은 20번째 구간에 서고 주인공은 7구간 앞, 구경은 천천히 지나가며 봄
 function evBlock(k) {
   const b = segs.length, e = { k, at: b, seg: b, end: b, on: false, over: false, ok: false, wait: false, rel: false, t: 0, wt: 0, n: 0, nag: 0, nagT: 0, act: [] };
   if (k === 'tunnel') {
     tunnel();
     const t = tunnels[tunnels.length - 1]; e.at = t.a - 26; e.seg = t.a; e.end = t.b;
-  } else if (DO.includes(k)) {
+  } else if (DO.includes(k) || SHOW[k]) {
     road(0, 36, 0, 0, 0);
     const q = b + 20; e.at = e.seg = q; e.end = b + 32;
     clearSide(b + 18, b + 33, 2300);
@@ -252,6 +266,16 @@ function evBlock(k) {
     else if (k === 'red') { e.act.push(actor(q + 8, 'signal', 820)); }
     else if (k === 'tree') e.act.push(actor(q + 7, 'fallen', 0));
     else if (k === 'duck') for (let n = 0; n < 5; n++) e.act.push(actor(q + 7 - (n % 2), 'duck', 2100 + (n ? 250 : 0) + n * 400, { s: n ? 0.55 : 1, ph: n * 1.7 }));
+    else if (k === 'leap') {
+      for (let i = b; i < segs.length; i++) segs[i].calm = true;
+      e.act.push(actor(q + 13, 'whale', -3300, { wet: true, y: -9999, ph: 0, dir: 1 }), actor(q + 11, 'whale', -1900, { wet: true, y: -9999, s: 0.5, ph: 1.6, dir: -1 }));
+    } else if (k === 'egg') {
+      clearSide(b + 18, b + 34, 3200);
+      e.act.push(actor(q + 8, 'egg', -1050, { s: 1.75 }), actor(q + 10, 'dino', 1500, { s: 1.15, ph: 0 }));
+      for (let n = 0; n < 3; n++) e.act.push(actor(q + 7 + (n % 2), 'dino', -1500 + n * 480, { s: 0.42 + n * 0.04, hide: true, ph: n * 1.1 }));
+    } else if (k === 'march') {
+      shuffle([...Object.keys(TOWN).filter(w => w !== 'fish' && w !== 'whale'), ...PALS].filter(w => !trip.pals.includes(w))).slice(0, 7).forEach((who, n) => { setTimeout(() => loadImg(picOf(who)), 0); e.act.push(actor(q + 7, 'friend', 1750 + n * 700, { who, s: n ? 1.05 : 1.4, ph: n * 0.9 })); });
+    }
     stops.push({ seg: q, kind: 'event', e });           // 진흙(mud)은 앞유리에 붙으므로 길에는 아무것도 안 놓음
   } else if (k === 'bridge') {
     road(0, 66, 0, 0, 0);
@@ -289,8 +313,8 @@ function buildTrip(from, nJ, first, test) {
   segs.length = 0; tunnels = []; stops = []; forks = []; stopIdx = 0; nextBig = 0;
   trip = { from, nJ, seed: seedOf(Date.now() + Math.random() * 1e9), bowAt: 0, wxOn: false };
   seed = trip.seed;
-  const one = trip.one = HOST === 'party' && !test;    // 생일 파티의 첫 순서일 때는 짧게: 사건은 갈림길 앞에 하나, 꼭 손으로 하는 것
-  trip.force = test ? test.force : first ? (one ? ['cow'] : ['balloon', 'cow', 'mud']) : null;
+  const one = trip.one = (HOST === 'party' || quick) && !test;    // 마을 기차와, 놀이를 하고 다시 탄 기차는 짧게: 사건은 갈림길 앞에 하나, 꼭 손으로 하는 것
+  trip.force = test ? test.force : first ? (one ? ['cow'] : ['balloon', 'cow']) : null;
   trip.pals = [...new Set([...GUEST, ...(first ? ['rabbit', 'puppy'] : shuffle(PALS.filter(p => !GUEST.includes(p) && !lastPals.includes(p)))), ...PALS])].slice(0, 2); lastPals = trip.pals;
   trip.wx = test ? test.wx : first ? 'sunny' : pick(WX.filter(w => w !== lastWx)); lastWx = trip.wx;
   stationBlock(from, true);
@@ -332,8 +356,9 @@ function buildAfter(fi, choice) {
     road(0, 30, 0, 0, 0);
     const leg = segs.length;
     wander(range(40, 54));
-    if (!trip.one) {
-      evBlock(chooseEv(evs.filter(e => HAND.includes(e.k)).length < 2 ? 'hand' : 'rest', kind, false));   // 손으로 하는 것이 아직 하나뿐이면 하나 더
+    if (!trip.one || HOST !== 'party') {
+      const w = trip.force && trip.force[evs.length];    // 시험 여행이 다른 사건을 정했으면 그것
+      evBlock(w && !SHOW[w] ? chooseEv('rest', kind, false) : chooseShow(kind));
       wander(range(38, 50));
     }
     landmarks(kind, leg);
@@ -463,7 +488,8 @@ function dress(a, b) {
     }
   }
 }
-// 앱 안에서 열렸을 때: '#app' = 홈의 「기차」, '#party' = 생일 파티의 첫 순서. 따로 열면 '' (시험판)
+// 앱 안에서 열렸을 때: '#app' = 홈의 「기차」, '#party' = 마을의 기차. 따로 열면 '' (시험판)
+// #app은 역마다 기다리는 놀이(go=sea.bubble,…)와 떠나는 역(from=, 놀이를 하고 다시 탈 때)을 주소로 받음
 const HOST = window.parent !== window && { '#app': 'app', '#party': 'party' }[location.hash] || '';
 // 앱에서는 열 때마다 새로 시작하므로, 지난 여행(사건·친구·날씨)을 적어 두고 다음엔 다른 것이 나오게 함
 const MEM = 'yj_rail';
@@ -478,7 +504,7 @@ function recall() {
     lastEvs = m.evs; lastPals = m.pals; lastWx = m.wx; return true;
   } catch (e) { return false; }
 }
-buildTrip('home', 1, !recall());
+{ const known = recall(); buildTrip(FROM || 'home', 1, !known && !FROM); quick = false; }
 
 // ---------- 3) 그리기 ----------
 const app = document.getElementById('app');
@@ -1037,19 +1063,46 @@ function render() {
     for (const sp of s.spr) drawSprite(s, sp);
   }
   drawBeam();
-  if (!inTunnel) { drawFlock(); drawFall(); }
+  if (!inTunnel) { drawFlock(); drawBooms(); drawFall(); }
   drawMud(); drawFx(); drawGlass();
-  drawCab();
 }
-// 앞유리 테두리
-function drawCab() {
-  const t = Math.max(10, Math.min(W, VH) * 0.035);
-  ctx.beginPath(); ctx.rect(0, 0, W, VH); rrPath(t, t, W - 2 * t, VH + 40, 26);
-  ctx.fillStyle = night ? '#b04a3a' : '#e0644a'; ctx.fill('evenodd');
-  ctx.beginPath(); rrPath(t, t, W - 2 * t, VH + 40, 26);
-  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 0, W, 3);
+// 운전석(창틀·차양·앞머리·종·전구)은 캔버스가 아니라 #cab·#bell·#dash 요소. 여기선 칙마다 들썩이고, 굽은 길에 종이 흔들리고, 속도만큼 전구가 켜짐
+const CABS = ['red', 'blue', 'green', 'pink'];
+{ // 탈 때마다 기차 색이 바뀜. 놀이를 하고 다시 탄 기차는 그 색 그대로
+  let i = -1; try { i = parseInt(localStorage.getItem('yj_trcol'), 10); } catch (e) { /* 저장 못 하는 곳 */ }
+  i = i >= 0 ? (i + (FROM ? 0 : 1)) % CABS.length : 0;
+  try { localStorage.setItem('yj_trcol', i); } catch (e) { /* 그대로 */ }
+  document.documentElement.dataset.cab = CABS[i];
 }
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const noseEl = document.querySelector('#cab .nose'), smks = [...document.querySelectorAll('#cab .smk')], bellEl = document.getElementById('bell'), clapEl = bellEl.querySelector('.clap');
+const bulbs = [[], [], []]; document.querySelectorAll('.bulbs').forEach(g => [...g.children].forEach((b, i) => bulbs[i].push(b)));
+let smkN = 0, bellA = 0, bellW = 0, bellS = '', bulbN = 0, bellV = 0;
+// 칙! 굴뚝에서 연기 한 뭉치, 앞머리가 살짝 들썩
+function puff(big) {
+  if (calm || !noseEl.animate) return;
+  const k = big ? 1.25 : 1, x = (Math.random() - 0.5) * 60;
+  noseEl.animate([{ transform: 'none' }, { transform: `translateY(${-3 * k}px) scale(${1 + 0.012 * k})` }, { transform: 'none' }], { duration: 230, easing: 'ease-out' });
+  smks[smkN++ % smks.length].animate([
+    { transform: 'scale(.35)', opacity: 0.95 }, { transform: `translate(${x * 0.4}px,-30px) scale(${0.95 * k})`, opacity: 0.8, offset: 0.35 }, { transform: `translate(${x}px,-84px) scale(${1.75 * k})`, opacity: 0 }],
+    { duration: big ? 1150 : 950, easing: 'cubic-bezier(.2,.6,.5,1)' });
+}
+function cabTick(dt) {
+  const a0 = dt > 0 ? (v - bellV) / dt : 0; bellV = v;      // 굽은 길·출발·정차에 종이 기움
+  const c = segs[Math.min(Math.floor(pos / SEG), segs.length - 1)], push = clamp((c ? c.curve : 0) * v * BELL_K, -5, 5) + (Math.abs(a0) > 1 && Math.abs(a0) < 1e5 ? Math.sign(a0) * 0.9 : 0);
+  bellW += (-bellA * 42 - bellW * 1.5 + push) * dt; bellA += bellW * dt;
+  const t = Math.abs(bellA) < 0.004 && Math.abs(bellW) < 0.02 ? '' : (bellA * 57.3).toFixed(1);
+  if (t !== bellS) { bellS = t; bellEl.style.transform = t ? `rotate(${t}deg)` : ''; clapEl.setAttribute('transform', t ? `rotate(${(-bellA * 40).toFixed(1)} 50 26)` : ''); }
+  const n = v < 5 ? 0 : Math.min(3, 1 + Math.floor(v / MAX_V * 2.9));
+  if (n !== bulbN) { bulbN = n; bulbs.forEach((g, i) => g.forEach(b => b.classList.toggle('on', i < n))); }
+}
+const BELL_K = 0.0004;
+let bellAt = 0;
+bellEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (!running) return;
+  const now = performance.now(); if (now - bellAt < 180) return; bellAt = now;
+  bellW += (bellA > 0 ? -1 : 1) * 3.4; snd.bell(0.34, [988, 1319]); buzz(8);
+});
 
 // ---------- 4) 운전 ----------
 let pos = STOP_SEG * SEG, v = 0, lever = 'up', locked = false, arriving = false;
@@ -1089,8 +1142,8 @@ function update(dt) {
     const vt = Math.min(Math.sqrt(2 * A_ST * Math.max(d - 2, 0)), MAX_V * 0.6);
     v = v > vt ? Math.max(vt, v - A_ST * 2 * dt) : Math.min(vt, v + ACC * dt);
   } else if (lever === 'down') {
-    const top = MAX_V * (evs.some(e => e.on && (e.k === 'tunnel' || !DO.includes(e.k))) ? 0.6 : 1);   // 구경할 때와 터널은 천천히
-    v = v > top ? Math.max(top, v - BRAKE * 0.5 * dt) : Math.min(top, v + ACC * dt);
+    const pow = clock < boost ? 1.25 : 1, top = MAX_V * pow * (evs.some(e => e.on && (e.k === 'tunnel' || !DO.includes(e.k))) ? 0.6 : 1);   // 구경할 때와 터널은 천천히
+    v = v > top ? Math.max(top, v - BRAKE * 0.5 * dt) : Math.min(top, v + ACC * (pow > 1 ? 1.9 : 1) * dt);
   } else v = Math.max(0, v - BRAKE * dt);
 
   const step = v * dt;
@@ -1114,7 +1167,7 @@ function update(dt) {
   lastSegIdx = segIdx;
 
   // 전조등: 밤이거나 터널 앞·안일 때만 (갈림길 화면에선 숨김)
-  const need = night || segs[segIdx].dark;
+  const need = (night && !evs.some(e => e.k === 'fire' && e.on)) || segs[segIdx].dark;
   if (!need && headOn) headOn = false;
   const showL = need && !fork.open;
   lightBtn.classList.toggle('show', showL);
@@ -1124,9 +1177,12 @@ function update(dt) {
   // 갈림길에서 잠깐 잠근 레버 풀기
   if (locked && !arriving && clock >= unlockAt) unlock();
   // 멈춘 채 가만히 있으면 레버 힌트 (갈림길에서 아직 안 골랐으면 조각 고르기 안내가 먼저). 그래도 가만히 있으면 레버가 저절로 내려감
-  const waiting = v === 0 && lever === 'up' && !locked && !(fork.open && !fork.pick);
-  if (waiting) idle += dt; else { idle = 0; nextHint = 12; }
-  leverEl.classList.toggle('hint', idle > HINT_IDLE);
+  const waiting = v === 0 && lever === 'up' && !locked && !(fork.open && !fork.pick) && !showNow();
+  if (waiting) idle += dt; else { idle = 0; nextHint = 8; urged = false; }
+  const more = pals.some(p => p.st === 'wait') ? 5 : 0;   // 아직 안 탄 친구가 있으면 태우는 것이 먼저
+  leverEl.classList.toggle('hint', idle > HINT_IDLE + more);
+  leverEl.classList.toggle('show', idle > HAND_IDLE + more);
+  if (idle > URGE_IDLE + more && !urged) { urged = true; palHop(); if (!voice.busy) cryPal(pick(trip.pals)); }
   if (idle > nextHint && nextHint < 60 && !voice.busy) {
     say(pos > STOP_SEG * SEG + 1 ? 'lever_again' : pals.some(p => p.st === 'wait') && nextHint < 20 ? 'ride' : 'lever');
     nextHint = idle + 16;
@@ -1151,13 +1207,13 @@ function arrive(st) {
   stopIdx++; arriving = false; v = 0;
   snd.hiss();
   if (st.kind === 'fork') { unlockAt = clock + 3; openFork(st.fi); }   // 화면이 열리자마자 레버가 당겨지지 않게 3초 잠금
-  else if (st.kind === 'event') { unlockAt = Infinity; st.e.wait = true; }             // 사건이 풀리면 잠금도 풀림
+  else if (st.kind === 'event') { unlockAt = SHOW[st.e.k] && st.e.k !== 'march' ? clock + 2.5 : Infinity; st.e.wait = true; }   // 사건이 풀리면 잠금도 풀림. 구경은 보다가 언제든 떠날 수 있음
   else { unlockAt = Infinity; arriveStation(st.st); }                  // 역에선 다음 여행을 고를 때까지 잠금
 }
 // 출발역 정차 자리로 되돌리기
 function restart() {
   pos = STOP_SEG * SEG; v = 0; arriving = false; locked = false; unlockAt = 0; headOn = false; beam = tunMix = 0; inTunnel = false;
-  idle = 0; nextHint = 12; lastSegIdx = STOP_SEG; cheer = false; cheerOff = Infinity;
+  idle = 0; nextHint = 8; urged = false; boost = 0; booms.length = 0; lastSegIdx = STOP_SEG; cheer = false; cheerOff = Infinity;
   letGo(); leverEl.classList.remove('locked'); setLever('up', true);
   setWx('sunny', true); flock.on = false; fx.length = 0; glass.length = 0; glassT = 0; wipe.t = 0; rubs.clear(); soon = null; fastT = 0; fastSaid = false;
   palReset(); findLost();
@@ -1170,6 +1226,7 @@ function reset(test) {
 // ---------- 5) 소리·목소리 (Web Audio 효과음 + 녹음 대사) ----------
 const snd = (() => {
   let ac = null, out = null, noise = null, rumbleG = null, hornCur = null;
+  const HORNV = 0.42;
   let muted = (() => { try { return localStorage.getItem('yj_sound') === '0'; } catch (e) { return false; } })();
   const CRYV = { bear: 1.06, cat: 1.22, chick: .75, cow: 1.12, crab: .85, deer: 1.24, dolphin: 1.22, duck: 1.06, elephant: 1.26, fish: 1.06, fox: 1.12, lion: .75, monkey: .79, octo: 1.33, panda: .42, penguin: 1.12, pig: 1.06, puppy: .88, rabbit: 1, raccoon: 1.18, shark: 1.33, sheep: .84, squirrel: .82, tiger: .94, turtle: 1.33, whale: 1.32 };
   // 기차 전용 잔잔한 배경음악(이미 캐시된 music/*.mp3 활용) + 날씨 환경음(world/sfx/rain.mp3, crickets.mp3)
@@ -1314,7 +1371,37 @@ const snd = (() => {
       else q.s.stop();
     } catch (e) { /* 이미 끝남 */ }
   }
-  function hushAll() { Object.keys(now).forEach(hush); }
+  function hushAll() { Object.keys(now).forEach(hush); for (const p of [...trLive]) cut(p, 0.02); hornCur = null; }
+  // 진짜 옛날 증기 기차 소리(sfx/tr_*.mp3). 아직 못 받았거나 못 읽으면 아래 만든 소리가 대신함
+  const TR = ['chik1', 'chik2', 'chik3', 'chik4', 'pok1', 'pok2', 'pok3', 'pok4', 'clack1', 'clack2', 'clack3', 'clack4', 'toot', 'whistle', 'hiss', 'bell'];
+  const trs = {}, trLive = new Set();
+  let trG = null, chuffLast = 0, clackN = 0;   // chik=김 빠지는 칙, pok=굴뚝이 울리는 폭
+  function loadTrain() {
+    if (!ac) return;
+    for (const n of TR) if (!trs[n]) {
+      const o = trs[n] = { b: null };
+      fetch(SFX + 'tr_' + n + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
+        .then(b => { o.b = b; }).catch(() => { delete trs[n]; });
+    }
+  }
+  // off초 뒤에 냄. len을 주면 그만큼만 내고 짧게 잦아듦
+  function smp(n, vol, off = 0, len = 0) {
+    const b = trs[n] && trs[n].b; if (!b || !ac) return null;
+    if (!trG) { trG = ac.createGain(); trG.connect(out); }
+    const t = ac.currentTime + off, s = ac.createBufferSource(), g = ac.createGain(), p = { s, g };
+    s.buffer = b; g.gain.value = vol;
+    if (len && len < b.duration) { g.gain.setValueAtTime(vol, t + Math.max(0, len - 0.06)); g.gain.linearRampToValueAtTime(0, t + len); }
+    s.connect(g); g.connect(trG); trLive.add(p);
+    s.onended = () => { trLive.delete(p); try { g.disconnect(); } catch (e) {} };
+    s.start(t); if (len && len < b.duration) s.stop(t + len + 0.02);
+    return p;
+  }
+  function cut(p, sec) {
+    if (!p || !trLive.has(p)) return;
+    try { const t = ac.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + sec); p.s.stop(t + sec + 0.02); } catch (e) { /* 이미 끝남 */ }
+  }
+  const quiet = () => !ac || muted || document.hidden;
   // 동물·물건 소리
   const cry = {
     moo() { animal('cow'); },
@@ -1340,7 +1427,7 @@ const snd = (() => {
     tada() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'triangle', 0.2, 0.22, i * 0.09)); },
   };
   return {
-    init, cry, hushAll, bgmStart, bgmStop, bgmTick, wxAmb, ambStop, loadCries() { if (ac) REAL.forEach(real); },
+    init, cry, hushAll, bgmStart, bgmStop, bgmTick, wxAmb, ambStop, loadCries() { if (ac) { loadTrain(); REAL.forEach(real); } },
     get on() { return !!ac && !muted; },
     get muted() { return muted; },
     mute(m) {
@@ -1352,10 +1439,31 @@ const snd = (() => {
       }
     },
     get ctx() { return ac; }, get out() { return out; },
-    chuff(vol, accent) { const j = 0.92 + Math.random() * 0.16; burst((accent ? 520 : 650) * j, 0.9, 'bandpass', vol, accent ? 0.2 : 0.13); },
-    clack(dk = 1) { const j = 0.93 + Math.random() * 0.14; burst(1800 * j, 1.3, 'bandpass', 0.09 * dk, 0.05); burst(2100 * j, 1.3, 'bandpass', 0.075 * dk, 0.05, 0.09); },
-    horn() {
-      if (!ac || muted || document.hidden) return; const t = ac.currentTime;
+    // 말할 땐 기차 소리를 줄임
+    duck(k) { if (trG) trG.gain.setTargetAtTime(k, ac.currentTime, 0.09); },
+    // beat 0~3 = 칙·칙·폭·폭. gap = 다음 박까지 몇 초: 빠를수록 꼬리를 짧게 끊어 뭉치지 않게. 같은 소리가 이어 나오지 않게
+    chuff(vol, beat, gap = 1) {
+      if (quiet()) return; const accent = beat % 2 === 0;
+      let i = 1 + Math.floor(Math.random() * 3); if (i >= chuffLast) i++;
+      if (smp((beat < 2 ? 'chik' : 'pok') + i, vol * [0.84, 0.64, 1.38, 1.14][beat], 0, gap * 1.4)) { chuffLast = i; return; }
+      const j = 0.92 + Math.random() * 0.16; burst((accent ? 520 : 650) * j, 0.9, 'bandpass', vol * 0.4, accent ? 0.2 : 0.13);
+    },
+    boom() { burst(520, 0.9, 'bandpass', 0.3, 0.2); },   // 불꽃 펑
+    // 선로 이음새: 덜컹
+    clack(sp = 0.5) {
+      if (quiet()) return;
+      const gap = 0.17 - 0.07 * Math.min(1, sp), i = 1 + clackN++ % 4;
+      if (smp('clack' + i, 0.24)) { smp('clack' + (1 + clackN % 4), 0.17, gap); return; }
+      const j = 0.93 + Math.random() * 0.14; burst(1800 * j, 1.3, 'bandpass', 0.09, 0.05); burst(2100 * j, 1.3, 'bandpass', 0.075, 0.05, 0.09);
+    },
+    // 기적: 톡 치면 「뿌!」, 꾹 누르고 있으면 「뿌우우—」(손을 떼면 잦아듦)
+    toot(vol = 0.3) { if (!quiet() && !smp('toot', vol)) tone(880, 'sine', 0.3, 0.58); },
+    hornOff() { if (hornCur && hornCur.w) { cut(hornCur.w, 0.18); hornCur.w = null; } },
+    horn(hold) {
+      if (quiet()) return; const t = ac.currentTime;
+      if (hornCur && hornCur.a) { cut(hornCur.a, 0.04); cut(hornCur.w, 0.04); hornCur = null; }
+      const a = smp('toot', HORNV);
+      if (a) { hornCur = { a, w: hold ? smp('whistle', HORNV * 0.9, 0.5) : null }; return; }
       if (hornCur) {   // 연타 시 이전 기적을 부드럽게 끊어 컴프레서 펌핑 방지
         try { const prev = hornCur; prev.g.gain.cancelScheduledValues(t); prev.g.gain.setValueAtTime(prev.g.gain.value, t); prev.g.gain.setTargetAtTime(0.0001, t, 0.015); prev.os.forEach(o => o.stop(t + 0.06)); } catch (e) {}
         hornCur = null;
@@ -1375,18 +1483,19 @@ const snd = (() => {
     chime(notes) { notes.forEach((f, i) => tone(f, 'sine', 0.30, 0.58, i * 0.25)); },
     clunk(k = 1) { burst(680, 1, 'lowpass', 0.36 * k, 0.06); tone(110, 'sine', 0.24 * k, 0.12); tone(220, 'triangle', 0.16 * k, 0.09); tone(330, 'sine', 0.08 * k, 0.06); },
     click() { tone(1320, 'triangle', 0.14, 0.055); },
-    hiss() { burst(1350, 0.7, 'bandpass', 0.15, 0.65); },
+    hiss() { if (!quiet() && !smp('hiss', 0.18)) burst(1350, 0.7, 'bandpass', 0.15, 0.65); },
+    bell(vol, notes) { if (!quiet() && !smp('bell', vol)) notes.forEach((f, i) => tone(f, 'sine', 0.30, 0.58, i * 0.25)); },
     snap() { burst(1700, 1.8, 'bandpass', 0.32, 0.05); tone(900, 'triangle', 0.12, 0.04); burst(500, 1, 'lowpass', 0.28, 0.08, 0.05); },   // 선로 조각 찰칵
     rumble(level) { if (rumbleG && ac) rumbleG.gain.setTargetAtTime(muted || document.hidden ? 0 : level, ac.currentTime, 0.15); },
     suspend() { bgmStop(); ambStop(); ac && ac.suspend && ac.suspend().catch(() => {}); },
     resume() { ac && ac.resume && !document.hidden && ac.resume().catch(() => {}); if (!document.hidden && running) bgmStart(); },
   };
 })();
-// 안내 소리(딩동) — 말은 아래 목소리가 맡음
+// 안내 소리(종·기적) — 말은 아래 목소리가 맡음
 function cue(kind) {
-  if (kind === 'depart') snd.chime([784, 988, 1175]);
-  else if (kind === 'arrive') snd.chime([1175, 932]);
-  else if (kind === 'tunnel') snd.chime([880, 1109, 880]);
+  if (kind === 'depart') { snd.bell(0.3, [784, 988, 1175]); chuffPh = 0.6; chuffN = 0; }   // 댕댕— 하고 칙부터
+  else if (kind === 'arrive') snd.bell(0.27, [1175, 932]);
+  else if (kind === 'tunnel') snd.toot(0.22);
 }
 // 녹음 대사: voice_lines.json(키→글)의 글을 FNV-1a로 바꾼 이름의 mp3를 차례로 들려줌. 숫자는 쉼(ms)
 const voice = (() => {
@@ -1408,7 +1517,7 @@ const voice = (() => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const get = u => fetch(u, window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : undefined);   // 받다 멈추면 20초 뒤 그만두고 다음에 다시
   // 친구 태우기 말: 앱의 다른 놀이에서 이미 녹음해 둔 것을 그대로 씀 (voice_lines.json은 그대로 둠)
-  const MORE = { ride: '기차에 태워 줘요!', off: '친구를 톡 눌러서 내려 줘요!', quack: '꽥꽥!', bye: '안녕!',
+  const MORE = { ride: '기차에 태워 줘요!', play: '같이 놀자!', wow: '와, 멋져요!', off: '친구를 톡 눌러서 내려 줘요!', quack: '꽥꽥!', bye: '안녕!',
     wipe: '쓱쓱 문질러서 닦아 줘요!', wipe_more: '조금만 더 쓱쓱!', wipe_ok: '뽀득! 깨끗해졌다!', duck_go: '앗, 오리 가족이 기찻길을 건너요! 오리를 톡 눌러서 건너게 도와줘요!', on_rabbit: '토끼가 탔어요!', on_puppy: '강아지가 탔어요!',
     on_tiger: '호랑이가 탔어요!', on_giraffe: '기린이 탔어요!', on_raccoon: '라쿤이 탔어요!', on_penguin: '펭귄이 탔어요!' };
   for (const g of GUEST) if (TOWN[g]) MORE['on_' + g] = TOWN[g] + ' 탔어요!';
@@ -1546,20 +1655,23 @@ const say = (...k) => {
   voice.say(...k).catch(() => {});
 };
 
+const CHUFFV = 0.62;
 let chuffPh = 0, chuffN = 0, clackIdx = -1;
 function audioTick(dt) {
-  if (!snd.on) return;
   const sp = v / MAX_V;
+  if (v > SEG * 0.3) {                       // 칙칙폭폭: 떠날 땐 느리고 무겁게, 달릴수록 빠르고 가볍게
+    const r = 0.9 + sp * 4;
+    chuffPh += dt * r;
+    if (chuffPh >= 1) { chuffPh %= 1; const b = chuffN++ % 4; puff(b === 2); snd.chuff(CHUFFV * (1 - 0.2 * Math.min(1, sp)), b, 1 / r); }
+  }
+  if (!snd.on) return;
   const dk = voice.busy ? 0.5 : 1;         // 말할 땐 기차 소리를 줄임
+  snd.duck(dk);
   snd.bgmTick(dt, dk, inTunnel);
   snd.wxAmb(wx.now, dk);
-  snd.rumble(v > 1 ? (0.05 + 0.14 * sp) * (inTunnel ? 1.7 : 1) * dk : 0);
-  if (v > SEG * 0.3) {
-    chuffPh += dt * (1.2 + sp * 6.5);
-    if (chuffPh >= 1) { chuffPh %= 1; chuffN++; snd.chuff((0.08 + 0.14 * sp) * dk, chuffN % 4 === 0); }
-  }
+  snd.rumble(v > 1 ? (0.04 + 0.1 * sp) * (inTunnel ? 1.7 : 1) * dk : 0);
   const ci = Math.floor(pos / (SEG * 6));
-  if (ci !== clackIdx) { if (v > SEG * 2 && clackIdx !== -1) snd.clack(dk); clackIdx = ci; }
+  if (ci !== clackIdx) { if (v > SEG * 2 && clackIdx !== -1) snd.clack(sp); clackIdx = ci; }
 }
 
 // ---------- 6) 갈림길 화면·도착 ----------
@@ -1789,7 +1901,7 @@ function leaveFork() {
 }
 
 // 도착: 탄 친구를 톡 해서 내려 주면(5초 동안 안 누르면 저절로) 「다른 길로」「처음부터」가 나옴. 고르는 것은 아이가 (저절로 넘어가지 않음)
-const askEl = document.getElementById('ask'), fadeEl = document.getElementById('fade');
+const askEl = document.getElementById('ask'), playEl = document.getElementById('ask-play'), fadeEl = document.getElementById('fade');
 const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0, at: 0, offBy: 0, doneAt: 0, glad: '', heart: null };
 function arriveStation(k) {
   remember();
@@ -1809,24 +1921,30 @@ function askTick(dt) {
     else if (clock > ask.doneAt) {
       ask.wait = false; ask.t = 0;
       if (HOST === 'party') { partyDone(); return; }
-      ask.open = true; ask.at = clock; askEl.hidden = false; say('look_' + ask.kind, 'again_ask');
+      const play = PLAY[ask.kind]; if (play) { playEl.hidden = false; playEl.querySelector('img').src = '../chars/' + play + '.webp'; }
+      document.getElementById('ask-home').hidden = !!play;
+      ask.open = true; ask.at = clock; askEl.hidden = false; say('look_' + ask.kind, play ? 'play' : 'again_ask');
     }
     if (ask.heart && ask.heart.box) { const [x, y] = mid(ask.heart); ask.heart = null; burstFx(x, y, 14, HEART, { k: 'heart', r: 12, g: -60, up: 90, d: 1.3 }); }
   } else if (ask.open) {
     ask.t += dt;
-    if (ask.t > 18 && !voice.busy && ask.nag < 2) { ask.nag++; ask.t = 0; say('again_ask'); }
+    if (ask.t > 18 && !voice.busy && ask.nag < 2) { ask.nag++; ask.t = 0; say(PLAY[ask.kind] ? 'play' : 'again_ask'); }
   }
 }
-// 생일 파티: 다른 길로·처음부터를 묻지 않고, 타고 온 둘과 마중 나온 친구 하나를 앱에 알려 다음 순서로 넘어감
-function partyDone() {
+// 타고 온 둘과 마중 나온 친구 하나를 앱에 알려 다음 순서로 넘어감. 마을(#party)은 도착하면 바로, 앱(#app)은 놀이 단추를 눌렀을 때
+function partyDone(msg = { yjTrain: 'done' }) {
   const at = Math.floor(pos / SEG), met = [];
   for (let i = at; i < Math.min(segs.length, at + 30); i++) for (const sp of segs[i].spr) {
     const w = sp.k === 'friend' ? sp.who : sp.k;
     if (['deer', 'penguin', ...PALS].includes(w) && !trip.pals.includes(w) && !met.includes(w)) met.push(w);
   }
-  const who = met[0] || pick(PALS.filter(p => !trip.pals.includes(p)));
+  const who = met[Math.floor(Math.random() * met.length)] || pick(PALS.filter(p => !trip.pals.includes(p)));
   running = false; cancelAnimationFrame(raf); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend();
-  window.parent.postMessage({ yjTrain: 'done', pals: [...trip.pals, who] }, location.origin);
+  window.parent.postMessage({ ...msg, pals: [...trip.pals, who] }, location.origin);
+}
+function pickPlay() {
+  if (!ask.open) return;
+  const kind = ask.kind; hideAsk(); snd.click(); buzz(15); partyDone({ yjTrain: 'play', kind });
 }
 function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; pals.forEach(p => p.el.classList.remove('off')); }
 function pickAgain(other) {
@@ -1843,8 +1961,8 @@ function pickAgain(other) {
   }, 380);
 }
 // 누르는 순간 바로 받음: 손가락이 조금 미끄러지거나 다른 손이 화면에 닿아 있어도 눌림. 단추가 뜨자마자(0.7초)는 두드리던 손이 우연히 누르지 않게 쉼
-for (const [id, other] of [['ask-other', true], ['ask-home', false]]) for (const n of ['pointerdown', 'click'])
-  document.getElementById(id).addEventListener(n, e => { e.preventDefault(); if (n === 'click' && e.detail) return; if (clock - ask.at > 0.7) pickAgain(other); });   // 손길 뒤에 따라오는 click은 건너뜀 (쉬는 동안 누른 손이 떼면서 눌리지 않게). 자판으로 누른 click만 받음
+for (const [id, go] of [['ask-play', pickPlay], ['ask-other', () => pickAgain(true)], ['ask-home', () => pickAgain(false)]]) for (const n of ['pointerdown', 'click'])
+  document.getElementById(id).addEventListener(n, e => { e.preventDefault(); if (n === 'click' && e.detail) return; if (clock - ask.at > 0.7) go(); });   // 손길 뒤에 따라오는 click은 건너뜀 (쉬는 동안 누른 손이 떼면서 눌리지 않게). 자판으로 누른 click만 받음
 
 // ---------- 7) 사건·날씨·친구 ----------
 // 말이 겹치지 않게: 하던 말이 끝나면 하고, ttl초 안에 틈이 없으면 그냥 넘김
@@ -1862,7 +1980,50 @@ function burstFx(x, y, n, colors, o = {}) {
 const GOLD = ['#ffe14a', '#fff', '#ffb13d'], LEAF = ['#62b458', '#7ac664', '#4c9a46'], DROP = ['#bfe6ff', '#fff', '#8fd0f5'], HEART = ['#ff7d9c', '#ffb3c6'];
 const mid = sp => sp.box ? [sp.box.x + sp.box.w / 2, sp.box.y + sp.box.h / 2] : [W2, HZ];
 let fastT = 0, fastSaid = false;
+// 불꽃놀이: 아래에서 쏘아 올라가 펑. 자리는 식으로 셈해서 한 송이에 두 번만 칠함
+const booms = [], BOOM = [['#ffd84a', '#fff6c8'], ['#ff6f96', '#ffd6e1'], ['#5cc8ff', '#dcf4ff'], ['#7fe05c', '#e6ffd6'], ['#c08cff', '#f1e4ff'], ['#ff9d3c', '#ffe8c8']], BOOM_K = ['round', 'heart', 'round', 'star', 'flower'];
+let boomN = 0;
+function boom(x, y, big, now) {   // now = 손가락 자리에서는 기다리지 않고 바로 펑
+  if (booms.length > 9) booms.shift();
+  boomN++;
+  booms.push({ x: clamp(x, W * 0.06, W * 0.94), y: clamp(y, VH * 0.09, HZ * 0.86), c: BOOM[boomN % BOOM.length], k: BOOM_K[boomN % BOOM_K.length], t: now ? -0.07 : -0.4, R: Math.min(W, VH) * (0.23 + Math.random() * 0.06) * (big ? 1.3 : 1), a: Math.random() * 6.2832 });
+}
+function boomTick(dt) {
+  for (const b of booms) { const t0 = b.t; b.t += dt; if (t0 < 0 && b.t >= 0) { snd.boom(); snd.cry.pop(); } }
+  for (let i = booms.length - 1; i >= 0; i--) if (booms[i].t > 1.7) booms.splice(i, 1);
+}
+const BOOM_R = { round: () => 1, flower: a => 0.62 + 0.38 * Math.abs(Math.cos(a * 2.5)), star: a => 0.5 + 0.5 * Math.abs(((a * 5 / 6.2832) % 1) * 2 - 1) };
+function drawBooms() {
+  for (const b of booms) {
+    if (b.t < 0) {                                       // 쏘아 올라가는 꼬리
+      const q = 1 - (b.t / -0.4) ** 2, y0 = HZ * 1.15, y = y0 + (b.y - y0) * q;
+      ctx.strokeStyle = b.c[1]; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(3, b.R * 0.05); ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x, Math.min(y0, y + b.R * 0.5)); ctx.stroke(); continue;
+    }
+    const q = b.t / 1.7, e = 1 - (1 - q) ** 3, drop = q * q * b.R * 0.45, r = b.R * 0.068 * (1 - q * 0.5), n = 22;
+    if (b.t < 0.14) { ctx.globalAlpha = 0.5 * (1 - b.t / 0.14); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.R * 0.6, 0, 6.2832); ctx.fill(); }
+    if (q < 0.7) { ctx.globalAlpha = 0.2 * (1 - q / 0.7); ctx.fillStyle = b.c[0]; ctx.beginPath(); ctx.arc(b.x, b.y, b.R * (0.7 + e * 0.6), 0, 6.2832); ctx.fill(); }   // 둘레가 환해짐
+    ctx.globalAlpha = 1 - q ** 3;
+    ctx.lineWidth = r * 0.9; ctx.lineCap = 'round';
+    for (let ring = 0; ring < 2; ring++) {
+      ctx.fillStyle = ctx.strokeStyle = b.c[ring]; ctx.beginPath();
+      const s = b.R * e * (ring ? 0.55 : 1);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 6.2832; let x, y;
+        if (b.k === 'heart') { x = 16 * Math.sin(a) ** 3 / 16; y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16; }
+        else { const m = BOOM_R[b.k](a); x = Math.cos(a - 1.5708) * m; y = Math.sin(a - 1.5708) * m; }
+        const px = b.x + x * s, py = b.y + y * s + drop, rr = r * (ring ? 0.8 : 1) * (1 + 0.35 * Math.sin(b.t * 22 + i * 2));
+        if (!ring && q < 0.6) { const k = 0.62 + q * 0.6; ctx.moveTo(b.x + x * s * k, b.y + y * s * k + drop * 0.6); ctx.lineTo(px, py); }   // 꼬리
+        ctx.moveTo(px + rr, py); ctx.arc(px, py, rr, 0, 6.2832);
+      }
+      if (!ring && q < 0.6) ctx.stroke();
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 function fxTick(dt, step) {
+  boomTick(dt);
   for (const p of fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt / p.d; p.a += dt * 4; }
   for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
   if (soon) { if (clock > soon.until) soon = null; else if (!voice.busy) { const k = soon.keys; soon = null; say(...k); } }
@@ -1898,6 +2059,7 @@ function drawFx() {
     if (p.k === 'star') { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + p.a, r = i % 2 ? p.r * 0.45 : p.r * 1.3; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } ctx.closePath(); }
     else if (p.k === 'leaf') ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.6, p.a, 0, 6.2832);
     else if (p.k === 'heart') heartPath(ctx, p.x, p.y, p.r);
+    else if (p.k === 'note') { const r = p.r, x = p.x + Math.sin(p.a) * r * 0.5; ctx.ellipse(x, p.y, r * 0.62, r * 0.46, -0.4, 0, 6.2832); ctx.rect(x + r * 0.36, p.y - r * 2, r * 0.24, r * 2); ctx.ellipse(x + r * 0.78, p.y - r * 1.75, r * 0.5, r * 0.24, 0.6, 0, 6.2832); }
     else ctx.arc(p.x, p.y, p.r, 0, 6.2832);
     ctx.fill();
   }
@@ -2080,6 +2242,20 @@ const treeHit = e => {
 };
 const jiggle = sp => { const q = sp.sh ? (clock - sp.sh) / 0.4 : 1; return q < 1 ? Math.sin(q * 25) * 0.09 * (1 - q) : 0; };
 const bye = (e, n) => { for (const a of e.act) a.jt = clock + Math.random() * 0.1; const [x, y] = mid(e.act[0]); burstFx(x, y, n || 12, HEART, { k: 'heart', r: 11, g: -60, up: 60 }); };
+// 서서 구경하는 것들이 함께 쓰는 것
+const NOTE = ['#ff6f96', '#5b8def', '#ffb02e', '#58b368', '#a56be0'], SHELL = ['#f6edd2', '#e9dcb4', '#8fc95a'];
+const showNow = () => evs.find(e => SHOW[e.k] && e.on && !e.rel);
+const fireOn = () => evs.find(e => e.k === 'fire' && e.on && e.wait && v < 5);
+function showOk(e, sec) { if (e.wait && !e.ok && ((e.wt > sec && clock - (e.tapAt || 0) > 2.2) || e.wt > 30)) e.ok = true; }   // 유주가 누르며 노는 동안은 더 이어짐
+function leapFx(a, n) { if (a.box && clock - a.box.at < 0.3) burstFx(a.box.x + a.box.w / 2, a.box.y + a.box.h * 0.6, n, DROP, { k: 'dot', r: 9, sp: 330, up: 260 }); }
+function leapGo(a) { a.j = 0; a.spin = false; leapFx(a, 14); snd.cry.spout(); }
+function eggHit(e) {
+  const c = e.act[0]; if (e.hat || !e.wait) return;
+  e.n++; e.nx = clock + 2.4; c.sh = clock; buzz(12); snd.cry.pop(); const [x, y] = mid(c); burstFx(x, y, 8, SHELL, { k: 'leaf', r: 9, sp: 200 });
+  if (e.n < 4) return;
+  e.hat = clock; c.hide = true; c.ring = false; snd.cry.tada(); snd.cry.roar(); buzz(30); burstFx(x, y, 34, [...SHELL, ...GOLD], { k: 'leaf', r: 13, sp: 420 });
+  e.act.slice(1).forEach((a, i) => { a.hide = false; a.jt = clock + i * 0.08; });
+}
 const EV = {
   cow: { say: 'cow', nag: ['horn', 'cow'], ok: ['cow_ok', 'lever_again'],
     tick(e, dt) {                                      // 첫 경적에 벌떡, 두 번째에 옆으로 비켜 줌
@@ -2138,6 +2314,61 @@ const EV = {
     tick(e) { e.act[0].r = Math.sin(clock * 6) * 0.09; },
     horn(e) { if (e.n++) { e.act[0].jt = clock; return; } bye(e); saySoon(2, 'wave_ok'); } },
   birds: { say: 'birds', on() { flock.on = true; flock.t = 0; flock.jt = 0; snd.cry.chirp(); }, tick() {}, horn() { flock.jt = clock; snd.cry.chirp(); } },
+  // ---- 서서 구경 ----
+  leap: { say: 'whale', ok: ['wow', 'lever_again'],      // 고래들이 번갈아 풀쩍. 톡 하면 바로 뛰고, 뛰는 중에 톡 하면 한 바퀴 돎
+    on(e) { e.act.forEach((a, i) => { a.up = 0; a.j = -1; a.nx = clock + 2 + i * 1.6; }); snd.cry.spout(); },
+    tick(e, dt) {
+      for (const a of e.act) {
+        if (a.up < 1) a.up = Math.min(1, a.up + dt * 0.8);
+        const lie = -1300 * a.s - 1200 * (1 - a.up) + Math.sin(clock * 1.8 + a.ph) * 80;
+        if (a.j < 0) { a.y = lie; a.r = Math.sin(clock * 1.2 + a.ph) * 0.05; if (e.wait && clock > a.nx) leapGo(a); continue; }
+        const q0 = a.j; a.j += dt / 1.45; const q = Math.min(1, a.j);
+        a.x += a.dir * 1500 * (q - q0) * (0.6 + a.s * 0.4); a.y = lie + 4 * q * (1 - q) * (1350 + 850 * a.s);
+        a.r = (q - 0.5) * 1.1 * a.dir + (a.spin ? q * 6.2832 * a.dir : 0);
+        if (a.j >= 1) { a.j = -1; a.dir = -a.dir; a.spin = false; a.nx = clock + 1.6 + Math.random() * 1.6; leapFx(a, 22); snd.cry.splat(); }
+      }
+      showOk(e, 11);
+    },
+    tap(e, a) { e.tapAt = clock; a.jt = 0; if (a.j < 0) leapGo(a); else if (a.j < 0.6) a.spin = true; },
+    horn(e) { for (const a of e.act) if (a.j < 0) leapGo(a); } },
+  egg: { say: 'stop', ok: ['wow', 'lever_again'],        // 알 둥지가 들썩들썩. 톡톡 하면 금이 가고 네 번이면 아기 공룡 셋이 짠
+    on(e) { e.nx = Infinity; },
+    tick(e) {
+      const [nest, mom, ...kids] = e.act;
+      if (e.wait && e.nx === Infinity) e.nx = clock + 1.8;
+      nest.r = jiggle(nest) * 1.6; nest.ring = !!e.wait && !e.hat; mom.r = Math.sin(clock * 2) * 0.04;
+      if (!e.hat && clock > e.nx) eggHit(e);
+      if (e.hat) { kids.forEach(a => { a.y = Math.abs(Math.sin(clock * 6 + a.ph)) * 130; a.r = Math.sin(clock * 6 + a.ph) * 0.1; }); mom.y = Math.abs(Math.sin(clock * 4)) * 70; if (clock - e.hat > 5 && clock - (e.tapAt || 0) > 2) e.ok = true; }
+    },
+    tap(e, a) { e.tapAt = clock; if (a === e.act[0] && clock - (a.sh || -1) > 0.16) eggHit(e); },
+    horn(e) { if (!e.hat && e.wait) eggHit(e); } },
+  march: { say: 'stop', ok: ['wow', 'lever_again'],      // 동물 친구들이 쿵짝쿵짝 줄지어 건너감. 톡 하면 한 바퀴 돌며 폴짝
+    tick(e, dt) {
+      const go = e.wait ? 640 : 0, bt = Math.floor(clock * 7 / Math.PI);
+      for (const a of e.act) {
+        a.x -= go * dt; const q = a.tw ? (clock - a.tw) / 0.55 : 1;
+        a.y = Math.abs(Math.sin(clock * 7 + a.ph)) * 95; a.r = Math.sin(clock * 7 + a.ph) * 0.09 - (q < 1 ? q * 6.2832 : 0); a.pv = q < 1 ? 0.5 : 0;
+        if (a.x < -4200) a.hide = true;
+      }
+      if (e.bt !== bt && !e.rel && e.wait) {
+        e.bt = bt; snd.clunk(bt % 2 ? 0.2 : 0.38);
+        const L = e.act.filter(a => a.box && clock - a.box.at < 0.2 && a.box.x > 0 && a.box.x + a.box.w < W); if (L.length && bt % 2) { const a = L[bt % L.length]; burstFx(a.box.x + a.box.w / 2, a.box.y, 1, NOTE, { k: 'note', r: 17, sp: 70, up: 150, g: -40, d: 1.3 }); }
+      }
+      if (!e.ok && e.act.every(a => a.x < -1000)) e.ok = true;
+    },
+    tap(e, a) { a.tw = clock; burstFx(mid(a)[0], mid(a)[1], 4, NOTE, { k: 'note', r: 17, sp: 160, up: 180, g: -30, d: 1.2 }); },
+    horn(e) { for (const a of e.act) a.jt = clock; } },
+  fire: { say: 'stop', ok: ['wow', 'lever_again'],       // 하늘이 어두워지고 불꽃이 펑펑. 누른 자리에서 터지고, 문지르면 줄줄이
+    on(e) { e.wx = wx.now; setWx('night'); e.nx = Infinity; },
+    tick(e) {
+      if (!e.wait || v > SEG) return;
+      if (e.nx === Infinity) e.nx = clock + 0.5;
+      if (clock > e.nx && clock - (e.tapAt || -9) > 1.1) { e.nx = clock + (e.rel ? 2.4 : 0.95 + Math.random() * 0.5); boom(W * (0.2 + Math.random() * 0.6), HZ * (0.25 + Math.random() * 0.5)); }
+      showOk(e, 10);
+    },
+    fin() { for (let i = 0; i < 5; i++) boom(W * (0.14 + i * 0.18), HZ * (0.3 + (i % 2) * 0.25), true); },
+    off(e) { setWx(e.wx); },
+    horn(e) { if (e.wait) { e.tapAt = clock; boom(W * (0.25 + Math.random() * 0.5), HZ * 0.4, true); } } },
   bridge: { say: 'bridge',
     tick(e, dt) {
       for (const a of e.act) {
@@ -2155,25 +2386,27 @@ function evTick(dt, seg) {
     if (e.over) continue;
     if (e.k === 'tunnel') { e.on = seg >= e.at && seg <= e.end; if (seg > e.end) e.over = true; continue; }       // 터널 안내는 운전 쪽에서
     if (!e.on) {
-      if (DO.includes(e.k) || seg < e.at) continue;
+      if (DO.includes(e.k) || SHOW[e.k] || seg < e.at) continue;
       e.on = true; const d = EV[e.k]; if (d.on) d.on(e); saySoon(3, d.say);
     }
     const d = EV[e.k]; e.t += dt; d.tick(e, dt);
+    if (SHOW[e.k] && e.wait && !e.rel && v > SEG * 0.5) e.rel = true;   // 보다가 먼저 떠남
     if (e.wait && !e.rel) {
       e.wt += dt; e.nagT += dt;
       if (e.ok) evDone(e);
       else if (e.wt > 40 && d.help && !(e.rubAt && clock - e.rubAt < 5 && e.wt < 90)) { if (!e.helped) { e.helped = true; d.help(e); } }      // 오래 못 하면 저절로 풀림 (열심히 닦는 중이면 조금 더 기다림)
-      else if (e.nagT > 9 && !voice.busy && e.nag < 4) { e.nagT = 0; const n = e.nag++; say(typeof d.nag === 'function' ? d.nag(e) : d.nag[n % d.nag.length]); }
+      else if (d.nag && e.nagT > 9 && !voice.busy && e.nag < 4) { e.nagT = 0; const n = e.nag++; say(typeof d.nag === 'function' ? d.nag(e) : d.nag[n % d.nag.length]); }
     }
     if ((e.k === 'cow' && e.n < 2 && e.wait) || (e.k === 'wave' && !e.n)) horn = true;
-    if (seg > e.end) { e.on = false; e.over = true; }
+    if (seg > e.end) { e.on = false; e.over = true; if (d.off) d.off(e); }
   }
   hornBtn.classList.toggle('hint', horn);
 }
 let evDoneCount = 0;
 function evDone(e) {
   e.rel = true; unlock(); evDoneCount++;
-  const extra = !e.helped && evDoneCount % 2 === 0 ? ['good'] : [];
+  const extra = !e.helped && !SHOW[e.k] && evDoneCount % 2 === 0 ? ['good'] : [];
+  if (EV[e.k].fin) EV[e.k].fin(e);
   say(...EV[e.k].ok, ...extra); palHop(); if (e.k !== 'red') snd.cry.tada();
   burstFx(W2, HZ + (VH - HZ) * 0.35, 14, GOLD, { r: 11, sp: 320 });
   idle = HINT_IDLE - 2.5; nextHint = HINT_IDLE + 8;
@@ -2265,6 +2498,8 @@ cv.addEventListener('pointerdown', e => {
   if (rubMud(x, y, x, y, true)) { snd.cry.wipe(); buzz(10); return; }
   const tr = treeOn();
   if (onTree(tr, x, y)) { if (clock - (tr.act[0].sh || -1) > 0.16) treeHit(tr); return; }
+  if (evs.some(q => SHOW[q.k] && q.on && q.rel)) idle = Math.min(idle, HINT_IDLE);   // 구경거리와 더 노는 중이면 재촉하지 않음
+  const fw = fireOn(); if (fw) { fw.tapAt = clock; boom(x, y, false, true); buzz(10); return; }
   const wait = pals.filter(p => p.st === 'wait' && near(p.sp.box, x, y, 40)).sort((a, b) => Math.abs(mid(a.sp)[0] - x) - Math.abs(mid(b.sp)[0] - x))[0];
   if (wait) { palTap(wait); return; }
   if (flock.on) { const [fx0, fy0, z] = flockLead(); if (x > fx0 - z * 3.4 && x < fx0 + z && Math.abs(y - fy0) < z * 1.6) { flock.jt = clock; snd.cry.chirp(); burstFx(x, y, 8, GOLD); return; } }
@@ -2277,6 +2512,7 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   const s1 = hitOf(LAND, x, y), s2 = s1 || hitOf(BIG, x, y);
+  leverCall();
   if (s2) landTap(s2, LAND[s2.k] || BIG[s2.k], x, y);
   else burstFx(x, y, 4, ['#fff', '#fff6c8'], { k: 'dot', r: 6, sp: 95, up: 30, g: 120, d: 0.5 });   // 빈 곳은 손끝에 조용히 톡
 });
@@ -2286,7 +2522,7 @@ cv.addEventListener('pointermove', e => {
   const wet = rubMud(rub.x, rub.y, x, y); if (!wet) rubGlass(x, y);
   rub.d += Math.hypot(x - rub.x, y - rub.y); rub.x = x; rub.y = y;
   const tr = treeOn();                                 // 톡톡 대신 문질러도 나무가 치워짐
-  if (rub.d > 130) { rub.d = 0; if (wet) { snd.cry.wipe(); buzz(8); } else if (onTree(tr, x, y)) treeHit(tr); }
+  if (rub.d > 130) { rub.d = 0; const fw = fireOn(); if (fw) { fw.tapAt = clock; boom(x, y, false, true); } else if (wet) { snd.cry.wipe(); buzz(8); } else if (onTree(tr, x, y)) treeHit(tr); }
 });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) cv.addEventListener(n, e => rubs.delete(e.pointerId));
 
@@ -2304,6 +2540,38 @@ const needle = document.getElementById('needle');
 let lvRange = 100, drag = null, needleA = -95;
 const grips = new Map();                                 // 레버에 닿은 손마다 따로 기억. drag = 그중 지금 레버를 움직이는 손
 function letGo() { drag = null; grips.clear(); }
+let hot = 0, hotAt = -9, boost = 0, urged = false, starAt = -9;   // hot = 이어서 두드린 횟수, boost = 힘내서 달리는 때까지
+// 엉뚱한 곳을 눌러 보는 아이: 출발할 때면 레버가 바로 빛나서 알려 줌
+function leverCall() { if (v === 0 && lever === 'up' && !locked && !fork.open && !showNow() && !pals.some(p => p.st === 'wait')) idle = Math.max(idle, HINT_IDLE + 0.01); }
+// 달리는 중에 레버를 두드리면 멈추지 않고 칙칙폭폭 힘내서 더 빨리
+function chugga() {
+  boost = clock + 1.3; snd.chuff(CHUFFV, hot % 4, 0.3); chuffPh = 0; puff(true); buzz(12); knobPoke(1);
+  for (const x of [0.36, 0.64]) burstFx(W * x, VH * 0.97, 4, ['#fff', '#eef4fa', '#dfe9f2'], { k: 'dot', r: 17, sp: 130, up: 170, g: -90, d: 0.8 });
+  if (hot % 4 === 0) palHop();
+  if (hot === 8) { snd.horn(); burstFx(W2, HZ, 16, GOLD, { r: 12, sp: 340 }); if (!voice.busy && !fastSaid) { fastSaid = true; say('fast'); } }
+}
+function knobPoke(p) { knobTo(p ? 0.8 : 0.2, true); setTimeout(() => { if (!drag) knobTo(lever === 'down' ? 1 : 0, true); }, 110); }
+// 잠긴 레버를 두드리면 별이 지금 할 일로 날아가 알려 줌
+function pointTo() {
+  if (clock - starAt < 0.9) return;
+  const c = cv.getBoundingClientRect(), mid2 = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, on = ([x, y]) => [x + c.left, y + c.top];
+  let t = null;
+  if (ask.wait) { const p = offList()[0]; t = p && mid2(p.el); }
+  else if (ask.open) t = mid2(document.getElementById(ask.kind ? 'ask-play' : 'ask-other'));
+  else {
+    const w = evs.find(q => q.wait && !q.ok); if (!w || w.k === 'red') return;
+    if (w.k === 'cow') t = mid2(hornBtn);
+    else if (w.k === 'mud') { const b = w.blots.find(q => !q.gone); t = b && on([b.x * W, b.y * VH]); }
+    else { const a = w.act.find(q => q.ring) || w.act.find(q => q.box && q.box.x > 0 && q.box.x + q.box.w < W); t = a && on(mid(a)); }
+  }
+  if (!t) return;
+  starAt = clock; const [x0, y0] = mid2(knob), el = document.createElement('div'); el.className = 'flystar';
+  el.innerHTML = '<svg viewBox="0 0 100 100"><path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z" fill="#ffe14a" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>';
+  app.appendChild(el);
+  const at = (x, y, s, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
+  const an = el.animate([{ transform: at(x0, y0, 0.4, 0) }, { transform: at((x0 + t[0]) / 2, Math.min(y0, t[1]) - 70, 1.1, 200), offset: 0.5 }, { transform: at(t[0], t[1], 1.5, 360), offset: 0.85 }, { transform: at(t[0], t[1], 2.1, 380), opacity: 0 }], { duration: 850, easing: 'ease-in-out' });
+  const end = () => el.remove(); an.onfinish = end; an.oncancel = end;
+}
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* 안 되는 폰 */ } };
 
@@ -2326,7 +2594,8 @@ leverEl.addEventListener('pointerdown', e => {
   if (!running) return;
   e.preventDefault();
   try { leverEl.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
-  const g = { type: e.pointerType, y0: e.clientY, y: e.clientY, p0: Number(knob.dataset.p || 0), moved: false, dead: locked, tug: false, ask: ask.open && clock - ask.at > 0.7 };   // 잠긴 동안 잡은 손은 풀린 뒤에도 출발시키지 않음
+  hot = clock - hotAt < 0.9 ? hot + 1 : 1; hotAt = clock;
+  const g = { flip: 0, type: e.pointerType, y0: e.clientY, y: e.clientY, p0: Number(knob.dataset.p || 0), moved: false, dead: locked, tug: false, ask: ask.open && clock - ask.at > 0.7 };   // 잠긴 동안 잡은 손은 풀린 뒤에도 출발시키지 않음
   grips.set(e.pointerId, g);
   if (!drag || Math.abs(drag.y - drag.y0) < 24) { if (drag) drag.y0 = drag.y; drag = g; }   // 다른 손이 얹혀만 있으면 새로 잡은 손이 이어받고, 끌고 있는 중이면 그 손을 그대로 둠
   idle = 0;
@@ -2351,13 +2620,14 @@ leverEl.addEventListener('pointermove', e => {
   }
   const p = clamp(drag.p0 + dy / lvRange, 0, 1);
   knobTo(p, false);
-  if (p > 0.6 && lever === 'up') setLever('down');
-  else if (p < 0.4 && lever === 'down') setLever('up');
+  if (p > 0.6 && lever === 'up') { drag.flip++; setLever('down'); }
+  else if (p < 0.4 && lever === 'down' && hot < 3 && drag.flip < 3) { drag.flip++; setLever('up'); }   // 마구 두드리거나 위아래로 흔드는 중에는 멈추지 않음
 });
 // 잠긴 레버를 톡 하거나 당겼을 때: 지금 무엇을 할지 다시 알려 줌
 function leverAsk() {
+  pointTo();
   if (ask.wait) { hop(offList().slice(0, 1)); if (!voice.busy) say('off'); return; }
-  if (ask.open) { if (!voice.busy) say('again_ask'); return; }   // 도착해선 먼저 다음 여행을 골라야 함
+  if (ask.open) { if (!voice.busy) say(ask.kind ? 'play' : 'again_ask'); return; }   // 도착해선 먼저 다음 여행을 골라야 함
   const w = evs.find(q => q.wait && !q.ok); if (!w) return;
   for (const a of w.act) if (w.k === 'duck') a.jt = clock; else a.sh = clock;
   if (w.k === 'mud') w.shake = clock;
@@ -2366,10 +2636,12 @@ function leverAsk() {
 function leverEnd(e) {
   const g = grips.get(e.pointerId); grips.delete(e.pointerId);
   if (!g || g !== drag) return;
-  const up = e.type === 'pointerup', tap = !drag.moved && up, held = drag.dead || locked;   // 취소된 손길은 누른 걸로 치지 않음
+  const up = e.type === 'pointerup', tap = !drag.moved && up, held = drag.dead || locked, wild = hot > 2 || drag.flip > 2;   // 취소된 손길은 누른 걸로 치지 않음
   drag = null;
-  if (tap && !held) setLever(lever === 'up' ? 'down' : 'up');
-  else if (up && held) leverAsk();
+  if (tap && !held) { if (lever === 'up') setLever('down'); else { chugga(); return; } }   // 톡은 언제나 '가자!'. 멈추는 것은 위로 밀어 올릴 때만
+  else if (up && held) { leverAsk(); if (tap) { snd.clunk(0.4); knobPoke(lever === 'down' ? 1 : 0); return; } }
+  else if (up && wild && lever === 'up') setLever('down');
+  else if (up && wild) { chugga(); return; }
   knobTo(lever === 'down' ? 1 : 0, true);
 }
 leverEl.addEventListener('pointerup', leverEnd);
@@ -2389,9 +2661,15 @@ hornBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!running) return;
   const now = performance.now(); if (now - hornAt < 250) return; hornAt = now;
-  snd.horn(); buzz(10); evHorn(); palHop();
-  hornBtn.classList.add('on'); setTimeout(() => hornBtn.classList.remove('on'), 260);
+  snd.horn(true); buzz(10); evHorn(); palHop(); puff(true);
+  hornBtn.classList.add('on'); clearTimeout(hornT); hornT = setTimeout(hornUp, 3400);   // 손 떼는 걸 놓쳐도 저절로 풀림
 });
+let hornT = 0;
+function hornUp() {
+  snd.hornOff(); clearTimeout(hornT);
+  hornT = setTimeout(() => hornBtn.classList.remove('on'), Math.max(0, hornAt + 260 - performance.now()));
+}
+for (const n of ['pointerup', 'pointercancel', 'pointerleave']) hornBtn.addEventListener(n, hornUp);
 lightBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!running || !lightBtn.classList.contains('show')) return;
@@ -2429,7 +2707,7 @@ function begin() {
   (function hi() {
     if (said) return;                                  // 그새 아이가 친구를 눌러 다른 말을 했으면 인사는 안 함
     if (hostTalk() && performance.now() - t0 < 12000) setTimeout(hi, 150);
-    else if (HOST === 'party' && !GUEST.length) say('ride'); else say('hello', pals.some(p => p.st === 'wait') ? 'ride' : 'lever');   // 마을에서 온 친구가 다 앉아 있으면 곧바로 레버 이야기
+    else if ((HOST === 'party' && !GUEST.length) || FROM) say('ride'); else say('hello', pals.some(p => p.st === 'wait') ? 'ride' : 'lever');   // 마을에서 온 친구가 다 앉아 있으면 곧바로 레버 이야기
   })();
   snd.loadCries(); voice.pre().catch(() => {});
 }
@@ -2462,7 +2740,7 @@ function resize() {
   W2 = W / 2; U = Math.min(W / 2, VH * 0.9); HZ = (VH - 26) * 0.42;
   skyGrad = null; sizeFork();
   requestAnimationFrame(() => {
-    lvRange = Math.max(20, leverEl.clientHeight - knob.offsetHeight);
+    lvRange = Math.max(20, leverEl.clientHeight - knob.offsetHeight); leverEl.style.setProperty('--lv', lvRange + 'px');
     knobTo(lever === 'down' ? 1 : 0, false);
   });
 }
@@ -2486,7 +2764,7 @@ function frame(ts) {
   const target = -95 + 185 * (v / MAX_V);
   needleA += (target - needleA) * Math.min(1, dt * 8);
   needle.setAttribute('transform', `rotate(${needleA.toFixed(1)} 50 56)`);
-  audioTick(dt);
+  audioTick(dt); cabTick(dt);
   fpsN++; fpsT += real;
   if (fpsT >= 1) {
     if (!testPanel.hidden) fpsEl.textContent = `초당 ${fpsN}장 · 화질 ${['높음', '보통', '낮음'][quality]}`;
@@ -2508,7 +2786,7 @@ raf = requestAnimationFrame(frame);
 
 // 시험 도구용 (화면에는 영향 없음)
 window.__train = {
-  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, say, evHorn, treeHit, palAll, TOUR, wx, fx, glass, flock, pals, pal: pals[0], hush: trainHush,
+  update, render, reset, setLever, setWx, buildTrip, openFork, chooseFork: pickFork, pickAgain, pickPlay, say, evHorn, treeHit, palAll, TOUR, wx, fx, glass, flock, pals, pal: pals[0], hush: trainHush,
   get segs() { return segs; }, get evs() { return evs; }, get hits() { return hits; }, get palSp() { return palSps[0]; },
   jump: (n, sp) => { n = clamp(Math.floor(n) || 0, 0, segs.length - DRAW - 3); arriving = false; closeFork(true); hideAsk(); ask.tok++; if (locked) unlock(); evs.forEach(e => { e.wait = false; if (e.at < n) { e.on = false; e.over = true; } }); pos = n * SEG; v = sp || 0; stopIdx = stops.findIndex(s => s.seg * SEG >= pos - 1); if (stopIdx < 0) stopIdx = stops.length; lastSegIdx = n; },
   state: () => ({ pos, v, lever, arriving, locked, headOn, inTunnel, seg: Math.floor(pos / SEG), len: segs.length, trip, stops, stopIdx, forks, tunnels, forkOpen: fork.open, pick: fork.pick, ask: ask.open, cheer, voiceBusy: voice.busy }),

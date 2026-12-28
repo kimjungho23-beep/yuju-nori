@@ -22,7 +22,7 @@ class Local(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         path=urlsplit(self.path).path
-        if not re.match(r'^/(?:$|index\.html$|manifest\.json$|sw\.js$|(?:chars|music|voice|icons)/)',path) or '..' in path or '%' in path:
+        if not re.match(r'^/(?:$|index\.html$|manifest\.json$|sw\.js$|classic\.html$|(?:chars|music|voice|icons|js|css|sfx|assets|world|train)/)',path) or '..' in path or '%' in path:
             self.send_error(404);return
         super().do_GET()
     def handle(self):
@@ -65,7 +65,7 @@ def run(browser,variant):
         stage(target,18000);up();wait(400)
         assert ev('TR.hold.size===0&&TR.v===0')
     try:
-        p.goto(local,wait_until='load')
+        p.goto(local+'classic.html',wait_until='load')
         p.wait_for_function("typeof TR!=='undefined'&&typeof APP_VERSION!=='undefined'")
         version=ev("APP_VERSION")
         assert version.startswith('v')
@@ -83,7 +83,7 @@ def run(browser,variant):
             kinds={'a':['cow','tunnel'],'b':['tree','coal'],'c':['signal','duck'],'tap':['tree','coal'],'offline':['signal','cow'],'portrait':['tunnel','signal'],'cancel':['tunnel','coal']}[variant]
             # 경로 선택만 고정합니다. 거리, 설정, 이벤트, 판정은 모두 실제 게임 코드입니다.
             ev('kinds=>{trEvents=()=>kinds}',kinds)
-        p.locator('#goCake').tap()
+        ev('()=>{S.party={n:0,pals:[],from:\'\',play:\'\'};trStart()}')   # 카드는 없어졌고, 새 기차가 안 열릴 때만 나오는 옛 기차
         stage('ride');wait(300);shot('start')
         print('route',ev('TR.gates.map(gt=>gt.kind)'))
         if variant=='rotate':
@@ -91,7 +91,7 @@ def run(browser,variant):
             p.set_viewport_size({'width':800,'height':1280});wait(460);up()
             stage('ride');assert ev('TR.gen')>old and ev('TR.cam===0&&!TR.hold.size&&TR.G.W===800')
             p.locator('#trBack').tap();wait(460)
-            p.locator('#goCake').tap();stage('ride')
+            ev('()=>{S.party={n:0,pals:[],from:\'\',play:\'\'};trStart()}')   # 카드는 없어졌고, 새 기차가 안 열릴 때만 나오는 옛 기차;stage('ride')
             assert ev("TR.G.W===800&&TR.gates.length===5&&TR.cars.length===3&&TR.hold.size===0")
             print('rotation and re-entry OK');return
         if variant in ('normal','cancel'):
