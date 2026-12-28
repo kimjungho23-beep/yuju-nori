@@ -281,8 +281,24 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 /* 까꿍 */
 /* 숨는 물건마다 다른 손맛. 투명한 틈으로 친구가 먼저 보이지 않게 해요. */
 .spot[data-hide] .hider{pointer-events:none}
-.spot[data-hide].found .hider,.runner.pk-runner{pointer-events:auto;touch-action:none}   /* 찾은 친구와 숨으러 가는 친구는 톡하면 반가워해요 */
-.pk-seek{z-index:5}
+.spot[data-hide].found .hider{pointer-events:auto;touch-action:none}   /* 찾은 친구는 톡하면 반가워해요 */
+/* 앞뒤 깊이(v94): 먼 장식(#pkFar) → 놀이(#pkArea) → 코앞에 걸친 풀·산호(#pkNear). 화면이 기울면 가까운 것일수록 많이 움직여요(--lk 기울기, --d 가까운 정도) */
+#pkArea{isolation:isolate}
+#pkFar,#pkNear{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#pkFar img,#pkNear img{position:absolute;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%}
+#pkFar img,#pkNear img,.spot[data-hide]{translate:calc(var(--lk,0)*var(--d,0)*1px) 0;will-change:translate}
+#pkFar img{filter:saturate(.82) brightness(1.06)}
+#pkNear img{width:23%;left:-4.4%;bottom:-5%;transition:filter .9s}
+#pkNear img+img{left:auto;right:-4.4%;scale:-1 1}
+#pkNear.night img{filter:brightness(.16) saturate(.6)}
+.spot[data-hide]{transform-origin:50% 100%}
+.spot[data-hide]::before,.pk-sh{content:'';position:absolute;pointer-events:none;background:radial-gradient(closest-side,rgba(24,44,60,.36),rgba(24,44,60,.2) 55%,rgba(24,44,60,0))}
+.spot[data-hide]::before{left:-3%;right:-3%;bottom:-5%;height:17%}
+.spot[data-hide] .obj img{object-position:50% 100%;filter:saturate(var(--hs,1)) brightness(var(--hb,1))}
+.pk-runner{position:absolute;z-index:40;touch-action:none;transform-origin:50% 100%;will-change:transform}
+.pk-runner>img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;transform-origin:50% 100%}
+.pk-sh{z-index:7;will-change:transform}
+.pk-seek{pointer-events:none}   /* 술래에 가려진 물건도 톡이 통하게. 술래 톡은 #pkArea가 받아 줘요 */
 .spot[data-hide]:not(.found):not(.peekHint) .hider{opacity:0}
 .spot[data-hide].peekHint:not(.found) .hider{animation:pkWave 1.5s ease-in-out both}
 @keyframes pkWave{0%,100%{opacity:0;transform:none}30%,70%{opacity:1;transform:translateY(-87%) scale(1.15)}}
@@ -313,11 +329,12 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .pal2.jump img{animation:keyJump .5s ease-out}
 .pkcover{position:absolute;left:0;z-index:6;touch-action:none;transition:opacity .6s}
 .pkbury{position:absolute;z-index:3;object-fit:contain}
-.pkbit{position:absolute;z-index:8;pointer-events:none;animation:pkBit .7s ease-out forwards}
+.pkbit{position:absolute;z-index:20;pointer-events:none;animation:pkBit .8s linear forwards}
 .pkbit.sand{border-radius:50%;background:#ecd094}
-@keyframes pkBit{from{transform:none;opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6);opacity:0}}
+@keyframes pkBit{0%{transform:none;opacity:1;animation-timing-function:ease-out}45%{transform:translate(calc(var(--dx)*.5),var(--dy)) rotate(calc(var(--r)*.5)) scale(1.5);opacity:1;animation-timing-function:ease-in}
+  100%{transform:translate(var(--dx),calc(var(--dy)*-1.1)) rotate(var(--r)) scale(2.3);opacity:0}}   /* 파낸 조각은 화면 앞으로 튀어나오며 커져요 */
 .pkdark{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;transition:opacity .9s;
-  background:radial-gradient(circle at var(--x,-999px) var(--y,-999px),rgba(255,246,200,.2) 0,rgba(255,246,200,.07) calc(var(--r) * .6),rgba(8,12,44,.62) calc(var(--r) * .86),rgba(8,12,44,.95) var(--r))}
+  background:radial-gradient(ellipse var(--r) var(--ry,var(--r)) at var(--x,-999px) var(--y,-999px),rgba(255,246,200,.2) 0,rgba(255,246,200,.07) 60%,rgba(8,12,44,.62) 86%,rgba(8,12,44,.95) 100%)}
 .pkdark.on{opacity:1}
 .pkfly{position:absolute;width:1.1vmin;height:1.1vmin;border-radius:50%;background:#fff6a8;box-shadow:0 0 1.4vmin .4vmin rgba(255,240,150,.7);animation:pkFly 3s ease-in-out infinite}
 @keyframes pkFly{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:.9;transform:translate(1.5vmin,-2vmin)}}
@@ -326,24 +343,22 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .pal2.lit{z-index:13}
 .pal2.lit img{filter:drop-shadow(0 0 1.2vmin #fff6b0) drop-shadow(0 0 3vmin #ffe680)}
 .pkwink{position:absolute;z-index:12;pointer-events:none;font-style:normal;color:#fff7c0;font-size:6vmin;translate:-50% -50%;text-shadow:0 0 2vmin #ffe680;animation:twk .5s ease-in-out infinite alternate}
-.pkcam{position:absolute;z-index:4;touch-action:none;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25))}
+.pkcam{position:absolute;z-index:13;touch-action:none;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25))}
 .pkcam img{width:100%;height:100%;object-fit:contain;display:block}
 .pkcam.glow{animation:hint 1.2s ease-in-out infinite}
 .pkcam.glow img{filter:drop-shadow(0 0 1.2vmin #fff) drop-shadow(0 0 2.6vmin #fff8b0)}
 .pkflash{position:absolute;inset:0;z-index:20;background:#fff;pointer-events:none;animation:cameraFlash .32s ease-out forwards}
 @keyframes cameraFlash{from{opacity:.52}to{opacity:0}}
 .pkphoto{position:absolute;z-index:21;background:#fff;border-radius:1.2vmin;padding:2.4% 2.4% 10%;box-sizing:border-box;box-shadow:0 2vmin 4vmin rgba(0,40,80,.3);pointer-events:none}
-.pkphoto .pic{width:100%;height:100%;border-radius:.6vmin;background:linear-gradient(#d2f1ff,#8fd6f7);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:0 3%;box-sizing:border-box}
-.pkphoto.land .pic{background:linear-gradient(#d8f3ff,#c4ecb0 62%,#93d67f)}
-body.winter .pkphoto.land .pic{background:linear-gradient(#d8f3ff,#eef3fc 62%,#d6e0f5)}
-.pkphoto .pic img{flex:1 1 0;min-width:0;max-height:80%;object-fit:contain;margin:0 -3% 5%}
+.pkphoto .pic{position:relative;width:100%;height:100%;border-radius:.6vmin;background:#8fd6f7 50% 100%/cover;overflow:hidden}
+.pkphoto .pic img{position:absolute;object-fit:contain;object-position:50% 100%;translate:-50% 0;filter:drop-shadow(0 .5vmin .5vmin rgba(20,40,60,.25))}
 .pkphoto b{position:absolute;left:0;right:0;bottom:1%;text-align:center;color:#ff6b9a;font-size:5vmin;line-height:1.5}
 /* 진짜 내 얼굴 (v60): 앞 카메라를 동그란 창에 거울처럼 보여 줘요 */
 .camface{position:absolute;border-radius:50%;overflow:hidden;background:radial-gradient(#f2fbff,#bfe6ff)}
 .camface video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
 .pal2.me .camface{inset:0;box-shadow:0 0 0 .8vmin #fff,0 0 0 1.5vmin #ffb3cf,0 1.4vmin 2.4vmin rgba(0,50,100,.25);animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 90%}
 .pal2.me.jump .camface{animation:keyJump .5s ease-out}
-.pkphoto .pic img.me{flex:0 0 auto;width:auto;height:44%;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 .5vmin #fff,0 0 0 1vmin #ffb3cf;margin:0 1.5% 7%}
+.pkphoto .pic img.me{object-fit:cover;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .5vmin #fff,0 0 0 1vmin #ffb3cf;filter:none}
 
 .camTest{display:flex;align-items:center;gap:2vmin}
 .camTest .camface{position:relative;flex:0 0 auto;width:clamp(64px,11vmin,100px);aspect-ratio:1;box-shadow:0 0 0 .5vmin #ffb3cf}
@@ -1447,7 +1462,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 </section>
 
 <section id="peek" class="screen">
-  <div class="area" id="pkArea"></div>
+  <div id="pkFar"></div><div class="area" id="pkArea"></div><div id="pkNear"></div>
   <div class="topbar"><button class="rbtn" id="pkBack" aria-label="처음으로" data-ic="home"></button><div class="stars" id="pkStars"></div><button class="rbtn musicBtn" aria-label="음악"></button></div>
 </section>
 
@@ -3048,7 +3063,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v93';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v94';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if('serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -4238,6 +4253,66 @@ const pkProg=()=>{const o=PK.ord||[0,1,2],i=o.indexOf(PK.step);stepBar('pkStars'
 function pkCast(){PK.layout=PK.secret=PK.grab=null;const pool=pkInLand()?LAND:CHARS,P=S.party;PK.cast=shuffle(pool.filter(c=>c!==PK.last)).slice(0,4);
   if(P&&P.pals.length>=3){const [a,b,c]=P.pals,d=PK.cast.find(x=>!P.pals.includes(x));PK.cast={hide:[a,b,c,d],dig:[b,a,c,d],night:[c,d,a,b]}[P.play]||PK.cast;}}   // 기차에 태우고 온 친구가 숨어요
 const iya=w=>w+(hasBatchim(w)?'이야':'야');
+/* ── 앞뒤 깊이 (v94) ──
+   모든 자리를 '얼마나 가까운가(s)'로 정해요: s=0 지평선, s=1 바로 코앞. 발 자리와 크기가 s에 똑같이 비례해서, 멀면 작고 위에·가까우면 크고 아래에 있어요 */
+const PKV={hand:0,tilt:0,to:0,x:0,raf:0,t:0,key:'',v:null,a:0};
+// 땅의 모양: hy 지평선 높이(배경 그림이 아래에 맞춰 잘리는 만큼 셈해요), B 코앞에 놓인 물건의 크기
+function pkGeo(){const A=$('pkArea'),W=A.clientWidth,H=A.clientHeight,h0=pkInLand()?(winter()?.47:.44):.52;
+  return{W,H,hy:H*(1-(1-h0)*Math.max(1,W/1.6/H)),B:Math.min(H*.5,W*.34)};}
+const pkFoot=(G,s)=>G.hy+(G.H*.97-G.hy)*s;
+// 숨는 물건들이 놓이는 자리 [가로, 가까운 정도]: 늘 하나는 코앞에, 하나는 저 멀리. 좌우로 뒤집어서도 써요
+const PK_LAY={3:[[[.19,1],[.55,.44],[.83,.68]],[[.17,.66],[.44,.44],[.79,1]],[[.2,.46],[.48,.98],[.83,.64]],[[.22,1],[.5,.64],[.8,.44]]],
+  4:[[[.18,1],[.43,.45],[.64,.68],[.87,.48]],[[.13,.5],[.35,.7],[.57,.44],[.82,1]],[[.13,.62],[.345,.42],[.56,.95],[.86,.6]]]};
+const pkLay=n=>{const L=pick(PK_LAY[n]),f=Math.random()<.5;return L.map(([x,s])=>[f?1-x:x,s]);};
+function pkSpot(name,[x,s],inner=''){const G=pkGeo(),z=G.B*s,h=Math.max(0,Math.min(1,(s-.42)/.58)),d=document.createElement('div');d.className='spot';d._d=[x,s];
+  d.style.cssText=`left:${G.W*x-z/2}px;top:${pkFoot(G,s)-z*.97}px;width:${z}px;height:${z}px;z-index:${Math.round(s*20)};--d:${(26*s).toFixed(1)};--hs:${(.82+.18*h).toFixed(2)};--hb:${(1.06-.06*h).toFixed(2)}`;
+  d.innerHTML=inner+`<div class="obj"><img src="chars/${name}.webp" alt=""></div>`;return d;}
+// 화면 기울기(-1~1): 손가락·기기를 기울인 쪽·달려가는 친구를 따라 스르르. 움직일 때만 셈해요
+function pkLook(v,force){if(v!=null)PKV.hand=v;if(!force&&PK.busy&&(PK.mode==='tap'||PK.mode==='hide'))return;   // 친구가 뛰어가는 동안은 땅이 가만히 있어야 물건 뒤에 딱 맞게 숨어요
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  PKV.to=Math.max(-1,Math.min(1,PKV.hand+PKV.tilt));if(!PKV.raf){PKV.t=performance.now();PKV.raf=requestAnimationFrame(pkLookStep);}}
+function pkLookStep(t){const d=PKV.to-PKV.x,end=Math.abs(d)<.003||S.screen!=='peek';PKV.x=end?PKV.to:PKV.x+d*(1-Math.exp(-Math.max(1,t-PKV.t)/170));PKV.t=t;
+  $('peek').style.setProperty('--lk',PKV.x.toFixed(4));PKV.raf=end?0:requestAnimationFrame(pkLookStep);}
+// 태블릿을 옆으로 기울이면 그만큼. 천천히 바뀐 건 흘려보내서, 어떤 자세로 들고 있어도 가운데가 제자리예요
+function pkTilt(e){if(e.gamma==null||S.screen!=='peek')return;const a=(screen.orientation?.angle||0)*Math.PI/180,v=e.gamma*Math.cos(a)+e.beta*Math.sin(a),d=PKV.v==null?0:v-PKV.v;
+  PKV.v=v;PKV.a=PKV.a*.985+(Math.abs(d)>20?0:d);const k=Math.max(-1,Math.min(1,PKV.a/16));if(Math.abs(k-PKV.tilt)>.03){PKV.tilt=k;pkLook();}}
+// 먼 장식과 코앞 풀·산호. 이야기가 바뀔 때만 새로 놓아요
+function pkScene(){const G=pkGeo(),land=pkInLand(),w=land&&winter(),F=$('pkFar'),N=$('pkNear'),key=[land,w,G.W,G.H,PK.story].join();N.classList.remove('night');if(PKV.key===key)return;PKV.key=key;
+  const T=!land?[['chars/p_weed',1.15],['chars/p_coral',.95],['chars/p_rock',.8,.85],['chars/p_weed',.95]]:w?[['train/img/tn_snowtree',1.9],['train/img/tn_snowtree',1.6],['train/img/tn_snowtree',1.75]]
+    :[['chars/tree',2],['train/img/tn_house1',1.35],['chars/tree',1.75],['chars/l_bush',.75,.92]],X=shuffle([.29,.39,.62,.71]),D=shuffle([.13,.2,.27,.34]);
+  F.innerHTML=T.map(([f,k,b=.97],i)=>({f,b,x:X[i]+(Math.random()-.5)*.04,s:D[i],z:G.B*k*D[i]})).sort((a,b)=>a.s-b.s)
+    .map(o=>`<img src="${o.f}.webp" alt="" style="left:${G.W*o.x-o.z/2}px;top:${pkFoot(G,o.s)-o.z*o.b}px;width:${o.z}px;height:${o.z}px;--d:${(26*o.s).toFixed(1)}">`).join('');
+  const n=`<img src="chars/pk_near_${land?w?'snow':'land':'sea'}.webp" alt="" style="--d:44">`;N.innerHTML=n+n;}
+// 빈 곳을 톡: 먼 나무·코앞 풀은 흔들흔들, 땅은 멀고 가까움에 맞춘 납작한 물결
+function pkPoke(e){const hit=[...$('pkNear').children,...[...$('pkFar').children].reverse()].find(m=>{const r=m.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top+r.height*.12&&e.clientY<r.bottom;});
+  if(hit){hit.animate([{rotate:'0deg'},{rotate:'-7deg'},{rotate:'6deg'},{rotate:'-3deg'},{rotate:'0deg'}],{duration:620,easing:'ease-in-out'});sfx.bubble();}
+  const G=pkGeo(),s=(e.clientY-$('pkArea').getBoundingClientRect().top-G.hy)/(G.H*.97-G.hy);
+  s>.03?sceneRipple(e.clientX,e.clientY,34+110*s,'rgba(255,255,255,.85)',.4):sceneRipple(e.clientX,e.clientY,70,'rgba(255,255,255,.8)');}
+// 땅 위를 뛰는 친구: (x, 발 f)에 크기 z로 서 있어요. 제 그림자를 끌고 다녀요
+function pkPal(src,x,f,z){const d=document.createElement('div'),h=document.createElement('i');d.className='pk-runner';h.className='pk-sh';d.innerHTML=`<img src="${src}" alt="">`;d._sh=h;pkPut(d,x,f,z);$('pkArea').append(h,d);return d;}
+function pkPut(d,x,f,z){d._r={x,f,z};Object.assign(d.style,{left:x-z/2+'px',top:f-z+'px',width:z+'px',height:z+'px'});Object.assign(d._sh.style,{left:x-z*.37+'px',top:f-z*.075+'px',width:z*.74+'px',height:z*.13+'px'});}
+const pkOff=d=>{d._sh?.remove();d.remove();};
+// a에서 b로 콩콩 n번. 같은 빠르기로 멀어지면 화면에서는 처음에 확 작아지고 갈수록 천천히 작아져요(1/z가 고르게). 가운데 zc에서 앞뒤 순서를 z0→z1로 바꿔요
+function pkMove(el,a,b,{n=1,ms=600,up,z0,z1,zc=.5,delay=0,fade}={}){const G=pkGeo(),R=el._r,vx=G.W/2,N=n*8,fr=[],sh=[],T=(x,y,k,q=0)=>`translate(${(x-R.x).toFixed(1)}px,${(y-R.f).toFixed(1)}px) scale(${(k*(1+q)).toFixed(4)},${(k*(1-q)).toFixed(4)})`;
+  for(let i=0;i<=N;i++){const u=i/N,v=1-u,z=1/(v/a.z+u/b.z),x=vx+z*(v*(a.x-vx)/a.z+u*(b.x-vx)/b.z),f=G.hy+z*(v*(a.f-G.hy)/a.z+u*(b.f-G.hy)/b.z),h=Math.sin(Math.PI*(i%8)/8),land=i%8===0&&i&&i<N;
+    fr.push({transform:T(x,f-h*(up||z*.3),z/R.z,land?.08:-.03*h),opacity:fade?v:1});sh.push({transform:T(x,f,z/R.z*(1-.3*h)),opacity:fade?v:1-.5*h});}
+  const o={duration:ms,delay,easing:'linear',fill:delay?'backwards':'none'};el.style.transform=fr[N].transform;el._sh.style.transform=sh[N].transform;if(fade)el.style.opacity=el._sh.style.opacity=0;
+  if(z0!=null){el.style.zIndex=z1;el.animate([{zIndex:z0},{zIndex:z0,offset:zc},{zIndex:z1,offset:zc},{zIndex:z1}],{duration:ms});}
+  for(let i=0;i<n;i++)setTimeout(()=>{if(el.isConnected)tone({f:480+i*70,f2:860+i*90,d:.12,v:.1});},delay+ms*i/n);
+  el._sh.animate(sh,o);return el.animate(fr,o).finished;}
+const pkAt=s=>{const G=pkGeo(),[x,k]=s._d;return{x:G.W*x+26*k*PKV.to,f:pkFoot(G,k),z:G.B*k,i:Math.round(k*20)};};
+// 친구가 p에서 물건 s 앞까지 콩콩 뛰어가 폴짝 넘어서 뒤로 쏙. 물건 뒤에 숨어 있었으면(p.s) 먼저 앞으로 나와요. 사이에 놀이가 바뀌면 null
+async function pkInto(el,p,s,ok){const G=pkGeo(),d=pkAt(s);
+  if(p.s){const o=pkAt(p.s),w=d.x<o.x?-1:1,q={x:o.x+w*o.z*.55,f:o.f+o.z*.04,z:o.z*.74};await pkMove(el,{x:o.x,f:o.f-o.z*.1,z:o.z*.56},q,{ms:420,up:o.z*.85,z0:o.i-1,z1:40});if(!ok())return null;p=q;}
+  const w=p.x<d.x?-1:1,q={x:d.x+w*d.z*.52,f:d.f+d.z*.05,z:d.z*.74},n=Math.min(3,Math.round(Math.abs(q.x-p.x)/G.W*2.6+Math.abs(Math.log(q.z/p.z))*1.4));
+  if(n){await pkMove(el,p,q,{n,ms:200+n*230});if(!ok())return null;p=q;}
+  tone({f:600,f2:1000,d:.12,v:.12});await pkMove(el,p,{x:d.x,f:d.f-d.z*.1,z:d.z*.56},{ms:460,up:d.z*.86,z0:40,z1:d.i-1,zc:.56});if(!ok())return null;
+  tone({f:500,f2:220,d:.16,v:.16});s.querySelector('.obj').animate([{transform:'none'},{transform:'scale(1.09,.89)'},{transform:'none'}],{duration:320});return{s};}
+// 찾은 친구가 콩콩 커지며 화면 바로 앞까지 달려 나와요 → 까꿍!
+async function pkCome(el,ch,{x=.5,ms=640,src,end=true}={}){const g=PK.gen,G=pkGeo(),a=$('pkArea').getBoundingClientRect(),r=el.getBoundingClientRect(),z=Math.min(G.H*.7,G.W*.46),d=pkHello(pkPal(src||charSrc(ch),G.W*x,G.H*1.045,z));
+  el.style.visibility='hidden';await pkMove(d,{x:r.left+r.width/2-a.left,f:r.bottom-a.top,z:Math.max(20,r.width)},d._r,{n:2,ms});if(PK.gen!==g||!d.isConnected)return d;
+  d.style.zIndex=40;d.classList.add('pal2');palHop(d);if(end){const c=ctr(d);burst(c.x,c.y-c.h*.3,26,c.w*.6,true);if(ch){const im=d.firstElementChild;setTimeout(()=>{if(PK.gen!==g||!im.isConnected)return;FriendMotion.mount(im,ch);FriendMotion.act(im,'cheer');},520);}}
+  return d;}
 // 조개와 선물은 톡, 양동이는 위로, 통나무는 손전등을 옆으로. 어느 곳이나 한 번 톡해도 열립니다.
 const PK_HOUSES=['pk_bucket','pk_clam','pk_box','pk_log'];
 function pkOpen(s,found){
@@ -4315,20 +4390,21 @@ function pkNudge(s){
   sfx.giggle();
 }
 // 밤에 친구들을 찾고 나면 역할 바꾸기. 카메라를 누르거나 기다리면 언제든 원래 단체사진으로.
-function pkMyTurn(resize=false){if(!resize)document.querySelector('.ego-bubble')?.remove();
+function pkMyTurn(resize=false){document.body.classList.toggle('land',pkInLand());if(!resize)document.querySelector('.ego-bubble')?.remove();
   if(S.screen!=='peek')return;
   clearTimeout(PK.hintT);
-  const g=++PK.gen,A=$('pkArea'),W=A.clientWidth,H=A.clientHeight,z=Math.min(W*.28,H*.34);
-  const plan=PK.secret=resize&&PK.secret?PK.secret:{houses:shuffle(PK_HOUSES.slice()).slice(0,3),who:PK.cast[3]||pick(PK.cast),slot:null};
+  const g=++PK.gen,A=$('pkArea'),G=pkGeo(),W=G.W,H=G.H;
+  const plan=PK.secret=resize&&PK.secret?PK.secret:{houses:shuffle(PK_HOUSES.slice()).slice(0,3),who:PK.cast[3]||pick(PK.cast),slot:null,flip:Math.random()<.5};
+  const mx=x=>plan.flip?1-x:x,AT=[[.36,.46],[.6,.74],[.86,.5]].map(([x,s])=>[mx(x),s]);
   const live=()=>PK.gen===g&&S.screen==='peek'&&PK.mode==='hide';
   const later=(ms,fn)=>setTimeout(()=>{if(live())fn();},ms);
-  PK.mode='hide';PK.grab=PK.skip=null;pkH.clear();PK.busy=false;PK.t0=Date.now();PK.step=3;A.replaceChildren();
+  PK.mode='hide';PK.grab=PK.skip=null;pkH.clear();PK.busy=false;PK.t0=Date.now();PK.step=3;A.replaceChildren();pkScene();pkLook(0,true);
   stepBar('pkStars',[...(PK.ord||[0,1,2]).map(k=>charSrc(PK.cast[k])),charSrc(plan.who),'pk_camera'],(PK.ord||[0,1,2]).length);
   const houses=[],ch=plan.who;
   const camera=document.createElement('img');camera.className='pk-continue';camera.src='chars/pk_camera.webp';camera.alt='사진 찍으러 가기';
   camera.addEventListener('pointerdown',e=>{e.preventDefault();if(live())pkPhoto();});A.appendChild(camera);
   const pal=document.createElement('img');pal.className='pk-lure';pal.alt=ch.name;pal.src=charSrc(ch);
-  const size=z*.94;pal.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(W-size)/2+'px;top:'+(H*.32-size/2)+'px';A.appendChild(pal);
+  const size=G.B*.86;pal.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(W*mx(.15)-size/2)+'px;top:'+(H*.985-size)+'px';A.appendChild(pal);
   const nearest=x=>houses.reduce((a,s)=>Math.abs(ctr(a).x-x)<Math.abs(ctr(s).x-x)?a:s);
   function reveal(i){
     if(!live()||PK.busy)return;
@@ -4338,23 +4414,20 @@ function pkMyTurn(resize=false){if(!resize)document.querySelector('.ego-bubble')
     sk.told++;sk.at=Date.now();seek(i);
   }
   // 술래: 방금 숨은 친구를 다른 친구가 찾으러 다녀요
-  const sk={el:null,x:W/2,y:H*.3,z:z*.84,run:false,next:null,told:0,at:0,wrong:0};
+  const sk={el:null,p:null,run:false,next:null,told:0,at:0,wrong:0};
   function seekIn(){
-    const who=PK.cast.find(c=>c&&c!==ch)||ch,d=document.createElement('div');d.className='pal2 pk-seek';d.innerHTML='<img src="'+charSrc(who)+'" alt="">';
-    Object.assign(d.style,{left:(-sk.z/2)+'px',top:(-sk.z/2)+'px',width:sk.z+'px',height:sk.z+'px',translate:sk.x+'px '+sk.y+'px'});
-    pkHello(d);A.appendChild(d);sk.el=d;
-    d.animate([0,1,2,3,4,5,6].map(k=>({translate:(W/2-(W/2+sk.z)*(1-k/6))+'px '+(sk.y-(k%2?sk.z*.2:0))+'px'})),{duration:800,easing:'linear'});
-    say('어디 갔지?');sk.run=true;later(860,()=>{sk.run=false;if(sk.next!=null)seek(sk.next);});
+    sk.who=PK.cast.find(c=>c&&c!==ch)||ch;const z=G.B*1.15,d=sk.el=pkPal(charSrc(sk.who),W*mx(-.14),H*1.02,z);d.classList.add('pal2','pk-seek');pkHello(d);
+    // 화면 앞에서 콩콩 들어와 땅 한가운데로
+    sk.p={x:W*mx(.17),f:pkFoot(G,.84),z:G.B*.62};pkMove(d,d._r,sk.p,{n:3,ms:820,z0:40,z1:17,zc:.7});
+    say('어디 갔지?');sk.run=true;later(880,()=>{sk.run=false;if(sk.next!=null)seek(sk.next);});
   }
   function seek(i){
     if(!live()||PK.busy)return;
     if(!sk.el||sk.run){sk.next=i;return;}
     sk.run=true;sk.next=null;houses.forEach(o=>o.classList.remove('peekHint'));
-    // 물건 바로 옆 빈자리에 서요
-    const x0=sk.x,y0=sk.y,side=i===0?1:i===2?-1:x0<W/2?-1:1;sk.x=W*(i+.5)/3+side*z*.74;sk.y=H*.8-z*.02;
-    const far=Math.hypot(sk.x-x0,sk.y-y0),up=Math.min(z*.6,40+far*.16),ms=Math.max(260,Math.min(620,far*.8));
-    const T=[0,.2,.4,.6,.8,1].map(t=>({translate:(x0+(sk.x-x0)*t)+'px '+(y0+(sk.y-y0)*t-4*up*t*(1-t))+'px'}));
-    sk.el.style.translate=sk.x+'px '+sk.y+'px';sk.el.animate(T,{duration:ms,easing:'ease-in-out'});tone({f:420,f2:760,d:.14,v:.1});
+    // 물건 바로 옆 빈자리에 서요. 멀리 있는 물건으로 가면 술래도 작아져요
+    const o=pkAt(houses[i]),w=(i===1?1:-1)*(plan.flip?-1:1),a=sk.p,b=sk.p={x:o.x+w*o.z*.62,f:o.f+o.z*.03,z:o.z*.66},far=Math.abs(b.x-a.x)/W+Math.abs(Math.log(b.z/a.z))*.5,n=far>.45?2:1,ms=240+n*170+far*160;
+    pkMove(sk.el,a,b,{n,ms,z0:Math.max(o.i+1,+sk.el.style.zIndex||0),z1:o.i+1,zc:.8});
     later(ms+90,()=>{sk.run=false;look(i);});
   }
   function look(i){
@@ -4367,23 +4440,22 @@ function pkMyTurn(resize=false){if(!resize)document.querySelector('.ego-bubble')
       return;
     }
     plan.revealed=true;PK.busy=true;spot.classList.remove('peekHint');spot.classList.add('found');sfx.peek();say(`까꿍! ${eul(ch.name)} 찾았어요!`,'auto',null,{cry:ch.id});
-    const c=ctr(spot);burst(c.x,c.y-c.h*.38,24,c.w*.7,true);later(520,()=>palHop(sk.el));
+    const c=ctr(spot);burst(c.x,c.y-c.h*.38,14,c.w*.7);
+    // 숨은 친구도 술래도 같이 화면 앞으로 달려 나와요
+    later(480,()=>{pkCome(spot.querySelector('.hider'),ch,{x:mx(.68)});if(sk.who!==ch)pkCome(sk.el,sk.who,{x:mx(.3),ms:700,end:false});});
     pkAfter(g,1900,6000,()=>{if(live())pkPhoto();});   // 찾은 친구가 다 울고 나서 사진 찍기
   }
   plan.houses.forEach((name,i)=>{
-    const s=document.createElement('div');s.className='spot';
-    s.style.cssText='left:'+(W*(i+.5)/3-z/2)+'px;top:'+(H*.8-z/2)+'px;width:'+z+'px;height:'+z+'px';
-    s.innerHTML='<div class="obj"><img src="chars/'+name+'.webp" alt=""></div>';
+    const s=pkSpot(name,AT[i]);
     pkSpotTouch(s,name,()=>reveal(i));houses.push(s);A.appendChild(s);
   });
   function hide(i,restore=false){
     if(!live()||PK.busy)return;
     const s=houses[i];plan.slot=i;PK.busy=true;PK.grab=null;
     houses.forEach(o=>o.classList.remove('ready'));
-    const c=ctr(s),p=ctr(pal);pal.classList.add('held');pal.style.pointerEvents='none';
     function landed(){
       if(!live())return;
-      pal.remove();s.insertAdjacentHTML('afterbegin','<img class="hider" src="'+charSrc(ch)+'" alt="">');pkHello(s.firstElementChild);
+      s.insertAdjacentHTML('afterbegin','<img class="hider" src="'+charSrc(ch)+'" alt="">');pkHello(s.firstElementChild);
       sfx.drop();PK.busy=false;PK.t0=Date.now();s.locked=false;
       s.querySelector('.obj').animate([{transform:'none'},{transform:'scale(1.12,.83)'},{transform:'none'}],{duration:380});
       // 술래가 엉뚱한 곳부터 열어 봐요 → 숨은 친구가 살짝 내다봐요 → 또 엉뚱한 곳 → 마지막엔 스스로 찾아요
@@ -4395,19 +4467,22 @@ function pkMyTurn(resize=false){if(!resize)document.querySelector('.ego-bubble')
       const last=n=>{if(PK.busy)return;if(sk.run||(n<4&&Date.now()-sk.at<1700)){later(900,()=>last(n+1));return;}seek(i);};
       later(9000,()=>last(0));
     }
-    if(restore){landed();return;}
-    // 놓은 위치에서 바로 쏙 숨도록 현재 끌기 변위를 좌표로 바꿔요.
-    const rect=A.getBoundingClientRect();pal.style.transform='';pal.style.left=(p.x-rect.left-size/2)+'px';pal.style.top=(p.y-rect.top-size/2)+'px';
-    hopTo(pal,c.x-p.x,c.y-p.y,.47,540,z*.32).then(landed);
+    if(restore){pal.remove();landed();return;}
+    // 놓은 자리와 크기 그대로 이어서 뛰어가 숨어요
+    const q=pal.getBoundingClientRect(),a=A.getBoundingClientRect(),p={x:q.left+q.width/2-a.left,f:q.bottom-a.top,z:q.width},run=pkPal(charSrc(ch),p.x,p.f,Math.max(p.z,G.B*.8));pal.remove();
+    pkInto(run,p,s,live).then(ok=>{pkOff(run);if(ok)landed();});
   }
   const lure=()=>live()&&!PK.busy&&pkFree()&&plan.slot===null;
   pal.letGo=()=>{pal.style.transform='';pal.classList.remove('held');houses.forEach(s=>s.classList.remove('ready'));};
   dragTap(pal,{
     can:lure,
-    down:(e,d)=>{pkFree(true);pal._dn=e.pointerId;pal._d=d;PK.grab=pal;pal.classList.add('held');sfx.pick();},
+    down:(e,d)=>{pkFree(true);pal._dn=e.pointerId;pal._d=d;PK.grab=pal;pal.classList.add('held');sfx.pick();
+      const a=A.getBoundingClientRect();pal._o=[d.sx-a.left-pal.offsetLeft,d.sy-a.top-pal.offsetTop];pal.style.transformOrigin=pal._o[0]+'px '+pal._o[1]+'px';},
     move:(e,d)=>{
       if(!live()||PK.grab!==pal)return;
-      pal.style.transform='translate('+(e.clientX-d.sx)+'px,'+(e.clientY-d.sy)+'px)';
+      // 위로(멀리) 끌수록 작아져요: 발이 닿을 땅의 깊이에 맞춰서
+      const dy=e.clientY-d.sy,s=(H*.985+dy-G.hy)/(H*.985-G.hy),k=Math.max(.36,Math.min(1.12,s));
+      pal.style.transform='translate('+(e.clientX-d.sx)+'px,'+dy+'px) scale('+k.toFixed(3)+')';
       const to=nearest(e.clientX);houses.forEach(s=>s.classList.toggle('ready',s===to));
     },
     tap:()=>{if(PK.grab===pal)hide(pick([0,1,2]));},   // 그새 다른 손이 물건을 골랐으면 그쪽이 정해요
@@ -4430,82 +4505,49 @@ function pkMyTurn(resize=false){if(!resize)document.querySelector('.ego-bubble')
   later(12500,skipIdle);
 }
 
-function pkStart(){show('peek');PK.story=S.party&&S.party.from!=='sea'?1:0;pkCast();pkBegin();pkRound();}
+function pkStart(){show('peek');PKV.v=null;PKV.a=PKV.tilt=0;addEventListener('deviceorientation',pkTilt);PK.story=S.party&&S.party.from!=='sea'?1:0;pkCast();pkBegin();pkRound();}
 // v77: 판 감독이 숨바꼭질·모래·손전등 순서를 정해요(단체 사진은 늘 마지막). 없으면 v76 순서 그대로
 function pkBegin(){PK.ord=roundHook('pkBegin')||[0,1,2];const o=S.party&&{hide:[0],dig:[1],night:[2]}[S.party.play];if(o)PK.ord=o;PK.step=PK.ord[0];try{const n=v73Navigation.pkStars[1],b=['숨바꼭질','모래와 낙엽','손전등'];n.splice(0,n.length,...PK.ord.map(k=>b[k]),'단체 사진');}catch(e){}}
 function pkNext(){const o=PK.ord||[0,1,2],i=o.indexOf(PK.step);if(i>=0&&i<o.length-1){PK.step=o[i+1];pkRound();}else pkMyTurn();}
 function pkRound(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;document.querySelector('.ego-bubble')?.remove();   // 앞 단계 친구의 말풍선은 비켜 줘요
   if(PK.step===1){pkDig();return;}if(PK.step===2){pkNight();return;}
-  PK.gen++;document.querySelector('.pk-runner')?.remove();const A=$('pkArea');A.innerHTML='';PK.busy=true;PK.mode='tap';PK.skip=null;PK.again=PK.hints=0;pkH.clear();
-  const n=PK.story===0?3:4,W=A.clientWidth,H=A.clientHeight,land=W>=H;
-  const inLand=pkInLand();document.body.classList.toggle('land',inLand);
+  PK.gen++;const A=$('pkArea');A.innerHTML='';PK.busy=true;PK.mode='tap';PK.skip=null;PK.again=PK.hints=0;pkH.clear();
+  const n=PK.story===0?3:4;
+  const inLand=pkInLand();document.body.classList.toggle('land',inLand);pkScene();pkLook(0,true);
   const chs=(PK.step<2?[PK.cast[PK.step]]:[PK.cast[2],PK.cast[3]]).filter(Boolean);   // 세 번째는 두 친구가 같이 숨어요
   PK.chs=chs;pkProg();PK.grab=null;PK.misses=0;
   if(!PK.layout){
     const obj=shuffle(PK_HOUSES.slice()).slice(0,n),target=pick(obj.filter(name=>name!==PK.lastHouse));
-    PK.lastHouse=target;PK.layout={obj,target};PK.surAt=(xmas()||surp('pkGuest'))?0:-1;
+    PK.lastHouse=target;PK.layout={obj,target,at:pkLay(n)};PK.surAt=(xmas()||surp('pkGuest'))?0:-1;
   }
   const objs=PK.layout.obj;PK.ans=[objs.indexOf(PK.layout.target)];PK.found=[];
-  const cols=land?n:2,rows=Math.ceil(n/cols),sz=land?Math.min(W/cols*.8,H*.46):Math.min(W/cols*.8,(H*.8)/rows*.78);
-  objs.forEach((o,i)=>{const c=i%cols,r=Math.floor(i/cols),s=document.createElement('div');s.className='spot';
-    // 가로 화면: 물건들이 바닥 모래 위에 놓이게
-    const cx=W*(c+.5)/cols,cy=land?H*.94-sz/2-(n>3&&i%2?H*.05:0):H*(.3+.55*(r+.5)/rows);
-    s.style.cssText=`left:${cx-sz/2}px;top:${cy-sz/2}px;width:${sz}px;height:${sz}px;animation-delay:${i*.1}s`;
-    const k=PK.ans.indexOf(i);
-    s.innerHTML=(k>=0?`<img class="hider" style="visibility:hidden" src="${charSrc(chs[k])}" alt="">`:'')+`<div class="obj"><img src="chars/${o}.webp" alt=""></div>`;
-    pkSpotTouch(s,o,()=>pkTap(s,i));A.appendChild(s);});
+  objs.forEach((o,i)=>{const k=PK.ans.indexOf(i),s=pkSpot(o,PK.layout.at[i],k>=0?`<img class="hider" style="visibility:hidden" src="${charSrc(chs[k])}" alt="">`:'');
+    s.style.animationDelay=i*.1+'s';pkSpotTouch(s,o,()=>pkTap(s,i));A.appendChild(s);});
   const g=PK.gen;let wait=450;   // 안내 말이 끝난 뒤에 숨기 시작 (말이 잘리지 않게)
   if(PK.step===0&&PK.step===(PK.ord||[0])[0]&&PK.story>0){wait=2900;setTimeout(()=>{if(PK.gen===g)say(inLand?'이번엔 숲속에서 숨바꼭질해요!':'다시 바다에서 숨바꼭질해요!');},300);}
   else if(PK.step===2&&chs.length>1){wait=3000;setTimeout(()=>{if(PK.gen===g)say('이번엔 두 친구가 같이 숨어요!');},300);}
   setTimeout(()=>pkHideSeq(0,g),wait);}
-// 친구가 화면 가운데에 나타나서 "잘 봐!" 하고 폴짝폴짝 가서 물건 뒤로 쏙
-function pkHideSeq(k,g){if(S.screen!=='peek'||PK.gen!==g)return;const A=$('pkArea');
+// 친구가 화면 바로 앞에 쑥 나타나서 "잘 봐!" 하고, 콩콩 멀어지며 달려가 물건 뒤로 쏙
+async function pkHideSeq(k,g){const ok=()=>PK.gen===g&&S.screen==='peek',wait=ms=>new Promise(r=>setTimeout(r,ms));if(!ok())return;const A=$('pkArea');
   if(k>=PK.chs.length){PK.busy=false;PK.t0=Date.now();say(PK.chs.length>1?'친구들이 어디 숨었을까요?':'어디 숨었을까요?','auto',()=>PK.gen===g&&!PK.found.length);pkHintLater();if(PK.chs.length>1)roundHook('pkHidden',g);return;}
   const ch=PK.chs[k],s=A.children[PK.ans[k]],hider=s&&s.querySelector('.hider');if(!hider){PK.busy=false;return;}
-  const hr=hider.getBoundingClientRect(),Ar=A.getBoundingClientRect(),z=Math.min(Ar.width,Ar.height)*.34;
-  const run=document.createElement('img');run.className='runner pk-runner';run.src=charSrc(ch);run.alt='';pkRunHi(run);
-  Object.assign(run.style,{width:z+'px',height:z+'px'});document.body.appendChild(run);
+  const G=pkGeo(),run=pkHello(pkPal(charSrc(ch),G.W/2,G.H*1.03,Math.min(G.H*.64,G.W*.42)));
+  run.animate([{transform:'translateY(105%)'},{transform:'translateY(-7%) scale(.97,1.05)',offset:.55},{transform:'scale(1.05,.94)',offset:.8},{transform:'none'}],{duration:520,easing:'ease-out'});
   sayAs(ch,k===0?(PK.chs.length>1?'우리 숨을게! 잘 봐!':`나는 ${iya(ch.name)}! 숨을게, 잘 봐!`):'나도 숨을게!');sfx.giggle();
-  const sx=Ar.left+Ar.width/2-z/2,sy=Ar.top+Ar.height*(pkInLand()&&Ar.width>=Ar.height?.34:.2),tx=hr.left+hr.width/2-z/2,ty=hr.top+hr.height/2-z/2,kk=hr.width/z;
-  const T=(x,y,c)=>`translate(${x}px,${y}px) scale(${c})`;
-  const mx=sx+(tx-sx)*.54,my=sy+(ty-sy)*.54,ms=(1+kk)/2;
-  const hiding=run.animate([
-    {transform:T(sx,sy,.65),opacity:0},{transform:T(sx,sy,1),opacity:1,offset:.15},
-    {transform:T(sx,sy,1),offset:.39},
-    {transform:T((sx+mx)/2,(sy+my)/2-z*.26,(1+ms)/2),offset:.51},
-    {transform:T(mx,my,ms*.98),offset:.63},
-    {transform:T((mx+tx)/2,(my+ty)/2-z*.22,(ms+kk)/2),offset:.75},
-    {transform:T(tx,ty-hr.height*.29,kk),offset:.88,opacity:1},
-    {transform:T(tx,ty,kk*.94),opacity:0}
-  ],{duration:2300,easing:'linear'});
-  setTimeout(()=>{if(PK.gen===g)tone({f:500,f2:900,d:.12,v:.12});},1010);setTimeout(()=>{if(PK.gen===g)tone({f:600,f2:1000,d:.12,v:.12});},1485);
-  hiding.finished.then(()=>{run.remove();if(PK.gen!==g||S.screen!=='peek')return;hider.style.visibility='';tone({f:500,f2:220,d:.16,v:.16});
-    s.querySelector('.obj').animate([{transform:'none'},{transform:'scale(1.08,.9)'},{transform:'none'}],{duration:320});
-    setTimeout(()=>pkHideSeq(k+1,g),k+1<PK.chs.length?320:260);});}
-// 숨으러 가는 친구를 톡: 가던 길 그대로 갸웃 킥킥
-function pkRunHi(run){run.addEventListener('pointerdown',e=>{e.preventDefault();pkH.at=Date.now();run.animate([{rotate:'0deg'},{rotate:'-14deg'},{rotate:'12deg'},{rotate:'0deg'}],{duration:420});sfx.giggle();});}
+  await wait(1050);if(!ok())return;pkLook((.5-s._d[0])*1.4,true);
+  if(!await pkInto(run,run._r,s,ok)){pkOff(run);return;}
+  pkOff(run);hider.style.visibility='';await wait(k+1<PK.chs.length?320:260);pkHideSeq(k+1,g);}
 // 찾으면 '히히, 다시 숨을게!' 하고 다른 물건으로 폴짝 (두 번). 첫 번째는 한 번에, 두 번째는 다른 물건에 숨는 척하고 가서 더 헷갈려요
 async function pkAgain(s,i,g){
   const A=$('pkArea'),ch=PK.chs[0],h=s.querySelector('.hider'),ok=()=>PK.gen===g&&S.screen==='peek',wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const hard=PK.again===2,rest=shuffle([...A.querySelectorAll('.spot')].map((e,k)=>k).filter(k=>k!==i)),to=rest[0],via=hard?rest[1]??i:-1;
-  await wait(650);if(!ok())return;
-  sayAs(ch,'히히, 다시 숨을게!');sfx.giggle();
-  await wait(600);if(!ok())return;
-  // 나와 있던 그 모습 그대로 달려가요: 크기와 자리를 이어받아서
-  const r=h.getBoundingClientRect(),z=r.width,T=A.children[to],run=document.createElement('img');run.className='runner pk-runner';run.src=charSrc(ch);run.alt='';pkRunHi(run);
-  Object.assign(run.style,{width:z+'px',height:z+'px'});document.body.appendChild(run);
-  h.style.visibility='hidden';h._hi=0;T.prepend(h);pkShut(s);
-  const at=e=>{const q=e.getBoundingClientRect(),w=q.width*.56;return{x:q.left+q.width*.5-z/2,y:q.top+q.height*.6-z/2,k:w/z,h:w};};   // .hider가 물건 뒤에 앉는 자리(CSS와 같은 비율)
-  const F=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})`;
-  let p={x:r.left,y:r.top,k:1};
-  // p에서 물건 e 위로 폴짝 → 뒤로 쏙
-  const hop=async(e,ms)=>{const t=at(e),y1=t.y-t.h*.55,up=Math.min(z*.7,50+Math.abs(t.x-p.x)*.14),N=8,fr=[];
-    for(let n=0;n<=N;n++){const u=n/N;fr.push({transform:F(p.x+(t.x-p.x)*u,p.y+(y1-p.y)*u-4*up*u*(1-u),p.k+(t.k*1.08-p.k)*u),opacity:n||!p.in?1:0,offset:u*.8});}   // 물건 뒤에서 나올 땐 스르르 나타나요
-    fr.push({transform:F(t.x,t.y,t.k),opacity:1,offset:.97},{transform:F(t.x,t.y,t.k*.94),opacity:0});
-    tone({f:480,f2:920,d:.14,v:.12});await run.animate(fr,{duration:ms,easing:'linear',fill:'forwards'}).finished;p={x:t.x,y:t.y,k:t.k,in:true};
-    if(!ok())return false;tone({f:500,f2:220,d:.16,v:.16});e.querySelector('.obj').animate([{transform:'none'},{transform:'scale(1.08,.9)'},{transform:'none'}],{duration:300});return true;};
-  if(hard){if(!await hop(A.children[via],680)){run.remove();return;}await wait(260);if(!ok()){run.remove();return;}}
-  const fine=await hop(T,hard?680:820);run.remove();if(!fine)return;
+  const hard=PK.again===2,rest=shuffle([...A.querySelectorAll('.spot')].map((e,k)=>k).filter(k=>k!==i)),to=rest[0],via=hard?rest[1]??i:-1,T=A.children[to];
+  await wait(430);if(!ok())return;
+  const run=await pkCome(h,ch,{ms:580,end:false});if(!ok())return;
+  h._hi=0;T.prepend(h);pkShut(s);sayAs(ch,'히히, 다시 숨을게!');sfx.giggle();
+  await wait(620);if(!ok())return;
+  let p=run._r;pkLook((.5-T._d[0])*1.4,true);
+  if(hard){p=await pkInto(run,p,A.children[via],ok);if(!p)return;await wait(260);if(!ok())return;}
+  p=await pkInto(run,p,T,ok);pkOff(run);if(!p)return;
   h.style.visibility='';PK.ans=[to];PK.found=[];PK.misses=PK.hints=0;if(PK.layout)PK.layout.target=PK.layout.obj[to];
   PK.busy=false;PK.t0=Date.now();say(hard?'꼭꼭 숨었네!':'어디 숨었을까요?','auto',()=>ok()&&!PK.found.length);pkHintLater();if(hard)roundHook('pkHidden',g);
 }
@@ -4521,68 +4563,79 @@ function pkTap(s,i,auto){if(PK.busy||PK.found.includes(i))return;const k=PK.ans.
     const visit=S.visit,hider=s.querySelector('img.hider');if(!hider._ok){hider._ok=true;pkHello(hider);}
     if(!auto&&PK.step===0&&PK.chs.length===1&&PK.again<2){   // 아직 숨을 차례가 남았으면 울지 않고 바로 다시 숨어요
       PK.busy=true;PK.again++;say('찾았다!');const c=ctr(s);setTimeout(()=>{if(S.visit===visit)burst(c.x,c.y-c.h*.5,14,c.w*.6);},200);pkAgain(s,i,PK.gen);return;}
-    setTimeout(()=>{if(S.visit!==visit||!hider.isConnected)return;FriendMotion.mount(hider,ch);FriendMotion.act(hider,'cheer');},950);
-    const r=s.getBoundingClientRect();setTimeout(()=>{if(S.visit===visit)burst(r.left+r.width/2,r.top,26,r.width*.8,true);},250);
+    const r=s.getBoundingClientRect();setTimeout(()=>{if(S.visit===visit)burst(r.left+r.width/2,r.top,14,r.width*.7);},250);
     if(PK.found.length<PK.ans.length){say(`까꿍! ${eul(ch.name)} 찾았어요! 한 친구가 더 있어요`,'step',null,{cry:ch.id});pkHintLater();return;}
     PK.busy=true;pkNoMore();say(`까꿍! ${eul(ch.name)} 찾았어요!`,'step',null,{cry:ch.id});cheer(PK.chs.length>1?'친구들을 다 찾았어요!':`${eul(ch.name)} 찾았어요!`);
-    const g=PK.gen,sur=PK.step===PK.surAt&&pkGuest(g);pkAfter(g,sur?7000:2600,sur?11000:7000,pkNext,sur?5000:1500);return;}
+    const g=PK.gen,sur=PK.step===PK.surAt&&pkGuest(g);setTimeout(()=>{if(PK.gen===g&&S.visit===visit)pkCome(hider,ch,{x:sur?1-sur:.5});},480);   // 화면 앞까지 달려 나와요 (깜짝 손님이 올 자리는 비워 두고)
+    pkAfter(g,sur?7000:2600,sur?11000:7000,pkNext,sur?5000:1500);return;}
   if(egoHook('pkMiss',s,i)===true)return;
   sfx.bubble();PK.missAt=Date.now();if(++PK.misses>=2)pkNudge($('pkArea').children[PK.ans[0]]);}   // 도움 시계는 그대로 가요 (틀릴 때마다 새로 재면 틀린 곳만 누르는 아이는 끝내 도움을 못 받아요)
 // 깜짝 손님: 빈 물건 뒤에서 다른 친구가 "나도 있지롱!" 하고 튀어나와요
-function pkGuest(g){const A=$('pkArea'),spots=[...A.children].map((s,i)=>i).filter(i=>!PK.ans.includes(i));if(!spots.length)return false;
-  const xm=xmas(),guest=xm?null:friendPool(pkInLand(),8,false).find(c=>!PK.cast.includes(c));if(!xm&&!guest)return false;const s=A.children[pick(spots)];
+function pkGuest(g){const A=$('pkArea'),spots=[...A.querySelectorAll('.spot')].map((s,i)=>i).filter(i=>!PK.ans.includes(i));if(!spots.length)return false;
+  const xm=xmas(),guest=xm?null:friendPool(pkInLand(),8,false).find(c=>!PK.cast.includes(c));if(!xm&&!guest)return false;const s=A.children[pick(spots)],x=s._d[0]<.5?.29:.71;
   setTimeout(()=>{if(S.screen!=='peek'||PK.gen!==g||!s.isConnected)return;
     s.animate([{transform:'none'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:600});tone({f:300,f2:500,d:.1,v:.12});if(xm)jingle(.05,.035);},2500);
   setTimeout(()=>{if(S.screen!=='peek'||PK.gen!==g||!s.isConnected)return;
     const h=document.createElement('img');h.className='hider';h.src=xm?'chars/xm_santa.webp':charSrc(guest);if(xm)h.classList.add('santa');h.alt='';pkHello(h);s.prepend(h);void s.offsetWidth;s.classList.add('found');sfx.peek();
-    const r=s.getBoundingClientRect(),visit=S.visit;setTimeout(()=>{if(S.visit===visit)burst(r.left+r.width/2,r.top,26,r.width*.8,true);},250);
-    if(!xm)setTimeout(()=>{if(S.visit!==visit||!h.isConnected)return;FriendMotion.mount(h,guest);FriendMotion.act(h,'cheer');},950);
+    setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')pkCome(h,guest,{x,src:h.src});},620);
     if(xm){jingle(.1);say('호호호! 메리 크리스마스! 산타 할아버지도 숨어 있었지롱!');}else{sfx.giggle();say('어? 까꿍! 나도 여기 숨어 있었지롱!');}},3300);
-  return true;}
+  return x;}
 $('goPeek').onclick=()=>{sfx.tap();say('까꿍 놀이해요','intro');pkStart();};
-function pkStop(){sayStop();PK.gen++;PK.grab=PK.secret=PK.skip=null;pkH.clear();PK.mode='tap';clearTimeout(PK.hintT);document.querySelector('.pk-runner')?.remove();$('pkArea').replaceChildren();}
+function pkStop(){sayStop();PK.gen++;PK.grab=PK.secret=PK.skip=null;pkH.clear();PK.mode='tap';clearTimeout(PK.hintT);['pkFar','pkArea','pkNear'].forEach(i=>$(i).replaceChildren());PKV.key='';removeEventListener('deviceorientation',pkTilt);}
 $('pkBack').onclick=()=>{sfx.tap();pkStop();show('home');};
 // 2단계: 모래(숲속은 낙엽) 속에 숨은 친구를 쓱쓱 문질러서 찾아요. 조개·별 같은 것도 같이 묻혀 있어요
 let PK_LEAF=null,PK_SANDIM=null;
 const PK_BURY={sea:['p_shell','p_star','p_pearl'],land:['l_mushroom','st_apple','st_flower']};
 async function pkDig(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;const g=++PK.gen,A=$('pkArea'),W=A.clientWidth,H=A.clientHeight;A.innerHTML='';
-  PK.busy=true;PK.mode='dig';PK.dig=PK.skip=null;pkH.clear();const inLand=pkInLand();document.body.classList.toggle('land',inLand);const ch=PK.cast[1]||PK.cast[0];PK.chs=[ch];PK.found=[];pkProg();
-  const z=Math.min(W*.22,H*.38),cy0=H*.3,cH=H-cy0,slots=shuffle([.2,.5,.8]),fy=cy0+cH*.56-z/2;
-  // 친구가 가운데서 인사하고 아래로 쏙
-  const hi=document.createElement('div');hi.className='pal2';hi.innerHTML=`<img src="${charSrc(ch)}" alt="">`;Object.assign(hi.style,{left:(W/2-z/2)+'px',top:(H*.34-z/2)+'px',width:z+'px',height:z+'px',zIndex:9});A.appendChild(pkHello(hi));
-  hi.animate([{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'none'}],{duration:450,easing:'ease-out'});say('나도 숨을게!');sfx.giggle();
+  PK.busy=true;PK.mode='dig';PK.dig=PK.skip=null;pkH.clear();const inLand=pkInLand();document.body.classList.toggle('land',inLand);const ch=PK.cast[1]||PK.cast[0];PK.chs=[ch];PK.found=[];pkProg();pkScene();pkLook(0,true);
+  // 묻히는 깊이: 친구는 중간쯤, 보물은 하나는 멀리 작게·하나는 코앞에 크게
+  const G=pkGeo(),fs=pick([.66,.76,.86]),z=G.B*.92*fs,cy0=G.hy-H*.09,cH=H-cy0,slots=shuffle([.2,.5,.8]),fy=pkFoot(G,fs)-z;
+  // 친구가 화면 바로 앞에서 인사하고 아래로 쏙
+  const hi=pkHello(pkPal(charSrc(ch),W/2,H*1.03,Math.min(H*.62,W*.4)));hi.classList.add('pal2');
+  hi.animate([{transform:'translateY(105%)'},{transform:'translateY(-7%) scale(.97,1.05)',offset:.55},{transform:'scale(1.05,.94)',offset:.8},{transform:'none'}],{duration:520,easing:'ease-out'});say('나도 숨을게!');sfx.giggle();
   if(inLand&&!PK_LEAF){try{PK_LEAF=await Promise.all([1,2,3].map(i=>loadImg(`chars/pk_leaf${i}.webp`)));}catch(e){PK_LEAF=[];}}
   if(!inLand&&!PK_SANDIM){try{PK_SANDIM=await loadImg('chars/pk_sand.webp');}catch(e){PK_SANDIM=false;}}
   if(PK.gen!==g||S.screen!=='peek')return;
   // 묻힌 것들: 친구 하나 + 작은 보물 둘
   const f=document.createElement('div');f.className='pal2 pkbury';f.innerHTML=`<img src="${charSrc(ch)}" alt="">`;Object.assign(f.style,{left:(W*slots[0]-z/2)+'px',top:fy+'px',width:z+'px',height:z+'px',visibility:'hidden'});A.appendChild(f);
-  const extra=shuffle(PK_BURY[inLand?'land':'sea'].slice()).slice(0,2).map((n,i)=>{const e=document.createElement('img'),ez=z*.55;e.className='pkbury';e.src=`chars/${n}.webp`;e.alt='';
-    const ex=W*slots[i+1]-ez/2,ey=cy0+cH*(i?.42:.66)-ez/2;Object.assign(e.style,{left:ex+'px',top:ey+'px',width:ez+'px',height:ez+'px',visibility:'hidden'});A.appendChild(e);return{el:e,x:ex,y:ey,z:ez,got:false};});
+  const extra=shuffle(PK_BURY[inLand?'land':'sea'].slice()).slice(0,2).map((n,i)=>{const e=document.createElement('img'),es=i?.98:.5,ez=G.B*.46*es;e.className='pkbury';e.src=`chars/${n}.webp`;e.alt='';
+    const ex=W*slots[i+1]-ez/2,ey=pkFoot(G,es)-ez;Object.assign(e.style,{left:ex+'px',top:ey+'px',width:ez+'px',height:ez+'px',visibility:'hidden'});A.appendChild(e);return{el:e,x:ex,y:ey,z:ez,got:false};});
   // 덮개 그림 (캔버스): 문지르면 지워져요
   const cv=document.createElement('canvas'),cw=Math.round(Math.min(W,960)),chh=Math.round(cw*cH/W),k=cw/W,x=cv.getContext('2d',{willReadFrequently:true});cv.width=cw;cv.height=chh;cv.className='pkcover';
   Object.assign(cv.style,{top:cy0+'px',width:W+'px',height:cH+'px'});
-  const edge=()=>{x.beginPath();x.moveTo(0,chh);x.lineTo(0,chh*.2);for(let i=0;i<=24;i++)x.lineTo(cw*i/24,chh*(.15+.045*Math.sin(i*1.3)+.03*Math.sin(i*2.9+1)));x.lineTo(cw,chh);x.closePath();};
+  // 멀리는 작고 촘촘하게, 가까이는 크게. 먼 줄부터 그려서 앞의 것이 뒤의 것을 덮어요
+  const e0=Math.random()*6,edge=()=>{x.beginPath();x.moveTo(0,chh);for(let i=0;i<=120;i++)x.lineTo(cw*i/120,chh*(.05+.013*Math.sin(i*.17+e0)+.006*Math.sin(i*.41+e0*2)));x.lineTo(cw,chh);x.closePath();};
+  const rows=(a,b,step,gap,fn)=>{for(let y=chh*.05,r=0;y<chh*1.08;r++){const u=y/chh,w=cw*(a+(b-a)*u);for(let q=-w*Math.random()*gap;q<cw+w*.4;q+=w*gap)fn(q,y,w,u,r);y+=w*step;}};
+  const shade=(c0,c1)=>{x.globalCompositeOperation='source-atop';const gr=x.createLinearGradient(0,0,0,chh);gr.addColorStop(0,c0);gr.addColorStop(.42,'rgba(255,255,255,0)');gr.addColorStop(.7,'rgba(90,50,10,0)');gr.addColorStop(1,c1);x.fillStyle=gr;x.fillRect(0,0,cw,chh);x.globalCompositeOperation='source-over';};
   if(inLand){edge();x.fillStyle='#c97a2e';x.fill();const L=PK_LEAF||[];
-    for(let i=0;i<340&&L.length;i++){const im=L[i%L.length],w=cw*(.085+Math.random()*.05),h=w*im.naturalHeight/im.naturalWidth,px=Math.random()*cw,py=chh*(.1+Math.random()*.95);
-      x.save();x.translate(px,py);x.rotate(Math.random()*6.283);x.drawImage(im,-w/2,-h/2,w,h);x.restore();}}
-  else{edge();const gr=x.createLinearGradient(0,0,0,chh);gr.addColorStop(0,'#f8e2ab');gr.addColorStop(1,'#e3bd79');x.fillStyle=gr;x.fill();
-    if(PK_SANDIM)for(let i=0;i<9;i++){const w=cw*(.26+Math.random()*.1),h=w*PK_SANDIM.naturalHeight/PK_SANDIM.naturalWidth;x.drawImage(PK_SANDIM,cw*(i/8)-w/2+(Math.random()-.5)*cw*.04,chh*(.04+(i%2)*.05),w,h);}
-    x.save();edge();x.clip();for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?'rgba(176,128,60,.28)':'rgba(255,248,220,.55)';x.beginPath();x.arc(Math.random()*cw,chh*(.16+Math.random()*.84),cw*(.0015+Math.random()*.003),0,6.283);x.fill();}x.restore();}
+    if(L.length)rows(.026,.15,.3,.5,(q,y,w)=>{const im=pick(L),k=w*(.85+Math.random()*.35),h=k*im.naturalHeight/im.naturalWidth;x.save();x.translate(q+Math.random()*w*.3,y+(Math.random()-.4)*w*.3);x.rotate(Math.random()*6.283);x.drawImage(im,-k/2,-h/2,k,h);x.restore();});
+    shade('rgba(255,236,190,.42)','rgba(90,40,0,.16)');}
+  else{edge();const gr=x.createLinearGradient(0,0,0,chh);gr.addColorStop(0,'#fbe9bd');gr.addColorStop(1,'#e6c07c');x.fillStyle=gr;x.fill();
+    // 모래 언덕 물결: 먼 줄은 잘고 가까운 줄은 넓게. 그늘 → 언덕 → 햇빛 받은 등성이
+    let ph=Math.random()*6;const mound=u=>{if(!PK_SANDIM)return;const w=cw*(.07+.27*u),h=w*PK_SANDIM.naturalHeight/PK_SANDIM.naturalWidth;x.filter='saturate(.62) brightness(1.1)';x.drawImage(PK_SANDIM,Math.random()*(cw-w),chh*u-h*.55,w,h);x.filter='none';};
+    for(let u=.09,r=0;u<1.1;u+=.045+.13*u,r++){const y=chh*u,a=cw*(.003+.02*u),L=cw*(.09+.34*u),q=.5+.5*Math.random();ph+=1.9+Math.random();
+      const ridge=o=>{x.beginPath();for(let i=0;i<=48;i++){const X=cw*i/48,Y=y+o-a*(Math.sin(X/L*6.283+ph)+q*.6*Math.sin(X/L*2.6+ph*1.7));i?x.lineTo(X,Y):x.moveTo(X,Y);}};
+      x.lineWidth=a*1.5;x.strokeStyle='rgba(168,112,44,.13)';ridge(-a*.5);x.stroke();
+      const g2=x.createLinearGradient(0,y-a,0,y+L*.32);g2.addColorStop(0,'#fdeec6');g2.addColorStop(.35,'#f6dda4');g2.addColorStop(1,u<.5?'#efd091':'#e8c47f');ridge(0);x.lineTo(cw,chh);x.lineTo(0,chh);x.closePath();x.fillStyle=g2;x.fill();
+      x.lineWidth=Math.max(1,a*.28);x.strokeStyle='rgba(255,252,236,.75)';ridge(a*.12);x.stroke();if(r%2)mound(u+.06);}
+    x.save();edge();x.clip();for(let i=0;i<900;i++){const u=Math.random();x.fillStyle=Math.random()<.5?'rgba(176,128,60,.28)':'rgba(255,248,220,.55)';x.beginPath();x.arc(Math.random()*cw,chh*(.05+u*.95),cw*(.0008+.0042*u)*(.6+Math.random()*.6),0,6.283);x.fill();}x.restore();
+    shade('rgba(255,250,228,.5)','rgba(150,96,30,.12)');}
   A.appendChild(cv);
-  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;hi.animate([{transform:'none',opacity:1},{transform:`translateY(${H*.3}px) scale(.7)`,opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'});tone({f:600,f2:240,d:.2,v:.16});},900);
-  cv.animate([{transform:`translateY(${cH}px)`},{transform:'none'}],{duration:600,delay:1120,easing:'ease-out',fill:'backwards'});
+  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;hi.animate([{transform:'none'},{transform:'translateY(-6%)',offset:.25},{transform:'translateY(110%)'}],{duration:420,easing:'ease-in',fill:'forwards'});tone({f:600,f2:240,d:.2,v:.16});},900);
+  const up=cv.animate([{transform:`translateY(${cH}px)`},{transform:'none'}],{duration:600,delay:1120,easing:'ease-out',fill:'backwards'}).finished;
   setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;noise({f:inLand?2600:1500,d:.5,v:.1,q:.7});},1170);
-  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;hi.remove();f.style.visibility='';extra.forEach(e=>e.el.style.visibility='');
+  up.then(()=>{if(PK.gen!==g||S.screen!=='peek')return;pkOff(hi);f.style.visibility='';   // 모래가 다 덮인 뒤에 묻어야 친구가 미리 비치지 않아요
+    extra.forEach(e=>e.el.style.visibility='');
     PK.dig={cv,x,k,cw,chh,R:cw*.062,dist:0,chk:0,snd:0,inLand,ch,f,fr:{x:W*slots[0]-z/2,y:fy-cy0,z},extra,cy0,t0:Date.now()};PK.busy=false;
-    say(inLand?'이번엔 낙엽 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!':'이번엔 모래 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!');pkDigHint(g);},1750);}
+    say(inLand?'이번엔 낙엽 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!':'이번엔 모래 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!');pkDigHint(g);},()=>{});}
 // 덮개가 얼마나 남았는지 (0~1): 화면 좌표 네모 안쪽만 봐요
 function pkLeft(D,rx,ry,rz){const m=rz*.18,x0=Math.max(0,Math.round((rx+m)*D.k)),y0=Math.max(0,Math.round((ry+m)*D.k)),w=Math.min(D.cw-x0,Math.round((rz-m*2)*D.k)),h=Math.min(D.chh-y0,Math.round((rz-m*2)*D.k));
   if(w<2||h<2)return 1;const d=D.x.getImageData(x0,y0,w,h).data;let c=0,n=0;for(let i=3;i<d.length;i+=20){n++;if(d[i]>80)c++;}return c/Math.max(1,n);}
 // f: 문지르는 손가락(손가락마다 제 자리 lp에서 이어져요). 처음 닿은 자리는 톡만 해도 잘 파이게 조금 크게
 function pkRub(f){const D=PK.dig;if(!D||PK.busy)return;const r=D.cv.getBoundingClientRect(),px=(f.x-r.left)*D.k,py=(f.y-r.top)*D.k,x=D.x,lp=f.lp||{x:px,y:py};
-  x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineJoin='round';x.lineWidth=D.R*(f.lp?2:3);x.beginPath();x.moveTo(lp.x,lp.y);x.lineTo(px+.01,py);x.stroke();x.globalCompositeOperation='source-over';
+  x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineJoin='round';x.lineWidth=D.R*(f.lp?2:3)*(.84+.3*Math.max(0,Math.min(1,py/D.chh)));x.beginPath();x.moveTo(lp.x,lp.y);x.lineTo(px+.01,py);x.stroke();x.globalCompositeOperation='source-over';
   D.dist+=Math.hypot(px-lp.x,py-lp.y)/D.k;f.lp={x:px,y:py};const now=Date.now(),A=$('pkArea');
-  if(D.dist>30&&py>0){D.dist=0;if(A.querySelectorAll('.pkbit').length<16){const a=A.getBoundingClientRect(),b=document.createElement(D.inLand?'img':'i'),z=D.inLand?r.width*.045:r.width*(.008+Math.random()*.008);
+  if(D.dist>30&&py>0){D.dist=0;if(A.querySelectorAll('.pkbit').length<16){const a=A.getBoundingClientRect(),b=document.createElement(D.inLand?'img':'i'),u=.4+.9*(f.y-r.top)/r.height,z=(D.inLand?r.width*.05:r.width*(.009+Math.random()*.009))*u;
     b.className='pkbit'+(D.inLand?'':' sand');if(D.inLand){b.src=`chars/pk_leaf${1+Math.floor(Math.random()*3)}.webp`;b.alt='';}
     b.style.cssText=`left:${f.x-a.left-z/2}px;top:${f.y-a.top-z/2}px;width:${z}px;height:${D.inLand?'auto':z+'px'};--dx:${((Math.random()-.5)*r.width*.16).toFixed(0)}px;--dy:${(-r.width*(.05+Math.random()*.08)).toFixed(0)}px;--r:${(Math.random()*360-180)|0}deg`;
     b.addEventListener('animationend',()=>b.remove());A.appendChild(b);}}
@@ -4594,8 +4647,8 @@ function pkDigCheck(){const D=PK.dig;if(!D||PK.busy||PK.mode!=='dig')return;
   pkDigFound(D);}
 function pkDigFound(D){
   PK.busy=true;clearTimeout(PK.hintT);pkHush();const g=PK.gen,ch=D.ch,f=D.f;D.cv.style.opacity=0;D.cv.style.pointerEvents='none';f.style.zIndex=9;pkHello(f);sfx.peek();
-  f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');const c=ctr(f);setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')burst(c.x,c.y-c.h*.3,26,c.w*.8,true);},250);
-  try{const im=f.querySelector('img'),visit=S.visit;setTimeout(()=>{if(S.visit!==visit||!im.isConnected)return;FriendMotion.mount(im,ch);FriendMotion.act(im,'cheer');},700);}catch(_){}
+  f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');const c=ctr(f);setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')burst(c.x,c.y-c.h*.3,14,c.w*.8);},250);
+  setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')pkCome(f,ch);},620);
   say(`까꿍! ${eul(ch.name)} 찾았어요!`,'auto',null,{cry:ch.id});cheer(`${eul(ch.name)} 찾았어요!`);
   pkAfter(g,2600,7000,pkNext);}
 function pkDigHint(g){clearTimeout(PK.hintT);PK.hintT=setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek'||PK.busy||!PK.dig)return;const D=PK.dig,t=Date.now()-D.t0,q=pkIdle();
@@ -4607,23 +4660,22 @@ function pkDigHint(g){clearTimeout(PK.hintT);PK.hintT=setTimeout(()=>{if(PK.gen!
 // 3단계: 깜깜한 밤 — 손전등으로 여기저기 비춰서 두 친구를 찾아요
 function pkNight(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;const g=++PK.gen,A=$('pkArea'),W=A.clientWidth,H=A.clientHeight;A.innerHTML='';
   PK.busy=true;PK.mode='night';PK.nt=PK.skip=null;pkH.clear();const inLand=pkInLand();document.body.classList.toggle('land',inLand);
-  const chs=[PK.cast[2],PK.cast[3]].filter(Boolean);PK.chs=chs;PK.found=[];pkProg();
-  const cols=5,z=Math.min(W/cols*.78,H*.36),order=shuffle([...Array(cols).keys()]),objs=shuffle((inLand?HIDES_LAND:HIDES).slice());
-  const pals=[];order.forEach((c,i)=>{const cx=W*(c+.5)/cols;
+  const chs=[PK.cast[2],PK.cast[3]].filter(Boolean);PK.chs=chs;PK.found=[];pkProg();pkScene();pkLook(0,true);
+  const G=pkGeo(),cols=5,deep=shuffle([1,.5,.72,.46,.8]),order=shuffle([...Array(cols).keys()]),objs=shuffle((inLand?HIDES_LAND:HIDES).slice());
+  const pals=[];order.forEach((c,i)=>{const s=deep[c],z=Math.min(G.B*.78,W/cols*1.2)*s,cx=Math.max(z/2+6,Math.min(W-z/2-6,W*(c+.5)/cols)),zi=Math.round(s*8);   // 다섯 자리의 멀고 가까움이 모두 달라요
     if(i<chs.length){const ch=chs[i],d=document.createElement('div');d.className='pal2';d.innerHTML=`<img src="${charSrc(ch)}" alt="">`;
-      const y=H*.94-z-(inLand?0:Math.random()*H*.26);Object.assign(d.style,{left:(cx-z/2)+'px',top:y+'px',width:z+'px',height:z+'px',visibility:'hidden'});A.appendChild(d);pals.push({ch,el:d,x:cx,y:y+z/2,ok:false});}
-    else{const o=document.createElement('img'),oz=z*.9;o.className='pkbury';o.src=`chars/${objs[i%objs.length]}.webp`;o.alt='';Object.assign(o.style,{left:(cx-oz/2)+'px',top:(H*.95-oz)+'px',width:oz+'px',height:oz+'px'});A.appendChild(o);}});
-  // 두 친구가 가운데서 인사
-  const hz=Math.min(W*.2,H*.34),his=chs.map((ch,i)=>{const d=document.createElement('div');d.className='pal2';d.innerHTML=`<img src="${charSrc(ch)}" alt="">`;
-    Object.assign(d.style,{left:(W/2+(i-(chs.length-1)/2)*hz*1.05-hz/2)+'px',top:(H*(inLand&&W>=H?.5:.36)-hz/2)+'px',width:hz+'px',height:hz+'px',zIndex:9});A.appendChild(pkHello(d));
-    d.animate([{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'none'}],{duration:450,delay:i*150,easing:'ease-out',fill:'backwards'});return d;});
+      const y=pkFoot(G,s)-z-(inLand?0:Math.random()*H*.16*s);Object.assign(d.style,{left:(cx-z/2)+'px',top:y+'px',width:z+'px',height:z+'px',zIndex:zi,visibility:'hidden'});A.appendChild(d);pals.push({ch,el:d,x:cx,y:y+z/2,ok:false});}
+    else{const o=document.createElement('img'),oz=z*.9;o.className='pkbury';o.src=`chars/${objs[i%objs.length]}.webp`;o.alt='';Object.assign(o.style,{left:(cx-oz/2)+'px',top:(pkFoot(G,s)-oz*.92)+'px',width:oz+'px',height:oz+'px',zIndex:zi});A.appendChild(o);}});
+  // 두 친구가 화면 앞에서 나란히 인사하고, 깜깜해지면 저 멀리로 달아나요
+  const his=chs.map((ch,i)=>{const d=pkHello(pkPal(charSrc(ch),W*(.5+(i-(chs.length-1)/2)*.36),H*1.02,Math.min(H*.56,W*.35)));d.classList.add('pal2');d.style.zIndex=9;
+    d.animate([{transform:'translateY(105%)'},{transform:'translateY(-7%) scale(.97,1.05)',offset:.55},{transform:'scale(1.05,.94)',offset:.8},{transform:'none'}],{duration:520,delay:i*150,easing:'ease-out',fill:'backwards'});return d;});
   say(chs.length>1?'우리 숨을게! 잘 봐!':'나도 숨을게!');sfx.giggle();
   const dk=document.createElement('div');dk.className='pkdark';const R=Math.min(W,H)*.21;dk.style.setProperty('--r',R+'px');A.appendChild(dk);
   for(let i=0;i<7;i++){const s=document.createElement('i');s.className='pkfly';s.style.cssText=`left:${(6+Math.random()*88).toFixed(1)}%;top:${(12+Math.random()*60).toFixed(1)}%;animation-delay:-${(Math.random()*3).toFixed(2)}s`;dk.appendChild(s);}
   const tz=Math.min(W,H)*.2,tc=document.createElement('img');tc.className='pktorch rest';tc.id='pkTorch';tc.src='chars/pk_torch.webp';tc.alt='';Object.assign(tc.style,{width:tz+'px',height:(tz/IMG_AR.pk_torch)+'px',opacity:0});A.appendChild(tc);
-  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;dk.classList.add('on');[0,1,2].forEach(i=>tone({f:700-i*170,f2:300,t:i*.18,d:.16,v:.12}));
-    his.forEach(d=>d.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}));},1250);
-  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;his.forEach(d=>d.remove());pals.forEach(p=>p.el.style.visibility='');
+  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;dk.classList.add('on');$('pkNear').classList.add('night');[0,1,2].forEach(i=>tone({f:700-i*170,f2:300,t:i*.18,d:.16,v:.12}));
+    his.forEach((d,i)=>pkMove(d,d._r,{x:W*(i?.6:.4),f:pkFoot(G,.4),z:G.B*.3},{n:3,ms:740,fade:true}));},1250);
+  setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;his.forEach(pkOff);pals.forEach(p=>p.el.style.visibility='');
     PK.nt={dk,tc,tz,R,pals,t0:Date.now(),px:0,py:0};tc.style.opacity=1;PK.busy=false;
     // 손전등은 숨은 친구들에게서 가장 먼 곳에서 시작해요 (켜자마자 친구가 보이지 않게). 빛은 손전등보다 왼쪽 위
     let far=null,fd=-1;for(let c=0;c<cols;c++)for(const y of [H*.3,H*.46]){const x=W*(c+.5)/cols,d=Math.min(...pals.map(p=>Math.hypot(p.x-x,p.y-y)))-Math.abs(x-W/2)*.05;if(x+R*.42+tz*.8<W&&d>fd){fd=d;far=[x,y];}}
@@ -4632,13 +4684,16 @@ function pkNight(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;const g=++
 // 손전등 유리를 손가락 자리에 두고, 빛은 왼쪽 위로 비춰요
 function pkTorchAt(px,py,quiet){const N=PK.nt;if(!N)return;const a=$('pkArea').getBoundingClientRect(),x=px-a.left,y=py-a.top,lx=x-N.R*.42,ly=y-N.R*.42;
   N.tc.style.translate=`${x-N.tz*.2}px ${y-N.tz/IMG_AR.pk_torch*.2}px`;N.dk.style.setProperty('--x',lx+'px');N.dk.style.setProperty('--y',ly+'px');N.px=px;N.py=py;
+  // 먼 곳을 비추면 작은 동그라미, 코앞 바닥을 비추면 크고 납작한 빛
+  const G=pkGeo(),u=Math.max(0,Math.min(1.1,(ly-G.hy)/(G.H*.97-G.hy))),lr=N.R*(.8+.42*u);N.dk.style.setProperty('--r',lr.toFixed(1)+'px');N.dk.style.setProperty('--ry',(lr*(1-.16*Math.min(1,u*4))).toFixed(1)+'px');pkLook((.5-x/G.W)*1.3);
   if(quiet||PK.busy)return;
   N.pals.forEach(p=>{if(p.ok||Math.hypot(p.x-lx,p.y-ly)>N.R*.62)return;p.ok=true;PK.found.push(p);clearTimeout(PK.hintT);pkHush();const g=PK.gen,ch=p.ch;
     p.el.classList.add('lit');p.el.classList.remove('jump');void p.el.offsetWidth;p.el.classList.add('jump');sfx.peek();const c=ctr(p.el);setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')burst(c.x,c.y-c.h*.3,24,c.w*.8,true);},200);
     pkHello(p.el);
     if(PK.found.length<N.pals.length){say(`까꿍! ${eul(ch.name)} 찾았어요! 한 친구가 더 있어요`,'step',null,{cry:ch.id});pkNightHint(g);return;}
     PK.busy=true;pkNoMore();say(`까꿍! ${eul(ch.name)} 찾았어요!`,'step',null,{cry:ch.id});cheer(N.pals.length>1?'친구들을 다 찾았어요!':`${eul(ch.name)} 찾았어요!`);
-    setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;N.dk.classList.remove('on');N.tc.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});sparkle();},900);   // 아침이 밝았어요
+    setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;N.dk.classList.remove('on');$('pkNear').classList.remove('night');N.tc.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});sparkle();
+      N.pals.forEach((q,i)=>pkCome(q.el,q.ch,{x:N.pals.length>1?(i?.71:.29):.5}));},900);   // 아침이 밝으면 둘 다 화면 앞으로 달려 나와요
     pkAfter(g,2800,7000,pkNext);});}
 // 오래 가만히 있거나 끝내 못 찾으면 손전등이 스스로 친구를 찾아가 비춰요
 function pkTorchGo(g,p){const N=PK.nt,a=$('pkArea').getBoundingClientRect(),x0=N.px,y0=N.py,x1=a.left+p.x+N.R*.42,y1=a.top+p.y+N.R*.42,t0=performance.now(),at=pkH.at;
@@ -4652,29 +4707,27 @@ function pkNightHint(g){clearTimeout(PK.hintT);PK.hintT=setTimeout(()=>{if(PK.ge
 const pkA=$('pkArea');
 // 손가락마다 따로 기억해서 두 손으로도 문질러지고, 모래가 올라오기 전부터 대고 있던 손도 이어져요. 손전등은 이끄는 손만 따라가요
 pkA.addEventListener('pointerdown',e=>{if(S.screen!=='peek')return;const f=pkH.down(e),lead=pkH.lead===e.pointerId;
-  if((PK.busy||(PK.mode!=='dig'&&PK.mode!=='night'))&&!e.target.closest('.spot,.pal2,.pkcam,.pk-lure,.pk-continue,.pkphoto'))sceneRipple(e.clientX,e.clientY,80,'rgba(255,255,255,.8)');   // 빈 곳 톡은 집 화면처럼 물결만
+  if((PK.busy||(PK.mode!=='dig'&&PK.mode!=='night'))&&!e.target.closest('.spot,.pal2,.pk-runner,.pkcam,.pk-lure,.pk-continue,.pkphoto')){const k=pkA.querySelector('.pk-seek'),q=k&&k.getBoundingClientRect();
+    if(q&&e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom)pkHi(k,e);else pkPoke(e);}   // 빈 곳을 톡
   if((PK.mode==='tap'||PK.mode==='hide')&&PK.busy){const s=e.target.closest('.spot');if(s){s.querySelector('.obj').animate([{transform:'none'},{transform:'scale(1.06,.93)'},{transform:'none'}],{duration:260});sfx.bubble();}return;}   // 숨는 중이나 찾은 뒤에 물건을 톡하면 들썩
   if(PK.mode!=='dig'&&PK.mode!=='night')return;
   e.preventDefault();try{pkA.setPointerCapture(e.pointerId);}catch(_){}if(PK.busy)return;
   if(PK.mode==='dig')pkRub(f);else if(PK.nt&&lead){PK.nt.tc.classList.remove('rest');pkTorchAt(e.clientX,e.clientY);}
   else if(PK.nt)sceneRipple(e.clientX,e.clientY,80,'rgba(255,255,255,.8)');});   // 손전등을 쥔 손이 따로 있으면 물결만
 pkA.addEventListener('pointermove',e=>{if(S.screen!=='peek'||(!pkH.M.has(e.pointerId)&&e.target.closest('.pal2.lit')))return;
-  const f=pkH.move(e);if(!f||PK.busy)return;
+  const f=pkH.move(e);if(!f)return;if(PK.mode!=='night'&&pkH.lead===e.pointerId)pkLook((.5-e.clientX/innerWidth)*1.3);if(PK.busy)return;
   if(PK.mode==='dig')pkRub(f);else if(PK.mode==='night'&&PK.nt&&f.on&&pkH.lead===e.pointerId){PK.nt.tc.classList.remove('rest');pkTorchAt(e.clientX,e.clientY);}});
-['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(pkH.up(e)&&S.screen==='peek'&&PK.mode==='dig')pkDigCheck();},true));
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(!pkH.up(e)||S.screen!=='peek')return;if(PK.mode==='dig')pkDigCheck();if(!pkH.M.size&&PK.mode!=='night')pkLook(0);},true));
 // 4단계: 찾은 친구들이 모여서 다 같이 사진 찰칵
 // 화면만 다시 배치합니다. 실제 카메라·카운트다운·친구의 순서는 건드리지 않아요.
 function pkPhotoLayout(){
   const A=$('pkArea'),W=A.clientWidth,H=A.clientHeight,c=$('pkCam');
   if(!c||PK.mode!=='photo'||!W||!H)return;
-  const pals=[...A.querySelectorAll('.pal2:not(.me)')],me=A.querySelector('.pal2.me');
-  if(me)pals.splice(Math.floor((pals.length+1)/2),0,me);
-  const n=pals.length,z=Math.min(W*.86/n,H*.44,W*.25),y=pkInLand()&&W>=H?H*.67-z:H*.38-z/2;
-  pals.forEach((d,i)=>{
-    const size=d===me?z*.74:z;
-    const x=W/2+(i-(n-1)/2)*z*1.05-size/2,top=y+(d===me?z-size-z*.05:i%2*z*.06);
-    Object.assign(d.style,{left:x+'px',top:top+'px',width:size+'px',height:size+'px'});
-  });
+  const pals=[...A.querySelectorAll('.pal2:not(.me)')],me=A.querySelector('.pal2.me'),G=pkGeo(),n=pals.length,b=me?.33:.37;
+  // 둘은 앞줄에 크게, 둘은 뒷줄에 작게. 내 얼굴은 한가운데
+  const at=n===4?[[.15,1],[b,0],[1-b,0],[.85,1]]:n===3?[[.17,1],[.5,0],[.83,1]]:pals.map((d,i)=>[(i+1)/(n+1),1]);
+  pals.forEach((d,i)=>{const [x,near]=at[i],z=G.B*(near?.9:.6);pkPut(d,Math.max(z/2+4,Math.min(W-z/2-4,W*x)),near?H*.97:pkFoot(G,me&&x===.5?.3:.5),z);d.style.zIndex=near?12:8;});
+  if(me){const z=G.B*.5;Object.assign(me.style,{left:(W-z)/2+'px',top:(H*.68-z)+'px',width:z+'px',height:z+'px',zIndex:10});}
   const ar=IMG_AR.pk_camera,cw=Math.min(W*.17,H*.27*ar),ch=cw/ar;
   Object.assign(c.style,{left:(W-cw)/2+'px',top:(H*.95-ch)+'px',width:cw+'px',height:ch+'px'});
   const pc=A.querySelector('.pkphoto');
@@ -4684,11 +4737,11 @@ function pkPhotoLayout(){
   }
 }
 function pkPhoto(){if(S.screen!=='peek')return;document.querySelector('.ego-bubble')?.remove();clearTimeout(PK.hintT);const g=++PK.gen,A=$('pkArea'),W=A.clientWidth,H=A.clientHeight;A.innerHTML='';
-  PK.mode='photo';PK.grab=PK.skip=null;PK.hints=0;pkH.clear();PK.busy=false;PK.t0=Date.now();PK.snap=false;PK.step=3;pkProg();document.body.classList.toggle('land',pkInLand());
+  PK.mode='photo';PK.grab=PK.skip=null;PK.hints=0;pkH.clear();PK.busy=false;PK.t0=Date.now();PK.snap=false;PK.step=3;pkProg();document.body.classList.toggle('land',pkInLand());pkScene();pkLook(0,true);
   const list=PK.cast.filter(Boolean),me=camOn();PK.me=null;
-  list.forEach((ch,i)=>{const d=document.createElement('div');d.className='pal2';d.innerHTML=`<img src="${charSrc(ch)}" alt="" style="animation-delay:-${(i*.4).toFixed(1)}s">`;
-    d.animate([{transform:`translateY(${H*.8}px)`},{transform:'translateY(-10%)',offset:.75},{transform:'none'}],{duration:700,delay:i*180,easing:'ease-out',fill:'backwards'});
-    d.addEventListener('pointerdown',e=>{e.preventDefault();if(egoHook('mine',e))return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say(ch.name);});A.appendChild(d);});
+  const G=pkGeo(),run=[];
+  list.forEach((ch,i)=>{const d=pkPal(charSrc(ch),0,0,10);d.classList.add('pal2');d.firstElementChild.style.animationDelay=-(i*.4).toFixed(1)+'s';run.push(d);
+    d.addEventListener('pointerdown',e=>{e.preventDefault();if(egoHook('mine',e))return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say(ch.name);});});
   if(me){const d=document.createElement('div');d.className='pal2 me';d.innerHTML='<div class="camface"></div>';
     d.animate([{transform:'scale(0)'},{transform:'scale(1.15)',offset:.7},{transform:'none'}],{duration:600,delay:list.length*180+250,easing:'ease-out',fill:'backwards'});
     d.addEventListener('pointerdown',e=>{e.preventDefault();d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');sfx.giggle();say('나도 같이 찍어요!');});A.appendChild(d);
@@ -4697,6 +4750,8 @@ function pkPhoto(){if(S.screen!=='peek')return;document.querySelector('.ego-bubb
   const c=document.createElement('div');c.className='pkcam';c.id='pkCam';
   c.innerHTML='<img src="chars/pk_camera.webp" alt="">';
   c.addEventListener('pointerdown',e=>{e.preventDefault();pkSnap(g);});A.appendChild(c);pkPhotoLayout();
+  // 저 멀리 언덕에서 다 같이 콩콩 뛰어와 모여요
+  run.forEach((d,i)=>pkMove(d,{x:W*(.5+(i-(run.length-1)/2)*.09),f:pkFoot(G,.1),z:G.B*.1},d._r,{n:3,ms:900,delay:i*130}));
   setTimeout(()=>{if(PK.gen!==g||PK.snap)return;say(PK.me?'친구들을 다 찾았어요! 나도 같이 사진 찍어요! 카메라를 톡 눌러요':'친구들을 다 찾았어요! 다 같이 사진 찍어요! 카메라를 톡 눌러요');c.classList.add('glow');},900);pkCamHint(g);}
 function pkCamHint(g){clearTimeout(PK.hintT);PK.hintT=setTimeout(()=>{if(PK.gen!==g||PK.snap||S.screen!=='peek')return;const c=$('pkCam');if(!c)return;
   if(++PK.hints>2&&pkIdle()>13500){pkSnap(g);return;}   // 오래 가만히 있으면 저절로 찰칵
@@ -4709,10 +4764,12 @@ function pkSnap(g){if(PK.gen!==g||PK.snap)return;PK.snap=true;clearTimeout(PK.hi
     c.animate([{transform:'none'},{transform:'scale(.9)'},{transform:'none'}],{duration:260});
     const W=A.clientWidth,H=A.clientHeight,pw=Math.min(W*.5,H*.62*1.25),ph=pw*.8,list=PK.cast.filter(Boolean),pc=document.createElement('div');
     pc.className='pkphoto'+(pkInLand()?' land':'');Object.assign(pc.style,{left:(W/2-pw/2)+'px',top:(H*.55-ph/2)+'px',width:pw+'px',height:ph+'px'});
-    const shot=camShot(PK.me),pics=list.map(ch=>`<img src="${charSrc(ch)}" alt="">`);if(shot){pics.splice(Math.floor((list.length+1)/2),0,`<img class="me" src="${shot}" alt="">`);camKeep(shot);}   // 내 얼굴도 사진 속 가운데에
-    pc.innerHTML=`<div class="pic">${pics.join('')}</div><b>♥</b>`;A.appendChild(pc);
+    // 사진 속에서는 앞줄 둘이 가운데로 꼭 붙고, 뒷줄 둘은 바깥쪽에서 작게. 내 얼굴은 한가운데 맨 앞에
+    const shot=camShot(PK.me),n=list.length,at=n===4||(n===3&&shot)?(shot?[27,9,91,73]:[35,11,89,65]).map((x,i)=>[x,i%3?0:1]):list.map((c,i)=>[100*(i+1)/(n+1),i%2?0:1]);if(n===3&&shot)at.splice(2,1);if(shot)camKeep(shot);
+    const pics=list.map((ch,i)=>`<img src="${charSrc(ch)}" alt="" style="left:${at[i][0]}%;${at[i][1]?`bottom:3%;height:${shot?54:62}%;z-index:3`:'bottom:21%;height:38%'}">`);if(shot)pics.push(`<img class="me" src="${shot}" alt="" style="left:50%;bottom:5%;height:42%;z-index:4">`);
+    pc.innerHTML=`<div class="pic" style="background-image:url(chars/${pkInLand()?landBgs()[1]:'bg_sea_peek'}.webp)">${pics.join('')}</div><b>♥</b>`;A.appendChild(pc);
     pc.animate([{transform:'scale(1.35)',opacity:0},{transform:'scale(1.35)',opacity:0,offset:.35},{transform:'scale(.96) rotate(-4deg)',opacity:1}],{duration:1100,easing:'ease-out',fill:'forwards'});
-    A.querySelectorAll('.pal2').forEach(d=>{d.style.pointerEvents='none';d.animate([{opacity:1},{opacity:0}],{duration:500,delay:300,fill:'forwards'});});
+    A.querySelectorAll('.pal2,.pk-sh').forEach(d=>{d.style.pointerEvents='none';d.animate([{opacity:1},{opacity:0}],{duration:500,delay:300,fill:'forwards'});});
     c.animate([{opacity:1},{opacity:0}],{duration:500,delay:300,fill:'forwards'});
     setTimeout(()=>{if(PK.gen===g&&PK.me){PK.me=null;camClose();}},850);   // 다 찍었으면 카메라는 꺼요
     setTimeout(()=>{if(PK.gen!==g)return;say(shot?'찰칵! 친구들이랑 나랑 같이 찍었어요!':'찰칵! 친구들 사진이에요!');cheer('찰칵! 멋진 사진!');sfx.fanfare();burst(innerWidth/2,innerHeight*.45,46,Math.min(innerWidth,innerHeight)*.45,true);},900);
@@ -7421,7 +7478,7 @@ const v73Navigation={
   }],
   pkStars:['peek',['숨바꼭질','모래와 낙엽','손전등','단체 사진'],i=>{
     PK.gen++;v73Clean();clearTimeout(PK.hintT);PK.grab=PK.secret=PK.dig=PK.nt=PK.skip=null;pkH.clear();
-    document.querySelector('.pk-runner')?.remove();roundHook('jump');const o=PK.ord||[0,1,2];PK.step=i>=o.length?3:o[i];
+    roundHook('jump');const o=PK.ord||[0,1,2];PK.step=i>=o.length?3:o[i];
     if(i>=o.length)pkPhoto();else pkRound();   // 친구 숨겨 주기 때는 그림이 하나 더 많아서 카메라가 한 칸 뒤예요
   }],
   ckStars:['cake',['꾸미기','초와 별','노래','촛불과 선물'],i=>{
