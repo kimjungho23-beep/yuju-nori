@@ -19,8 +19,7 @@
     homeIdle: [3000, 4000],        // 놀이터 화면: 마지막으로 만진 뒤 3~4초(v76). 놀이터에 올 때마다 한 번은 꼭
     peekIdle: [8000, 9000],        // 까꿍: 힌트(5초) 뒤에 겹치지 않게
     drawIdle: [6000, 8000],        // 그림: 칠하다 멈추고 6~8초
-    lifeEvery: [6000, 9000],       // 귀 쫑긋·꼬리 살랑·작은 하품(v76: 더 자주, 더 크게)
-    messMs: 30 * 60 * 1000         // 목욕하다 나온 거품·물감은 30분 동안 기억
+    lifeEvery: [6000, 9000]        // 귀 쫑긋·꼬리 살랑·작은 하품(v76: 더 자주, 더 크게)
   };
 
   // ── 대사 (모두 voiceLines()로 목소리 목록에 들어가요) ──
@@ -28,9 +27,8 @@
     joke: '히히, 장난이야!', eh: '어?', hehe: '히히!', achoo: '에취!',
     headRub: '음~ 좋아!', bellyRub: '히히히, 간지러워!', feet: '어라? 누가 만졌지?', dizzy: '으아~ 간지러워! 빙글빙글~',
     hello: '유주야! 또 만났네!', back: '유주야, 왔구나!', back2: '재밌었어? 또 놀자!', knock: '똑똑똑!', knockTap: '깜짝이야, 히히!', nag: '유주야! 나랑 놀자!',
-    foam: '거품이 아직 남았어!', paint: '물감이 아직 묻었어!', clean: '뽀득! 깨끗해졌다!', choo: '칙칙폭폭! 안녕!',
-    caught: '들켰다!', fdNo: '이거 말고~ 저거 줘!', fdYes: '에잇, 알았어 냠냠!',
-    baRun: '으악, 차가워!', baTap: '히히, 잡혔다!',
+    choo: '칙칙폭폭! 안녕!',
+    caught: '들켰다!',
     gift: '선물이야!', twinkle: '반짝반짝!',
     hoAsk: '유주도 콩닥콩닥 해볼까?', hoTap: '유주도 튼튼해요!',
     pzMove: '히히, 비켜줄게!', pzHere: '여기야, 여기!',
@@ -44,7 +42,6 @@
   const FRUITS = { fr_strawberry: '딸기', fr_blueberry: '블루베리', fr_orange: '오렌지', fr_peach: '복숭아', xm_cookie: '쿠키', xm_cane: '사탕' };
   // 받침에 맞춰 이/가 (딸기가, 귤이)
   const josaIga = w => {
-    try { if (typeof iga === 'function') return iga(w); } catch (e) {}
     const c = w.charCodeAt(w.length - 1) - 0xac00;
     return w + (c >= 0 && c < 11172 && c % 28 ? '이' : '가');
   };
@@ -128,8 +125,6 @@
     if (y < m + innerHeight * .08) { y = r.bottom + 14; below = true; }   // 위에 자리가 없으면 아래에
     if (y + bh > innerHeight - m) { y = Math.max(m, Math.min(r.top + r.height * .2, innerHeight - m - bh)); below = false; }
     let x = Math.min(Math.max(m, cx - bw / 2), Math.max(m, innerWidth - m - bw));
-    const ask = screenNow() === 'feed' && byId('fdAsk');   // 밥 주기: 부탁 말판과 글자가 겹치지 않게 옆으로 비켜요
-    if (ask && visible(ask)) { const q = ask.getBoundingClientRect(); if (y < q.bottom && y + bh > q.top && x < q.right + 8) x = Math.max(x, Math.min(q.right + 8, innerWidth - m - bw)); }
     b.style.setProperty('--tail', Math.min(Math.max(14, cx - x), Math.max(14, bw - 14)) + 'px');
     if (below) b.classList.add('ego-below');
     b.style.left = x + 'px'; b.style.top = y + 'px';
@@ -210,25 +205,11 @@
   }
   const seenPick = {};
   function trackPicks() {
-    [['ck', () => CK.who], ['ba', () => BA.who], ['ho', () => HO.who]].forEach(([k, get]) => {
+    [['ck', () => CK.who], ['ho', () => HO.who]].forEach(([k, get]) => {
       let w = null; try { w = get(); } catch (e) {}
       if (w && w.id && seenPick[k] !== w) { if (seenPick[k] !== undefined) remember(w.id); seenPick[k] = w; }
       else if (!w && seenPick[k] === undefined) seenPick[k] = null;
     });
-  }
-  function getMess() {
-    const m = store2.get('yj_ego_mess', null);
-    if (!m || !m.id || nowMs() - (m.t || 0) > CFG.messMs) return null;
-    return m;
-  }
-  const setMess = m => store2.set('yj_ego_mess', m);
-  function noteMess() {   // 목욕을 하다 나왔으면, 거품·물감이 묻은 채로 놀이터에 나와요
-    try {
-      if (!BA.who || !BA.who.id) return;
-      const st = BA.stage;
-      if (['bomb', 'fizz', 'rub'].includes(st)) setMess({ id: BA.who.id, kind: 'foam', paint: BA.kind !== 'mud', t: nowMs() });
-      else if (st === 'play' && BA.kind !== 'mud') setMess({ id: BA.who.id, kind: 'paint', t: nowMs() });
-    } catch (e) {}
   }
 
   // ── 친구 만들기 ──
@@ -340,20 +321,18 @@
     else { anim(img, [{ scale: '1 1' }, { scale: '1.08 .93', offset: .4 }, { scale: '1.08 .93', offset: .7 }, { scale: '1 1' }], { duration: 1400, easing: 'ease-in-out' }); squint(img, 800); }
   }
   // 주인공 친구들: 쓰다듬기·빙글빙글, 코·발을 톡 하면 에취·깜짝(v76). 조건이 끝난 친구는 빼요
-  const visImg = el => el && [...el.querySelectorAll('img')].find(i => i.getClientRects().length > 0);
   function v74Friends() {
     const want = new Map();   // 누르는 곳 → [그림, v74Tap]
     try {
       const s = screenNow();
       if (s === 'cake') { const w = byId('ckWho'); if (w && ['cakepick', 'deco', 'candle'].includes(CK.stage)) want.set(w, [w, false]); }
       else if (s === 'hosp') { const f = byId('hoF'), im = f && f.querySelector('img.who'); if (im && HO.stage === 'well') want.set(f, [im, true]); }
-      else if (s === 'feed') { const sh = FD.shark, im = visImg(sh && sh.querySelector('.sb')); if (im && FD.stage === 'eat' && !FD.busy) want.set(sh, [im, true]); }
       document.querySelectorAll('.screen.on .pal2 img').forEach(im => want.set(im.closest('.pal2') || im, [im, true]));   // 퍼즐 파티·까꿍 사진·그림자 친구는 톡하면 이름을 말해요: 코·발만 새 반응. 손가락은 그림 둘레 칸(.pal2)에 닿아요
     } catch (e) {}
     for (const [h, L] of [...living]) if (L.main && !want.has(h)) living.delete(h);
     for (const [h, [im, v]] of want) { const L = live(h, im, v); if (L) L.main = true; }
   }
-  // v74 톡 반응보다 코·발 새 반응이 먼저예요(병원·상어·.pal2 친구). true면 v74는 이번 톡을 쉬어요
+  // v74 톡 반응보다 코·발 새 반응이 먼저예요(병원·.pal2 친구). true면 v74는 이번 톡을 쉬어요
   function mine(e) {
     const g = e && gests.get(e.pointerId); if (!g || !g.L.v74Tap) return false;
     if (g.zone !== 'nose' && g.zone !== 'feet') return false;
@@ -374,8 +353,8 @@
   function roundKey(s) {
     try {
       switch (s) {
-        case 'game': return PZ_S.gen; case 'cake': return CK.gen; case 'bath': return BA.gen; case 'hosp': return HO.gen;
-        case 'feed': return FD.gen; case 'train': return TR.gen; case 'peek': return PK.gen;
+        case 'game': return PZ_S.gen; case 'cake': return CK.gen; case 'hosp': return HO.gen;
+        case 'train': return TR.gen; case 'peek': return PK.gen;
       }
       return S.visit;
     } catch (e) { return 0; }
@@ -535,86 +514,6 @@
       setTimeout(go, how === 'auto' ? 900 : 1100);
     };
     return true;
-  }
-
-  // 밥 주기(쟁반): "이거 말고~ 저거 줘!" 다른 음식을 가리켜요. 가리킨 것이나 처음 것을 다시 주면 "에잇, 알았어 냠냠!"
-  function fdOffer(f) {
-    if (screenNow() !== 'feed') return false;
-    if (cur && cur.type === 'feed') {
-      const ev = cur;
-      if (!ready(ev)) return true;
-      if (f === ev.pt || f === ev.orig) talk(LN.fdYes, ev.actor, true);
-      finishEv('tap');
-      return false;
-    }
-    if (cur) return false;
-    let ok = false; try { ok = !!FD.tray && FD.stage === 'eat' && FD.fish.length >= 2; } catch (e) {}
-    if (!ok) return false;
-    let sur = false; try { sur = !!FD.sur; } catch (e) {}
-    const r = allow('feed', { sur, at: [1, 2] }); if (!r) return false;
-    const others = FD.fish.filter(x => x !== f && x.el && x.el.isConnected);
-    if (!others.length) return false;
-    const pt = pickOne(others), sh = FD.shark;
-    const ev = begin('feed', r, { orig: f, pt }); ev.actor = sh;
-    const shimg = (sh && sh.querySelector('.sb img')) || sh;
-    !still() && anim(shimg, [{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '-7deg' }, { rotate: '6deg' }, { rotate: '0deg' }], { duration: 700, easing: 'ease-in-out' });
-    SND.boing(); talk(LN.fdNo, sh, true);
-    const mk = document.createElement('div'); mk.className = 'ego-point'; mk.textContent = '▼'; document.body.appendChild(mk);
-    const pos = () => {
-      if (!pt.el.isConnected) { mk.remove(); return; }
-      const q = pt.el.getBoundingClientRect(); mk.style.left = (q.left + q.width / 2) + 'px'; mk.style.top = (q.top - 4) + 'px';
-    };
-    pos(); const iv = setInterval(pos, 200); ev.offs.push(() => clearInterval(iv));
-    anim(pt.el, [{ scale: '1' }, { scale: '1.15' }, { scale: '1' }], { duration: 500, iterations: 2 });
-    ev.end = () => mk.remove();
-    return true;   // 처음 준 음식은 쟁반으로 돌아가요
-  }
-
-  // 목욕: 거품을 바르려 하면 "으악, 차가워!" 구석으로 도망 → 톡 "히히, 잡혔다!"
-  function baDown(e) {
-    if (screenNow() !== 'bath') return false;
-    if (cur && cur.type === 'bath') {
-      const ev = cur;
-      if (!ready(ev)) return true;
-      SND.giggle(); talk(LN.baTap, ev.actor, true); finishEv('tap');
-      return true;
-    }
-    if (cur) return false;
-    let ok = false; try { ok = BA.stage === 'rub' && BA.pid == null; } catch (er) {}
-    if (!ok) return false;
-    let sur = false; try { sur = !!BA.sur; } catch (er) {}
-    const r = allow('bath', { sur }); if (!r) return false;
-    const f = byId('baF'), area = byId('baArea');
-    if (!f || !area || !visible(f)) return false;
-    const ev = begin('bath', r, {}); ev.actor = f;
-    const fr = f.getBoundingClientRect(), A = area.getBoundingClientRect();
-    const goLeft = fr.left + fr.width / 2 > A.left + A.width / 2;   // 넓은 쪽 구석으로
-    const room = goLeft ? A.left - fr.left : A.right - fr.right;
-    const dx = goLeft ? Math.max(room + fr.width * .2, -fr.width * .62) : Math.min(room - fr.width * .2 + fr.width * .4, fr.width * .62);
-    const dy = -fr.height * .06;
-    SND.startle();
-    const w0 = safe(() => speaker(f)) || '';
-    if (recorded(LN.baRun, w0) || deviceVoice()) safe(() => say(LN.baRun, 'auto', null, { who: w0 }));
-    later(ev, 490, () => bubble(LN.baRun, f));   // 말풍선은 친구가 옮겨 간 자리에 띄워요(샤워기 얼굴을 가리지 않게)
-    // 문지르던 손가락으로 쫓아가 닿아도 톡과 똑같이 "히히, 잡혔다!"
-    listen(ev, area, 'pointermove', e2 => {
-      if (nowMs() - ev.t0 < 900) return;
-      const q = f.getBoundingClientRect();
-      if (Math.hypot((e2.clientX - q.left - q.width / 2) / q.width, (e2.clientY - q.top - q.height * .42) / q.height) > .36) return;
-      SND.giggle(); talk(LN.baTap, f, true); finishEv('tap');
-    });
-    const hold = anim(f, [{ translate: '0 0', scale: '1', rotate: '0deg' },
-      { translate: `${dx * .5}px ${dy - fr.height * .1}px`, scale: '.92', rotate: `${goLeft ? -8 : 8}deg`, offset: .5 },
-      { translate: `${dx}px ${dy}px`, scale: '.85', rotate: '0deg' }], { duration: 480, easing: 'ease-out', fill: 'forwards' });
-    later(ev, 560, () => { const im = f.querySelector('img'); if (im) wiggle(im, 4, 500); });
-    ev.end = how => {
-      if (how === 'clean') { if (hold) hold.cancel(); return; }
-      anim(f, [{ translate: `${dx}px ${dy}px`, scale: '.85', rotate: '0deg' }, { translate: `${dx * .4}px ${dy - fr.height * .14}px`, scale: '.95', rotate: '0deg', offset: .5 },
-        { translate: '0 0', scale: '1', rotate: '0deg' }], { duration: 440, easing: 'ease-in-out' });
-      if (hold) hold.cancel();
-      if (how === 'tap') setTimeout(() => { const im = f.querySelector('img'); if (im && im.isConnected) jelly(im); }, 440);
-    };
-    return true;   // 이 누름은 문지르기를 시작하지 않아요
   }
 
   // 생일 파티(12월에는 크리스마스 트리): 막 올린 과일·쿠키를 친구가 냠! → "어? 딸기가 어디 갔지? 히히" → 친구를 톡 "들켰다!" 하고 돌려놔요
@@ -919,12 +818,12 @@
   }
   // 앱을 열면 제일 좋아하는 친구(아직 없으면 아무 친구)가 먼저 달려 나와요 "유주야! 또 만났네!"
   // v76: 놀이를 마치고 놀이터로 돌아오면 두 번에 한 번 "유주야, 왔구나!"
-  let greeted = false, backN = 0, homeShownAt = 0, homeIdleAt = 3500, homeBusyUntil = 0, homePropUsed = false, messShown = false;
+  let greeted = false, backN = 0, homeShownAt = 0, homeIdleAt = 3500, homeBusyUntil = 0, homePropUsed = false;
   function greet(back) {
     if (screenNow() !== 'home' || overlayOpen() || cur) return false;
     const ch = favChar() || randChar(); if (!ch) return false;
     greeted = true;
-    const v = vmin(), z = v * 18, x = innerWidth * .51, y = innerHeight * .55;   // 병원과 생일 사이 빈 모래밭: 놀이 카드를 하나도 가리지 않는 자리
+    const v = vmin(), z = v * 18, tall = innerHeight > innerWidth, x = innerWidth * (tall ? .59 : .51), y = innerHeight * (tall ? .565 : .55);   // 병원과 생일 사이 빈 모래밭: 놀이 카드를 하나도 가리지 않는 자리
     const b = actor(ch, { w: z, h: z }); place(b, x, y); b.style.pointerEvents = 'none';   // 오가는 동안에는 오른쪽 카드들 앞을 지나가니 누르기를 막지 않아요
     const off = innerWidth - x + z;
     anim(b, [{ translate: `${off}px 0` }, { translate: `${off * .5}px -6%`, offset: .35 }, { translate: `${off * .25}px 0`, offset: .6 }, { translate: '0 -4%', offset: .85 }, { translate: '0 0' }], { duration: 950, easing: 'ease-out' });
@@ -936,44 +835,6 @@
       leaveAndRemove(b, [{ translate: '0 0' }, { translate: `${off}px 0` }], 800);
     }, 5600);
     return true;
-  }
-  // 목욕하다 나온 친구: 거품·물감을 묻힌 채 놀이터를 걸어요 → 톡 하면 뽀득!
-  function messPal(m) {
-    const ch = charById(m.id); if (!ch || screenNow() !== 'home') return;
-    messShown = true; homeBusyUntil = Math.max(homeBusyUntil, nowMs() + 13000);   // 그동안 똑똑·놀자는 쉬어요
-    const v = vmin(), z = v * 22, x = innerWidth * .06, y = innerHeight - z * 1.02 - v * 2;
-    const b = actor(ch, { w: z, h: z, label: ch.name }); place(b, x, y);
-    const dots = m.kind === 'paint'
-      ? [[20, 30, 14], [60, 22, 11], [42, 55, 16], [70, 62, 12], [28, 72, 10]]
-      : [[18, 18, 22], [58, 8, 18], [72, 40, 20], [24, 52, 16], [50, 66, 18]];
-    let colors = ['#ec3434', '#f5c400', '#13a8f0', '#48c774']; try { if (Array.isArray(BA74_COLORS)) colors = BA74_COLORS; } catch (e) {}
-    dots.forEach(([l, t, s], i) => {
-      const d = document.createElement('i');
-      d.className = 'ego-prop ' + (m.kind === 'paint' ? 'ego-paint' : 'ego-foam');
-      Object.assign(d.style, { left: l + '%', top: t + '%', width: s + '%', height: s + '%' });
-      if (m.kind === 'paint') d.style.background = colors[i % colors.length];
-      b.appendChild(d);
-    });
-    if (m.kind === 'foam' && m.paint) [[36, 30, 9], [64, 74, 8]].forEach(([l, t, s], i) => {
-      const d = document.createElement('i'); d.className = 'ego-prop ego-paint';
-      Object.assign(d.style, { left: l + '%', top: t + '%', width: s + '%', height: s + '%', background: colors[(i + 1) % colors.length] }); b.appendChild(d);
-    });
-    const off = -(x + z);
-    anim(b, [{ translate: `${off}px 0` }, { translate: `${off * .66}px -4%`, offset: .2 }, { translate: `${off * .44}px 0`, offset: .4 }, { translate: `${off * .2}px -4%`, offset: .7 }, { translate: '0 0' }], { duration: 1500, easing: 'linear' });
-    setTimeout(() => { if (b.isConnected && !b._clean) talk(m.kind === 'paint' ? LN.paint : LN.foam, b, true); }, 1500);
-    setTimeout(() => {   // 안 씻겨 주면 12초 뒤에 그냥 나가요(30분 안에 다시 오면 또 나와요)
-      if (b.isConnected && !b._clean) leaveAndRemove(b, [{ translate: '0 0' }, { translate: `${off}px 0` }], 1200);
-    }, 12000);
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault(); e.stopPropagation();
-      if (b._clean) return;
-      b._clean = true; setMess(null);
-      const ds = [...b.querySelectorAll('.ego-prop')];
-      ds.forEach((d, i) => setTimeout(() => { if (!d.isConnected) return; const c = center(d); safe(() => burst(c.x, c.y, 6, c.w * 2)); d.remove(); }, i * 70));
-      SND.pop();
-      setTimeout(() => { if (!b.isConnected) return; SND.sparkle(); jelly(b._img); talk(LN.clean, b, true); live(b, b._img, false); }, 420);
-      setTimeout(() => { if (!b.isConnected) return; living.delete(b); leaveAndRemove(b, [{ translate: '0 0' }, { translate: `${off}px 0` }], 900); }, 4200);
-    });
   }
   // 놀이터 배경 소품(기차역·터널)을 처음 만지면: 작은 기차가 칙칙폭폭 지나가요(놀이터에 올 때마다 한 번)
   function homeProp(e) {
@@ -1030,15 +891,6 @@
     } catch (e) { return null; }
   }
   let peekIdleAt = 8500, peekFreeAt = 0;
-  let cookN = -1;
-  function cookTick() {   // 요리(밥 주기의 냄비): 재료를 넣을 때마다 구석 친구가 짝짝
-    if (screenNow() !== 'feed') { cookN = -1; return; }
-    let K = null; try { K = FD.stage === 'cook' ? FD.ck : null; } catch (e) {}
-    if (!K) { cookN = -1; return; }
-    const n = K.n | 0;
-    if (cookN >= 0 && n > cookN) specClap();
-    cookN = n;
-  }
 
   // ── 화면이 바뀌면 다 정리 (우선순위 1) ──
   let prevScreen = '';
@@ -1054,20 +906,15 @@
     const prev = prevScreen; prevScreen = id;
     finishEv('clean');
     clearActors();
-    if (prev === 'bath' && id !== 'bath') noteMess();
-    if (id === 'bath') setMess(null);
     if (id === 'draw') { drawStroke = 0; drawIdleAt = rnd(...CFG.drawIdle); }
     if (id === 'peek') peekIdleAt = rnd(...CFG.peekIdle);
     if (id === 'home') {
-      homeShownAt = nowMs(); homeIdleAt = rnd(...CFG.homeIdle); homePropUsed = false; messShown = false;
+      homeShownAt = nowMs(); homeIdleAt = rnd(...CFG.homeIdle); homePropUsed = false;
       const v = (() => { try { return S.visit; } catch (e) { return 0; } })();
       const back = greeted && !!prev && prev !== 'home' && (backN++ % 2 === 0);   // 놀이에서 돌아올 때 1·3·5번째
       setTimeout(() => {
         if (screenNow() !== 'home' || (() => { try { return S.visit !== v; } catch (e) { return true; } })()) return;
-        let wait = 0;
-        if (isUnlocked() && (!greeted || back) && greet(greeted)) wait = 2400;
-        const m = getMess();
-        if (m) setTimeout(() => { if (screenNow() === 'home' && !messShown && !cur) messPal(m); }, wait + 400);
+        if (isUnlocked() && (!greeted || back)) greet(greeted);
       }, 1500);
     }
   }
@@ -1085,9 +932,9 @@
     }
     // 처음 열었을 때: 소리가 켜지면(첫 터치) 인사
     if (!greeted && screenNow() === 'home' && isUnlocked() && homeShownAt && n - homeShownAt > 1500 && !cur) {
-      const m = greet(false) && getMess(); if (m && !messShown) setTimeout(() => { if (screenNow() === 'home' && !messShown && !cur) messPal(m); }, 2800);
+      greet(false);
     }
-    safe(homeTick); safe(peekTick); safe(drawTick); safe(trTick); safe(cookTick);
+    safe(homeTick); safe(peekTick); safe(drawTick); safe(trTick);
   }
 
   // ── 연결 ──
@@ -1095,8 +942,6 @@
     switch (kind) {
       case 'screen': return onScreen(a[0]);
       case 'hoSteth': return hoSteth(a[0]);
-      case 'fdOffer': return fdOffer(a[0]);
-      case 'baDown': return baDown(a[0]);
       case 'ckDeco': return ckDeco(a[0], a[1]);
       case 'pzLock': return pzLock(a[0]);
       case 'pzIdle': return pzIdle(a[0]);
@@ -1131,7 +976,7 @@
   window.EgoEngine = {
     on, voiceLines,
     cfg: CFG,
-    state: () => ({ event: cur ? cur.type : null, lastType, fav: (favChar() || {}).id || null, mess: getMess(), rounds: JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(rounds).map(([k, r]) => [k, { n: r.n, dec: r.dec, used: r.used }])))) }),
+    state: () => ({ event: cur ? cur.type : null, lastType, fav: (favChar() || {}).id || null, rounds: JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(rounds).map(([k, r]) => [k, { n: r.n, dec: r.dec, used: r.used }])))) }),
     finish: () => finishEv('clean')
   };
 })();

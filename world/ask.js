@@ -12,6 +12,7 @@ import { freeSheet } from './core/skin.js';
 import { Dir } from './director.js';
 import { Store } from './store.js';
 import { Xmas } from './xmas.js';
+import { Cam } from './cam.js';
 
 const ROOMS = ['yard', 'bath', 'kit', 'bed'], HOURS = [10, 12.5, 15, 17.3], WIN = [10, 11, 0, 1, 2].includes(new Date().getMonth()), PICS = [WIN ? 'chars/xm_snowman.webp' : 'chars/tree.webp', 'chars/ba_tub.webp', 'world/art/fo_cake.webp', 'chars/ba_bed.webp'];
 const P1 = { x: 0, y: 0 }, GLOW = [1, .88, .42], MUDX = 1330, FOODS = ['cake', 'cookie', 'goguma', 'corn', 'rice', 'tteok', 'cheese', 'melon', 'star', 'cone'];
@@ -39,22 +40,83 @@ const STEPS = [
     tick(a) { if (a.mode === 'gift') { if (!a.gift || a.gift.dead) a.n = 3; else a.n = Math.max(a.n, a.gift.n); } else if (a.star.slot === W.P.yard.mudS) { a.star.mudSt = 90; a.n = Math.max(a.n, 1); a.tryN = 0; } },
     glow: a => a.mode === 'gift' ? a.gift && !a.gift.dead && !a.gift.para ? { x: a.gift.x, y: a.gift.y - a.gift.h * .5, r: a.gift.w * .72, t: a.gift } : null : { x: W.P.yard.X(MUDX), y: 742, r: 235, q: .34, f: a.star.slot ? a.star : null, tx: W.P.yard.X(MUDX) - (a.star.slot ? 0 : 50), ty: a.star.slot ? a.star.s.cy : 716 },
   },
-  { // ---- 욕실: 욕조에 퐁당, 쓱쓱 ----
-    need: () => 6, gap: .30, spots: () => ({ star: [880, 772], yuju: [1070, 720] }),   // 구경 친구는 부엌에서 먼저 기다려요(좁은 데 셋이 뭉치지 않게)
-   
-    pic: a => a.star.slot === W.P.bath.tub ? 'soap' : 'chars/ba_tub.webp', lines: () => ['어머나, 진흙투성이가 됐어요! 목욕하러 가요!', '쓱쓱 문질러서 닦아 줘요!'], more: a => a.star.slot === W.P.bath.tub ? ['쓱쓱 문질러요!', '조금만 더 쓱쓱!', '보글보글!', '쓱싹쓱싹!'] : ['어머나, 진흙투성이가 됐어요! 목욕하러 가요!', '쓱쓱 문질러서 닦아 줘요!'],
-    early(a) { const w = W.P.bath.water; if (!W.seen(W.P.bath.X(420), 420)) { Dir.t.fill(118, 5); if (W.P.bath.faucet.on) W.P.bath.faucet.turn(false); } if (a.star.mud < .16) Dir.t.grime(a.star, 40); },
-    at(a, x, y, t) { const w = W.P.bath.water; return t === a.star || x > w.x0 - 40 && x < w.x1 + 40 && y > w.mouth - 60 && y < 725 && !(t && t.isFriend); },
+  { // ---- 욕실: 욕조에 퐁당 쓱쓱(~6) → 드라이어로 보송보송(~9) → 치카치카(~12) → 컵에 물 받아 가글가글 퉤(~15) ----
+    // 드라이어·칫솔·컵은 톡하면 스스로 날아가서 해 주고, 들고 직접 해도 돼요. a.sub 지금 하는 것(0 씻기, 1 말리기, 2 이 닦기, 3 가글), a.hold 다음 것을 기다리는 때
+    need: () => 15, gap: .30, spots: a => ({ star: [880, 772], yuju: a.n >= 9 ? [1160, 768] : [1070, 720] }),   // 구경 친구는 부엌에서 먼저 기다려요(좁은 데 셋이 뭉치지 않게)
+    sub: n => n < 6 ? 0 : n < 9 ? 1 : n < 12 ? 2 : 3, tool: a => { const p = W.P.bath; return [null, p.dryer, p.brush, p.cup][a.sub] || null; },
+    pic: a => a.sub > 0 ? ['', 'chars/ba_dryer.webp', 'tbrush', 'cup'][a.sub] : a.star.slot === W.P.bath.tub ? 'soap' : 'chars/ba_tub.webp',
+    lines(a) { return [['어머나, 진흙투성이가 됐어요! 목욕하러 가요!', '쓱쓱 문질러서 닦아 줘요!'], ['바람이 쌩쌩 불어요!'], ['칫솔을 톡 눌러요! 치카치카', '이에 뭐가 묻었어요! 쓱쓱 문질러서 닦아 줘요'], ['이제 물로 가글가글! 컵을 톡 눌러요']][this.sub(a.n)]; },
+    more: a => a.sub === 1 ? a.wind ? ['바람이 쌩쌩 불어요!'] : [] : a.sub === 2 ? Cam.live ? ['치카치카! 거울 속 나도 같이 치카치카!', '치카치카 쓱쓱!'] : ['치카치카 쓱쓱!', '치카치카! 깨끗해지고 있어요!', '칫솔을 톡 눌러요! 치카치카'] : a.sub === 3 ? a.n > 12 ? ['한 번 더 가글가글!', '컵을 톡 눌러요! 가글가글'] : ['컵을 톡 눌러요! 가글가글', '이제 물로 가글가글! 컵을 톡 눌러요'] : a.star.slot === W.P.bath.tub ? ['쓱쓱 문질러요!', '조금만 더 쓱쓱!', '보글보글!', '쓱싹쓱싹!'] : ['어머나, 진흙투성이가 됐어요! 목욕하러 가요!', '쓱쓱 문질러서 닦아 줘요!'],
+    early(a) { a.sub = -1; a.hold = 0; if (a.kn[1] >= 6) return; if (!W.seen(W.P.bath.X(420), 420)) { Dir.t.fill(118, 5); if (W.P.bath.faucet.on) W.P.bath.faucet.turn(false); } if (a.star.mud < .16) Dir.t.grime(a.star, 40); },
+    at(a, x, y, t) {
+      const p = W.P.bath, w = p.water; if (t === a.star) return true; if (a.sub < 1) return x > w.x0 - 40 && x < w.x1 + 40 && y > w.mouth - 60 && y < 725 && !(t && t.isFriend);
+      const T = this.tool(a); if (t === T) return true; if (t && t.isFriend) return false; return Math.hypot(x - T.x, y - T.y + T.h * .5) < 105 || a.sub > 1 && Math.abs(x - p.X(938)) < 125 && y > 330 && y < 710;
+    },
     act(a, by) {
-      const f = a.star, p = W.P.bath, w = p.water; if (f.slot !== p.tub) { if (!a.ready(f, p.tub, p.X(420), w.y - 30, 1.5)) return false; if (a.n) a.n = Math.min(a.n + 1, 5); if (f.slot === p.tub) return true; f.lane = 752; if (f.air > .1 || !(f.s.setV(0, 0), Dir.leap(f, p.X(420), undefined, 170))) f.launch(clamp((p.X(420) - f.s.cx) / .8, -1300, 1300), -520); f.thrown = false; a.later(1.25, () => { if (a.clear(f, p.tub)) { f.s.set(p.X(420), w.y - 30, 0); f.syncXY(); f.put(p.tub); } }); return true; }
+      const f = a.star, p = W.P.bath, w = p.water; if (a.hold > W.t) return false; if (a.sub === 1) return this.dry(a, by); if (a.sub > 1) return f.slot !== p.sinkSlot ? this.sit(a) : a.sub === 2 ? this.brush(a, by) : this.sip(a);
+      if (f.slot !== p.tub) { if (!a.ready(f, p.tub, p.X(420), w.y - 30, 1.5)) return false; if (a.n) a.n = Math.min(a.n + 1, 5); if (f.slot === p.tub) return true; f.lane = 752; if (f.air > .1 || !(f.s.setV(0, 0), Dir.leap(f, p.X(420), undefined, 170))) f.launch(clamp((p.X(420) - f.s.cx) / .8, -1300, 1300), -520); f.thrown = false; a.later(1.25, () => { if (a.sub < 1 && a.clear(f, p.tub)) { f.s.set(p.X(420), w.y - 30, 0); f.syncXY(); f.put(p.tub); } }); return true; }
       a.soap = W.t; const k = f.skin; for (let i = 0; i < 6; i++) { const u = rnd(.12, .88), v = rnd(.12, .85); k.put('foam', u, v, .13, .8); f.sudA = 60; f.addSuds(u, v, 60); } for (let i = 0; i < 14; i++) k.wipe('paint', rnd(.05, .95), rnd(.1, 1), .16, .8); f.s.wobble(a.n % 2 ? 300 : -300); S.play('scrub', { x: f.x, v: .7, p: rnd(.95, 1.12) }); S.play('bubpop', { x: f.x, v: .3, d: .12 }); FX.bubbles(f.s.cx, f.s.cy, 7); w.addFoam && w.addFoam(f.s.cx + rnd(-90, 90), 1, 40); if (a.n % 2) f.laugh(true); a.n++; return true;
     },
-    tick(a) { const f = a.star; if (f.id === 'cat' && f.pw) f.pw.brave = W.t + 6; if (f.slot === W.P.bath.tub) { a.n = Math.max(a.n, 1); a.tryN = 0; } },   // 물이 무서운 고양이도 부탁한 목욕은 용감하게(안 그러면 자꾸 뛰쳐나와요)
-    end(a) { // 물을 촤르르: 거품과 진흙이 다 씻겨요
-      const f = a.star, p = W.P.bath, k = f.skin; S.play('shower', { x: f.x, v: .6 }); FX.splash(f.s.cx, f.s.cy - f.h * .4, 1.2); let n = 0; const g = () => { if (n++ > 9) { k.thin(1); for (const L of ['foam', 'snow']) k.fade(L, 1); f.suds.length = 0; f.mudF = 0; FX.sparkle(f.s.cx, f.s.cy, 14, f.w * .6); for (const o of [a.yuju, a.pal]) if (o && !o.dead) rinse(o); return; } k.thin(.45); k.fade('foam', .4); f.washSuds(.5, n / 10, .3, 3); for (let i = 0; i < 5; i++) FX.add({ k: K.drop, x: f.s.cx + rnd(-.5, .5) * f.w, y: topOf(f) - 40, vy: rnd(300, 560), g: 900, s0: rnd(14, 24), s1: 10, life: .5, c: [.75, .92, 1], a: .95 }); W.after(.07, g, f); }; g();
-      a.later(1.5, () => { if (f.slot === p.tub) { f.launch(clamp((p.X(845) - f.s.cx) / .93, 250, 620), -1080, 0); f.neat = true; f.thrown = false; S.play('whee', { x: f.x, v: .4, p: f.low }); } }); return ['깨끗해졌어요! 반짝반짝!', '뽀득! 깨끗해졌다!'];
+    // 다음 것으로 넘어갈 때 한 번. re면 하다가 만 것을 이어서 하는 참
+    turn(a, s, re) {
+      const f = a.star, p = W.P.bath, was = a.pn; a.sub = s; a.miss = a.tryN = 0; a.wind = a.blowT = a.sipT = a.pour = 0; if (s > 1) p.askF = f; if (s === 3 && re) p.cup.wa = a.n > 12 ? 1 : 0; if (s < 1) return;
+      if (!re) { a.pn = 0; a.auto = false; a.tp = 0; a.tA = was ? 5 : 17; S.play('ding', { x: f.x, v: .45, p: .9 + s * .12 }); FX.stars(f.s.cx, topOf(f), 7); FX.hearts(f.s.cx, topOf(f), 4); }
+      if (s === 1) { a.hold = a.jump = W.t + (re ? .6 : 2.7); if (!re) this.out(a); else this.soak(f); a.later(re ? .5 : 2.9, () => { if (a.sub === 1) f.sneeze(); }); }
+      else if (s === 2) { a.hold = W.t + (re ? .5 : 1.2); const y = a.yuju; if (y && !y.held && !y.glass && !re) a.move(y, p.X(1160), 768); a.later(re ? .5 : 1.2, () => { if (a.sub === 2 && f.slot !== p.sinkSlot) this.sit(a); }); if (!re) a.later(2.2, () => { if (a.sub === 2) a.tell(this.lines(a), 1); }); }
+      else { a.hold = W.t + (re ? .5 : .4); if (!re) { f.laugh(true); a.tell(this.lines(a), 1); } }
     },
-    glow: a => a.star.slot === W.P.bath.tub ? { x: a.star.s.cx, y: a.star.s.cy, r: wide(a.star) * 1.25, f: a.star, rub: true } : { x: W.P.bath.X(420), y: 560, r: 330, q: .62, tx: W.P.bath.X(420), ty: 560 },
+    soak(f) { for (let i = 0; i < 16; i++) f.skin.put('wet', rnd(.08, .92), rnd(.05, .95), .2, .7); },
+    // 물을 촤르르: 거품과 진흙이 다 씻기고 욕조에서 폴짝 나와요. 온몸이 흠뻑
+    out(a) {
+      const f = a.star, p = W.P.bath, k = f.skin; S.play('shower', { x: f.x, v: .6 }); FX.splash(f.s.cx, f.s.cy - f.h * .4, 1.2); let n = 0; const g = () => { if (n++ > 9) { k.thin(1); for (const L of ['foam', 'snow']) k.fade(L, 1); f.suds.length = 0; f.mudF = 0; this.soak(f); FX.sparkle(f.s.cx, f.s.cy, 14, f.w * .6); for (const o of [a.yuju, a.pal]) if (o && !o.dead) rinse(o); return; } k.thin(.45); k.fade('foam', .4); f.washSuds(.5, n / 10, .3, 3); for (let i = 0; i < 5; i++) FX.add({ k: K.drop, x: f.s.cx + rnd(-.5, .5) * f.w, y: topOf(f) - 40, vy: rnd(300, 560), g: 900, s0: rnd(14, 24), s1: 10, life: .5, c: [.75, .92, 1], a: .95 }); W.after(.07, g, f); }; g();
+      a.tell(['깨끗해졌어요! 반짝반짝!', '뽀득! 깨끗해졌다!'], 2); a.later(1.5, () => { if (f.slot === p.tub) { f.launch(clamp((p.X(845) - f.s.cx) / .93, 250, 620), -1080, 0); f.neat = true; f.thrown = false; S.play('whee', { x: f.x, v: .4, p: f.low }); } });
+    },
+    // 말리기: 한 번에 젖은 몸이 3분의 1씩 보송보송
+    dry(a, by) {
+      const f = a.star, d = W.P.bath.dryer; if (f.slot) { if (a.jump > W.t) return false; a.jump = W.t + 1; a.move(f, W.P.bath.X(880), 772); return true; } if (W.P.bath.towel.held && by === 'rub') { this.fluff(a); return true; } if (d.held) return false;
+      if (d.hp && !d.hp.ask) d.hp = null; this.gale(a); return d.dry(f, { ask: 1, ok: () => a.on && a.sub === 1 && a.star === f && !f.dead && f.mode !== 'held', dur: () => .85, each: () => this.fluff(a), max: Math.max(1, 9 - a.n), pw: .3 });
+    },
+    gale(a) { if (!a.wind) { a.wind = 1; a.tell(['바람이 쌩쌩 불어요!'], 2); } },
+    fluff(a) { const f = a.star; if (a.sub !== 1 || a.n > 8) return; a.n++; f.skin.fade('wet', .34); f.s.squash(a.n % 2 ? 160 : -160); FX.sparkle(f.s.cx, f.s.cy, 7, f.w * .6); S.play('pop', { x: f.x, v: .3, p: 1 + (a.n - 6) * .14 }); if (a.n > 8) { f.fluff(); f.laugh(true); } else if (a.n === 8) f.laugh(true); },
+    // 세면대로 폴짝
+    sit(a) { const f = a.star, p = W.P.bath, s = p.sinkSlot, x = p.X(938); if (!a.ready(f, s, x, 430, 1.3)) return false; if (f.slot === s) return true; f.s.squash(260); f.launch(clamp((x - f.s.cx) / .55, -900, 900), -1030); f.neat = true; f.thrown = false; S.play('whee', { x: f.x, v: .4, p: f.low }); a.later(.55, () => { if (a.sub > 1 && a.clear(f, s)) f.put(s); }); return true; },
+    // 치카치카: 솔이 이 위를 오가고, 때가 하나씩 퐁
+    wash(a) { const f = a.star, T = f.teeth, d = T && T.d.find(d => d.a > 0); if (!d) return; d.a = 0; const q = f.s.at(d.u, d.v, P1); FX.sparkle(q.x, q.y, 3, 24); S.play('foampop', { x: q.x, v: .4, p: 1.1 + .06 * T.d.filter(d => d.a <= 0).length }); },
+    brush(a, by) {
+      const f = a.star, b = W.P.bath.brush, T = f.teeth; if (!T) return false; if (b.held) { if (by !== 'rub') return false; for (let i = 0; i < 3; i++) this.wash(a); T.foam = Math.min(1, T.foam + .3); return true; }
+      let k = 0; if (b.hp && !b.hp.ask) b.hp = null; return b.help({ ask: 1, ok: () => a.on && a.sub === 2 && a.star === f && !!f.teeth, dur: () => .9, max: 3, at: u => { const m = f.s.at(f.teeth.box[0], f.teeth.box[1], P1); return { x: m.x + 58 + Math.sin(u * 17) * f.teeth.box[2] * f.w * .34, y: m.y + b.h * .5 + 8 + Math.sin(u * 7) * 9, rot: Math.sin(u * 17) * .08 }; },
+        work: dt => { const m = f.s.at(f.teeth.box[0], f.teeth.box[1], P1); f.wide = 1.2; f.teeth.foam = Math.min(1, f.teeth.foam + dt * .5); S.keep('teeth', 'scrub', .5, 1.45, m.x); if (chance(dt * 14)) FX.burst(K.foam, m.x + rnd(-30, 30), m.y, 1, { sp: 150, s: 18, s1: 8, g: 600, life: .5 }); if ((k += dt / .9 * 3) >= 1) { k--; this.wash(a); } }, each: () => { this.wash(a); f.s.wobble(a.n % 2 ? 160 : -160); k = 0; } });
+    },
+    // 컵: 물 받기 → 가글가글 → 한 번 더 하고 퉤
+    sip(a) {
+      const f = a.star, p = W.P.bath, C = p.cup, x = p.X(938); if (C.held || a.pour > W.t) return false; let g = 0;
+      return C.help({ ask: 1, ok: () => a.on && a.sub === 3 && a.star === f && f.slot === p.sinkSlot && !(a.pour > W.t), dur: () => a.n < 13 ? .9 : .8, max: 3, at: u => a.n < 13 ? { x, y: 588, rot: 0 } : this.lip(f, C, u),
+        work: (dt, u) => { if (a.n < 13) { p.def.tapOn(p, .3); C.wa = Math.min(1, Math.max(C.wa, u / .8)); } else { if (!g) { g = 1; if (C.wa < .3) C.wa = 1; S.play('glug', { x, v: .7 }); } this.drink(a, dt); } }, each: () => { g = 0; this.sipped(a); } });
+    },
+    lip(f, C, u) { const m = f.pt('m', P1), r = -.12 - .85 * Math.min(1, u * 3); return { x: m.x + 16 - Math.sin(r) * C.h * .5, y: m.y + C.h * .5 + Math.cos(r) * C.h * .42, rot: r }; },
+    drink(a, dt) { const f = a.star, C = W.P.bath.cup; C.wa = Math.max(0, C.wa - dt * .62); f.wide = 0; f.puffC = .07 + .05 * Math.sin(W.t * 24); if (chance(dt * 12)) { const m = f.pt('m', P1); FX.add({ k: K.drop, x: m.x + rnd(-24, 24), y: m.y + 6, vx: rnd(-90, 90), vy: rnd(-160, -40), g: 1200, s0: 14, s1: 6, life: .5, c: [.7, .9, 1], a: .9 }); } },
+    sipped(a) {
+      const f = a.star, p = W.P.bath, C = p.cup; if (a.sub !== 3) return; f.puffC = 0; if (a.n < 13) { a.n = 13; C.wa = 1; S.play('cup', { x: C.x, v: .5, p: 1.2 }); FX.sparkle(C.x, C.y - C.h, 5, 40); return; }
+      if (a.n < 14) { a.n = 14; f.s.wobble(320); S.play('glug', { x: f.x, v: .6, p: 1.12 }); FX.bubbles(f.s.cx, f.s.cy - 20, 5); return; }
+      C.hp = null; a.pour = W.t + 3; a.tell(['가글가글'], 2); p.rinse(f, () => { if (a.on && a.i === 1 && a.ph === 'ask' && a.sub === 3) { a.n = 15; C.wa = 0; } });   // 퉤 하고 반짝하면 끝. 그 사이에 세면대를 떠났으면 3초 뒤 다시
+    },
+    tick(a, dt) {
+      const f = a.star, p = W.P.bath, s = this.sub(a.n); if (f.id === 'cat' && f.pw) f.pw.brave = W.t + 6;   // 물이 무서운 고양이도 부탁한 목욕은 용감하게(안 그러면 자꾸 뛰쳐나와요)
+      if (s !== a.sub) this.turn(a, s, a.sub < 0); if (s < 1) { if (f.slot === p.tub) { a.n = Math.max(a.n, 1); a.tryN = 0; } return; }
+      f.tugQ = p.tub; f.tugE = W.t + 1;   // 물을 좋아하는 친구도 씻고 나온 다음에는 욕조로 도로 안 들어가요
+      if (s < 2) { const d = p.dryer; W.towT = W.t + .5; if (d.held && d.on1 === f && a.hold < W.t) { this.gale(a); a.tp = 0; if ((a.blowT += dt) > .85) { a.blowT = 0; this.fluff(a); a.prog(); } } return; }   // 흠뻑 젖은 채로 털지 않고 말려 줄 때까지 기다려요
+      if (f.slot !== p.sinkSlot) { a.tee = null; if (still(f) && a.hold < W.t && W.idle > 1.6) this.sit(a); return; } a.tryN = 0; const T = f.teeth; if (!T) return;
+      if (T !== a.tee) { a.tee = T; for (let i = 0; i < T.d.length && (s > 2 || i < (a.n - 9) * 3); i++) T.d[i].a = 0; if (s > 2) { T.done = 1; T.foam = .8; } }   // 세면대를 떠났다 와도 하던 데서부터
+      if (s < 3) { f.wide = Math.max(f.wide || 0, .3); const n = T.d.filter(d => d.a > 0).length; if (!n) { T.done = 1; T.foam = Math.max(T.foam, .6); a.n = 12; } else a.n = Math.max(a.n, 9 + Math.min(2, (8 - n) / 3 | 0)); return; }
+      const C = p.cup; if (!C.held || a.pour > W.t) return; const x = p.X(938), m = f.pt('m', P1);   // 컵을 들고 직접: 수도 밑에 대면 물이 차고, 입에 대면 꿀꺽
+      if (Math.hypot(C.x - m.x, C.y - C.h * .7 - m.y) < 120) { if (a.n < 13) { this.sipped(a); return; } if (C.wa < .3 && !a.sipT) C.wa = 1; if (!a.sipT) S.play('glug', { x, v: .7 }); C.rot += (-.8 - C.rot) * Math.min(1, dt * 12); this.drink(a, dt); a.tp = 0; if ((a.sipT += dt) > .8) { a.sipT = 0; this.sipped(a); a.prog(); } } else { if (a.sipT) { a.sipT = 0; f.puffC = 0; } if (Math.abs(C.x - x) < 100 && C.y > 470 && C.y < 700) { p.def.tapOn(p, .3); C.wa = Math.min(1, C.wa + dt * 1.2); a.tp = 0; if (C.wa >= 1 && a.n < 13) { this.sipped(a); a.prog(); } } }
+    },
+    bye(a) { const p = W.P.bath; p.askF = null; p.cup.wa = 0; for (const t of [p.dryer, p.brush, p.cup]) t.hp = null; a.sub = -1; },   // 욕실을 떠날 때
+    end(a) { const f = a.star, p = W.P.bath; p.askF = null; a.later(1.3, () => { if (f.slot === p.sinkSlot) { f.launch(-260, -760, 0); f.neat = true; f.thrown = false; S.play('whee', { x: f.x, v: .4, p: f.low }); } }); return ['이가 반짝반짝 깨끗해요!', '이가 반짝반짝!']; },
+    glow(a) {
+      const f = a.star, p = W.P.bath; if (a.sub < 1) return f.slot === p.tub ? { x: f.s.cx, y: f.s.cy, r: wide(f) * 1.25, f, rub: true } : { x: p.X(420), y: 560, r: 330, q: .62, tx: p.X(420), ty: 560 };
+      const T = this.tool(a); if (a.hold > W.t || a.pour > W.t || T.hp) return null; if (a.sub > 1 && f.slot !== p.sinkSlot) return { x: p.X(938), y: 590, r: 130 }; if (T.held) { const m = a.sub > 1 ? f.pt('m', P1) : f.s; return { x: a.sub > 1 ? m.x : m.cx, y: a.sub > 1 ? m.y : m.cy, r: a.sub > 1 ? 80 : wide(f) * 1.2, f, rub: a.sub < 3 }; } return { x: T.x, y: T.y - T.h * .5, r: a.sub === 1 ? 88 : 74, t: T };
+    },
   },
   { // ---- 부엌: 세 입 냠냠 ----
     need: () => 3, gap: .5, spots: () => ({ star: [1000, 746, 1], yuju: [786, 746, 0], pal: [330, 772] }),
@@ -166,7 +228,7 @@ const UI = {
 
 // ================= 이야기 =================
 export const Ask = {
-  live: false, on: false, ph: '', i: 0, n: 0, t: 0, tA: 0, tp: 0, key: 0, hey: -1, got: [0, 0, 0, 0], star: null, yuju: null, pal: null, mode: 'mud', gift: null, food: [], menu: ['cake'], mv: [], jump: 0, miss: 0, soap: -9, round: 0, last: [], sayQ: null, spoke: [], lastSay: -9, swT: -9, swD: 0, auto: false, coming: null, tryN: 0, offT: 0, kn: [0, 0, 0, 0], kt: [0, 0, 0, 0], frN: 0, frOn: false, mk: '', outs: [],
+  live: false, on: false, ph: '', i: 0, n: 0, t: 0, tA: 0, tp: 0, key: 0, hey: -1, got: [0, 0, 0, 0], star: null, yuju: null, pal: null, mode: 'mud', gift: null, food: [], menu: ['cake'], mv: [], jump: 0, miss: 0, soap: -9, sub: -1, hold: 0, pour: 0, wind: 0, blowT: 0, sipT: 0, tee: null, round: 0, last: [], sayQ: null, spoke: [], lastSay: -9, swT: -9, swD: 0, auto: false, coming: null, tryN: 0, offT: 0, kn: [0, 0, 0, 0], kt: [0, 0, 0, 0], frN: 0, frOn: false, mk: '', outs: [],
   // 부탁 놀이를 할 때인지: 네 방이 다 있고, 시험용으로 친구나 장면을 정해 두지 않았을 때
   want(o) { return !!o.ask || ROOMS.every(r => W.P[r]) && !o.friends && !o.ev && o.ask !== false && !/[?&]ask=0/.test(location.search); },
   // 저장한 이야기를 읽고 나올 친구 넷을 골라요: 유주, 주인공, 구경하는 친구 둘
@@ -184,7 +246,7 @@ export const Ask = {
     if (!this.want(o)) return; const F = id => W.friends.find(f => f.id === id); this.star = F(this.id) || W.friends.find(f => f.id !== 'yuju'); this.yuju = F('yuju'); if (!this.star || !this.yuju) return; const R = W.friends.filter(f => f !== this.star && f !== this.yuju); this.pal = R[0] || null; this.pal2 = R[1] || null; this.live = true; W.ask = this; Xmas.update(0);
     // 부탁이 이끄는 동안에는 부탁 밖의 말은 쉬어요(소리와 몸짓은 그대로). 밤 화면·기차·부모 메뉴의 말은 그대로 나와요
     const s0 = V.say, f0 = V.fr, mute = () => this.on && !W.paused && !document.body.classList.contains('ride') && !document.body.classList.contains('dark'); this.say0 = (t, q) => s0.call(V, t, q); V.say = (t, q) => mute() ? false : s0.call(V, t, q); V.fr = (f, t, q) => mute() ? false : f0.call(V, f, t, q);
-    UI.init(this); this.bub = W.add(new Bub(this), W.P.yard); W.add(new Halo(this.bub), W.P.yard); for (const n of PICS.concat('soap', 'plate', 'chars/ba_puddle.webp', 'sky_moon', 'sky_sun')) W.tex(n);
+    UI.init(this); this.bub = W.add(new Bub(this), W.P.yard); W.add(new Halo(this.bub), W.P.yard); for (const n of PICS.concat('soap', 'plate', 'chars/ba_puddle.webp', 'chars/ba_dryer.webp', 'tbrush', 'cup', 'sky_moon', 'sky_sun')) W.tex(n);
     W.on('tap', (t, p) => this.touch(t, p.x, p.y)); W.on('down', (p, t) => { this.lastD = W.t; if (!t) this.touch(null, p.x, p.y); }); W.on('go', s => { if (this.on && !this.mine) { const j = ROOMS.indexOf(s.p.id); if (j >= 0 && (j !== this.i || this.ph !== 'ask')) this.goto(j); } });
     W.tapSide = p => false;   // 화면 끝을 톡해도 저절로 안 넘어가요. 방은 단추로
     // 문지르다 스친 손에 방이 넘어가 부탁이 끊기지 않게: 한 번 밀면 그쪽 단추가 통통, 3초 안에 같은 쪽으로 또 밀면(들고 화면 끝에 1초 있어도) 넘어가요
@@ -197,7 +259,8 @@ export const Ask = {
     const [Y, B, C, D] = ROOMS.map(r => W.P[r]), out = t => { if (t && !t.dead) { if (t.slot) t.leave(); W.remove(t); } }, T = Y.T;
     for (const t of W.things.slice()) if (t.kind === 'snow' && !t.up && !t.dn) { for (const q of Y.parts) if (q.host === t) q.host = null; out(t); } for (const q of Y.parts) if (!q.host) q.hide = q.fixed = true; Y.hid = Y.hid.filter(h => h.th);   // 외톨이 눈덩이와 떨어진 당근·모자, 눈 밑에 숨은 물건(자는 동물 친구는 그대로)
     if (T) { T.cloth = T.cloth.filter(c => { if (c.host && c.host !== T.line && c.host.isFriend) return true; out(c); return false; }); const b = T.parcel; if (b) { out(b); b.hide = true; if (b.sl) b.sl.off = true; } }
-    for (const t of W.things.slice()) if (/^(Bomb|Shampoo|Wand|Squirt|Brush)$/.test(t.constructor.name) || t === B.cup || t.toy && !t.isFriend || t.kind === 'food' && !t.cell || t === D.pils[1]) out(t);
+    for (const t of W.things.slice()) if (/^(Bomb|Shampoo|Wand|Squirt)$/.test(t.constructor.name) || t.toy && !t.isFriend || t.kind === 'food' && !t.cell || t === D.pils[1]) out(t);
+    const c = B.cup; if (c.slot) c.leave(); if (c.ins) c.outof(); c.inW = null; c.hook = { x: c.home.x, y: c.home.y, rot: 0, z: 641 };   // 양치 컵은 놓으면 스르르 선반으로
     C.cells = C.cells.filter((c, i) => { if (c.my || c.fr && i % 2 === 0) return true; out(c.th); return false; });   // 냉장고는 반만, 벽 선반은 비워 둬요
   },
   later(s, fn) { const k = this.key; W.after(s, () => { if (k === this.key) fn(); }); },
@@ -208,7 +271,7 @@ export const Ask = {
 
   // ---- 방 옮기기 ---- 화면이 먼저 가면 친구들이 옆에서 폴짝폴짝 들어와요
   goto(i, now) {
-    const a = this; if (a.ph === 'ask') { a.kn[a.i] = a.n; a.kt[a.i] = a.tA; } if (a.i === 1 && i !== 1 && a.got[1]) for (const f of a.team()) rinse(f); a.key++; a.mv.length = 0; a.i = i; a.ph = 'go'; a.t = 0; a.hey = -1; a.auto = false; a.jump = 0; a.n = 0; for (const b of a.food) if (!b.dead && (b.fl || !W.seen(b.x, 0))) W.remove(b); for (const f of W.friends) { f.lookAt = null; if (f.softUp) f.softUp = 0; }
+    const a = this; if (a.ph === 'ask') { a.kn[a.i] = a.n; a.kt[a.i] = a.tA; } if (a.i === 1) { if (a.star) STEPS[1].bye(a); if (i !== 1 && a.got[1]) for (const f of a.team()) rinse(f); } a.key++; a.mv.length = 0; a.i = i; a.ph = 'go'; a.t = 0; a.hey = -1; a.auto = false; a.jump = 0; a.n = 0; for (const b of a.food) if (!b.dead && (b.fl || !W.seen(b.x, 0))) W.remove(b); for (const f of W.friends) { f.lookAt = null; if (f.softUp) f.softUp = 0; }
     if (i === 0) a.mode = Xmas.on && Xmas.left > 0 ? 'gift' : 'mud'; W.hourTo = HOURS[i]; if (W.focus) W.zoom(0, 0, 1, false); const x = a.camX(), d = x - W.cam.x; a.dir = d < -20 ? -1 : 1; a.cam = x;
     for (const f of a.team()) f.plc = false; if (now) { W.cam.x = x; W.cam.to = null; W.view = W.calcView(); a.placeAll(true); if (a.step.early) a.step.early(a); Music.want(W.here().def.music || ROOMS[i]); return; }
     if (Math.abs(d) > 4) { W.camTo(x, 1050); S.play('whoosh', { v: .22, p: 1.1 }); a.mine = true; W.emit('go', { x, p: W.P[ROOMS[i]] }, a.dir); a.mine = false; } a.fT = 0; a.far(0); if (a.step.early) a.step.early(a); if (W.glass && W.glass.dirty) { W.glass.drips.length = 0; W.glass.dry(); }
@@ -253,7 +316,10 @@ export const Ask = {
   },
 
   // ---- 손길 ----
+  // 지금 부탁에 쓰는 도구인지(톡하면 도구의 원래 장난 대신 부탁을 해요)
+  uses(t) { return this.on && this.i === 1 && this.ph === 'ask' && this.sub > 0 && t === STEPS[1].tool(this); },
   touch(t, x, y) {
+    if (this.i === 1 && t && t.wk && [W.P.bath.dryer, W.P.bath.brush, W.P.bath.cup].includes(t)) t.wk.n = 0;   // 여러 번 톡해도 장난치러 깨어나지 않게
     if (!this.on || t === this.bub) return; if (this.ph === 'wake') { if (t === this.star) this.wake(); return; } if (this.ph !== 'ask' || this.step.own && t && this.step.own(t)) return; // 주인공 앞에 장난감이나 다른 친구가 겹쳐 있어도 주인공 자리를 누른 것이면 돼요
     if (t === this.star || this.step.at(this, x, y, t) || this.star.hit(x, y) !== false) this.act(t && (t === this.gift || this.i === 3 && t && inBed(this)) ? 'own' : 'tap', t, x, y);
   },
@@ -278,7 +344,7 @@ export const Ask = {
   speak(L) { if (this.say0(L, { pri: 2, again: 0, gap: 0 })) { this.spoke.push(W.t); this.lastSay = W.t; return true; } return false; },
   talk() { const q = this.sayQ; if (q) { if (V.now && !V.now.f) { if (W.t - q.t > 5) this.sayQ = null; return; } if (this.count() < 8 && !this.speak(q.L) && !S.awake && this.ph !== 'joy') return; this.sayQ = null; return; }
     // 욕조나 침대에 들어가면 이제 할 일을 바로 말해 줘요
-    const in1 = this.ph === 'ask' && (this.i === 1 || this.i === 3) && !!this.star.slot; if (in1 && this.in2 !== this.key && !V.now && this.star.slot && this.n && W.t - this.lastSay > 2.2) { this.in2 = this.key; if (this.count() < 6) { this.speak(this.i === 1 ? ['쓱쓱 문질러요!'] : ['토닥토닥 해 줘요!']); return; } } if (this.ph === 'ask' && !V.now && W.t - Math.max(this.lastSay, V.lastEnd >= 0 ? this.lastSay : -9) > 9.5) this.tell(this.step.more(this)); else if (this.ph === 'wake' && W.t - this.lastSay > 9) this.tell(['톡 눌러서 깨워 줘요!']); },
+    const in1 = this.ph === 'ask' && (this.i === 1 && this.sub === 0 && this.star.slot === W.P.bath.tub || this.i === 3) && !!this.star.slot; if (in1 && this.in2 !== this.key && !V.now && this.star.slot && this.n && W.t - this.lastSay > 2.2) { this.in2 = this.key; if (this.count() < 6) { this.speak(this.i === 1 ? ['쓱쓱 문질러요!'] : ['토닥토닥 해 줘요!']); return; } } if (this.ph === 'ask' && !V.now && W.t - Math.max(this.lastSay, V.lastEnd >= 0 ? this.lastSay : -9) > 9.5) this.tell(this.step.more(this)); else if (this.ph === 'wake' && W.t - this.lastSay > 9) this.tell(['톡 눌러서 깨워 줘요!']); },
 
   // ---- 매 장면 ----
   update(dt) {
@@ -298,7 +364,7 @@ export const Ask = {
     const f = this.star, h = ROOMS.indexOf(W.here().id); if (!W.cam.to && !W.busy(1)) { if (h !== this.i) { this.goto(h); return; } if (Math.abs(W.cam.x - this.cam) > 3) W.camTo(this.cam, 500); } // 멀리 날아가 안 보이는 주인공(나뭇잎을 타고 둥실둥실, 옆방 트램펄린)은 1초 뒤 화면 가장자리에서 바로 들어와요
     if (!f.held && !f.ptr && !f.glass && !W.cam.to && this.jump < W.t && (!W.seen(f.s.cx, f.w * .6) || f.s.cy < -90) && !(f.air < 1 && this.mv.some(m => m.f === f))) { if ((this.offT += dt) > 1.2) { this.offT = 0; const q = this.spot(f); this.stop(f); this.loose(f); this.enter(f, q, this.seat(f, q)); } } else this.offT = 0;
     if ((this.gT = (this.gT || 0) - dt) > 0) return; this.gT = .5;
-    for (const o of this.crew()) { if (o.held || o.ptr || o.glass || o.mode === 'held' || W.idle < 1 || this.mv.some(m => m.f === o) || !(o.plc) || this.jump > W.t || o.mvK === this.key && o.mvN > 2 || W.t - (o.tchT || -99) < (o === f ? 2.5 : 9) || o !== f && o.slot && o.slot !== W.P.kit.seats[1]) continue; const q = this.spot(o), X = W.P[ROOMS[this.i]].X(q[0]), s = this.seat(o, q); if (o === f && this.i === 0 && o.slot === W.P.yard.mudS || o === f && this.i === 1 && o.slot === W.P.bath.tub || o === f && this.i === 3 && inBed(this)) continue; if (s ? o.slot === s : !o.slot && Math.abs(o.s.cx - X) < 120) { if (o.mode === 'sleep') o.wake(); continue; } if (!s && !W.seen(o.s.cx, o.w * .6) && Math.abs(o.s.cx - X) > 700 && !o.slot) { o.plc = false; continue; } if (!(o.air && o.air > .1)) { if (o.mvK !== this.key) { o.mvK = this.key; o.mvN = 0; } o.mvN++; this.move(o, X, q[1], () => this.arrive(o, s)); } }
+    for (const o of this.crew()) { if (o.held || o.ptr || o.glass || o.mode === 'held' || W.idle < 1 || this.mv.some(m => m.f === o) || !(o.plc) || this.jump > W.t || o.mvK === this.key && o.mvN > 2 || W.t - (o.tchT || -99) < (o === f ? 2.5 : 9) || o !== f && o.slot && o.slot !== W.P.kit.seats[1]) continue; const q = this.spot(o), X = W.P[ROOMS[this.i]].X(q[0]), s = this.seat(o, q); if (o === f && this.i === 0 && o.slot === W.P.yard.mudS || o === f && this.i === 1 && (this.hold > W.t || o.slot === (this.sub > 1 ? W.P.bath.sinkSlot : this.sub < 1 ? W.P.bath.tub : 0)) || o === f && this.i === 3 && inBed(this)) continue; if (s ? o.slot === s : !o.slot && Math.abs(o.s.cx - X) < 120) { if (o.mode === 'sleep') o.wake(); continue; } if (!s && !W.seen(o.s.cx, o.w * .6) && Math.abs(o.s.cx - X) > 700 && !o.slot) { o.plc = false; continue; } if (!(o.air && o.air > .1)) { if (o.mvK !== this.key) { o.mvK = this.key; o.mvN = 0; } o.mvN++; this.move(o, X, q[1], () => this.arrive(o, s)); } }
   },
   // 넷째 친구는 안 보이는 방에서 조용히 쉬어요
   far(dt) { if ((this.fT = (this.fT || 0) - dt) > 0) return; this.fT = 1; const j = this.i === 3 ? 0 : 3; for (const f of W.friends) if (f !== this.star && f !== this.yuju && f !== this.pal && !f.held && !f.ptr && !f.glass && !W.seen(f.s.cx, f.w * .6)) { const x = W.P[ROOMS[j]].X(j ? 1120 : 260); if (Math.abs(f.s.cx - x) > 300 && !W.seen(x, 200)) set(f, x, 748); }

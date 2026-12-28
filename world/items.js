@@ -50,7 +50,15 @@ export class Tool extends Item {
     if (f) { const u = f.s.inv(x, y, P1); if (f.mode === 'sleep' && l > 4) { f.napRub = (f.napRub || 0) + l; if (f.napRub > 500) { f.napRub = 0; f.wake(); } } this.apply(f, u.u, u.v, l, p, dt, x, y); } else if (this.air) this.air(x, y, l, dt);
   }
   dragEnd(p, c) { this.ox = undefined; super.dragEnd(p, c); }
-  tick(dt) { this.homing(dt); }
+  tick(dt) { if (!this.helping(dt)) this.homing(dt); }
+  // 톡하면 스스로 날아가 해 보이고 돌아와요. at(u) 있을 자리, work(dt, u) 하는 동안, each() 한 번이 끝나면, ok() 계속해도 되는지, dur 한 번에 걸리는 초, max 이어서 할 수 있는 만큼. 하는 사이에 또 톡하면 그만큼 더 해요
+  help(o) { if (this.held) return false; this.boing(6); const q = this.hp; if (q) { q.n = Math.min(q.n + 1, o.max || 3); return true; } this.hp = { n: 1, u: 0, t: 0, near: false, dur: () => .8, ...o }; return true; }
+  helping(dt) {
+    const q = this.hp; if (!q) return false; if (this.held || q.ok && !q.ok()) { this.hp = null; return false; }
+    const P = q.at(q.u), k = 1 - Math.exp(-(q.near ? 24 : 12) * dt); q.t += dt; this.fixed = true; this.awayT = 0; this.z = 2700; this.x += (P.x - this.x) * k; this.y += (P.y - this.y) * k; this.rot += ((P.rot || 0) - this.rot) * k;
+    if (!q.near && (Math.hypot(P.x - this.x, P.y - this.y) < 30 || q.t > 1.2)) q.near = true; if (!q.near) return true;
+    q.u += dt; if (q.work) q.work(dt, q.u); if (q.u >= q.dur()) { q.u = q.t = 0; q.near = false; if (--q.n < 1) this.hp = null; if (q.each) q.each(); } return true;
+  }
   // 제자리(고리)가 있는 도구는 놓으면 스르르 돌아가고, 없는 도구는 30초쯤 뒤 제자리에 뿅
   homing(dt) {
     if (this.held || this.slot) { this.awayT = 0; return; } const h = this.hook; if (h) { const k = 1 - Math.exp(-9 * dt); this.fixed = true; this.x += (h.x - this.x) * k; this.y += (h.y - this.y) * k; this.rot += ((h.rot || 0) - this.rot) * k; this.z = h.z || 640; return; }
@@ -95,6 +103,26 @@ export class Shower extends Tool {
   draw(R) { if (this.hose) { FX.icon(K.ball, this.hose.x, this.hose.y, 36, [.80, .86, .93]); this.drawHose(R); } super.draw(R); }
   drawHose(R) { const w = this.hose, x1 = this.x - this.w * .30 * Math.cos(this.rot) , y1 = this.y - this.h * .10, n = 18, q = Shower.q || (Shower.q = new Float32Array(64)), sag = Math.max(40, 190 - Math.hypot(x1 - w.x, y1 - w.y) * .45); for (let i = 0; i < n; i++) { const t = i / (n - 1); q[i * 2] = lerp(w.x, x1, t); q[i * 2 + 1] = lerp(w.y, y1, t) + Math.sin(t * Math.PI) * sag * (.55 + .45 * t); } R.line(q, n, 15, col(.55, .62, .72)); for (let i = 0; i < n; i++) q[i * 2 + 1] -= 2; R.line(q, n, 9, col(.80, .86, .93)); }
 }
+// 드라이어: 들면 따뜻한 바람이 솔솔. 가까운 친구 쪽으로 저절로 돌아서고, 톡하면 스스로 날아가 말려 주고 와요. 그림은 왼쪽이 바람 구멍
+export class Dryer extends Tool {
+  constructor(o) { super({ art: 'chars/ba_dryer.webp', w: 120, h: 125, ...o }); this.hot = 0; }
+  get dir() { return this.flip ? 1 : -1; }
+  hit(x, y) { return super.hit(x, y) && (bare(x, y) ? 140 : true); }
+  // 말려 줄 친구: 가장 가까운 친구. 말려 달라고 부탁한 친구가 있으면 그 친구부터
+  who() { const a = W.ask; if (a && a.uses(this) && a.star && !a.star.held && Math.abs(a.star.s.cx - this.x) < 640) return a.star; let b = null, bd = 520; for (const f of W.friends) { if (f.hide || f.held) continue; const d = Math.hypot(f.s.cx - this.x, (f.s.cy - this.y + this.h * .6) * 1.3); if (d < bd) { bd = d; b = f; } } return b; }
+  gust(dt, f, pw = 1) {
+    this.hot = W.t; const d = this.dir, x = this.x + d * this.w * .42, y = this.y - this.h * .66; blow(x, y, d, pw, dt, f); S.keep('dryer', 'wind', .2 * pw + .2, 1.3, x); this.kv += rnd(-14, 14) * dt * 10;
+    if (chance(dt * 20)) FX.add({ k: K.streak, x: x + d * 24, y: y + rnd(-24, 24), vx: d * rnd(420, 640), vy: rnd(-40, 40), rot: Math.PI / 2, s0: 36, s1: 110, life: .42, c: [1, .84, .58], a: .55, fout: .6 }); if (chance(dt * 6)) FX.steam(x + d * rnd(60, 150), y, .8);
+    if (!f) return; f.blown(d, .4 * pw, dt); if (f.skin.much('wet') > .05 && chance(dt * 26)) { const q = f.s.at(rnd(.15, .85), rnd(.1, .8), P1); FX.add({ k: K.drop, x: q.x, y: q.y, vx: d * rnd(160, 460), vy: rnd(-260, -20), g: 1100, s0: 14, s1: 6, life: .55, c: [.8, .93, 1], a: .9, aim: true }); }
+  }
+  use(p, dt) { const f = this.who(); if (f) { const d = f.s.cx - this.x; if (Math.abs(d) > 46) this.flip = d > 0; } const on = f && Math.abs(f.s.cy - this.y + this.h * .6) < f.h * .8 && Math.abs(f.s.cx - this.x) < f.w * .5 + 260 ? f : null; this.on1 = on; if (on) W.towT = W.t + .5; this.gust(dt, on, W.ask && W.ask.uses(this) ? .35 : 1); }   // 말리는 동안은 젖은 친구가 털지 않고 기다려요
+  onLift() { S.play('click', { x: this.x, p: .9 }); }
+  // 친구 옆에 떠서 얼굴부터 배까지 살랑살랑
+  beside(f, u) { const s = (this.hook ? this.hook.x : this.x) >= f.s.cx ? 1 : -1; this.flip = s < 0; return { x: f.s.cx + s * (f.w * .5 + 118), y: f.s.cy + this.h * .5 + Math.sin(u * 7) * f.h * .16, rot: Math.sin(u * 7) * .12 }; }
+  dry(f, o) { S.play('click', { x: this.x, p: .9 }); return this.help({ ok: () => !f.dead && !f.hide && f.mode !== 'held', at: u => this.beside(f, u), work: dt => { W.towT = W.t + .5; this.gust(dt, f, o.pw || .6); }, ...o }); }
+  onTap() { if (W.ask && W.ask.uses(this)) return; const f = this.who(); if (f) this.dry(f, { dur: () => 1.3 }); }
+  tick(dt) { super.tick(dt); if (!this.held && !this.hp && Math.abs(this.x - (this.hook ? this.hook.x : this.x)) < 40) this.flip = false; }
+}
 export class Towel extends Tool {
   constructor(o) { super({ art: 'chars/ba_towel.webp', w: 132, h: 94, raise: 30, ...o }); }
   use(p, dt) { W.towT = W.t + .5; super.use(p, dt); }   // 수건을 든 동안은 젖은 친구가 털지 않고 기다려요
@@ -103,7 +131,7 @@ export class Towel extends Tool {
 // 칫솔: 솔(왼쪽 끝)이 이에 닿으면 치카치카. 다른 곳을 문지르면 간질간질
 export class Brush extends Tool {
   constructor(o) { super({ art: 'tbrush', w: 158, h: 52, tipx: -58, tipy: -8, snd: 'clink', ...o }); }
-  hit(x, y) { const c = Math.cos(this.rot), s = Math.sin(this.rot), dx = x - this.x, dy = y - this.y + this.h / 2, u = dx * c + dy * s, v = dy * c - dx * s; return Math.abs(u) < this.w / 2 + 14 && Math.abs(v) < this.h / 2 + 22 ? 6 : false; }
+  hit(x, y) { const c = Math.cos(this.rot), s = Math.sin(this.rot), dx = x - this.x, dy = y - this.y + this.h / 2, u = dx * c + dy * s, v = dy * c - dx * s; return Math.abs(u) < this.w / 2 + 14 && Math.abs(v) < this.h / 2 + 22 ? W.ask && W.ask.uses(this) && bare(x, y) ? 140 : 6 : false; }
   use(p, dt) { const f = W.friends.find(f => f.teeth && Math.hypot(f.s.cx - this.x, f.s.cy - f.h * .15 - this.y) < f.h * .75); if (f) f.look = p; super.use(p, dt); }
   apply(f, u, v, l, p, dt, x, y) { if (l < .5) return; if (f.teeth && this.rubTeeth(f, u, v, l, { x, y })) return; S.keep('teeth', 'scrub', clamp(l / 20, .1, .4), 1.5, x); f.skin.wipe('paint', u, v, .06, Math.min(.4, l * .02)); f.rubA += l; if (f.rubA > 420) { f.rubA = 0; f.tickle(); } }
 }

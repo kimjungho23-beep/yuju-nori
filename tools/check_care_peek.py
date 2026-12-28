@@ -1,4 +1,4 @@
-"""유주 놀이터 터치 회귀 시험: python tools/check_care_peek.py [care peek portrait offline skip rounds edges snacks]
+"""유주 놀이터 터치 회귀 시험: python tools/check_care_peek.py [care peek portrait offline skip rounds edges]
 Python 3 / Playwright / Chrome. HTTP 서버는 127.0.0.1에서 게임 자산만 제공합니다.
 """
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -13,7 +13,7 @@ parser.add_argument('cases', nargs='*')
 parser.add_argument('--shots', type=Path)
 parser.add_argument('--live', action='store_true')
 args = parser.parse_args()
-cases = ('care','peek','portrait','offline','skip','rounds','edges','snacks')
+cases = ('care','peek','portrait','offline','skip','rounds','edges')
 if not all(case in cases for case in args.cases):
     parser.error(', '.join(cases))
 os.chdir(ROOT)
@@ -31,7 +31,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if not re.fullmatch(r'/(?:index\.html|manifest\.json|sw\.js|(?:chars|music|icons|voice)/[A-Za-z0-9_./-]+)?',path) or '..' in path:
+        if not re.fullmatch(r'/(?:index\.html|classic\.html|manifest\.json|sw\.js|(?:chars|js|css|music|icons|sfx|voice|world|train)/[A-Za-z0-9_./-]+)?',path) or '..' in path:
             self.send_error(404)
             return None
         return super().send_head()
@@ -137,6 +137,8 @@ def run(browser,case):
         p.goto(base,wait_until='domcontentloaded')
         wait("typeof APP_VERSION!=='undefined'&&typeof HO!=='undefined'")
         print(case,ev("[APP_VERSION,document.querySelectorAll('#home .card').length]"),flush=True)
+        # 까꿍 놀이는 열 때마다 순서가 바뀌어요(js/round.js). 시험은 늘 같은 순서로 돌려요
+        ev('()=>{pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')
         assert ev("document.querySelectorAll('#home .card').length===11")
         if offline:
             wait('navigator.serviceWorker?.controller',timeout=90000)
@@ -176,11 +178,15 @@ def run(browser,case):
                 sleep(470)
                 shot('empty-'+name)
                 sleep(860)
-            assert ev('PK.misses===2&&!PK.found.length')
+            assert ev('PK.misses<=2&&!PK.found.length')   # 가끔 친구 장난이 대신 받아서 틀린 수에 안 들어가요
             sel='.spot[data-hide="'+target+'"]'
             x,y=pt(sel)
             drag([x,y],[x+64,y-98])
             wait("PK.busy&&PK.found.length===1")
+            for _ in (0,1):   # 찾은 친구는 "다시 숨을게!" 하고 두 번 더 숨어요
+                wait("PK.mode==='tap'&&!PK.busy&&!PK.found.length")
+                tap('.spot[data-hide="'+ev('PK.layout.target')+'"]')
+                wait("PK.busy&&PK.found.length===1")
             sleep(1200)
             shot('found')
             wait("PK.mode==='dig'&&!PK.busy")
@@ -353,13 +359,12 @@ def run(browser,case):
             tap(good)
             wait('!PK.busy&&PK.secret.slot!==null')
             for _ in (0,1):
-                tap(empty)
-                sleep(840)
-                assert p.locator(empty+' .obj img').get_attribute('src').endswith('_open.webp')
-            sleep(550)
-            assert p.locator(empty+' .obj img').get_attribute('src')=='chars/'+wrong+'.webp'
+                tap(empty)   # 술래 친구가 걸어가서 열어요
+                p.wait_for_function("s=>document.querySelector(s).getAttribute('src').endsWith('_open.webp')",arg=empty+' .obj img')
+                p.wait_for_function("([s,n])=>document.querySelector(s).getAttribute('src')==='chars/'+n+'.webp'",arg=[empty+' .obj img',wrong])
+            assert not ev('PK.secret.revealed')
             tap(good)
-            wait("PK.secret.revealed",timeout=500)
+            wait("PK.secret.revealed",timeout=6000)
             w,h=800,1280
             p.set_viewport_size({'width':w,'height':h})
             wait("PK.mode==='photo'",timeout=1600)
@@ -370,59 +375,6 @@ def run(browser,case):
             sleep(2100)
             assert ev("S.screen==='home'&&!document.querySelector('#pkArea *')")
             print('Instant camera skip, both rotations, repeated open, post-reveal rotation passed')
-        if case=='snacks':
-            # Isolate the existing free-choice tray; all eating, care and rotation use real touch events.
-            for world,kind in [('sea','ice'),('land','ice'),('sea','pepper')]:
-                tap('#goFeed')
-                wait("!!FD.ck")
-                ev("""([world,kind])=>{
-                    FD.gen++;FD.world=world;FD.stage='eat';FD.fed=0;fdBuild();fdRound();
-                    FD.fed=1+FD.menus.findIndex(menu=>menu.includes(FD_TASTES[kind]));fdRound();
-                }""",[world,kind])
-                sleep(500)
-                menu=ev("FD.menus.map(row=>row.map(item=>item.img))")
-                food='fd_icecream' if kind=='ice' else 'fd_pepper'
-                sel='.fd-warm' if kind=='ice' else '.fd-cool'
-                tap('.fish:has(img[src*="'+food+'"])')
-                wait('!!FD.care')
-                assert ev('FD.care.kind')==kind
-                if kind=='ice':
-                    tap(sel)
-                    progress=ev("FD.care.meter.firstChild.style.width")
-                    assert 0<float(progress.rstrip('%'))<100
-                for w,h in [(800,1280),(1280,800)]:
-                    p.set_viewport_size({'width':w,'height':h})
-                    sleep(760)
-                    assert ev('FD.land')==(w>=h)
-                    x,y=pt(sel)
-                    box=p.locator(sel).bounding_box()
-                    assert box['x']>=0 and box['x']+box['width']<=w and box['y']>=0 and box['y']+box['height']<=h,box
-                    assert ev("([x,y,s])=>!!document.elementFromPoint(x,y).closest(s)",[x,y,sel])
-                    assert ev("FD.menus.map(row=>row.map(item=>item.img))")==menu
-                    if kind=='ice':
-                        assert ev("FD.care.meter.firstChild.style.width")==progress
-                        if w==800:
-                            drag([x-44,y],[x+44,y])
-                            new=ev("FD.care.meter.firstChild.style.width")
-                            assert float(new.rstrip('%'))>float(progress.rstrip('%'))
-                            progress=new
-                    else:
-                        drag([x,y],[x+60,y],True)
-                        assert ev('!FD.care.drag&&!FD.care.done')
-                    print(world,kind,w,h,'touch',x,y)
-                    shot(world+'-'+kind+'-'+str(w))
-                if kind=='ice':
-                    for _ in range(5):
-                        if not p.locator(sel).count():
-                            break
-                        drag([x-100,y],[x+100,y])
-                else:
-                    drag([x,y],ev('Object.values(mouthXY())'))
-                wait("!FD.care")
-                wait("FD.stage==='burp'||FD.tray&&!FD.busy")
-                tap('#fdBack')
-                wait("S.screen==='home'")
-                sleep(380)
         assert not errors,errors
         print('OK',case,'voice fallback',ev('Array.from(window.VMISS||[])'),flush=True)
     except Exception:

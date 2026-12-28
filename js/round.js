@@ -316,6 +316,7 @@
       { k: 'ml', x: m * .5, y: H * .48 - z / 2, dx: -z * .8, dy: 0 },
       { k: 'mr', x: W - z - m * .5, y: H * .48 - z / 2, dx: z * .8, dy: 0 }
     ];
+    if (scr() === 'bubble') c.slice(2).forEach(p => { p.y = H - Math.max(W, H * 1.2) * .172 - vm() * 13 - z * .86; });   // 비눗방울 마당: 울타리 위에 앉아요
     const far = { fruit: { br: 9 }, cake: { br: 9, mr: 9, bl: 4 } }[scr()] || {};   // 파티: 곧 장식 쟁반(오른쪽)이나 친구가 설 자리는 비켜 앉아요 (쟁반 칸을 가리면 초를 못 잡아요)
     c.forEach(p => { p.score = busyScore(p.x, p.y, z) + (far[p.k] || 0) + Math.random() * .5; });
     c.sort((a, b) => a.score - b.score);
@@ -474,9 +475,10 @@
   function bbWhale() {
     const A = byId('bbArea'); if (!A) return false;
     const a = A.getBoundingClientRect(), z = Math.min(a.width, a.height) * .32;
-    const wl = surBtn('rd-whale', '', '<img src="chars/whale.webp" alt="" draggable="false">');
-    const left = a.right - z * 1.02, top = a.bottom - z * .66;
+    const wl = surBtn('rd-whale', '', '<img src="chars/whale.webp" alt="" draggable="false"><img src="world/art/tub_f.webp" alt="" draggable="false" style="position:absolute;left:-14%;top:68%;width:128%;height:auto">');   // 마당에서는 욕조에 앉아서 뿜어요
+    const left = a.right - z * 1.02, top = a.bottom - z * 1.24;
     Object.assign(wl.style, { left: left + 'px', top: top + 'px', width: z + 'px', height: z + 'px' });
+    safe(() => bbKids());   // 앉아 있던 친구는 옆으로 비켜 앉아요
     anim(wl, [{ translate: `0 ${z * .7}px` }, { translate: '0 0' }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
     const bx = left + z * .42, by = top + z * .12, s = z * .26; let bye = nowMs() + 750 + CFG.hintAt + 1800, gone = false;
     const puff = n => {
@@ -988,8 +990,9 @@ body.winter #rdStage{--sy:120}
 #rdStage .rd-sunhide{display:none;position:absolute;width:calc(240 * var(--s));height:calc(240 * var(--s));
   left:calc((100vw - 1600 * var(--s)) / 2 + 1100 * var(--s));top:calc(100vh - 1000 * var(--s) + (var(--sy) - 120) * var(--s));
   background:linear-gradient(180deg,#3dbbfc,#64d1fd);-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
-body.land #rdStage .rd-sunhide{display:block}
-body.land #rdStage .rd-moon{right:auto;left:calc((100vw - 1600 * var(--s)) / 2 + 1220 * var(--s) - 7.9vmin);top:calc(100vh - 1000 * var(--s) + var(--sy) * var(--s) - 10.1vmin)}   /* 그림 왼쪽 달 한가운데(가로 33%·세로 51%)가 해님 자리에 와요 */
+body.land:not(:has(#bubble.on)) #rdStage .rd-sunhide{display:block}   /* 비눗방울 마당은 해님을 스스로 감춰요 */
+body:has(#bubble.on) #rdStage .rd-bow{display:none}   /* 마당 하늘에 무지개가 따로 있어요 (놀면서 그려요) */
+body.land:not(:has(#bubble.on)) #rdStage .rd-moon{right:auto;left:calc((100vw - 1600 * var(--s)) / 2 + 1220 * var(--s) - 7.9vmin);top:calc(100vh - 1000 * var(--s) + var(--sy) * var(--s) - 10.1vmin)}   /* 그림 왼쪽 달 한가운데(가로 33%·세로 51%)가 해님 자리에 와요 */
 body.rd-night :is(#scene,#sceneLand)::after{opacity:0;animation:none}
 #rdStage .rd-blow{left:2%;top:13%;width:26vmin;transform-origin:20% 60%;animation:rdPuff 1.8s ease-in-out infinite}
 @keyframes rdPuff{0%,100%{transform:scale(1)}45%{transform:scale(1.07,.95)}}
@@ -1005,8 +1008,7 @@ body.rd-night :is(#scene,#sceneLand)::after{opacity:0;animation:none}
 @keyframes rdBowBob{from{transform:none}to{transform:translateY(1vmin)}}
 body.rd-night #bbArea .bbw{box-shadow:inset 0 0 2vmin rgba(255,255,255,.85),0 0 1.4vmin rgba(255,255,255,.6),0 0 4vmin rgba(150,215,255,.85)}
 body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
-@keyframes rdBbWind{from{transform:translateY(100%)}to{transform:translate(var(--rdx,16vw),calc(-1 * var(--rise)))}}
-#bbArea .bb.rd-empty .bbw{background:radial-gradient(circle at 30% 27%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.18) 20%,rgba(200,240,255,.08) 55%,rgba(200,230,255,.22) 84%,rgba(255,255,255,.6) 100%)}
+@keyframes rdBbWind{from{transform:translate(var(--x0,0px),var(--y0,100%)) scale(var(--s0,1))}8%{transform:translate(calc(var(--x0,0px) * .42),calc(var(--y0,100%) - 9vh)) scale(1)}to{transform:translate(var(--rdx,16vw),calc(-1 * var(--rise)))}}
 .rd-guest,.rd-sur{position:fixed;left:0;top:0;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .rd-guest{z-index:65;transform-origin:50% 100%}
 .rd-sur{z-index:66}
@@ -1020,7 +1022,7 @@ body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
 .rd-puff{position:fixed;left:0;top:0;z-index:67;width:3.2vmin;height:3.2vmin;margin:-1.6vmin 0 0 -1.6vmin;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 1.2vmin #fff;pointer-events:none}
 #ckArea .rd-giftin{position:absolute;z-index:40;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;object-fit:contain;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,0,.18))}
 #rdStage .rd-leafx{width:6vmin;height:6vmin}
-#bbArea .bb.rd-rbw .bbw::after,.rd-sur.rd-rbw .bbw::after{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;opacity:.6;
+#bbArea .bb.rd-rbw .bbw::before,.rd-sur.rd-rbw .bbw::before{inset:-3%;opacity:.8;
   background:conic-gradient(from 20deg,#ff8fb1,#ffd65a,#8ee08a,#7ec8ff,#b8a6ff,#ff8fb1);
   -webkit-mask:radial-gradient(closest-side,transparent 82%,#000 90%,#000 96%,transparent 100%);mask:radial-gradient(closest-side,transparent 82%,#000 90%,#000 96%,transparent 100%)}
 body.rd-night #ckArea .ckn:not(.out) .flame::after{inset:-140%;background:radial-gradient(ellipse,#ffd27a99 0,#ffb54a40 40%,transparent 70%)}

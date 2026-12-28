@@ -17,7 +17,7 @@ const git = (...a) => { try { return execFileSync('git', ['-c', 'core.quotepath=
 const ignored = new Set(git('ls-files', '--others', '--ignored', '--exclude-standard', '--', ...LISTS));   // .gitignore에 걸린 것(예: chars/원본)은 올라가지 않으니 목록에서도 빼요
 // 밑줄이나 점으로 시작하는 이름은 깃허브 페이지가 올려 주지 않아서 목록에 넣으면 설치가 통째로 실패해요
 const hid = p => p.split('/').some(n => /^[_.]/.test(n) || n.endsWith('~'));
-const skip = p => hid(p) || ignored.has(p) || /\.md$/.test(p) || p === OUT || (p.startsWith('world/') && p.endsWith('.html')) || p === 'train/img/tn_cap.webp';   // tn_cap: 아무도 안 쓰는 그림
+const skip = p => hid(p) || ignored.has(p) || /\.md$/.test(p) || p === OUT || (p.startsWith('world/') && p.endsWith('.html')) || p === 'train/img/tn_cap.webp' || p === 'chars/bg_land_winter.png';   // tn_cap: 아무도 안 쓰는 그림. bg_land_winter.png: 원본 그림이라 깃에 없어요(놀이는 .webp를 써요)
 
 const walk = p => { const s = fs.statSync(at(p), { throwIfNoEntry: false }); if (!s) return []; return s.isFile() ? [p] : fs.readdirSync(at(p)).flatMap(n => walk(p + '/' + n)); };
 const bytes = p => { const b = fs.readFileSync(at(p)); return TEXT.test(p) ? Buffer.from(b.toString('latin1').replace(/\r\n/g, '\n'), 'latin1') : b; };   // 줄바꿈은 LF로 맞춰서(깃에 올라가는 모양). sw.js의 hash와 똑같아야 해요

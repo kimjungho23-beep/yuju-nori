@@ -2,7 +2,7 @@
 python tools/check_voice.py [inventory clips games quick fallback offline]
 python tools/check_voice.py --live games quick offline
 python tools/check_voice.py fork_fast fork_normal
-python tools/check_voice.py guides visibility paint music shadow bubble food bath birthday xmas
+python tools/check_voice.py guides visibility paint music shadow bubble birthday xmas
 python tools/check_voice.py warm   # 로컬에서 연결 복구·전체 저장 후 실제 오프라인 28개
 python tools/check_voice.py device # 선택: 설치된 로컬 한국어가 있을 때만 무음 합성 시험
 실제 MP3는 음소거로 재생하고, 기기 대안은 device를 명시하지 않으면 모의 음성만 사용한다.
@@ -25,7 +25,7 @@ parser.add_argument('--live', action='store_true')
 parser.add_argument('cases', nargs='*')
 args=parser.parse_args()
 cases=['inventory','clips','games','quick','fallback','offline']
-extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','food','bath','birthday','xmas']
+extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas']
 if not set(args.cases)<=set(cases+extra):parser.error(', '.join(cases+extra))
 version=re.search(r"(?:const|window\.)\s*APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -36,7 +36,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             super().handle()
     def send_head(self):
         path=urlsplit(self.path).path
-        if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|sw\.js|manifest\.json|(?:chars|js|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?',path):
+        if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|sw\.js|manifest\.json|(?:chars|js|css|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?',path):
             self.send_error(404)
             return None
         return super().send_head()
@@ -82,6 +82,8 @@ def open_ctx(browser,offline=False,portrait=False):
     p.goto(base,wait_until='domcontentloaded',timeout=50000)
     wait("typeof APP_VERSION!=='undefined' && typeof HO!=='undefined' && S.screen==='home'")
     assert e('APP_VERSION')==version
+    # 까꿍 놀이는 열 때마다 순서가 바뀌어요(js/round.js). 시험은 늘 같은 순서로 돌려요
+    e('()=>{pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')
 def pt(selector):
     b=p.locator(selector).first.bounding_box()
     assert b,selector
@@ -124,7 +126,7 @@ def priorities(rows):
              '파티 하는 날이에요!','비눗방울을 만들어요!','숨을게, 잘 봐!','간식 준비 끝!','누구 그림자일까요?','유주야 안녕!','유주야 좋은 아침!']
     return sorted(set(added)|{h(r['t']) for r in rows if r['tag'] in ('name','num') or r['t'] in fixed or any(m in r['t'] for m in markers)})
 
-cards=[('Puzzle','gameBack'),('Draw','drawBack'),('Hosp','hoBack'),('Bubble','bbBack'),('Peek','pkBack'),('Feed','fdBack'),('Music','muBack'),('Shadow','shBack'),('Cake','trBack'),('Bath','baBack')]
+cards=[('Puzzle','gameBack'),('Draw','drawBack'),('Hosp','hoBack'),('Bubble','bbBack'),('Peek','pkBack'),('Music','muBack'),('Shadow','shBack'),('Cake','railBack')]
 
 def audit_decode():
     import base64, hashlib
@@ -484,143 +486,13 @@ def test_bubble():
     assert e("BB.gt===0")
     swipe([x,y],[x-325,y-90])
     wait("BB.step===4")
-    wait("vmEvents.some(x=>x[0]==='ended'&&x[1]==='201e62df')")
-    x,y=pt('#bbArea .pal2')
+    wait("vmEvents.some(x=>x[0]==='ended'&&x[1]===vHash(`고마워! ${ga(BB.giant.name)} 무지개 방울을 불어요! 톡톡 터뜨려요!`))")
+    x,y=pt('#bbArea .pal2.host')
     swipe([x,y],[990,y])
-    assert pt('#bbArea .pal2')[0]>850
+    assert pt('#bbArea .pal2.host')[0]>850
     wait("BB.step===0",timeout=18000)
     report('make / free / color / pull / move / rainbow / next game')
     go_home('bbBack')
-
-def test_bath():
-    tap('#goBath')
-    wait("BA.stage==='pick'")
-    sleep(750)
-    tap('#baArea .chz')
-    wait("BA.stage==='play'")
-    for _ in range(4 if version=='v74' else 3):
-        tap('#baProp')
-        sleep(510)
-    if version=='v74':
-        assert e("BA.stage==='play'")
-        wait("!$('ba74Bath').hidden")
-        tap('#ba74Bath')
-    wait("BA.stage==='bomb'")
-    sleep(600)
-    tap('#baArea .chz')
-    wait("BA.stage==='rub'&&document.querySelectorAll('.ba-toy').length===2")
-    sleep(590)
-    ship='.ba-toy:has(img[src*="ba_boat"])'
-    whale='.ba-toy:has(img[src*="ba_whale"])'
-    dst=e("[BA.G.tx+BA.G.tw*.8,BA.G.rim]")
-    swipe(pt(ship),dst,True)
-    sleep(430)
-    assert not p.locator('.ba-toy.in-hand,.ba-toy.floating').count()
-    swipe(pt(ship),dst)
-    sleep(480)
-    assert p.locator('.ba-toy.floating img').get_attribute('src')=='chars/ba_boat.webp'
-    tap(whale)
-    sleep(500)
-    assert p.locator('.ba-toy.floating img').get_attribute('src')=='chars/ba_whale.webp'
-    scrub('BA.cv',"BA.stage==='rub'")
-    wait("BA.stage==='rinse'")
-    tap('#baShow')
-    wait("BA.stage==='done'")
-    assert not p.locator('.ba-toy,.ba-toy-drop').count()
-    wait("BA.stage==='dry'")
-    scrub('BA.cv',"BA.stage==='dry'")
-    wait("BA.stage==='sleep'")
-    for _ in range(3):
-        tap('.babed .who')
-        sleep(420)
-    wait("BA.stage==='night'")
-    wait("BA.stage==='morning'",timeout=26000)
-    sleep(1300)
-    tap('.babed .who')
-    wait("BA.stage==='wake'")
-    wait("BA.stage==='pick'&&BA.round===1")
-    report('play / foam / cancel / toys / rinse / towel / sleep / wake / next round')
-    go_home('baBack')
-def test_food():
-    tap('#goFeed')
-    wait("FD.ck?.step==='add'&&FD.ck.act")
-    world=e("FD.world")
-    for _ in range(p.locator('.cuitem').count()):
-        tap('.cuitem:not(.hold)')
-        sleep(650)
-    wait("FD.ck?.step==='stir'&&FD.ck.act")
-    for _ in range(24):
-        if not e('FD.ck.act'):break
-        tap('.cupot')
-    wait("FD.ck?.step==='serve'&&FD.ck.act")
-    tap('.cupot')
-    wait("FD.ck?.step==='blow'&&FD.ck.act")
-    for _ in range(4):
-        if not e('FD.ck.act'):break
-        tap('.cubowl')
-        sleep(150)
-    wait("FD.ck?.step==='give'&&FD.ck.act")
-    tap('.shark')
-    wait("FD.stage==='eat'&&!FD.busy&&FD.fish.length>0",timeout=17500)
-    sleep(530)
-    good="FD.fish.find(f=>f.c===FD.target).el"
-    wrong="FD.fish.find(f=>f.c!==FD.target).el"
-    tgt=e("Object.values(mouthXY())")
-    swipe(point(good),tgt,True)
-    sleep(580)
-    assert e("FD.fed===0&&!FD.busy&&!FD.fish.some(f=>f.drag)")
-    swipe(point(wrong),tgt)
-    sleep(700)
-    assert e("FD.fed===0")
-    for _ in range(e("FD.need")):
-        wait("!FD.busy")
-        swipe(point(good),tgt)
-        sleep(680)
-    wait("FD.fed===1&&!FD.busy&&!!FD.tray")
-    for k in range(2):
-        sleep(880)
-        name=e("FD.fish.find(f=>/fd_icecream|fd_pepper/.test(f.c.img)).c.img")
-        tap('.fish:has(img[src*="'+name+'"])')
-        wait('!!FD.care')
-        if name=='fd_pepper':
-            wait("vmEvents.some(x=>x[0]==='playing'&&x[1]==='661015e3')")
-            cup=pt('.fd-cool')
-            swipe(cup,tgt,True)
-            sleep(400)
-            assert e('!FD.care.done&&!FD.care.drag')
-            swipe(pt('.fd-cool'),tgt)
-        else:
-            wait("vmEvents.some(x=>x[0]==='playing'&&x[1]==='36edaa6f')")
-            x,y=pt('.fd-warm')
-            for _ in range(5):
-                if not p.locator('.fd-warm').count():break
-                swipe([x-140,y],[x+140,y])
-        wait("!FD.care")
-        if k==0:wait("FD.fed===2&&!FD.busy&&!!FD.tray")
-    wait("FD.stage==='burp'&&FD.act")
-    for _ in range(3):
-        tap('.shark')
-        sleep(170)
-    wait("FD.stage==='hic'||FD.stage==='brush'")
-    if e("FD.stage==='hic'"):
-        for _ in range(3):
-            tap('.shark')
-            sleep(150)
-    wait("FD.stage==='brush'&&FD.act")
-    scrub("FD.mouth.cv","FD.stage==='brush'&&FD.act")
-    wait("FD.stage==='rinse'&&FD.act")
-    for n in [1,2]:
-        wait("!FD.mv")
-        # No delay: the old mouth may still be fading over the visible cup.
-        assert e("()=>{const c=ctr(FD.tool);return !!document.elementFromPoint(c.x,c.y)?.closest('.fdtool');}")
-        tap(".fdtool")
-        assert e("FD.n") == n
-        sleep(350)
-    wait("FD.stage==='play'")
-    wait("FD.world!=="+repr(world))
-    assert e("['661015e3','0da494f5','36edaa6f','c23803bb'].every(h=>vmEvents.some(z=>z[0]==='ended'&&z[1]===h))")
-    report('cook / wrong / care / burp / brush / rinse / next friend')
-    go_home("fdBack")
 
 def test_xmas():
     go_party(True)
@@ -809,26 +681,12 @@ def test_guides():
         tap('.hotool[data-k="'+kind+'"]')
         heard(key)
         go_home('hoBack')
-    # Isolate optional bonus and menu combinations. Their paths from home are also tested in care_peek and food.
+    # Isolate the optional bonus. Its path from home is also tested in care_peek.
     tap('#goPeek')
     wait("PK.mode==='tap'&&!PK.busy")
     e("pkMyTurn()")
     heard('51286259')
     go_home('pkBack')
-    tap('#goFeed')
-    wait("!!FD.ck")
-    e("""()=>{FD.gen++;FD.stage='eat';FD.fed=0;fdBuild();fdRound();FD.fed=1;fdRound();}""")
-    heard('619f8690')
-    tasted=set()
-    for n in (1,2):
-        wait("n=>FD.tray&&!FD.busy&&FD.fed===n",arg=n)
-        name=e("FD.fish.find(f=>/fd_lemon|fd_honey/.test(f.c.img)).c.img")
-        sleep(570)
-        tap('.fish:has(img[src*="'+name+'"])')
-        heard('ace2a7d0' if name=='fd_lemon' else '825766fe')
-        tasted.add(name)
-    assert tasted=={'fd_lemon','fd_honey'}
-    go_home('fdBack')
     check_clean()
 def test_visibility():
     tap('#goPuzzle')
@@ -876,7 +734,7 @@ def main(browser,case):
         check_clean()
         print('PASS',case,flush=True)
     except Exception:
-        print(case,errors,e("()=>[S.screen,FD.stage,FD.n,FT.stage,CK.stage,TR.stage,BA.stage,MU.step,SH.mode,BB.step,SAY.busy,SAY.u?.t,SAY.q?.t,$('voiceCaption').textContent,vmEvents.slice(-10)]"))
+        print(case,errors,e("()=>[S.screen,FT.stage,CK.stage,TR.stage,MU.step,SH.mode,BB.step,SAY.busy,SAY.u?.t,SAY.q?.t,$('voiceCaption').textContent,vmEvents.slice(-10)]"))
         raise
     finally:
         ctx.close()
