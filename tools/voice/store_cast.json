@@ -1,0 +1,114 @@
+{
+ "yuju": {
+  "voice": "Erinome",
+  "semi": 3.6
+ },
+ "puppy": {
+  "voice": "Aoede",
+  "semi": 5.0
+ },
+ "turtle": {
+  "voice": "Kore",
+  "semi": 5.0
+ },
+ "whale": {
+  "voice": "Laomedeia",
+  "semi": 3.4
+ },
+ "cat": {
+  "voice": "Vindemiatrix",
+  "semi": 5.0
+ },
+ "bear": {
+  "voice": "Algieba",
+  "semi": -3.0
+ },
+ "friend": {
+  "voice": "Despina",
+  "semi": 3.0
+ },
+ "giraffe": {
+  "voice": "Laomedeia",
+  "semi": 0.6
+ },
+ "crab": {
+  "voice": "Sulafat",
+  "semi": 2.8
+ },
+ "squirrel": {
+  "voice": "Achernar",
+  "semi": 5.0
+ },
+ "dolphin": {
+  "voice": "Autonoe",
+  "semi": 3.0
+ },
+ "pig": {
+  "voice": "Umbriel",
+  "semi": 5.0
+ },
+ "raccoon": {
+  "voice": "Pulcherrima",
+  "semi": 5.0
+ },
+ "octo": {
+  "voice": "Aoede",
+  "semi": 3.0
+ },
+ "fish": {
+  "voice": "Pulcherrima",
+  "semi": 3.0
+ },
+ "chick": {
+  "voice": "Autonoe",
+  "semi": 5.0
+ },
+ "deer": {
+  "voice": "Gacrux",
+  "semi": 3.6
+ },
+ "lion": {
+  "voice": "Alnilam",
+  "semi": 5.0
+ },
+ "shark": {
+  "voice": "Zephyr",
+  "semi": 5.0
+ },
+ "sheep": {
+  "voice": "Leda",
+  "semi": 4.9
+ },
+ "fox": {
+  "voice": "Gacrux",
+  "semi": 1.6
+ },
+ "monkey": {
+  "voice": "Achernar",
+  "semi": 3.0
+ },
+ "elephant": {
+  "voice": "Orus",
+  "semi": 5.0
+ },
+ "koala": {
+  "voice": "Zephyr",
+  "semi": 3.2
+ },
+ "rabbit": {
+  "voice": "Despina",
+  "semi": 5.0
+ },
+ "panda": {
+  "voice": "Sadaltager",
+  "semi": 0.8
+ },
+ "penguin": {
+  "voice": "Sulafat",
+  "semi": 4.8
+ },
+ "tiger": {
+  "voice": "Kore",
+  "semi": 3.0
+ }
+}
