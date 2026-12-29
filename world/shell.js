@@ -13,6 +13,9 @@
 //   boot의 덤     q 화질(1 또는 .7) · night 이미 시간이 다 된 채 켜졌는지 · first() 첫 장면을 그린 뒤 부르면 토끼 화면을 바로 걷음
 
 const Y = window.YJ, VER = window.APP_VERSION, $ = id => document.getElementById(id);
+// 출시판(js/app_mode.js)일 때만 달라지는 것: 화면 글(T), 부모 확인(adult), 앱 안에 파일이 다 들어 있음(BUNDLED). 개인용에서는 T가 원래 글을 그대로 주고 adult가 바로 지나가요
+const APP = window.APP || null, STORE = !!(APP && APP.store), BUNDLED = !!(APP && APP.bundled), T = (k, d, v) => STORE ? APP.t(k, v) : d;
+const adult = fn => STORE ? APP.gate(fn, { open() { micClose(); hold('gate', true); railRest(true); }, close() { hold('gate', false); if ($('menu').hidden) railRest(false); } }) : fn();
 // 저장: 태블릿이 저장을 막으면(자리가 없을 때 등) 메모리에 들고 있어서, 앱이 켜져 있는 동안은 놀이 시간도 설정도 그대로 돌아가요
 const MEM = {};
 const get = (k, d) => { if (k in MEM) return MEM[k]; try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
@@ -119,7 +122,7 @@ const limit = () => +get('yj_limit', '0') || 0;
 const over = () => { const L = limit(); if (!L) return false; const r = played(); return r.s >= (L + r.extra) * 60; };
 function count() {
   if (night) { if (!over()) dawn(); return; }
-  if (document.hidden || !touched || !$('menu').hidden) return;   // 부모 메뉴가 떠 있는 동안은 놀이가 멈춰 있으니 세지 않아요
+  if (document.hidden || !touched || !$('menu').hidden || STORE && APP.gateOpen()) return;   // 부모 메뉴가 떠 있는 동안은 놀이가 멈춰 있으니 세지 않아요
   const r = played(); r.s += 10; keep(r); if (over()) dusk();
 }
 function more() {   // 부모님이 주는 10분 더. 한도를 줄여 이미 넘긴 시간이 있으면 그만큼도 더해서, 언제 눌러도 지금부터 10분쯤 놀 수 있게
@@ -129,9 +132,9 @@ function more() {   // 부모님이 주는 10분 더. 한도를 줄여 이미 �
 let plusT = 0;
 function plus(on) { clearTimeout(plusT); $('plus').hidden = !on; if (on) plusT = setTimeout(plus, 8000, false); }
 function plusInit() {
-  const M = $('more'), B = document.createElement('div'), at = 'right:auto;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap;top:calc(max(16px,env(safe-area-inset-top)) + '; B.id = 'plus'; B.hidden = true; B.setAttribute('role', 'button'); B.textContent = '10분 더'; M.after(B);
-  M.lastElementChild.textContent = '부모님: 여기를 3초 꾹 누르면 「10분 더」 단추가 나와요'; M.style.cssText = at + '0px);opacity:1;color:#ffffff90;border-color:#ffffff50;background:#0d163f'; B.style.cssText = at + '66px);position:absolute;padding:20px 44px;border:1px solid #ffffff80;border-radius:18px;background:#2f3962;touch-action:none;color:#fff;font:600 18px/1.2 system-ui,"Noto Sans KR","Malgun Gothic",sans-serif';
-  press(M, 3000, () => plus(true), { solo: true, first: true, tap: e => hush(e.clientX, e.clientY) }); press(B, 1500, () => { }, { solo: true, first: true, tap: more });   // 잠깐 톡 한 것은 별과 똑같이 대답해요
+  const M = $('more'), B = document.createElement('div'), at = 'right:auto;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap;top:calc(max(16px,env(safe-area-inset-top)) + '; B.id = 'plus'; B.hidden = true; B.setAttribute('role', 'button'); B.textContent = T('sleep.more', '10분 더'); M.after(B);
+  M.lastElementChild.textContent = T('sleep.hold2', '부모님: 여기를 3초 꾹 누르면 「10분 더」 단추가 나와요'); M.style.cssText = at + '0px);opacity:1;color:#ffffff90;border-color:#ffffff50;background:#0d163f'; B.style.cssText = at + '66px);position:absolute;padding:20px 44px;border:1px solid #ffffff80;border-radius:18px;background:#2f3962;touch-action:none;color:#fff;font:600 18px/1.2 system-ui,"Noto Sans KR","Malgun Gothic",sans-serif';
+  press(M, 3000, () => plus(true), { solo: true, first: true, tap: e => hush(e.clientX, e.clientY) }); press(B, 1500, () => { }, { solo: true, first: true, tap: () => adult(more) });   // 잠깐 톡 한 것은 별과 똑같이 대답해요
 }
 
 let night = 0, nightNo = 0, restT = 0, shhT = 0;   // 0 낮 · 1 해가 지는 중 · 2 밤
@@ -243,17 +246,17 @@ function ear() {
   const on = get('yj_mic', '0') === '1' && micOK() && !MIC.bad && MIC.perm === 'granted' && touched && !held && !rail.f && !night && !leaving && (ask === undefined || !!ask) && Date.now() - lastUse < 30000;
   if (on && !MIC.job) listen({ rep: 420, rest: ask !== undefined, blow: v => call('blow', v) }); else if (!on && MIC.job) micClose();
 }
-function micPerm() { try { navigator.permissions.query({ name: 'microphone' }).then(p => { if (MIC.ps) MIC.ps.onchange = null; MIC.ps = p; MIC.perm = p.state; p.onchange = () => { MIC.perm = p.state; MIC.bad = false; }; }, () => { }); } catch { } }
+function micPerm() { if (STORE) return; try { navigator.permissions.query({ name: 'microphone' }).then(p => { if (MIC.ps) MIC.ps.onchange = null; MIC.ps = p; MIC.perm = p.state; p.onchange = () => { MIC.perm = p.state; MIC.bad = false; }; }, () => { }); } catch { } }
 
 // ================= 부모 메뉴 =================
-const LIMITS = [['0', '끄기'], ['15', '15분'], ['20', '20분'], ['30', '30분'], ['45', '45분']], LOUD = [['0', '끄기'], ['.05', '아주 작게'], ['.12', '작게'], ['.22', '보통'], ['.35', '크게']], ONOFF = [['0', '끄기'], ['1', '켜기']];
+const OFF = T('off', '끄기'), LIMITS = [['0', OFF], ...['15', '20', '30', '45'].map(n => [n, T('min', n + '분', { n })])], LOUD = [['0', OFF], ['.05', '아주 작게'], ['.12', '작게'], ['.22', '보통'], ['.35', '크게']], ONOFF = [['0', OFF], ['1', T('on', '켜기')]];
 let demo = null, demoT = 0, micT = 0, sureT = 0, redo = false; const MICTIP = '마이크로 바람 소리 크기만 들어요. 녹음하거나 보내지 않아요';
 function seg(id, list, cur, pick) {
   $(id).replaceChildren(...list.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = v === cur ? 'on' : ''; b.setAttribute('aria-pressed', v === cur); b.onclick = () => { pick(v); tick(); draw(); }; return b; }));
 }
 function draw() {
   const r = played(); $('mVer').textContent = VER; saved().then(ok => { if (ok) $('mVer').textContent = VER + ' · 인터넷이 없어도 놀 수 있어요'; }, () => { }); $('mNew').hidden = !(fresh || (reg && reg.waiting));
-  $('mLimit').parentNode.querySelector('small').textContent = '다 되면 해가 지고 친구들이 잠들어요' + (limit() ? '. 그때 별 화면 위쪽을 3초 누르고 「10분 더」를 톡 하면 더 놀 수 있어요' : '');
+  $('mLimit').parentNode.querySelector('small').textContent = T('parent.limitHint', '다 되면 해가 지고 친구들이 잠들어요') + (limit() ? T('parent.limitMore', '. 그때 별 화면 위쪽을 3초 누르고 「10분 더」를 톡 하면 더 놀 수 있어요') : '');
   seg('mLimit', LIMITS, String(limit()), v => set('yj_limit', v)); $('mToday').textContent = Math.floor(r.s / 60) + '분'; $('mExtra').textContent = r.extra ? `오늘은 ${r.extra}분 더 놀 수 있게 했어요` : '';
   seg('mMusic', LOUD, music ? bgm() : '0', v => { music = v !== '0'; if (music) set('yj_bgmvol', v); applyMusic(); music ? sample(+v) : sampleOff(); });
   seg('mSound', ONOFF, soundOn() ? '1' : '0', v => { set('yj_sound', v); call('sound', v === '1'); railSound(); if (v === '0') sampleOff(); });
@@ -318,6 +321,7 @@ let goT = 0; function goes(n = 0) { clearTimeout(goT); if (document.hidden && !l
 // 서버에 새 버전이 있는지 묻고, 이 화면이 지난 버전인데 바뀌었다는 소식을 놓친 것은 아닌지도 봐요
 function look() { if (!reg) return; reg.update().catch(() => { }); inUse().then(v => { if (!fresh && num(v) > num(VER)) { fresh = true; swap(); } }, () => { }); }
 function watchSW() {
+  if (BUNDLED) return;   // 앱 안에 파일이 다 들어 있으면 저장본도 새 버전 확인도 필요 없어요
   const sw = navigator.serviceWorker; if (!sw || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && get('yj_sw', '') !== '1')) return;   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 끔(켜기: localStorage.yj_sw='1')
   let had = !!sw.controller; sw.addEventListener('controllerchange', () => { if (!had) { had = true; setTimeout(warm, 3000); return; } if (Y.old) { Y.old = false; setTimeout(look, 3000); return; } fresh = true; swap(); });
   // 맨 처음 설치면(had가 거짓) 바꿀 것이 없고, 이제부터 목소리를 받아 둘 수 있어요. v81까지의 서비스워커에서 넘어온 것이면(Y.old) 화면은 이미 이 버전이라 다시 열지 않아요
@@ -359,7 +363,7 @@ function watchPage() {
   const TOP = 3, step = () => history.state && +history.state.yj || 0; for (let i = step(); i < TOP; i++) history.pushState({ yj: i + 1 }, ''); let up = 0;
   addEventListener('popstate', () => {
     if (step() >= TOP) return; clearTimeout(up); up = setTimeout(() => { if (step() < TOP) history.go(TOP - step()); }, 30);
-    if (leaving) return; if (!$('menu').hidden) closeMenu(); else if (rail.f) railClose({ done: false });
+    if (leaving || STORE && APP.gateClose()) return; if (!$('menu').hidden) closeMenu(); else if (rail.f) railClose({ done: false });
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 }
@@ -367,7 +371,7 @@ function watchPage() {
 // 목소리를 한가할 때 세 개씩 받아 둬요(인터넷이 없어도 나오게). 받기만 하면 sw.js가 저장하고, 이미 있는 것은 안 받아요
 const giveWay = () => document.hidden && reg && reg.waiting;   // 새 버전이 기다리고 아무도 안 보는 때: 받기를 쉬어야 지난 서비스워커가 물러나요
 async function warm() {
-  const P = [window.VOICE_PACK, window.FRIEND_PACK].filter(p => p && p.id && p.h); if (warm.on || giveWay() || !P.length || !window.caches || !navigator.onLine || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return; warm.on = true; warm.off = false; const cut = warm.cut = new AbortController();
+  const P = [window.VOICE_PACK, window.FRIEND_PACK].filter(p => p && p.id && p.h); if (BUNDLED || warm.on || giveWay() || !P.length || !window.caches || !navigator.onLine || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return; warm.on = true; warm.off = false; const cut = warm.cut = new AbortController();
   try {
     const todo = []; for (const p of P) { const have = new Set((await (await caches.open('yuju-voice-' + p.id)).keys()).map(r => r.url)); for (const n of p.h.trim().split(/\s+/)) { const u = new URL(`voice/${p.id}/${n}.${p.ext || 'mp3'}`, location.href).href; if (!have.has(u)) todo.push(u); } }
     let i = 0, bad = 0; const run = async () => { while (i < todo.length && bad < 3 && navigator.onLine && !leaving && !warm.off && !giveWay()) { const r = await fetch(todo[i++], { priority: 'low', signal: cut.signal }).catch(() => null); if (!r || !r.ok || !await r.arrayBuffer().then(() => 1, () => 0)) bad++; } }; await Promise.all([run(), run(), run()]);
@@ -390,7 +394,7 @@ async function main() {
   Y.up = true; spare();
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
   const cv = $('world'); let seen = false; $('ver').innerHTML = '<b></b>'; $('ver').firstChild.textContent = VER; watchTouch(); fastTap(); watchPage(); watchGL(cv); menu(); micPerm();
-  press($('home'), 3000, openMenu, { solo: true, tap() { tick(); if (rail.f) railClose({ done: false }); else if (night) hush(innerWidth * .8, innerHeight * .2); else leave(); } }); press($('ver'), 3000, openMenu, { solo: true, ring: $('home') }); plusInit();
+  press($('home'), 3000, () => adult(openMenu), { solo: true, tap() { tick(); if (rail.f) railClose({ done: false }); else if (night) hush(innerWidth * .8, innerHeight * .2); else leave(); } }); press($('ver'), 3000, () => adult(openMenu), { solo: true, ring: $('home') }); plusInit();
   $('note').onclick = () => { music = !readMusic(); applyMusic(); tick(); }; $('night').addEventListener('pointerdown', e => { if (e.isPrimary && e.target.closest('#more,#plus')) return; plus(false); hush(e.clientX, e.clientY); });
   try {
     const m = await import('./main.js'); for (const p of ['./core/sound.js', './core/voice.js']) try { const c = await import(p); S = c.S || S; Music = c.Music || Music; V = c.V || V; } catch (e) { console.warn(e); }

@@ -3,3 +3,7 @@ chars/원본/
 voice/g4/
 tools/world/test/shots/
 nomiss.json
+dist_store/
+*.keystore
+*.jks
+keystore.properties

@@ -1,0 +1,165 @@
+/* 앱 모드: 유주 개인용(personal)과 출시판(store)을 가르는 한 곳
+   personal  지금 웹 앱. 이 파일은 아무것도 바꾸지 않아요
+   store     구글플레이용. tools/build_store.mjs가 HTML 머리에 window.__APP_MODE__='store'를 넣어요(직접 넣어도 돼요)
+
+   하는 일(모두 store에서만): 앱 이름과 화면 글 바꾸기 · 이름을 두루 쓰는 호칭으로 · 마이크·카메라 막기 · 부모 확인(두 자리 덧셈)
+   쓰는 곳: index.html, classic.html, world/shell.js, world/log.js, js/ego.js, js/round.js
+   소리 열쇠(문장 → 파일 이름)는 늘 원래 문장으로 만들어요. 여기 text()는 화면에 보일 때만 써요 */
+(function () {
+  'use strict';
+  if (window.APP) return;   // 두 번 불려도 한 번만
+
+  const NAME = '유주놀이터';        // 출시판 앱 이름(임시). 정해지면 여기만 고쳐요. 빌드 도구도 이 줄을 읽어요
+  const CHILD = '꼬마';             // 출시판에서 '유주' 대신 부르는 말(받침이 없어서 조사가 그대로 맞아요)
+  const POLICY_URL = '';            // 개인정보처리방침 주소. 비어 있으면 부모 메뉴에 줄이 나오지 않아요
+  const LANG = 'ko';
+
+  const native = () => { try { return Boolean(window.Capacitor?.isNativePlatform?.()); } catch (e) { return false; } };
+  const store = window.__APP_MODE__ === 'store', bundled = store || native();   // bundled: 파일이 앱 안에 다 들어 있음(저장본 복사도 서비스워커도 필요 없음)
+
+  // ================= 화면 글 =================
+  // 다른 말을 더할 때: en, ja를 같은 열쇠로 채우고 LANG을 바꿔요. HTML에서는 data-i18n(글)과 data-i18n-label(읽어 주는 이름)이 이 열쇠를 가리켜요
+  const DICT = {
+    ko: {
+      'app.title': '{app}',
+      'app.town': '{app} 마을',
+      'app.loading': '놀이터를 준비하고 있어요',
+      'app.home': '다른 놀이 하러 가기 (3초 꾹 누르면 부모님 설정)',
+      // 부모 메뉴
+      'parent.title': '부모님 설정',
+      'parent.close': '닫기',
+      'parent.limit': '하루 놀이 시간',
+      'parent.limitHint': '다 되면 해가 지고 친구들이 잠들어요',
+      'parent.limitMore': '. 그때 별 화면 위쪽을 3초 누르고 「10분 더」를 톡 하면 더 놀 수 있어요',
+      'parent.today': '오늘 논 시간',
+      'parent.zero': '0분으로',
+      'parent.like': '아이가 좋아한 것',
+      'parent.music': '배경음악',
+      'parent.musicSize': '배경음악 크기',
+      'parent.sound': '전체 소리',
+      'parent.other': '다른 놀이 하러 가기',
+      'parent.full': '저장할 자리가 꽉 찼어요. 태블릿의 저장 공간을 조금 비우면 다시 저장돼요',
+      'parent.policy': '개인정보처리방침',
+      'parent.open': '열기',
+      'off': '끄기',
+      'on': '켜기',
+      'min': '{n}분',
+      // 놀이 시간이 끝났을 때
+      'sleep.title': '오늘은 여기까지!',
+      'sleep.sub': '내일 또 같이 놀자',
+      'sleep.hold': '부모님: 여기를 3초 꾹 누르면 10분 더',
+      'sleep.hold2': '부모님: 여기를 3초 꾹 누르면 「10분 더」 단추가 나와요',
+      'sleep.more': '10분 더',
+      // 부모 확인
+      'gate.title': '부모님 확인',
+      'gate.ask': '어른만 들어갈 수 있어요. 답을 눌러 주세요',
+      'gate.wrong': '답이 달라요. 새 문제예요',
+      'gate.del': '지우기',
+      'gate.ok': '확인',
+    },
+  };
+  const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => k === 'app' ? NAME : v && k in v ? v[k] : m);
+  const t = (key, vars) => fill((DICT[LANG] || DICT.ko)[key] ?? DICT.ko[key] ?? key, vars);
+
+  // ================= 이름이 든 대사 =================
+  // 유주를 가리키는 말은 text()가 CHILD로 바꾸고, 아이를 부르거나 뜻이 달라지는 말은 여기 적은 대로 바꿔요.
+  // 안티그래비티에 넘기는 녹음 목록(tools/voice/store_manifest.mjs)도 같은 표를 써요
+  const LINES = {
+    '유주야! 나랑 놀자!': '안녕! 나랑 놀자!',
+    '유주야! 또 만났네!': '안녕! 또 만났네!',
+    '유주야, 왔구나!': '반가워, 왔구나!',
+    '유주야 안녕! 오늘도 신나게 놀자!': '안녕! 오늘도 신나게 놀자!',
+    '유주야 안녕! 조금만 놀고 코 자자!': '안녕! 조금만 놀고 코 자자!',
+    '유주야 좋은 아침! 오늘도 같이 놀자!': '좋은 아침! 오늘도 같이 놀자!',
+    '안녕 유주야! 오늘 뭐 하고 놀까?': '안녕! 오늘 뭐 하고 놀까?',
+    '안녕! 나는 유주 놀이터 친구야. 같이 놀자!': '안녕! 나는 놀이터 친구야. 같이 놀자!',
+    '유주도 콩닥콩닥 해볼까?': '우리도 콩닥콩닥 해볼까?',
+    '유주도 튼튼해요!': '우리 친구도 튼튼해요!',
+    '와! 유주, 메리 크리스마스!': '와! 모두 메리 크리스마스!',
+    '와! 유주, 생일 축하해요!': '와! 우리 친구, 생일 축하해요!',
+    '잘 자요, 유주!': '잘 자요, 우리 친구!',
+    '좋은 아침, 유주!': '좋은 아침이에요!',
+  };
+  const swap = s => LINES[s] || String(s).replace(/사랑하는 유주/g, '사랑하는 ' + CHILD + ' 친구').replace(/유주 ?놀이터/g, '\u0001').replace(/유주/g, CHILD).replace(/\u0001/g, NAME);
+  const text = s => store && s != null ? swap(String(s)) : s;
+
+  // ================= 권한 막기 =================
+  // 단추를 숨기는 것만으로는 모자라서, 부르는 길 자체를 없애요. 마이크·카메라를 쓰는 코드는 모두 mediaDevices가 있는지부터 봐요
+  if (store) {
+    const no = () => Promise.reject(new DOMException('이 앱은 마이크와 카메라를 쓰지 않아요', 'NotAllowedError'));
+    try { if (window.MediaDevices) MediaDevices.prototype.getUserMedia = MediaDevices.prototype.getDisplayMedia = no; } catch (e) { }
+    for (const k of ['mediaDevices', 'getUserMedia', 'webkitGetUserMedia']) try { Object.defineProperty(navigator, k, { configurable: true, get: () => undefined }); } catch (e) { }
+  }
+
+  // ================= 부모 확인 =================
+  // 두 자리 수 덧셈. 세 번 틀리거나, 30초 동안 손이 안 닿거나, 화면이 가려지면 닫혀요. store가 아니면 묻지 않고 바로 지나가요
+  let G = null;
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function gate(fn, on) {
+    if (!store) { fn(); return; }
+    if (G) return;
+    const box = document.createElement('div'), $ = s => box.querySelector(s); let ans = 0, val = '', miss = 0, idle = 0;
+    box.id = 'appGate'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', t('gate.title'));
+    box.innerHTML = '<div class="agBox"><button type="button" class="agX">✕</button><div class="agQ"><h2></h2><p></p><output aria-live="polite"></output></div><div class="agPad"></div></div>';
+    $('.agX').setAttribute('aria-label', t('parent.close')); $('h2').textContent = t('gate.title');
+    const stay = () => { clearTimeout(idle); idle = setTimeout(close, 30000, false); };
+    const draw = () => { $('output').textContent = `${box.a} + ${box.b} = ${val || '?'}`; };
+    const ask = msg => { do { box.a = rnd(13, 58); box.b = rnd(13, 39); } while (box.a % 10 + box.b % 10 < 10); ans = box.a + box.b; val = ''; $('p').textContent = t(msg); draw(); };   // 받아올림이 있는 문제만
+    const key = k => {
+      stay();
+      if (k === 'del') val = val.slice(0, -1);
+      else if (k === 'ok') { if (!val) return; if (+val === ans) { close(true); return; } if (++miss >= 3) { close(false); return; } ask('gate.wrong'); return; }
+      else if (val.length < 2) val += k;
+      draw();
+    };
+    const keys = e => { e.stopPropagation(); if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('del'); else if (e.key === 'Enter') { e.preventDefault(); key('ok'); } else if (e.key === 'Escape') close(false); };
+    const hide = () => { if (document.hidden) close(false); };
+    function close(ok) {
+      if (!G) return; G = null; clearTimeout(idle); document.removeEventListener('keydown', keys, true); document.removeEventListener('visibilitychange', hide); box.remove();
+      try { if (ok) fn(); } finally { if (on && on.close) on.close(ok); }   // 여는 일을 먼저 해서, 그사이에 놀이가 잠깐 다시 움직이지 않게
+    }
+    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok']) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = k === 'del' || k === 'ok' ? t('gate.' + k) : k; b.onclick = () => key(k); $('.agPad').append(b); }
+    $('.agX').onclick = () => close(false);
+    ask('gate.ask'); G = { close }; if (on && on.open) on.open();
+    document.addEventListener('keydown', keys, true); document.addEventListener('visibilitychange', hide); document.body.append(box); stay();
+  }
+  const gateOpen = () => !!G, gateClose = () => { if (!G) return false; G.close(false); return true; };
+  // 앱 밖으로 나가는 주소는 모두 이 길로만 열어요
+  const openLink = url => gate(() => { window.open(url, '_blank', 'noopener,noreferrer'); });
+
+  // ================= 화면 꾸미기 =================
+  const CSS = `.store .noStore{display:none!important}
+#appGate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#12305cb8;touch-action:none;font-family:'Jua',system-ui,'Noto Sans KR','Malgun Gothic',sans-serif;color:#2b3a55}
+#appGate .agBox{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px 44px;max-width:94vw;max-height:94vh;overflow:auto;padding:36px 44px;border-radius:32px;background:#fff;box-shadow:0 18px 50px #0b1f4055}
+#appGate .agQ{width:300px;text-align:center}
+#appGate h2{font-size:28px;font-weight:600}
+#appGate p{margin:12px 0 22px;font-size:18px;line-height:1.5;color:#5b6a85;word-break:keep-all}
+#appGate output{display:block;padding:18px 8px;border-radius:20px;background:#eef6ff;font-size:40px;font-weight:600;white-space:nowrap}
+#appGate .agPad{display:grid;grid-template-columns:repeat(3,92px);gap:12px}
+#appGate button{border:0;border-radius:20px;background:#e6f1ff;color:inherit;font-family:inherit;font-size:28px;font-weight:600;line-height:1;touch-action:manipulation}
+#appGate .agPad button{height:76px}
+#appGate .agPad button:active{background:#c5dfff}
+#appGate [data-k=del]{font-size:20px}
+#appGate [data-k=ok]{background:#3f8cff;color:#fff;font-size:22px}
+#appGate .agX{position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;font-size:20px}`;
+  function link(row, btn, tag) {   // 부모 메뉴의 개인정보처리방침 줄. 주소가 정해지면 나와요
+    const d = document.createElement('div'), b = document.createElement('button'), h = document.createElement('b'); d.className = row; d.id = 'appPolicy'; b.type = 'button'; b.className = btn; b.textContent = t('parent.open'); b.onclick = () => openLink(POLICY_URL);
+    h.textContent = t('parent.policy'); if (tag) { const p = document.createElement(tag); p.append(h); d.append(p, b); } else d.append(h, b); return d;
+  }
+  function dress() {
+    if (bundled) { const w = document.querySelector('#load b'); if (w) w.textContent = t('app.loading'); }
+    if (!store) return;
+    document.title = NAME;
+    for (const e of document.querySelectorAll('[data-i18n]')) e.textContent = t(e.dataset.i18n);
+    for (const e of document.querySelectorAll('[data-i18n-label]')) e.setAttribute('aria-label', t(e.dataset.i18nLabel));
+    if (POLICY_URL && !document.getElementById('appPolicy')) {
+      const a = document.querySelector('#menu .rows details'), b = document.getElementById('parentClose');
+      if (a) a.before(link('row', 'btn', 'p')); else if (b) b.before(link('prow', 'pb'));
+    }
+  }
+  if (store) { document.documentElement.classList.add('store'); const s = document.createElement('style'); s.textContent = CSS; document.head.append(s); }
+  dress(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dress);
+
+  window.isNativeApp = native;
+  window.APP = { store, bundled, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
+})();

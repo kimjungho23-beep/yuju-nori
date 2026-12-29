@@ -9,8 +9,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
+/* 글씨체 Jua(SIL OFL 1.1, css/fonts/OFL.txt). 인터넷 없이도 나오게 앱 안에 둬요 */
+@font-face{font-family:'Jua';src:url('css/fonts/Jua-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 :root{--sea1:#c4f1ff;--sea2:#86d4f6;--sea3:#55b4e6;--ink:#2b3a55;--pink:#ff8fb1;--yellow:#ffd65a;--green:#5ccf95;--purple:#b8a6ff}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -1403,7 +1404,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
     <div class="picGrid" id="picGrid"></div>
     <div class="optRows"><div class="pieceRow" id="pieceRow"></div><div class="pieceRow" id="shapeRow"></div><div class="pieceRow" id="frameRow"></div></div>
   </div>
-  <input type="file" id="photoIn" accept="image/*" hidden>
+  <input type="file" id="photoIn" class="noStore" accept="image/*" hidden>
 </section>
 
 <section id="game" class="screen">
@@ -1420,7 +1421,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
       <button class="rbtn" id="pageBtn" aria-label="종이 고르기" data-ic="picture"></button>
       <button class="rbtn" id="undoBtn" aria-label="되돌리기" data-ic="undo"></button>
       <button class="rbtn" id="clearBtn" aria-label="모두 지우기" data-ic="trash"></button>
-      <button class="rbtn" id="saveBtn" aria-label="저장" data-ic="save"></button>
+      <button class="rbtn noStore" id="saveBtn" aria-label="저장" data-ic="save"></button>
       <span class="sp"></span>
       <button class="rbtn musicBtn" aria-label="음악"></button>
     </div>
@@ -1449,7 +1450,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
       <div class="dacts">
         <button class="abtn" id="magicBtn" style="--c:#b8a6ff" data-ic="wand"><small>마법</small></button>
         <button class="abtn" id="resetBtn" style="--c:#7ec8ff" data-ic="reset"><small>처음</small></button>
-        <button class="abtn" id="dSaveBtn" style="--c:#ff8fb8" data-ic="camera"><small>사진</small></button>
+        <button class="abtn noStore" id="dSaveBtn" style="--c:#ff8fb8" data-ic="camera"><small>사진</small></button>
         <button class="abtn" id="showBtn" style="--c:#ffb347" data-ic="show"><small>패션쇼</small></button>
       </div>
     </div>
@@ -1475,18 +1476,18 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 
 <!-- 부모님 설정: 첫 화면 제목을 2초 꾹 누르면 열림 -->
 <div id="parent"><div class="pbox">
-  <h3>부모님 설정</h3>
-  <div class="prow" id="pNew" hidden><b>새 버전이 준비됐어요</b><button class="pb" id="pSwap">지금 바꾸기</button></div>
+  <h3 data-i18n="parent.title">부모님 설정</h3>
+  <div class="prow noStore" id="pNew" hidden><b>새 버전이 준비됐어요</b><button class="pb" id="pSwap">지금 바꾸기</button></div>
   <div class="prow"><b>장난감 마을</b><button class="pb" id="goNew">장난감 마을 가기</button></div>
-  <div class="prow"><b>전체 소리</b><div class="seg" id="sndSeg"></div></div>
-  <div class="prow"><b>하루 놀이 시간</b><div class="seg" id="limitSeg"></div></div>
-  <div class="prow"><b>오늘 논 시간</b><span id="todayTime"></span></div>
-  <div class="prow col"><b>목소리 <small>(눌러서 들어보고 고르기)</small></b><div class="vlist" id="voiceList"></div></div>
+  <div class="prow"><b data-i18n="parent.sound">전체 소리</b><div class="seg" id="sndSeg"></div></div>
+  <div class="prow"><b data-i18n="parent.limit">하루 놀이 시간</b><div class="seg" id="limitSeg"></div></div>
+  <div class="prow"><b data-i18n="parent.today">오늘 논 시간</b><span id="todayTime"></span></div>
+  <div class="prow col noStore"><b>목소리 <small>(눌러서 들어보고 고르기)</small></b><div class="vlist" id="voiceList"></div></div>
   <div class="prow"><b>말 빠르기</b><div class="seg" id="rateSeg"></div></div>
-  <div class="prow"><b>배경음악 크기</b><div class="seg" id="volSeg"></div></div>
+  <div class="prow"><b data-i18n="parent.musicSize">배경음악 크기</b><div class="seg" id="volSeg"></div></div>
   <div class="prow"><b>그릴 때 소리</b><div class="seg" id="dsndSeg"></div></div>
-  <div class="prow col"><b>입으로 후~ 불기 <small>(마이크로 바람 소리 크기만 들어요 · 녹음하거나 보내지 않아요)</small></b><div class="seg" id="micSeg"></div><div class="micTest" id="micTest"><i></i><span id="micMsg"></span></div></div>
-  <div class="prow col"><b>진짜 내 얼굴 <small>(앞 카메라로 까꿍 단체 사진과 양치 거울에 얼굴이 나와요 · 녹화하거나 보내지 않아요 · 까꿍 사진 속 얼굴만 이 기기 퍼즐 사진에 2장까지 남아요)</small></b><div class="seg" id="camSeg"></div><div class="camTest" id="camTest"><span id="camMsg"></span></div></div>
+  <div class="prow col noStore"><b>입으로 후~ 불기 <small>(마이크로 바람 소리 크기만 들어요 · 녹음하거나 보내지 않아요)</small></b><div class="seg" id="micSeg"></div><div class="micTest" id="micTest"><i></i><span id="micMsg"></span></div></div>
+  <div class="prow col noStore"><b>진짜 내 얼굴 <small>(앞 카메라로 까꿍 단체 사진과 양치 거울에 얼굴이 나와요 · 녹화하거나 보내지 않아요 · 까꿍 사진 속 얼굴만 이 기기 퍼즐 사진에 2장까지 남아요)</small></b><div class="seg" id="camSeg"></div><div class="camTest" id="camTest"><span id="camMsg"></span></div></div>
   <div class="prow col"><b>동물 소리 <small>실제 녹음 · 동물 소리 21개와 물소리 5개</small></b>
     <details class="credit">
       <summary>녹음 출처 보기 · Freesound(CC0) 25개, 위키미디어 공용 1개</summary>
@@ -1523,8 +1524,8 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
     </details>
   </div>
   <div class="prow"><b>퍼즐 여행</b><button class="pb" id="pzReset">처음부터 다시</button></div>
-  <div class="prow col"><b>퍼즐 사진 <small>(가족 사진을 넣으면 숲속 퍼즐에 같이 나와요 · 8장까지)</small></b><div class="phList" id="phList"></div></div>
-  <button class="pb main" id="parentClose">닫기</button>
+  <div class="prow col noStore"><b>퍼즐 사진 <small>(가족 사진을 넣으면 숲속 퍼즐에 같이 나와요 · 8장까지)</small></b><div class="phList" id="phList"></div></div>
+  <button class="pb main" id="parentClose" data-i18n="parent.close">닫기</button>
 </div></div>
 
 <!-- 퍼즐 도감 -->
@@ -1532,7 +1533,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 
 <!-- 놀이 시간이 끝나면 -->
 <div id="sleep"><div class="sl"><img src="chars/sleep_shark.webp" alt=""></div>
-  <b>오늘은 여기까지!</b><span>내일 또 같이 놀자</span><div class="hold" id="sleepHold">부모님: 여기를 3초 꾹 누르면 10분 더</div></div>
+  <b data-i18n="sleep.title">오늘은 여기까지!</b><span data-i18n="sleep.sub">내일 또 같이 놀자</span><div class="hold" id="sleepHold" data-i18n="sleep.hold">부모님: 여기를 3초 꾹 누르면 10분 더</div></div>
 
 <section id="shadow" class="screen">
   <div class="shroom" id="shRoom"><i class="lite"></i><i class="drape l"></i><i class="drape r"></i><img class="torch" id="shTorch" data-src="world/art/flashlight.webp" alt=""></div>
@@ -1575,11 +1576,14 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 </section>
 <img class="sponge" id="hoCur" src="chars/ho_cream.webp" alt="">
 
+<script src="js/app_mode.js"></script>
 <script src="chars/chars.js"></script>
 <script src="chars/motion.js"></script>
 <script src="voice/list.js"></script>
 <script src="voice/friends.js"></script>
 <script>
+// 출시판(js/app_mode.js)일 때만 달라지는 것: 화면 글(T·shown), 부모 확인(adult), 앱 안에 파일이 다 들어 있음(BUNDLED). 개인용에서는 원래 글 그대로, 확인 없이 지나가요
+const APP=window.APP||null,STORE=!!(APP&&APP.store),BUNDLED=!!(APP&&APP.bundled),T=(k,d,v)=>STORE?APP.t(k,v):d,shown=s=>STORE?APP.text(s):s,adult=fn=>STORE?APP.gate(fn):fn();
 /* ================= 캐릭터 그림 (직접 그린 오리지널) ================= */
 function sea(top,bot){return `<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs>
 <rect width="600" height="600" fill="url(#sg)"/>
@@ -2066,7 +2070,7 @@ document.addEventListener('visibilitychange',()=>{if(!BGA)return;if(document.hid
 
 // 녹음 파일이 기본. 기기에서 직접 읽을 수 있는 한국어만 대안으로 사용해요.
 let KO_VOICE=null;
-function localKoreanVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang)&&v.localService===true);}catch(e){return [];}}
+function localKoreanVoices(){if(STORE)return [];try{return speechSynthesis.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang)&&v.localService===true);}catch(e){return [];}}
 function pickVoice(){
   const vs=localKoreanVoices(),want=store.get('yj_voice','');
   KO_VOICE=vs.find(v=>v.name===want)||vs.find(v=>/samsung/i.test(v.name))||vs[0]||null;
@@ -2121,7 +2125,7 @@ function voiceEnd(tok){
 }
 function voiceCaption(tok){
   if(SAY.u!==tok)return;
-  const c=$('voiceCaption');c.textContent=tok.t;c.hidden=false;
+  const c=$('voiceCaption');c.textContent=shown(tok.t);c.hidden=false;
   voiceTimer(tok,Math.min(5500,Math.max(1750,tok.t.length*140)),()=>voiceEnd(tok));
 }
 function sayTTS(tok){
@@ -2195,7 +2199,7 @@ window.addEventListener('pagehide',sayStop);
 // 첫 설치 때 우선 안내는 서비스 워커가 받습니다. 나머지는 SW 설치·업데이트와 겹치지 않게 천천히 저장해요.
 let voiceWarming=false,swReg=null;
 async function voiceWarm(){
-  if(voiceWarming||!(VSET.size+FSET.size)||!('caches' in window)||!navigator.onLine)return;
+  if(BUNDLED||voiceWarming||!(VSET.size+FSET.size)||!('caches' in window)||!navigator.onLine)return;
   if(swReg&&swReg.waiting)return;
   const hasSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
   if('serviceWorker' in navigator&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!hasSw)return;   // 첫 설치 SW 다운로드와 대역폭 경합 방지
@@ -2346,7 +2350,7 @@ function sceneRipple(x,y,size,color,flatten=1){
 }
 
 /* ================= 홈 ================= */
-$('title').innerHTML=[...'유주 놀이터'].map((ch,i)=>ch===' '?' ':`<span style="animation-delay:${i*.15}s">${ch}</span>`).join('');
+$('title').innerHTML=[...T('app.title','유주 놀이터')].map((ch,i)=>ch===' '?' ':`<span style="animation-delay:${i*.15}s">${ch}</span>`).join('');
 $('swimImg').src=CHARS[0].img||svgURL(CHARS[0].svg(false));
 FriendMotion.mount($('swimImg'),CHARS[0]);
 // 홈 숨은 재미(v65): 헤엄치는 친구를 톡 하면 폴짝 인사, 떠다니는 거품은 팡, 크리스마스엔 눈송이가 반짝. 하루 첫 만남엔 시간에 맞춰 인사해요
@@ -2389,7 +2393,7 @@ function renderSelect(){
     if(it.photo){const x=document.createElement('span');x.className='del';x.textContent='×';
       x.onclick=e=>{e.stopPropagation();if(confirm('이 사진을 지울까요?')){S.photos=S.photos.filter(p=>p.id!==it.id);savePhotos();renderSelect();}};b.appendChild(x);}
     b.onclick=()=>{sfx.tap();if(it.name)say(it.name);S.cur=i;startGame();};g.appendChild(b);});
-  if(S.photos.length<8){const a=document.createElement('button');a.className='pic add';a.innerHTML='📷<small>사진 넣기</small>';
+  if(!STORE&&S.photos.length<8){const a=document.createElement('button');a.className='pic add';a.innerHTML='📷<small>사진 넣기</small>';
     a.onclick=()=>{sfx.tap();$('photoIn').click();};g.appendChild(a);}
   const r=$('pieceRow');r.innerHTML='';
   [4,6].forEach(n=>{const[c,rw]=LAYOUT[n];const b=document.createElement('button');b.className='pbtn'+(S.pieces===n?' sel':'');
@@ -2412,7 +2416,7 @@ const SHAPE_OPTS=[
   ['mix','섞기','<span class="dice">🎲</span>'],
 ];
 function savePhotos(){return store.set('yj_photos',JSON.stringify(S.photos));}
-$('photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||STORE)return;
   const url=URL.createObjectURL(f);try{const img=await loadImg(url);const s=Math.min(img.naturalWidth,img.naturalHeight),N=900;
     const c=document.createElement('canvas');c.width=c.height=N;
     c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,N,N);
@@ -3056,6 +3060,7 @@ $('album').addEventListener('click',e=>{if(e.target.id==='album'&&Date.now()-alb
 /* 뒤로가기(제스처·버튼)를 눌러도 앱이 꺼지지 않고 한 화면씩 뒤로 */
 history.pushState({yj:1},'');
 addEventListener('popstate',()=>{history.pushState({yj:1},'');
+  if(STORE&&APP.gateClose())return;
   if($('pagePick').classList.contains('on')){$('pagePick').classList.remove('on');return;}
   if($('stampPick').classList.contains('on')){$('stampPick').classList.remove('on');return;}
   if($('drawMagic').classList.contains('on')){dmClose();return;}
@@ -3063,10 +3068,10 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v94';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v95';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
-if('serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
+if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
   const hadCtrl=!!navigator.serviceWorker.controller;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     swReg=reg;
@@ -3504,11 +3509,11 @@ $('undoBtn').onclick=()=>{if(paper.querySelector('.stampFx')){stampCancel();sfx.
   const u=D.undo.pop();if(!u){sfx.nope();return;}D.ink++;strokeHold();if(u.l)lctx.putImageData(u.l,0,0);if(u.p){pctx.putImageData(u.p,0,0);checkColoring(true);}sfx.undo();};
 $('clearBtn').onclick=()=>{stampCancel();if(D.scratch){sfx.whoosh();setScratch(D.scratch.kind);paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');return;}   // 긁기 종이는 새 친구로 다시 덮어요
   D.ink++;strokeHold();pushUndo();pctx.clearRect(0,0,PW,PH);if(D.lineBase){lctx.clearRect(0,0,PW,PH);lctx.fillStyle=D.lineBase;lctx.fillRect(0,0,PW,PH);}D.alive=false;dmWandShow(false);drawNextOff();sfx.whoosh();paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');};
-$('saveBtn').onclick=()=>{if(Date.now()-D.lastSave<3000)return;D.lastSave=Date.now();
+$('saveBtn').onclick=()=>{if(STORE||Date.now()-D.lastSave<3000)return;D.lastSave=Date.now();
   const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
   x.drawImage(paintCv,0,0);x.drawImage(lineCv,0,0);
   c.toBlob(b=>{const a=document.createElement('a'),dt=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);
-    a.download=`유주그림-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
+    a.download=`${STORE?'':'유주'}그림-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);},'image/png');
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');sfx.shutter();say('그림을 저장했어요');setTimeout(()=>giveSticker(null,'draw'),1200);};
 
@@ -3707,12 +3712,12 @@ $('magicBtn').onclick=()=>{const of=c=>DITEMS.filter(i=>i.cat===c),acc=s=>DITEMS
   store.set('yj_doll',JSON.stringify(DS));sfx.fanfare();say('새 옷으로 바꿨어요');happyFace();drawDoll('dress');hop();dollBurst(40);renderCloset();};
 $('resetBtn').onclick=()=>{DS={...DDEF};store.set('yj_doll','{}');sfx.whoosh();drawDoll();renderCloset();};
 let dLastSave=0;
-$('dSaveBtn').onclick=async()=>{if(Date.now()-dLastSave<3000)return;dLastSave=Date.now();
+$('dSaveBtn').onclick=async()=>{if(STORE||Date.now()-dLastSave<3000)return;dLastSave=Date.now();
   const bg=`<defs><radialGradient id="dbg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffc9de"/></radialGradient></defs><rect x="0" y="-40" width="400" height="700" fill="url(#dbg)"/>`;
   const img=await loadImg(svgURL(dollSVG(DS,true,null,bg)));const c=document.createElement('canvas');c.width=800;c.height=1400;
   c.getContext('2d').drawImage(img,0,0,800,1400);
   c.toBlob(b=>{const a=document.createElement('a'),dt=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);
-    a.download=`유주옷입히기-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
+    a.download=`${STORE?'':'유주'}옷입히기-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);},'image/png');
   sfx.shutter();say('예쁘게 찍었어요');happyFace();drawDoll();setTimeout(()=>giveSticker(pick(['i:crown','i:heart']),'dress'),1200);};
 $('doll').addEventListener('pointerdown',()=>{sfx.bubble();happyFace();drawDoll();hop();say(pick(['안녕!','같이 놀자!','좋아!']));});
@@ -4403,7 +4408,7 @@ function pkMyTurn(resize=false){document.body.classList.toggle('land',pkInLand()
   const houses=[],ch=plan.who;
   const camera=document.createElement('img');camera.className='pk-continue';camera.src='chars/pk_camera.webp';camera.alt='사진 찍으러 가기';
   camera.addEventListener('pointerdown',e=>{e.preventDefault();if(live())pkPhoto();});A.appendChild(camera);
-  const pal=document.createElement('img');pal.className='pk-lure';pal.alt=ch.name;pal.src=charSrc(ch);
+  const pal=document.createElement('img');pal.className='pk-lure';pal.alt=shown(ch.name);pal.src=charSrc(ch);
   const size=G.B*.86;pal.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(W*mx(.15)-size/2)+'px;top:'+(H*.985-size)+'px';A.appendChild(pal);
   const nearest=x=>houses.reduce((a,s)=>Math.abs(ctr(a).x-x)<Math.abs(ctr(s).x-x)?a:s);
   function reveal(i){
@@ -5448,7 +5453,7 @@ document.querySelectorAll('#title span').forEach((s,i)=>s.style.setProperty('--t
 
 
 // 칭찬 리본
-let cheerT=0;function cheer(t){const e=$('cheer');$('cheerTxt').textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+let cheerT=0;function cheer(t){const e=$('cheer');$('cheerTxt').textContent=shown(t);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
   clearTimeout(cheerT);cheerT=setTimeout(()=>e.classList.remove('on'),2300);}
 
 /* ================= 스티커 모으기 + 내 바다 ================= */
@@ -5560,20 +5565,20 @@ function showSleep(){if(sleeping)return;sleeping=true;
   clearTimeout(sleepT);sleepT=setTimeout(()=>{if(sleeping)say('오늘은 여기까지! 내일 또 같이 놀자');},600);}
 function sleepWake(){if(sleeping&&!isOver()){sleeping=false;clearTimeout(sleepT);$('sleep').classList.remove('on');if(S.music&&unlocked)bgmStart();}}   // 날이 바뀌면 다시 놀 수 있어요
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sleepWake();});
-setInterval(()=>{if(sleeping){sleepWake();return;}if(document.hidden||!unlocked)return;const r=playRec();r.s+=10;store.set('yj_time',JSON.stringify(r));if(isOver())showSleep();},10000);
-longPress($('sleepHold'),3000,()=>{const r=playRec();r.extra+=10;store.set('yj_time',JSON.stringify(r));sleeping=false;clearTimeout(sleepT);$('sleep').classList.remove('on');
-  if(S.music&&unlocked)bgmStart();sfx.tap();},on=>$('sleepHold').classList.toggle('ing',on));
+setInterval(()=>{if(sleeping){sleepWake();return;}if(document.hidden||!unlocked||STORE&&APP.gateOpen())return;const r=playRec();r.s+=10;store.set('yj_time',JSON.stringify(r));if(isOver())showSleep();},10000);
+longPress($('sleepHold'),3000,()=>adult(()=>{const r=playRec();r.extra+=10;store.set('yj_time',JSON.stringify(r));sleeping=false;clearTimeout(sleepT);$('sleep').classList.remove('on');
+  if(S.music&&unlocked)bgmStart();sfx.tap();}),on=>$('sleepHold').classList.toggle('ing',on));
 if(isOver())showSleep();
 
 function renderPhotos(){const L=$('phList');if(!L)return;L.innerHTML='';
   S.photos.forEach(p=>{const d=document.createElement('div');d.className='ph';d.innerHTML=`<img src="${p.src}" alt=""><button class="del" aria-label="지우기">×</button>`;
     d.querySelector('.del').onclick=()=>{if(confirm('이 사진을 지울까요?')){S.photos=S.photos.filter(q=>q.id!==p.id);savePhotos();renderPhotos();}};L.appendChild(d);});
-  if(S.photos.length<8){const a=document.createElement('button');a.className='ph add';a.innerHTML='+<small>사진 넣기</small>';a.onclick=()=>$('photoIn').click();L.appendChild(a);}}
+  if(!STORE&&S.photos.length<8){const a=document.createElement('button');a.className='ph add';a.innerHTML='+<small>사진 넣기</small>';a.onclick=()=>$('photoIn').click();L.appendChild(a);}}
 function openParent(){const P=$('parent');P.classList.add('on');renderPhotos();
   const pn=$('pNew');if(pn)pn.hidden=!(swReg&&swReg.waiting);
-  const ss=$('sndSeg');if(ss){ss.innerHTML='';[['0','끄기'],['1','켜기']].forEach(([v,t])=>{const b=document.createElement('button');
+  const ss=$('sndSeg');if(ss){ss.innerHTML='';[['0',T('off','끄기')],['1',T('on','켜기')]].forEach(([v,t])=>{const b=document.createElement('button');
     b.textContent=t;b.className=(soundOn()?'1':'0')===v?'sel':'';b.onclick=()=>{store.set('yj_sound',v);applySound();openParent();};ss.appendChild(b);});}
-  const ls=$('limitSeg');ls.innerHTML='';[[0,'끄기'],[15,'15분'],[20,'20분'],[30,'30분'],[45,'45분']].forEach(([m,t])=>{const b=document.createElement('button');
+  const ls=$('limitSeg');ls.innerHTML='';[0,15,20,30,45].map(n=>[n,n?T('min',n+'분',{n}):T('off','끄기')]).forEach(([m,t])=>{const b=document.createElement('button');
     b.textContent=t;b.className=limitMin()===m?'sel':'';b.onclick=()=>{store.set('yj_limit',m);openParent();};ls.appendChild(b);});
   const r=playRec();$('todayTime').textContent=`${Math.floor(r.s/60)}분`+(r.extra?` (${r.extra}분 더 줌)`:'');
   const rs=$('rateSeg');rs.innerHTML='';const cur=store.get('yj_rate','.9');[['.8','천천히'],['.9','보통'],['1','조금 빠르게']].forEach(([v,t])=>{const b=document.createElement('button');
@@ -5612,7 +5617,7 @@ function camTestEnd(){clearTimeout(camTestT);const f=$('camTest').querySelector(
 function camTry(){camTestEnd();if(!camOK()){camMsg('이 기기(브라우저)에서는 카메라를 쓸 수 없어요');return;}camMsg('카메라를 여는 중…');const f=document.createElement('div');f.className='camface';$('camTest').prepend(f);
   camMount(f,()=>{f.remove();store.set('yj_cam','0');camSegDraw();camMsg('카메라를 열지 못했어요. 브라우저의 카메라 허락을 확인해 주세요');},
     ()=>{store.set('yj_cam','1');camSegDraw();camMsg('켜졌어요! 까꿍 단체 사진과 양치할 때 얼굴이 나와요');camTestT=setTimeout(camTestEnd,8000);},true);}   // 열린 뒤에 켜짐으로 저장해요
-longPress($('title'),3000,()=>{sfx.tap();openParent();});
+longPress($('title'),3000,()=>{sfx.tap();adult(openParent);});
 $('parentClose').onclick=()=>{$('parent').classList.remove('on');if(MIC.job&&MIC.job.test)micQuiet();camTestEnd();};
 if($('pSwap'))$('pSwap').onclick=()=>{if(swReg&&swReg.waiting)swReg.waiting.postMessage('go');};
 // 장난감 마을(index.html#town)로 가기. 부모님 설정에서 누르면, 마을이 세 번 내리 안 켜졌더라도 다시 해 보게 그 셈(yj_fail)을 지워요
@@ -5734,7 +5739,7 @@ $('magicBtn').onclick=()=>{const o={},pk=s=>pick(FITEMS.filter(f=>f.slot===s)).i
   if(Math.random()<.35)o.back=pk('back');if(Math.random()<.45)o.hand=pk('hand');FS.out[FS.friend]=o;saveFS();
   sfx.fanfare();say('마법으로 꾸몄어요');fsRender('head');friendSquish();const r=$('doll').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,40,r.width*.45);renderFriendCloset();};
 $('resetBtn').onclick=()=>{FS.out[FS.friend]={};saveFS();sfx.whoosh();fsRender();renderFriendCloset();};
-$('dSaveBtn').onclick=async()=>{if(Date.now()-dLastSave<3000)return;dLastSave=Date.now();
+$('dSaveBtn').onclick=async()=>{if(STORE||Date.now()-dLastSave<3000)return;dLastSave=Date.now();
   const d=$('doll'),W=d.clientWidth,H=d.clientHeight,k=2,c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
   const g=x.createRadialGradient(W/2,H*.35,10,W/2,H*.35,Math.max(W,H)*.7);g.addColorStop(0,'#fff');g.addColorStop(1,'#ffc9de');x.fillStyle=g;x.fillRect(0,0,W,H);
   const B=fBox(),o=outfit(),ch=curFriend(),layers=Object.entries(o).filter(([,id])=>FI[id]).sort((a,b)=>ZORD[a[0]]-ZORD[b[0]]);
@@ -5743,7 +5748,7 @@ $('dSaveBtn').onclick=async()=>{if(Date.now()-dLastSave<3000)return;dLastSave=Da
   await draw(charSrc(ch),{x:B.x,y:B.y,w:B.Z,h:B.Z});
   for(const [s,id] of layers.filter(l=>l[0]!=='back'))await draw(accSrc(FI[id]),accRect(FI[id],ch.id));
   c.toBlob(b=>{const a=document.createElement('a'),dt=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);
-    a.download=`유주꾸미기-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
+    a.download=`${STORE?'':'유주'}꾸미기-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);},'image/png');
   sfx.shutter();say('예쁘게 찍었어요');friendSquish();setTimeout(()=>giveSticker(pick(['i:crown','i:heart']),'dress'),1200);};
 addEventListener('resize',()=>{if(S.screen==='dress')fsRender();});

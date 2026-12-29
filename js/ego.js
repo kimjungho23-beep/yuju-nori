@@ -216,7 +216,7 @@
   function actor(ch, o) {
     o = o || {};
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ego-actor' + (o.cls ? ' ' + o.cls : '');
-    b.setAttribute('aria-label', o.label || (ch && ch.name) || '친구');
+    { const n = o.label || (ch && ch.name) || '친구'; b.setAttribute('aria-label', window.APP ? window.APP.text(n) : n); }
     const im = new Image(); im.className = 'ego-body'; im.alt = ''; im.draggable = false;
     try { im.src = o.src || charSrc(ch); } catch (e) { im.src = o.src || ''; }
     b.appendChild(im); b._img = im; b._ch = ch;

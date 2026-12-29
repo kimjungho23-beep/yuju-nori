@@ -336,7 +336,7 @@
     keep(LOG.recentGuests, ch.id, 3); save();
     const z = Math.round(Math.min(innerWidth, innerHeight) * .17);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'rd-guest';
-    b.setAttribute('aria-label', (ch.name || '친구') + ' 손님');
+    b.setAttribute('aria-label', shown(ch.name || '친구') + ' 손님');
     const im = new Image(); im.alt = ''; im.draggable = false; im.src = srcOf(ch); b.appendChild(im);
     b.style.width = b.style.height = z + 'px';
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); guestTap(); });
@@ -533,7 +533,7 @@
     const ch = one(small.length ? small : pool); if (!ch) return false;
     const z = Math.max(cr.width * .3, vm() * 13), right = cr.left - z * .85 < 0;
     const x = right ? cr.right - z * .1 : cr.left - z * .9, y = Math.max(vm() * 12, cr.top - z * .35);
-    const b = surBtn('rd-puffer', ch.name || '친구'); const im = new Image(); im.alt = ''; im.draggable = false; im.src = srcOf(ch); b.appendChild(im);
+    const b = surBtn('rd-puffer', shown(ch.name || '친구')); const im = new Image(); im.alt = ''; im.draggable = false; im.src = srcOf(ch); b.appendChild(im);
     Object.assign(b.style, { left: x + 'px', top: y + 'px', width: z + 'px', height: z + 'px' });
     safe(() => FriendMotion.mount(im, ch));
     anim(b, [{ translate: `${right ? z : -z}px ${z * .3}px`, opacity: 0 }, { translate: `${right ? z * .4 : -z * .4}px ${-z * .2}px`, opacity: 1, offset: .5 }, { translate: '0 0', opacity: 1 }], { duration: 600, easing: 'ease-out' });

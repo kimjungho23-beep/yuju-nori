@@ -1,0 +1,1163 @@
+{
+ "note": "저절로 만들어지는 파일: node tools/voice/store_manifest.mjs. target에 같은 이름으로 만들고, source(원본)는 고치거나 지우지 않아요",
+ "summary": {
+  "files": 128,
+  "g5": 46,
+  "f1": 82,
+  "uniqueLines": 46
+ },
+ "items": [
+  {
+   "source": "voice/g5/dfecf399.mp3",
+   "target": "voice_store/g5/dfecf399.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "고마워! 유주가 무지개 방울을 불어요! 톡톡 터뜨려요!",
+   "suggested": "고마워! 꼬마가 무지개 방울을 불어요! 톡톡 터뜨려요!"
+  },
+  {
+   "source": "voice/g5/a6bc5340.mp3",
+   "target": "voice_store/g5/a6bc5340.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "까꿍! 유주 그림이 나왔어요!",
+   "suggested": "까꿍! 꼬마 그림이 나왔어요!"
+  },
+  {
+   "source": "voice/g5/0da854b4.mp3",
+   "target": "voice_store/g5/0da854b4.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "까꿍! 유주를 찾았어요!",
+   "suggested": "까꿍! 꼬마를 찾았어요!"
+  },
+  {
+   "source": "voice/g5/348a9fe4.mp3",
+   "target": "voice_store/g5/348a9fe4.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "까꿍! 유주를 찾았어요! 한 친구가 더 있어요",
+   "suggested": "까꿍! 꼬마를 찾았어요! 한 친구가 더 있어요"
+  },
+  {
+   "source": "voice/g5/0b6a66ca.mp3",
+   "target": "voice_store/g5/0b6a66ca.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "꽈당! 유주가 넘어져서 아야 했어요. 호오 불어 줘요!",
+   "suggested": "꽈당! 꼬마가 넘어져서 아야 했어요. 호오 불어 줘요!"
+  },
+  {
+   "source": "voice/g5/8e91950f.mp3",
+   "target": "voice_store/g5/8e91950f.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "나는 유주야! 숨을게, 잘 봐!",
+   "suggested": "나는 꼬마야! 숨을게, 잘 봐!"
+  },
+  {
+   "source": "voice/g5/f5761d34.mp3",
+   "target": "voice_store/g5/f5761d34.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "반짝반짝! 유주가 깨끗해졌어요!",
+   "suggested": "반짝반짝! 꼬마가 깨끗해졌어요!"
+  },
+  {
+   "source": "voice/g5/70a5a2b4.mp3",
+   "target": "voice_store/g5/70a5a2b4.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "사랑하는 유주, 생일 축하해요! 이제 입으로 촛불을 후우 불어요!",
+   "suggested": "사랑하는 꼬마 친구, 생일 축하해요! 이제 입으로 촛불을 후우 불어요!"
+  },
+  {
+   "source": "voice/g5/7ac3469e.mp3",
+   "target": "voice_store/g5/7ac3469e.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "사랑하는 유주, 생일 축하해요! 이제 촛불을 톡 눌러요! 후우",
+   "suggested": "사랑하는 꼬마 친구, 생일 축하해요! 이제 촛불을 톡 눌러요! 후우"
+  },
+  {
+   "source": "voice/g5/6ae07fa8.mp3",
+   "target": "voice_store/g5/6ae07fa8.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "아야야! 유주가 배가 아프대요. 청진기를 배에 대 봐요!",
+   "suggested": "아야야! 꼬마가 배가 아프대요. 청진기를 배에 대 봐요!"
+  },
+  {
+   "source": "voice/g5/12180c68.mp3",
+   "target": "voice_store/g5/12180c68.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "안녕 유주야! 오늘 뭐 하고 놀까?",
+   "suggested": "안녕! 오늘 뭐 하고 놀까?"
+  },
+  {
+   "source": "voice/g5/b2451569.mp3",
+   "target": "voice_store/g5/b2451569.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "안녕! 나는 유주 놀이터 친구야. 같이 놀자!",
+   "suggested": "안녕! 나는 놀이터 친구야. 같이 놀자!"
+  },
+  {
+   "source": "voice/g5/1ab85a8e.mp3",
+   "target": "voice_store/g5/1ab85a8e.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "어머! 유주가 큰 비눗방울 안에 있어요! 톡톡 눌러요!",
+   "suggested": "어머! 꼬마가 큰 비눗방울 안에 있어요! 톡톡 눌러요!"
+  },
+  {
+   "source": "voice/g5/6c09b6d1.mp3",
+   "target": "voice_store/g5/6c09b6d1.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "에취! 유주가 콧물이 나요. 휴지를 톡 눌러서 코를 닦아 줘요!",
+   "suggested": "에취! 꼬마가 콧물이 나요. 휴지를 톡 눌러서 코를 닦아 줘요!"
+  },
+  {
+   "source": "voice/g5/79e928b9.mp3",
+   "target": "voice_store/g5/79e928b9.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "여기는 유주 그림자예요",
+   "suggested": "여기는 꼬마 그림자예요"
+  },
+  {
+   "source": "voice/g5/98920ec9.mp3",
+   "target": "voice_store/g5/98920ec9.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "오늘은 유주 생일이에요! 어떤 케이크가 좋을까요?",
+   "suggested": "오늘은 꼬마 생일이에요! 어떤 케이크가 좋을까요?"
+  },
+  {
+   "source": "voice/g5/50c1cf82.mp3",
+   "target": "voice_store/g5/50c1cf82.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "오늘은 유주 생일이에요! 케이크를 예쁘게 꾸며 줘요!",
+   "suggested": "오늘은 꼬마 생일이에요! 케이크를 예쁘게 꾸며 줘요!"
+  },
+  {
+   "source": "voice/g5/39b5913d.mp3",
+   "target": "voice_store/g5/39b5913d.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "와! 유주, 메리 크리스마스!",
+   "suggested": "와! 모두 메리 크리스마스!"
+  },
+  {
+   "source": "voice/g5/ceab9feb.mp3",
+   "target": "voice_store/g5/ceab9feb.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "와! 유주, 생일 축하해요!",
+   "suggested": "와! 우리 친구, 생일 축하해요!"
+  },
+  {
+   "source": "voice/g5/91d1f8b2.mp3",
+   "target": "voice_store/g5/91d1f8b2.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "와! 유주가 다 나았어요! 고마워요!",
+   "suggested": "와! 꼬마가 다 나았어요! 고마워요!"
+  },
+  {
+   "source": "voice/g5/643676cd.mp3",
+   "target": "voice_store/g5/643676cd.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "와! 유주예요!",
+   "suggested": "와! 꼬마예요!"
+  },
+  {
+   "source": "voice/g5/30f74839.mp3",
+   "target": "voice_store/g5/30f74839.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주",
+   "suggested": "꼬마"
+  },
+  {
+   "source": "voice/g5/3fbbed13.mp3",
+   "target": "voice_store/g5/3fbbed13.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주 패션쇼 시작!",
+   "suggested": "꼬마 패션쇼 시작!"
+  },
+  {
+   "source": "voice/g5/a081c4ec.mp3",
+   "target": "voice_store/g5/a081c4ec.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주, 냠냠!",
+   "suggested": "꼬마, 냠냠!"
+  },
+  {
+   "source": "voice/g5/cf1ec6fd.mp3",
+   "target": "voice_store/g5/cf1ec6fd.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주, 맛있어요!",
+   "suggested": "꼬마, 맛있어요!"
+  },
+  {
+   "source": "voice/g5/2d467dc8.mp3",
+   "target": "voice_store/g5/2d467dc8.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주!",
+   "suggested": "꼬마!"
+  },
+  {
+   "source": "voice/g5/2a4d7669.mp3",
+   "target": "voice_store/g5/2a4d7669.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주! 어느 그림자일까요?",
+   "suggested": "꼬마! 어느 그림자일까요?"
+  },
+  {
+   "source": "voice/g5/c33d735f.mp3",
+   "target": "voice_store/g5/c33d735f.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주가 나왔어요! 고마워요!",
+   "suggested": "꼬마가 나왔어요! 고마워요!"
+  },
+  {
+   "source": "voice/g5/e26a00ec.mp3",
+   "target": "voice_store/g5/e26a00ec.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주가 내렸어요!",
+   "suggested": "꼬마가 내렸어요!"
+  },
+  {
+   "source": "voice/g5/f895005e.mp3",
+   "target": "voice_store/g5/f895005e.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주가 물감 놀이를 해요! 물감 통을 톡톡 눌러 봐요!",
+   "suggested": "꼬마가 물감 놀이를 해요! 물감 통을 톡톡 눌러 봐요!"
+  },
+  {
+   "source": "voice/g5/1dd32774.mp3",
+   "target": "voice_store/g5/1dd32774.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주가 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!",
+   "suggested": "꼬마가 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!"
+  },
+  {
+   "source": "voice/g5/1a32a3f0.mp3",
+   "target": "voice_store/g5/1a32a3f0.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주가 침대에 누웠어요. 토닥토닥 해 줘요!",
+   "suggested": "꼬마가 침대에 누웠어요. 토닥토닥 해 줘요!"
+  },
+  {
+   "source": "voice/g5/e47dbc4a.mp3",
+   "target": "voice_store/g5/e47dbc4a.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주가 탔어요!",
+   "suggested": "꼬마가 탔어요!"
+  },
+  {
+   "source": "voice/g5/ffa32d07.mp3",
+   "target": "voice_store/g5/ffa32d07.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주도 냠냠! 다 나눠 줬어요!",
+   "suggested": "꼬마도 냠냠! 다 나눠 줬어요!"
+  },
+  {
+   "source": "voice/g5/2c75ddce.mp3",
+   "target": "voice_store/g5/2c75ddce.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주도 콩닥콩닥 해볼까?",
+   "suggested": "우리도 콩닥콩닥 해볼까?"
+  },
+  {
+   "source": "voice/g5/8ad6207c.mp3",
+   "target": "voice_store/g5/8ad6207c.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주도 튼튼해요!",
+   "suggested": "우리 친구도 튼튼해요!"
+  },
+  {
+   "source": "voice/g5/4ea7cda6.mp3",
+   "target": "voice_store/g5/4ea7cda6.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주야 안녕! 오늘도 신나게 놀자!",
+   "suggested": "안녕! 오늘도 신나게 놀자!"
+  },
+  {
+   "source": "voice/g5/18e717fc.mp3",
+   "target": "voice_store/g5/18e717fc.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주야 안녕! 조금만 놀고 코 자자!",
+   "suggested": "안녕! 조금만 놀고 코 자자!"
+  },
+  {
+   "source": "voice/g5/7f45f005.mp3",
+   "target": "voice_store/g5/7f45f005.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주야 좋은 아침! 오늘도 같이 놀자!",
+   "suggested": "좋은 아침! 오늘도 같이 놀자!"
+  },
+  {
+   "source": "voice/g5/5fa1bff0.mp3",
+   "target": "voice_store/g5/5fa1bff0.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/g5/2ab03ff6.mp3",
+   "target": "voice_store/g5/2ab03ff6.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/g5/69936c7d.mp3",
+   "target": "voice_store/g5/69936c7d.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/g5/2e7fbcba.mp3",
+   "target": "voice_store/g5/2e7fbcba.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "이번엔 유주한테 줘요!",
+   "suggested": "이번엔 꼬마한테 줘요!"
+  },
+  {
+   "source": "voice/g5/8cb42b58.mp3",
+   "target": "voice_store/g5/8cb42b58.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "잘 자요, 유주!",
+   "suggested": "잘 자요, 우리 친구!"
+  },
+  {
+   "source": "voice/g5/9ea21a65.mp3",
+   "target": "voice_store/g5/9ea21a65.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "좋은 아침, 유주!",
+   "suggested": "좋은 아침이에요!"
+  },
+  {
+   "source": "voice/g5/a93a7328.mp3",
+   "target": "voice_store/g5/a93a7328.mp3",
+   "pack": "g5",
+   "speaker": "guide",
+   "speakerName": "안내 목소리",
+   "original": "콜록콜록! 유주가 감기에 걸렸어요. 청진기를 가슴에 대 봐요!",
+   "suggested": "콜록콜록! 꼬마가 감기에 걸렸어요. 청진기를 가슴에 대 봐요!"
+  },
+  {
+   "source": "voice/f1/8e91950f.mp3",
+   "target": "voice_store/f1/8e91950f.mp3",
+   "pack": "f1",
+   "speaker": "yuju",
+   "speakerName": "유주(출시판에서는 꼬마)",
+   "original": "나는 유주야! 숨을게, 잘 봐!",
+   "suggested": "나는 꼬마야! 숨을게, 잘 봐!"
+  },
+  {
+   "source": "voice/f1/c55eefaa.mp3",
+   "target": "voice_store/f1/c55eefaa.mp3",
+   "pack": "f1",
+   "speaker": "puppy",
+   "speakerName": "강아지",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/c40a1274.mp3",
+   "target": "voice_store/f1/c40a1274.mp3",
+   "pack": "f1",
+   "speaker": "turtle",
+   "speakerName": "거북이",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/60b0d529.mp3",
+   "target": "voice_store/f1/60b0d529.mp3",
+   "pack": "f1",
+   "speaker": "whale",
+   "speakerName": "고래",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/90feb61c.mp3",
+   "target": "voice_store/f1/90feb61c.mp3",
+   "pack": "f1",
+   "speaker": "cat",
+   "speakerName": "고양이",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/dd0b3308.mp3",
+   "target": "voice_store/f1/dd0b3308.mp3",
+   "pack": "f1",
+   "speaker": "bear",
+   "speakerName": "곰",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/5fa1bff0.mp3",
+   "target": "voice_store/f1/5fa1bff0.mp3",
+   "pack": "f1",
+   "speaker": "friend",
+   "speakerName": "공통 친구",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/6499bc64.mp3",
+   "target": "voice_store/f1/6499bc64.mp3",
+   "pack": "f1",
+   "speaker": "giraffe",
+   "speakerName": "기린",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/9daa35f8.mp3",
+   "target": "voice_store/f1/9daa35f8.mp3",
+   "pack": "f1",
+   "speaker": "crab",
+   "speakerName": "꽃게",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/002b8971.mp3",
+   "target": "voice_store/f1/002b8971.mp3",
+   "pack": "f1",
+   "speaker": "squirrel",
+   "speakerName": "다람쥐",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/07462ef4.mp3",
+   "target": "voice_store/f1/07462ef4.mp3",
+   "pack": "f1",
+   "speaker": "dolphin",
+   "speakerName": "돌고래",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/82bb5a44.mp3",
+   "target": "voice_store/f1/82bb5a44.mp3",
+   "pack": "f1",
+   "speaker": "pig",
+   "speakerName": "돼지",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/e0a4800d.mp3",
+   "target": "voice_store/f1/e0a4800d.mp3",
+   "pack": "f1",
+   "speaker": "raccoon",
+   "speakerName": "라쿤",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/bd2b8605.mp3",
+   "target": "voice_store/f1/bd2b8605.mp3",
+   "pack": "f1",
+   "speaker": "octo",
+   "speakerName": "문어",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/9416a8f8.mp3",
+   "target": "voice_store/f1/9416a8f8.mp3",
+   "pack": "f1",
+   "speaker": "fish",
+   "speakerName": "물고기",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/47571390.mp3",
+   "target": "voice_store/f1/47571390.mp3",
+   "pack": "f1",
+   "speaker": "chick",
+   "speakerName": "병아리",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/712ec9da.mp3",
+   "target": "voice_store/f1/712ec9da.mp3",
+   "pack": "f1",
+   "speaker": "deer",
+   "speakerName": "사슴",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/1d9e1554.mp3",
+   "target": "voice_store/f1/1d9e1554.mp3",
+   "pack": "f1",
+   "speaker": "lion",
+   "speakerName": "사자",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/f5b023c5.mp3",
+   "target": "voice_store/f1/f5b023c5.mp3",
+   "pack": "f1",
+   "speaker": "shark",
+   "speakerName": "상어",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/29165927.mp3",
+   "target": "voice_store/f1/29165927.mp3",
+   "pack": "f1",
+   "speaker": "sheep",
+   "speakerName": "양",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/347d8c41.mp3",
+   "target": "voice_store/f1/347d8c41.mp3",
+   "pack": "f1",
+   "speaker": "fox",
+   "speakerName": "여우",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/58b9e67b.mp3",
+   "target": "voice_store/f1/58b9e67b.mp3",
+   "pack": "f1",
+   "speaker": "monkey",
+   "speakerName": "원숭이",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/7d41bbd7.mp3",
+   "target": "voice_store/f1/7d41bbd7.mp3",
+   "pack": "f1",
+   "speaker": "elephant",
+   "speakerName": "코끼리",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/435fedde.mp3",
+   "target": "voice_store/f1/435fedde.mp3",
+   "pack": "f1",
+   "speaker": "koala",
+   "speakerName": "코알라",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/7e73f50a.mp3",
+   "target": "voice_store/f1/7e73f50a.mp3",
+   "pack": "f1",
+   "speaker": "rabbit",
+   "speakerName": "토끼",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/07d2c2b0.mp3",
+   "target": "voice_store/f1/07d2c2b0.mp3",
+   "pack": "f1",
+   "speaker": "panda",
+   "speakerName": "판다",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/39c9ba54.mp3",
+   "target": "voice_store/f1/39c9ba54.mp3",
+   "pack": "f1",
+   "speaker": "penguin",
+   "speakerName": "펭귄",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/c648804b.mp3",
+   "target": "voice_store/f1/c648804b.mp3",
+   "pack": "f1",
+   "speaker": "tiger",
+   "speakerName": "호랑이",
+   "original": "유주야, 왔구나!",
+   "suggested": "반가워, 왔구나!"
+  },
+  {
+   "source": "voice/f1/05b57808.mp3",
+   "target": "voice_store/f1/05b57808.mp3",
+   "pack": "f1",
+   "speaker": "puppy",
+   "speakerName": "강아지",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/77c99112.mp3",
+   "target": "voice_store/f1/77c99112.mp3",
+   "pack": "f1",
+   "speaker": "turtle",
+   "speakerName": "거북이",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/7cfc0d73.mp3",
+   "target": "voice_store/f1/7cfc0d73.mp3",
+   "pack": "f1",
+   "speaker": "whale",
+   "speakerName": "고래",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/5597693a.mp3",
+   "target": "voice_store/f1/5597693a.mp3",
+   "pack": "f1",
+   "speaker": "cat",
+   "speakerName": "고양이",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/036c532e.mp3",
+   "target": "voice_store/f1/036c532e.mp3",
+   "pack": "f1",
+   "speaker": "bear",
+   "speakerName": "곰",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/2ab03ff6.mp3",
+   "target": "voice_store/f1/2ab03ff6.mp3",
+   "pack": "f1",
+   "speaker": "friend",
+   "speakerName": "공통 친구",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/9dad4b62.mp3",
+   "target": "voice_store/f1/9dad4b62.mp3",
+   "pack": "f1",
+   "speaker": "giraffe",
+   "speakerName": "기린",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/3321a6be.mp3",
+   "target": "voice_store/f1/3321a6be.mp3",
+   "pack": "f1",
+   "speaker": "crab",
+   "speakerName": "꽃게",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/e5594afb.mp3",
+   "target": "voice_store/f1/e5594afb.mp3",
+   "pack": "f1",
+   "speaker": "squirrel",
+   "speakerName": "다람쥐",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/5d6ed092.mp3",
+   "target": "voice_store/f1/5d6ed092.mp3",
+   "pack": "f1",
+   "speaker": "dolphin",
+   "speakerName": "돌고래",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/f398bcc2.mp3",
+   "target": "voice_store/f1/f398bcc2.mp3",
+   "pack": "f1",
+   "speaker": "pig",
+   "speakerName": "돼지",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/06f93c7f.mp3",
+   "target": "voice_store/f1/06f93c7f.mp3",
+   "pack": "f1",
+   "speaker": "raccoon",
+   "speakerName": "라쿤",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/d0ed6717.mp3",
+   "target": "voice_store/f1/d0ed6717.mp3",
+   "pack": "f1",
+   "speaker": "octo",
+   "speakerName": "문어",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/bf2699be.mp3",
+   "target": "voice_store/f1/bf2699be.mp3",
+   "pack": "f1",
+   "speaker": "fish",
+   "speakerName": "물고기",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/0d8b1016.mp3",
+   "target": "voice_store/f1/0d8b1016.mp3",
+   "pack": "f1",
+   "speaker": "chick",
+   "speakerName": "병아리",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/d31b2918.mp3",
+   "target": "voice_store/f1/d31b2918.mp3",
+   "pack": "f1",
+   "speaker": "deer",
+   "speakerName": "사슴",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/83ee81f2.mp3",
+   "target": "voice_store/f1/83ee81f2.mp3",
+   "pack": "f1",
+   "speaker": "lion",
+   "speakerName": "사자",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/2fca60d7.mp3",
+   "target": "voice_store/f1/2fca60d7.mp3",
+   "pack": "f1",
+   "speaker": "shark",
+   "speakerName": "상어",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/5521f5f9.mp3",
+   "target": "voice_store/f1/5521f5f9.mp3",
+   "pack": "f1",
+   "speaker": "sheep",
+   "speakerName": "양",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/31907d6b.mp3",
+   "target": "voice_store/f1/31907d6b.mp3",
+   "pack": "f1",
+   "speaker": "fox",
+   "speakerName": "여우",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/718749f5.mp3",
+   "target": "voice_store/f1/718749f5.mp3",
+   "pack": "f1",
+   "speaker": "monkey",
+   "speakerName": "원숭이",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/f9a575c9.mp3",
+   "target": "voice_store/f1/f9a575c9.mp3",
+   "pack": "f1",
+   "speaker": "elephant",
+   "speakerName": "코끼리",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/cba629a4.mp3",
+   "target": "voice_store/f1/cba629a4.mp3",
+   "pack": "f1",
+   "speaker": "koala",
+   "speakerName": "코알라",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/7168f968.mp3",
+   "target": "voice_store/f1/7168f968.mp3",
+   "pack": "f1",
+   "speaker": "rabbit",
+   "speakerName": "토끼",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/2a5159b6.mp3",
+   "target": "voice_store/f1/2a5159b6.mp3",
+   "pack": "f1",
+   "speaker": "panda",
+   "speakerName": "판다",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/0c0816f2.mp3",
+   "target": "voice_store/f1/0c0816f2.mp3",
+   "pack": "f1",
+   "speaker": "penguin",
+   "speakerName": "펭귄",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/5bcd4aa5.mp3",
+   "target": "voice_store/f1/5bcd4aa5.mp3",
+   "pack": "f1",
+   "speaker": "tiger",
+   "speakerName": "호랑이",
+   "original": "유주야! 나랑 놀자!",
+   "suggested": "안녕! 나랑 놀자!"
+  },
+  {
+   "source": "voice/f1/fcfb011f.mp3",
+   "target": "voice_store/f1/fcfb011f.mp3",
+   "pack": "f1",
+   "speaker": "puppy",
+   "speakerName": "강아지",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/93f9e5c1.mp3",
+   "target": "voice_store/f1/93f9e5c1.mp3",
+   "pack": "f1",
+   "speaker": "turtle",
+   "speakerName": "거북이",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/92096234.mp3",
+   "target": "voice_store/f1/92096234.mp3",
+   "pack": "f1",
+   "speaker": "whale",
+   "speakerName": "고래",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/a6834d39.mp3",
+   "target": "voice_store/f1/a6834d39.mp3",
+   "pack": "f1",
+   "speaker": "cat",
+   "speakerName": "고양이",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/9c7dbda5.mp3",
+   "target": "voice_store/f1/9c7dbda5.mp3",
+   "pack": "f1",
+   "speaker": "bear",
+   "speakerName": "곰",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/69936c7d.mp3",
+   "target": "voice_store/f1/69936c7d.mp3",
+   "pack": "f1",
+   "speaker": "friend",
+   "speakerName": "공통 친구",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/2e5ae451.mp3",
+   "target": "voice_store/f1/2e5ae451.mp3",
+   "pack": "f1",
+   "speaker": "giraffe",
+   "speakerName": "기린",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/9fcb78f5.mp3",
+   "target": "voice_store/f1/9fcb78f5.mp3",
+   "pack": "f1",
+   "speaker": "crab",
+   "speakerName": "꽃게",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/a68d55cc.mp3",
+   "target": "voice_store/f1/a68d55cc.mp3",
+   "pack": "f1",
+   "speaker": "squirrel",
+   "speakerName": "다람쥐",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/9f31a941.mp3",
+   "target": "voice_store/f1/9f31a941.mp3",
+   "pack": "f1",
+   "speaker": "dolphin",
+   "speakerName": "돌고래",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/b6d94531.mp3",
+   "target": "voice_store/f1/b6d94531.mp3",
+   "pack": "f1",
+   "speaker": "pig",
+   "speakerName": "돼지",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/4b21b8a8.mp3",
+   "target": "voice_store/f1/4b21b8a8.mp3",
+   "pack": "f1",
+   "speaker": "raccoon",
+   "speakerName": "라쿤",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/6286c470.mp3",
+   "target": "voice_store/f1/6286c470.mp3",
+   "pack": "f1",
+   "speaker": "octo",
+   "speakerName": "문어",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/f07d0df5.mp3",
+   "target": "voice_store/f1/f07d0df5.mp3",
+   "pack": "f1",
+   "speaker": "fish",
+   "speakerName": "물고기",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/41ab619d.mp3",
+   "target": "voice_store/f1/41ab619d.mp3",
+   "pack": "f1",
+   "speaker": "chick",
+   "speakerName": "병아리",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/f505e0af.mp3",
+   "target": "voice_store/f1/f505e0af.mp3",
+   "pack": "f1",
+   "speaker": "deer",
+   "speakerName": "사슴",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/9ed13b21.mp3",
+   "target": "voice_store/f1/9ed13b21.mp3",
+   "pack": "f1",
+   "speaker": "lion",
+   "speakerName": "사자",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/a508c3b0.mp3",
+   "target": "voice_store/f1/a508c3b0.mp3",
+   "pack": "f1",
+   "speaker": "shark",
+   "speakerName": "상어",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/3fe73b7a.mp3",
+   "target": "voice_store/f1/3fe73b7a.mp3",
+   "pack": "f1",
+   "speaker": "sheep",
+   "speakerName": "양",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/6430b77c.mp3",
+   "target": "voice_store/f1/6430b77c.mp3",
+   "pack": "f1",
+   "speaker": "fox",
+   "speakerName": "여우",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/77a8373e.mp3",
+   "target": "voice_store/f1/77a8373e.mp3",
+   "pack": "f1",
+   "speaker": "monkey",
+   "speakerName": "원숭이",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/a3d32f0a.mp3",
+   "target": "voice_store/f1/a3d32f0a.mp3",
+   "pack": "f1",
+   "speaker": "elephant",
+   "speakerName": "코끼리",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/d1288ec3.mp3",
+   "target": "voice_store/f1/d1288ec3.mp3",
+   "pack": "f1",
+   "speaker": "koala",
+   "speakerName": "코알라",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/2f9217ff.mp3",
+   "target": "voice_store/f1/2f9217ff.mp3",
+   "pack": "f1",
+   "speaker": "rabbit",
+   "speakerName": "토끼",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/6dbc01bd.mp3",
+   "target": "voice_store/f1/6dbc01bd.mp3",
+   "pack": "f1",
+   "speaker": "panda",
+   "speakerName": "판다",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/9fb89e21.mp3",
+   "target": "voice_store/f1/9fb89e21.mp3",
+   "pack": "f1",
+   "speaker": "penguin",
+   "speakerName": "펭귄",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  },
+  {
+   "source": "voice/f1/125376ee.mp3",
+   "target": "voice_store/f1/125376ee.mp3",
+   "pack": "f1",
+   "speaker": "tiger",
+   "speakerName": "호랑이",
+   "original": "유주야! 또 만났네!",
+   "suggested": "안녕! 또 만났네!"
+  }
+ ]
+}

@@ -31,7 +31,7 @@ if (arg && !check) {
   for (const [f, re] of [['sw.js', /(const VERSION = ')[^']+/], ['index.html', /(APP_VERSION=')[^']+/], ['classic.html', /(APP_VERSION=')[^']+/]]) { const t = fs.readFileSync(at(f), 'utf8'); fs.writeFileSync(at(f), t.replace(re, (m, a) => a + arg)); }
 }
 // index.html에 모듈마다 내용 해시를 못 박기(import map). 화면과 코드가 섞이지 않게 하는 첫 번째 자물쇠예요(두 번째는 sw.js)
-const PINS = [...walk('world').filter(p => !skip(p) && p.endsWith('.js')), 'world/shell.css', 'voice/list.js', 'voice/friends.js'].sort(), MODS = /(<script type="importmap" id="mods">)[^<]*(<\/script>)/;
+const PINS = [...walk('world').filter(p => !skip(p) && p.endsWith('.js')), 'world/shell.css', 'js/app_mode.js', 'voice/list.js', 'voice/friends.js'].sort(), MODS = /(<script type="importmap" id="mods">)[^<]*(<\/script>)/;
 const page = fs.readFileSync(at('index.html'), 'utf8'), map = '{"imports":{\n' + PINS.map(p => `"./${p}":"./${p}?h=${hash(bytes(p))}"`).join(',\n') + '\n}}', want = page.replace(MODS, (m, a, b) => a + (page.includes('\r\n') ? map.replace(/\n/g, '\r\n') : map) + b);
 if (!MODS.test(page)) warn('index.html에 <script type="importmap" id="mods">가 없어요'); if (want !== page) check ? warn('index.html 안의 코드 해시가 지금 코드와 달라요 → node tools/world/list.mjs') : fs.writeFileSync(at('index.html'), want);
 for (const p of ['index.html', 'classic.html', 'manifest.json', 'voice/list.js', 'voice/friends.js', 'train/index.html', 'world/main.js', 'world/shell.js', 'world/shell.css']) if (!fs.existsSync(at(p))) warn('꼭 있어야 할 파일이 없어요: ' + p);
