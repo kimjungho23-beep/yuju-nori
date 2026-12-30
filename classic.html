@@ -709,7 +709,42 @@ body.rd-rainbow #bbYard .bow .gh{opacity:.42}
 @keyframes shTw{from{transform:scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(90deg);opacity:0}}
 /* 그림자는 비치지 않는 남색(요술봉 단계와 같은 빛깔) + 옅은 흰 테두리: 숲 배경에 묻히지 않게 */
 .shd,.sh-carry{--sil:brightness(0) invert(.29) sepia(.42) saturate(2.6) hue-rotate(188deg)}
-.shd{position:absolute;object-fit:contain;filter:var(--sil) drop-shadow(0 0 .8vmin #4a3f8a88);transform-origin:50% 94%;transition:filter .45s ease,transform .16s linear,opacity .3s}
+.shd{position:absolute;object-fit:contain;filter:var(--sil) drop-shadow(0 0 .8vmin #4a3f8a88);transform-origin:50% 94%;transition:transform .16s linear,opacity .3s}
+.shd.ink:not(.lit){--sil:brightness(1);filter:none}   /* 미리 그려 둔 그림자는 매 장면 다시 물들이지 않아요 */
+/* 그림자도 살아 있어요: 바다 친구는 둥실, 숲속 친구는 숨을 쉬어요 */
+.shd:not(.lit){animation:shFloat 3.4s ease-in-out var(--dl,0s) infinite}
+.shd.leg:not(.lit){animation-name:shAlive;animation-duration:2.4s}
+@keyframes shFloat{0%,100%{translate:0 2%;rotate:-2.4deg}50%{translate:0 -4%;rotate:2.4deg}}
+@keyframes shAlive{0%,100%,72%{scale:1;translate:0 0}36%{scale:1.025 .955}80%{scale:1.05 .92}88%{translate:0 -7%;scale:.97 1.04}96%{translate:0 0;scale:1.04 .95}}
+/* 벽에 비친 그림자 무대: 짝을 맞출 때마다 색이 돌아와요 */
+.shset{position:absolute;inset:0 0 28.6% 0;overflow:hidden;opacity:0;transition:opacity .3s}
+.shroom.lamp .shset{opacity:1}
+.shset .sky{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+.shset .lay{position:absolute;inset:0 -12%;will-change:transform}
+.shroom.back .shset .lay{transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.shset svg{position:absolute;left:0;bottom:0;width:100%;height:100%;fill:var(--ink);transition:fill 1s}
+.shset.done svg{fill:var(--col)}
+.shset .sp{position:absolute;translate:-50% 0;transform-origin:50% 96%}
+.shset .sp img{display:block;height:100%;width:auto;max-width:none;transition:opacity .5s}
+.shset .sp .c{position:absolute;left:0;top:0;opacity:0}
+.shset .sp:is(.on,.peek) .c{opacity:1}
+.shset .sp:is(.on,.peek) .k{opacity:0}
+.shset .sp>b{display:block;height:100%;transform-origin:50% 96%}
+.shset .sway>b{animation:shSwayB 4.2s ease-in-out var(--dl,0s) infinite}
+.shset .bob>b{animation:shBob 3.6s ease-in-out var(--dl,0s) infinite}
+.shset .drift>b{animation:shDrift 17s ease-in-out var(--dl,0s) infinite}
+.shset .flit>b{animation:shFlit 11s ease-in-out var(--dl,0s) infinite}
+@keyframes shSwayB{0%,100%{rotate:-2.6deg}50%{rotate:2.6deg}}
+@keyframes shBob{0%,100%{translate:0 3%;rotate:-3deg}50%{translate:0 -4%;rotate:3deg}}
+@keyframes shDrift{0%,100%{translate:-26% 0}50%{translate:26% 0}}
+@keyframes shFlit{0%,100%{translate:0 0;rotate:-8deg}20%{translate:70% -60%;rotate:10deg}42%{translate:150% 10%;rotate:-6deg}64%{translate:90% 70%;rotate:12deg}82%{translate:-40% 40%;rotate:-10deg}}
+.shset .bubl{position:absolute;bottom:6%;width:2.2vmin;height:2.2vmin;border-radius:50%;border:.35vmin solid #ffffffb0;background:#ffffff30;animation:shBubl 6s linear var(--dl,0s) infinite;opacity:0}
+@keyframes shBubl{0%{transform:translateY(0) scale(.5);opacity:0}12%{opacity:.8}85%{opacity:.6}100%{transform:translateY(-52vh) scale(1.3);opacity:0}}
+.shroom .vig{position:absolute;inset:0;background:radial-gradient(75% 80% at 50% 36%,transparent 58%,#211a56a8 100%)}
+/* 바닥에 떨어진 불빛과 친구가 앉는 방석 */
+.shroom .pool{position:absolute;left:14%;right:14%;bottom:-3%;height:27%;opacity:0;transition:opacity .3s;background:radial-gradient(closest-side,color-mix(in srgb,var(--shl) 34%,transparent),color-mix(in srgb,var(--shl) 15%,transparent) 62%,transparent)}
+.shroom.lamp .pool{opacity:1}
+.shpad{position:absolute;pointer-events:none!important;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 72%,#fff) 0 62%,var(--c) 64% 82%,color-mix(in srgb,var(--c) 70%,#5a3a80) 100%);box-shadow:0 .7vmin 0 color-mix(in srgb,var(--c) 55%,#3a2560),0 1.6vmin 1.6vmin #0d083a66}
 .shd:not(.lit){transform:skewX(var(--lean,0deg)) scaleY(var(--tall,1))}
 /* 밤 방의 그림자 극장: 커튼이 열리고 손전등이 켜지면 벽에 그림자가 보여요 */
 body:has(#shadow.on) :is(#scene,#sceneLand,#bubbles,#xsnow){display:none}
@@ -736,9 +771,9 @@ body:has(#shadow.on) :is(#scene,#sceneLand,#bubbles,#xsnow){display:none}
 .shf{position:absolute;object-fit:contain;touch-action:none;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25));transition:transform .15s}
 .shf.hold{transform:scale(1.12)}
 .shf.sel{transform:translateY(-10%) scale(1.12);filter:drop-shadow(0 0 1.2vmin #fff) drop-shadow(0 0 2.6vmin #fff8b0)}
-.shd.hint{animation:hint 1.2s ease-in-out infinite}
+.shd.hint:not(.lit){animation:hint 1.2s ease-in-out infinite}
 /* 고른 그림자·잠깐 알려 주는 그림자: 노란 빛 */
-.shd.sought,.shd.glint{filter:var(--sil) drop-shadow(0 0 .5vmin #fff) drop-shadow(0 0 1.1vmin #ffe03d) drop-shadow(0 0 2.2vmin #ffd21f)}
+.shd:not(.lit):is(.sought,.glint){filter:var(--sil) drop-shadow(0 0 .5vmin #fff) drop-shadow(0 0 1.1vmin #ffe03d) drop-shadow(0 0 2.2vmin #ffd21f)}
 .sh-lens,.sh-carry{position:absolute;object-fit:contain;pointer-events:none!important;z-index:18}
 .sh-carry{transform:translate(-50%,-50%);opacity:.8;filter:var(--sil) drop-shadow(0 0 1.1vmin #fff)}
 .shf.back{transition:left .38s cubic-bezier(.3,1.35,.5,1),top .38s cubic-bezier(.3,1.35,.5,1),transform .15s}
@@ -1569,7 +1604,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
   <b data-i18n="sleep.title">오늘은 여기까지!</b><span data-i18n="sleep.sub">내일 또 같이 놀자</span><div class="hold" id="sleepHold" data-i18n="sleep.hold">부모님: 여기를 3초 꾹 누르면 10분 더</div></div>
 
 <section id="shadow" class="screen">
-  <div class="shroom" id="shRoom"><i class="lite"></i><i class="drape l"></i><i class="drape r"></i><img class="torch" id="shTorch" data-src="world/art/flashlight.webp" alt=""></div>
+  <div class="shroom" id="shRoom"><i class="lite"></i><div class="shset" id="shSet"></div><i class="vig"></i><i class="pool"></i><i class="drape l"></i><i class="drape r"></i><img class="torch" id="shTorch" data-src="world/art/flashlight.webp" alt=""></div>
   <div class="area" id="shArea"></div>
   <div class="topbar"><button class="rbtn" id="shBack" aria-label="처음으로" data-ic="home"></button><div class="stars" id="shStars"></div><button class="rbtn musicBtn" aria-label="음악"></button></div>
 </section>
@@ -3136,7 +3171,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v97';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v98';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -4902,6 +4937,79 @@ function shPool(base,n,twin){const all=shuffle(base.slice()),out=[];
   if(twin){const t=pick(SH_TWIN.slice(2)).split('/').map(id=>all.find(c=>c.id===id));if(t[0]&&t[1])out.push(...t);}   // 셋째 이야기부터는 닮은 짝을 하나 일부러 (거의 똑같은 두 짝은 빼고)
   for(const strict of [true,false])for(const c of all){if(out.length>=n)return out;if(!out.includes(c)&&!(strict&&out.some(o=>shTwin(o,c))))out.push(c);}
   return out;}
+/* ---- 벽에 비친 그림자 무대 ----
+   처음엔 온통 그림자였다가 짝을 맞출 때마다 색이 돌아와요. 불빛을 움직이면 가까운 것이 멀리 있는 것보다 더 많이 움직여요. */
+const SH_INK=new Map();   // 그림자로 미리 물들여 둔 그림(주소). 매 장면 필터를 돌리지 않게
+function shInkUrl(src,col,blur){const k=src+col+blur;if(!SH_INK.has(k))SH_INK.set(k,loadImg(src).then(im=>new Promise((ok,no)=>{
+  const s=Math.min(1,460/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas'),w=c.width=Math.round(im.naturalWidth*s),h=c.height=Math.round(im.naturalHeight*s),x=c.getContext('2d');
+  if(blur)x.filter=`blur(${blur}px)`;x.drawImage(im,0,0,w,h);x.filter='none';x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);
+  c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),'image/webp',.9);})).catch(()=>{SH_INK.delete(k);return null;}));return SH_INK.get(k);}
+// [그림, 높이(%), 움직임, 소리, 톡 했을 때]
+const A_='world/art/',C_='chars/',SH_P={
+  weed:[C_+'p_weed',44,'sway','bubble','bub'],coral:[C_+'p_coral',38,'sway','bubpop1','bub'],rock:[C_+'p_rock',24,'','wood1','hop'],shell:[C_+'p_shell',19,'','shell','hop'],star:[C_+'p_star',18,'bob','star','spin'],
+  chest:[C_+'p_chest',25,'','lidopen','gold'],clam:[C_+'pk_clam_open',23,'','shell','gold'],boat:[C_+'ba_boat',23,'bob','splash1','sail'],
+  tree:[C_+'tree',66,'sway','rustle','leaf'],tree2:[C_+'tree',50,'sway','rustle','leaf'],bush:[C_+'l_bush',24,'sway','rustle','leaf'],flowers:[C_+'l_flowers',22,'sway','star','leaf'],shroom:[C_+'l_mushroom',22,'','boing','hop'],
+  stump:[C_+'l_stump',20,'','wood2','hop'],mrock:[C_+'l_rock',21,'','wood1','hop'],fly:[C_+'st_butterfly',14,'flit','flap','spin'],moon:[A_+'sky_moon',26,'bob','jingle','spin'],cloud:[A_+'cloud_wide',17,'drift','wind','hop'],
+  hay:[C_+'l_hay',25,'sway','rustle','hop'],fence:[A_+'fence',20,'','wood3','hop'],balloon:[C_+'tr_balloons',34,'bob','squeak1','sail'],engine:[C_+'tr_engine',27,'','toot','sail'],station:[C_+'tr_station',37,'','bellbig','hop']};
+const SH_SET={
+  sea:{sky:'#7fd4f7,#4db4ee',far:'#7cc3e6',near:'#ffe0a3',hill:0,edge:['weed','coral'],mid:['clam','chest','rock'],low:['shell','star','rock'],air:['boat']},
+  land:{sky:'#bfeaff,#8fd6f5',far:'#9fdc8c',near:'#74c862',hill:1,edge:['tree','tree2'],mid:['stump','mrock','shroom'],low:['bush','flowers','shroom'],air:['fly','cloud']},
+  town:{sky:'#ffe2ec,#ffc7a6',far:'#b9dc94',near:'#8fcd74',hill:1,edge:['station','tree2'],mid:['engine','hay'],low:['hay','fence','flowers'],air:['balloon','cloud']},
+  night:{sky:'#6d7fe0,#4a55b8',far:'#6fb6a8',near:'#5aa58a',hill:1,edge:['tree','balloon'],mid:[],low:['flowers','bush','shroom'],air:['moon','cloud']}};
+const SH_HILL=[['M0 100V84Q12 76 24 82T50 80T76 83T100 79V100Z','M0 100V93Q15 86 31 92T62 91T100 90V100Z'],['M0 100V78Q14 60 30 74T58 70T82 73T100 66V100Z','M0 100V90Q18 80 38 89T74 87T100 88V100Z']];
+function shScene(kind){const D=SH_SET[kind],box=$('shSet'),g=SH.gen,L=[[],[],[]],n=SH.mode==='match'?SH.n:3,b=Math.random()<.5?1:0;SH.set=[];SH.setKind=kind;box.className='shset';
+  const put=(id,x,lay,y=null,size=1)=>{const P=SH_P[id];L[lay].push({id,P,x,y,h:P[1]*size});};
+  put(D.edge[b],13.5,1,null);put(D.edge[1-b],86.5,1,null);   // 양 끝은 큰 것, 그림자 사이사이는 낮은 것 (맞출 그림자를 가리지 않게)
+  const low=shuffle(D.low.slice()),mid=shuffle(D.mid.slice());
+  if(SH.mode==='match'){if(n===2){put(mid[0]||low[2],50,1);put(low[0],31,2);put(low[1],68,2);}
+    else if(n===3){put(mid[0],38,1,null,.86);put(low[0],62.5,2);put(low[1],25,2,null,.85);}
+    else{put(mid[0],50,1,null,.8);put(low[0],31,2,null,.85);put(low[1],69,2,null,.85);}}
+  else if(SH.mode==='magic'){put(low[0],25,2);put(low[1],75.5,2);}
+  else{put(mid[0]||low[2],50,1);put(low[0],32,2);put(low[1],68,2);}
+  D.air.forEach((id,i)=>put(id,i?77:23,0,i?7:id==='boat'?2.5:4,SH.mode==='match'&&n>2?.8:1));
+  box.style.setProperty('--sk',D.sky);const [ca,cb]=D.sky.split(',');
+  const mk=(o,lay)=>{const d=document.createElement('div'),mv=o.P[2];d.className='sp '+mv;Object.assign(d.style,{left:(12+o.x)/1.24+'%',height:o.h+'%'});d.style.setProperty('--dl',(-Math.random()*4).toFixed(2)+'s');
+    if(o.y==null)d.style.bottom=(lay===2?.5:o.x>20&&o.x<80?13:7)+'%';else d.style.top=o.y+'%';
+    d.innerHTML=`<b><img class="k" alt=""><img class="c" alt=""></b>`;const [k,c]=d.querySelectorAll('img');c.src=o.P[0]+'.webp';
+    shInkUrl(o.P[0]+'.webp',lay===0?'rgba(84,70,128,.34)':lay===1?'rgba(74,60,122,.42)':'rgba(66,52,114,.52)',lay===0?4:lay===1?3:1.5).then(u=>{if(u&&SH.gen===g)k.src=u;});
+    wsfxLoad(o.P[3]);SH.set.push({d,x:o.x,P:o.P,lay,at:0});return d;};
+  const lays=L.map((a,i)=>{const e=document.createElement('div');e.className='lay';
+    if(!i&&kind==='sea')e.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="--ink:rgba(255,255,255,.2);--col:#e9f9ff"><path d="M0 0H100V21Q95 25 90 21T80 21T70 21T60 21T50 21T40 21T30 21T20 21T10 21T0 21Z"/></svg>`;   // 물 위와 물속을 나누는 물결
+    if(i){const h=SH_HILL[D.hill][i-1];e.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="--ink:rgba(84,70,128,${i===1?.2:.26});--col:${i===1?D.far:D.near}"><path d="${h}"/></svg>`;}
+    if(i===2)a.forEach(o=>e.append(mk(o,i)));else a.forEach(o=>i?e.prepend(mk(o,i)):e.append(mk(o,i)));return e;});
+  const sky=document.createElement('i');sky.className='sky';sky.style.background=`radial-gradient(62% 88% at 50% 46%,${ca} 0,${cb} 62%,transparent 100%)`;box.replaceChildren(sky,...lays);SH.lays=lays;
+  if(kind==='sea')for(let i=0;i<5;i++){const u=document.createElement('i');u.className='bubl';u.style.left=[20,37,52,64,82][i]+'%';u.style.setProperty('--dl',(-i*1.7)+'s');lays[1].append(u);}
+  shPaint(0);}
+// 색이 돌아온 만큼(0~1). x(가로 %)에 가까운 것부터
+function shPaint(q,x=50){const L=SH.set||[],n=Math.round(L.length*q),on=L.filter(o=>o.on).length;const sky=$('shSet').querySelector('.sky');if(sky)sky.style.opacity=(q*.92).toFixed(2);
+  $('shSet').classList.toggle('done',q>=.5);
+  L.filter(o=>!o.on).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,Math.max(0,n-on)).forEach((o,i)=>{o.on=true;setTimeout(()=>{if(!o.d.isConnected)return;o.d.classList.add('on');shPop(o);},120+i*130);});}
+const shPop=o=>o.d.firstElementChild.animate([{transform:'none'},{transform:'scale(1.12,.84)',offset:.25},{transform:'scale(.93,1.13)',offset:.55},{transform:'scale(1.03,.97)',offset:.8},{transform:'none'}],{duration:520,easing:'ease-out'});
+// 벽의 그림자를 톡: 잠깐 제 색을 보여 주고 저마다 다르게 움직여요
+function shSetTap(cx,cy){let hit=null,bd=1e9;for(const o of SH.set||[]){const r=o.d.getBoundingClientRect(),dx=Math.abs(cx-r.left-r.width/2),dy=Math.abs(cy-r.top-r.height/2);if(dx<r.width*.5&&dy<r.height*.5){const q=dx/r.width+dy/r.height-o.lay*.1;if(q<bd){bd=q;hit=o;}}}
+  if(!hit)return false;const o=hit,now=Date.now();if(now-o.at<420)return true;o.at=now;const b=o.d.firstElementChild,r=o.d.getBoundingClientRect(),act=o.P[4],W=innerWidth;
+  if(!wsfx(o.P[3],{v:.5}))sfx.bubble();
+  o.d.classList.add('peek');clearTimeout(o.pk);o.pk=setTimeout(()=>o.d.classList.remove('peek'),act==='sail'?3000:1500);
+  if(act==='sail'){const s=o.d.classList.contains('bob')&&o.P[1]>30?0:1,dx=s?(W-r.left+r.width)*1.05:0,back=s?-(r.left+r.width*1.3):0;o.at=now+2500;   // 배·기차는 한 바퀴 돌아오고 풍선은 두둥실 올라갔다 내려와요
+    b.animate(s?[{transform:'none'},{transform:`translateX(${dx}px)`,offset:.5,easing:'steps(1)'},{transform:`translateX(${back}px)`,offset:.501,easing:'ease-out'},{transform:'none'}]:[{transform:'none'},{transform:`translateY(${-r.height*.55}px) rotate(7deg)`,offset:.5},{transform:'none'}],{duration:s?3000:2400,easing:s?'ease-in':'ease-in-out'});return true;}
+  if(act==='spin')b.animate([{transform:'none'},{transform:'scale(1.2) rotate(200deg)',offset:.5},{transform:'rotate(360deg)'}],{duration:720,easing:'ease-in-out'});
+  else shPop(o);
+  if(act==='gold')burst(r.left+r.width/2,r.top+r.height*.4,14,r.width*.7,true);
+  else if(act==='leaf'||act==='bub')shBits(o,act);
+  return true;}
+// 나뭇잎이 팔랑, 물방울이 보글
+function shBits(o,act){const L=SH.lays[1];if(!L||L.querySelectorAll('.bit').length>16)return;
+  for(let i=0;i<5;i++){const e=document.createElement(act==='leaf'?'img':'i');e.className='bit';if(act==='leaf'){e.src='chars/fx_leaf.webp';e.alt='';}
+    e.style.cssText=`position:absolute;left:calc(${o.d.style.left} + ${((Math.random()-.5)*14).toFixed(1)}vmin);${act==='leaf'?`bottom:${parseFloat(o.d.style.height)*.75}%;width:4vmin`:`bottom:${parseFloat(o.d.style.height)*.6}%;width:2.6vmin;height:2.6vmin;border-radius:50%;border:.35vmin solid #fff;background:#ffffff50`}`;
+    L.append(e);const dx=(Math.random()-.5)*16;e.animate(act==='leaf'?[{transform:'none',opacity:1},{transform:`translate(${dx}vmin,12vmin) rotate(160deg)`,offset:.6,opacity:1},{transform:`translate(${-dx*.4}vmin,24vmin) rotate(300deg)`,opacity:0}]
+      :[{transform:'scale(.4)',opacity:.9},{transform:`translate(${dx*.4}vmin,-30vmin) scale(1.3)`,opacity:0}],{duration:1300+i*170,delay:i*60,easing:'ease-out',fill:'backwards'}).finished.then(()=>e.remove(),()=>e.remove());}}
+// 다 맞추면 짧은 공연: 색이 돌아온 무대에서 친구들이 자리를 바꿔 가며 놀아요 (바다는 둥글게 헤엄, 숲은 폴짝폴짝)
+function shShow(){const L=SH.items.slice().sort((a,b)=>a.sx-b.sx),n=L.length,H=$('shArea').clientHeight,g=SH.gen,dur=3300;
+  L.forEach((t,i)=>{const leg=LAND.includes(t.ch),K=[],m=n*12;for(let k=0;k<=m;k++){const h=Math.min(n-1,Math.floor(k/12)),f=(k-h*12)/12,a=L[(i+h)%n],b=L[(i+h+1)%n],wrap=b.sx<a.sx,e=(1-Math.cos(Math.PI*f))/2,s=Math.sin(Math.PI*f);
+      const y=leg?(wrap?-H*.17*s:-H*.085*Math.abs(Math.sin(2*Math.PI*f))):(wrap?H*.13*s:-H*.1*s);K.push({translate:`${(a.sx+(b.sx-a.sx)*e-t.sx).toFixed(1)}px ${y.toFixed(1)}px`,rotate:leg?'0deg':`${((wrap?-1:1)*9*Math.sin(2*Math.PI*f)).toFixed(1)}deg`});}
+    t.shd.animate(K,{duration:dur,easing:'linear'});});
+  (SH.set||[]).forEach((o,i)=>[0,1,2].forEach(q=>setTimeout(()=>{if(SH.gen===g&&S.screen==='shadow'&&o.d.isConnected)shPop(o);},q*1050+i*90)));
+  for(let i=0;i<8;i++)setTimeout(()=>{if(SH.gen===g&&S.screen==='shadow')bell(mtof(PENT[[0,2,4,2,1,3,5,6][i]]),0,.1,.5);},i*400);}
 // 진행 그림: 바다 친구 · 숲속 친구 · 요술봉 · 퍼레이드
 const shIcons=()=>[charSrc(CHARS[0]),charSrc(LAND[0]||CHARS[1]),'sh_wand','st_rainbow'];
 // 방의 불빛: 손전등을 켜고 끄고, 색을 바꾸고, 벽을 문지르면 불빛이 손가락을 따라와요. 그림자는 불빛 반대쪽으로 기울어요
@@ -4915,6 +5023,7 @@ function shBeam(x,y){const A=$('shArea'),W=A.clientWidth,H=A.clientHeight,cy=H*s
   shRm.classList.toggle('back',home);
   shRm.querySelector('.lite').style.transform=`translate(${(x-W/2)*.8}px,${(y-cy)*.6+cy-H*.36}px)`;
   shTc.style.transform=`rotate(${90+Math.atan2(x-SH.tx,Math.max(H*.2,SH.ty-y))*57.3}deg)`;
+  if(SH.lays)SH.lays.forEach((e,i)=>{const k=[.03,.07,.13][i];e.style.transform=`translate3d(${((W/2-x)*k).toFixed(1)}px,${((cy-y)*k*.35).toFixed(1)}px,0)`;});   // 불빛 반대쪽으로, 가까울수록 많이
   A.style.setProperty('--lean',Math.max(-19,Math.min(19,(W/2-x)/W*44)).toFixed(1)+'deg');
   A.style.setProperty('--tall',(1+Math.max(-.16,Math.min(.2,(y-cy)/H*.5))).toFixed(3));}
 // 잠깐 껐다가 딸깍 켜요 (단계가 바뀔 때마다). open: 커튼도 열어요
@@ -4951,6 +5060,7 @@ function shLayout(){
   }
   if(SH.mode!=='match')return;
   const z=Math.min(W/SH.n*(W>=H?.62:.8),H*.3);
+  SH.pads?.forEach((p,i)=>Object.assign(p.style,{left:W*(i+.5)/SH.n-z*.52+'px',top:H*.76+z*.335+'px',width:z*1.04+'px',height:z*.27+'px'}));
   SH.items.forEach((t,i)=>{
     t.z=z;t.sx=(W>=H?W*(.12+.76*(i+.5)/SH.n):W*(i+.5)/SH.n)-z/2;t.sy=H*.36-z/2;   // 가로 화면에선 양 끝 그림자가 나무줄기를 피해요
     t.x=t.hx=W*(t.slot+.5)/SH.n-z/2;t.y=t.hy=H*.76-z/2;
@@ -4969,15 +5079,17 @@ function shRound(){if(S.screen!=='shadow')return;if(SH.step===2){shMagic(0);retu
   // 3·4쌍도 바로 아래 정답이 없게 합니다. 난수가 반복돼도 끝나도록 한 칸 이동을 예비로 둬요.
   for(let i=0;i<7&&fo.some((ch,j)=>ch===so[j]);i++)fo=shuffle(pool.slice());
   if(fo.some((ch,j)=>ch===so[j]))fo=so.slice(1).concat(so[0]);
-  so.forEach((ch,i)=>{const s=document.createElement('img');s.className='shd';s.src=charSrc(ch);s.alt='';
+  SH.pads=fo.map((_,i)=>{const p=document.createElement('i');p.className='shpad';p.style.setProperty('--c',['#ff9fc0','#7fcdf5','#ffd166','#9fdc8c'][i%4]);A.appendChild(p);return p;});
+  so.forEach((ch,i)=>{const s=document.createElement('img');s.className='shd'+(LAND.includes(ch)?' leg':'');s.src=charSrc(ch);s.alt='';s.style.setProperty('--dl',(-i*.9)+'s');
     A.appendChild(s);const t={ch,shd:s};SH.items.push(t);
+    shInkUrl(charSrc(ch),'#464a69',1.2).then(u=>{if(!u||SH.gen!==gen)return;const q=new Image();q.src=u;q.decode().then(()=>{if(SH.gen!==gen||t.ok)return;s.src=u;s.classList.add('ink');},()=>{});});
     shExplore(t);});
   fo.forEach((ch,i)=>{const it=SH.items.find(t=>t.ch===ch),f=document.createElement('img');f.className='shf';f.src=charSrc(ch);f.alt='';
     it.f=f;it.slot=i;A.appendChild(f);shDrag(it);});
   // 둘째 이야기부터 한 이야기에 한 번: 장난꾸러기 그림자 하나가 처음엔 달아나요
   if(SH.step===0)SH.runStep=Math.random()<.5?0:1;
   SH.ran=false;SH.runner=SH.story>0&&SH.step===SH.runStep?pick(SH.items):null;
-  shLayout();shLamp(SH.step===0);stepBar('shStars',shIcons(),SH.step);
+  shScene(SH.step===0?'sea':mix&&SH.story%2?'town':'land');shLayout();shLamp(SH.step===0);stepBar('shStars',shIcons(),SH.step);
   setTimeout(()=>{if(S.screen!=='shadow'||gen!==SH.gen||SH.sought||SH.sel||SH.exploring||SH.done)return;say(SH.step===0?(SH.story===0?'친구를 톡 누르고, 같은 그림자를 톡 눌러요!':'바다 친구들 그림자예요!'):!mix?'이번엔 숲속 친구들 그림자예요!':'바다 친구랑 숲속 친구가 섞였어요! 누구 그림자일까요?');},500);}
 // 첫 선택은 어느 쪽에서든 시작할 수 있어요. 그림자를 만진 곳에만 작은 색 창을 엽니다.
 function shSeek(t){
@@ -5010,7 +5122,7 @@ function shExplore(t){
     const near=x>-.1*r.width&&x<r.width*1.1&&y>-.1*r.height&&y<r.height*1.1;
     if(near){
       if(!lens){
-        lens=new Image();lens.className='sh-lens';lens.alt='';lens.src=t.shd.src;
+        lens=new Image();lens.className='sh-lens';lens.alt='';lens.src=charSrc(t.ch);
         Object.assign(lens.style,{left:t.sx+'px',top:t.sy+'px',width:t.z+'px',height:t.z+'px'});A.append(lens);
       }
       lens.style.clipPath='circle(19% at '+x+'px '+y+'px)';
@@ -5018,7 +5130,7 @@ function shExplore(t){
     }else{
       lens?.remove();lens=null;
       if(!ghost){
-        ghost=new Image();ghost.className='sh-carry';ghost.alt='';ghost.src=t.shd.src;
+        ghost=new Image();ghost.className='sh-carry';ghost.alt='';ghost.src=charSrc(t.ch);
         ghost.style.width=ghost.style.height=t.z*.76+'px';A.append(ghost);
       }
       const a=A.getBoundingClientRect();
@@ -5044,12 +5156,12 @@ function shExplore(t){
 const shDragging=()=>SH.items.some(t=>t.drag&&Date.now()-t.mvAt<500);
 // 친구에서 그림자로 끌거나 차례로 톡. 같은 친구를 또 톡 하면 자기 그림자가 잠깐 빛나고, 세 번째엔 도와줘요.
 function shDrag(it){const el=it.f;let ox=0,oy=0;it.tapN=0;it.tapAt=0;it.mvAt=0;
-  const rel=()=>{it.drag=false;shCastOff();el.classList.remove('hold');el.style.zIndex='';SH.last=Date.now();};it.free=()=>{el._letGo();rel();};
+  const rel=()=>{if(it.drag)shBeam();it.drag=false;shCastOff();el.classList.remove('hold');el.style.zIndex='';SH.last=Date.now();};it.free=()=>{el._letGo();rel();};
   dragTap(el,{can:()=>!it.ok&&S.screen==='shadow'&&SH.mode==='match'&&!shDragging(),
     down:e=>{if(SH.exploring)SH.exploring.stop();if(el.classList.contains('back')){const s=getComputedStyle(el);it.x=parseFloat(s.left);it.y=parseFloat(s.top);el.style.left=it.x+'px';el.style.top=it.y+'px';}   // 제자리로 돌아가는 중이면 지금 보이는 자리에서 잡아요
       ox=e.clientX-it.x;oy=e.clientY-it.y;el.classList.remove('back');sfx.pick();SH.last=Date.now();if(SH.sel&&SH.sel!==it){SH.sel.f.classList.remove('sel');SH.sel=null;}},
     start:()=>{shSeek(null);el.classList.remove('back');it.drag=true;el.classList.add('hold');el.style.zIndex=20;shCast(it);},
-    move:e=>{SH.last=it.mvAt=Date.now();it.x=e.clientX-ox;it.y=e.clientY-oy;el.style.left=it.x+'px';el.style.top=it.y+'px';if(it.drag)shCast(it);},
+    move:e=>{SH.last=it.mvAt=Date.now();it.x=e.clientX-ox;it.y=e.clientY-oy;el.style.left=it.x+'px';el.style.top=it.y+'px';if(it.drag){shCast(it);const W=shA.clientWidth;shBeam(W/2+(it.x+it.z/2-W/2)*.45);}},
     tap:()=>{if(Math.hypot(it.x-it.hx,it.y-it.hy)>2)shHome(it);shSel(it);},
     drop:()=>{rel();const cx=it.x+it.z/2,cy=it.y+it.z/2,near=SH.items.filter(t=>!t.ok).map(t=>({t,dd:Math.hypot(cx-(t.sx+t.z/2),cy-(t.sy+t.z/2))})).sort((a,b)=>a.dd-b.dd)[0];
       if(near&&near.dd<it.z*.55){if(near.t!==it)shWrong(it,near.t);
@@ -5091,7 +5203,7 @@ async function shMatch(it,jump=false){
   if(SH.sel===it){SH.sel=null;clearTimeout(SH.hintT);}
   await hopTo(f,it.sx-it.x,it.sy-it.y,1,jump?570:260,jump?it.z*.28:it.z*.06);
   if(SH.gen!==g||S.screen!=='shadow')return;
-  it.shd.classList.remove('hint','glint');it.shd.classList.add('lit');
+  it.shd.src=charSrc(it.ch);it.shd.classList.remove('hint','glint','ink');it.shd.classList.add('lit');shPaint((SH.done+1)/SH.n,(it.sx+it.z/2)/shA.clientWidth*100);
   it.shd.addEventListener('pointerdown',e=>{e.preventDefault();shCheer(it.shd);sfx.giggle();if(SH.done<SH.n)say(`${it.ch.name}!`);});   // 찾아 준 친구도 톡 하면 폴짝 (축하 중엔 웃음만)
   f.animate([{opacity:1},{opacity:0}],{duration:270,fill:'forwards'}).finished.then(()=>f.remove());
   tone({f:700,f2:1500,d:.08,v:.2});sparkle();SH.runner===it&&SH.ran?sayAs(it.ch,'히히, 잡혔다!'):say(`${it.ch.name}!`);SH.done++;
@@ -5099,7 +5211,8 @@ async function shMatch(it,jump=false){
   if(SH.done<SH.n)return;
   setTimeout(()=>{if(S.screen!=='shadow'||SH.gen!==g)return;shLow(true);cheer('그림자를 다 찾았어요!');say('와! 다 찾았어요!');inBus('shadow',sfx.fanfare);shParty(6);
     SH.items.forEach((t,j)=>setTimeout(()=>{if(SH.gen===g)shCheer(t.shd);},j*150));},700);
-  setTimeout(()=>{if(S.screen!=='shadow'||SH.gen!==g)return;SH.step++;SH.step<3?shRound():shParade();},3600);}
+  setTimeout(()=>{if(S.screen==='shadow'&&SH.gen===g)shShow();},1500);
+  setTimeout(()=>{if(S.screen!=='shadow'||SH.gen!==g)return;SH.step++;SH.step<3?shRound():shParade();},5300);}   // 공연이 끝나면 다음 이야기로
 const shCheer=el=>{el.classList.remove('cheer');void el.offsetWidth;el.classList.add('cheer');};
 // 축하 리본 자리를 아래로/원래대로. 옮기는 순간은 움직임 없이 (리본이 휙 지나가 보이지 않게)
 let shLowT=0;
@@ -5107,14 +5220,14 @@ function shLow(on){const c=$('cheer');clearTimeout(shLowT);if(on)shLowT=setTimeo
   if(document.body.classList.contains('sh-low')===on)return;c.style.transition='none';document.body.classList.toggle('sh-low',on);void c.offsetWidth;c.style.transition='';}
 // 3단계: 큰 그림자를 요술봉으로 쓱쓱 문지르면 색이 돌아와요 — 누구일까요? (세 친구를 차례로)
 function shMagic(k){if(S.screen!=='shadow')return;const g=++SH.gen,A=$('shArea'),W=A.clientWidth,H=A.clientHeight;SH.items=[];SH.mode='magic';SH.pts.clear();SH.last=Date.now();clearTimeout(SH.hintT);
-  if(k===0){shLow(false);A.innerHTML='';shLamp();stepBar('shStars',shIcons(),2);const pool=shuffle([...CHARS,...LAND]),fresh=pool.filter(c=>!SH.met.includes(c));SH.mgList=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):[...fresh,...pool].slice(0,3);shWandNew();}
+  if(k===0){shLow(false);A.innerHTML='';shScene('night');shLamp();stepBar('shStars',shIcons(),2);const pool=shuffle([...CHARS,...LAND]),fresh=pool.filter(c=>!SH.met.includes(c));SH.mgList=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):[...fresh,...pool].slice(0,3);shWandNew();}
   const ch=SH.mgList[k],z=Math.min(W*.42,H*.62),x=W/2-z/2,y=H*.44-z/2;if(!SH.met.includes(ch))SH.met.push(ch);
   const box=document.createElement('div');box.className='shscr';Object.assign(box.style,{left:x+'px',top:y+'px',width:z+'px',height:z+'px'});
   box.innerHTML=`<img src="${charSrc(ch)}" alt="" style="visibility:hidden"><canvas></canvas>`;A.appendChild(box);
   const cv=box.querySelector('canvas'),N=Math.round(Math.min(480,z));cv.width=cv.height=N;const cx=cv.getContext('2d',{willReadFrequently:true});
   const M=SH.mg={k,ch,box,cv:null,cx,N,init:1,dist:0,chk:0,snd:0,busy:true,said:false,self:false};
   if(k===0||Date.now()-SH.goAt>600){shWandAt(x+z*.86,y+z*.8);$('shWand').classList.add('rest');}   // 문지르던 손가락이 있으면 봉은 그 손에 그대로
-  loadImg(charSrc(ch)).then(im=>{if(SH.gen!==g||S.screen!=='shadow')return;cx.drawImage(im,0,0,N,N);cx.globalCompositeOperation='source-in';cx.fillStyle='#3d4868';cx.fillRect(0,0,N,N);cx.globalCompositeOperation='source-over';
+  loadImg(charSrc(ch)).then(im=>{if(SH.gen!==g||S.screen!=='shadow')return;for(let i=0;i<4;i++)cx.drawImage(im,0,0,N,N);cx.globalCompositeOperation='source-in';cx.fillStyle='#3d4868';cx.fillRect(0,0,N,N);cx.globalCompositeOperation='source-over';
     M.init=Math.max(1,shInk(M));box.querySelector('img').style.visibility='';M.cv=cv;M.busy=false;
     box.animate([{transform:'scale(0)'},{transform:'scale(1.08)',offset:.7},{transform:'none'}],{duration:500,easing:'ease-out'});tone({f:300,f2:700,d:.2,v:.14});
     setTimeout(()=>{if(SH.gen===g&&S.screen==='shadow'&&!M.busy)say(k===0?'누구 그림자일까요? 요술봉으로 쓱쓱 문질러요!':'누구일까요?');},k===0?500:250);})
@@ -5158,7 +5271,7 @@ function shMagicCheck(up){const M=SH.mg;if(!M||!M.cv||M.busy||SH.mode!=='magic')
   if(left>.2){if(up&&left<.5&&!M.said){M.said=true;say('조금만 더 쓱쓱!');}return;}
   M.busy=true;SH.hintN=lastTouch>SH.hintAt?0:1;const g=SH.gen,A=$('shArea'),W=A.clientWidth,H=A.clientHeight,ch=M.ch,box=M.box,k=M.k;M.cv.style.opacity=0;
   box.classList.remove('jump');void box.offsetWidth;box.classList.add('jump');tone({f:700,f2:1500,d:.08,v:.2});sparkle();sfx.giggle();say(`${ch.name}!`);
-  const c=ctr(box);burst(c.x,c.y,30,c.w*.7,true);$('shWand').classList.add('rest');
+  const c=ctr(box);burst(c.x,c.y,30,c.w*.7,true);shPaint((k+1)/SH.mgList.length,k%2?80:20);$('shWand').classList.add('rest');
   const last=k>=SH.mgList.length-1;
   if(last)setTimeout(()=>{if(S.screen!=='shadow'||SH.gen!==g)return;cheer('그림자를 다 찾았어요!');say('와! 다 찾았어요!');inBus('shadow',sfx.fanfare);
     A.querySelectorAll('.pal2').forEach((d,j)=>setTimeout(()=>{if(SH.gen!==g)return;d.classList.remove('jump');void d.offsetWidth;d.classList.add('jump');},j*150));},1300);
@@ -5180,6 +5293,7 @@ shA.addEventListener('pointerdown',e=>{if(S.screen!=='shadow'||e.target.closest(
   if(Math.abs(x-SH.tx)<Math.max(48,SH.tw*.45)&&y>SH.ty-SH.tw*.75){e.preventDefault();shTorchTap();return;}
   const dr=x<a.width*.085?'.l':x>a.width*.915?'.r':null;
   if(dr&&y<a.height*.82){shRm.querySelector('.drape'+dr).animate([{transform:'scaleX(.16)'},{transform:'scaleX(.27) skewY(1.5deg)'},{transform:'scaleX(.13)'},{transform:'scaleX(.16)'}],{duration:620,easing:'ease-in-out'});sfx.whoosh();return;}   // 커튼은 펄럭
+  if(shSetTap(e.clientX,e.clientY)){SH.last=now;SH.rpT=now;}
   if(SH.beam==null){SH.beam=e.pointerId;try{shA.setPointerCapture(e.pointerId);}catch(_){}shBeam(x,y);SH.last=now;}
   if(now-SH.rpT>150){SH.rpT=now;sceneRipple(e.clientX,e.clientY,90,'rgba(255,255,255,.8)');}});
 // 빈 벽을 문지르면 불빛이 따라와요. 손을 떼면 제자리로
@@ -5193,7 +5307,7 @@ shA.addEventListener('pointermove',e=>{if(S.screen!=='shadow'||!e.buttons||(SH.m
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(S.screen==='shadow')shMagicCheck();else if(S.screen==='hosp')hoCheck();});   // 거의 다 문지르고 창을 숨겼다 오면 그때 완성해요
 // 세 단계를 다 하면 만난 친구들이 줄지어 행진해요. 요술봉으로 문지르면 봉이 닿은 친구가 음을 하나씩 올리며 춤춰요 (톡 눌러도 돼요)
 function shParade(){const g=++SH.gen,A=$('shArea'),W=A.clientWidth,H=A.clientHeight;shLow(false);A.innerHTML='';SH.items=[];SH.mode='parade';SH.mg=null;SH.pts.clear();SH.pals=[];SH.note=0;SH.hintN=0;SH.last=Date.now()-2600;stepBar('shStars',shIcons(),3);
-  document.body.classList.add('land');say('그림자를 모두 찾았어요! 친구들 퍼레이드!');cheer('친구들 퍼레이드!');inBus('shadow',sfx.fanfare);shLamp();
+  document.body.classList.add('land');say('그림자를 모두 찾았어요! 친구들 퍼레이드!');cheer('친구들 퍼레이드!');inBus('shadow',sfx.fanfare);shScene('town');shLamp();
   const list=shuffle(SH.met.slice()).slice(0,8),z=Math.min(H*.28,W*.17),gap=650,dur=6500;
   list.forEach((ch,i)=>{const w=document.createElement('div');w.className='paradeW dark';w.innerHTML=`<img src="${charSrc(ch)}" alt="" style="animation-delay:-${(i*.13).toFixed(2)}s">`;
     Object.assign(w.style,{left:(-z*1.1)+'px',top:(H*.66-z/2+(i%2?z*.18:-z*.05))+'px',width:z+'px',height:z+'px'});A.appendChild(w);
@@ -5208,6 +5322,7 @@ function shParade(){const g=++SH.gen,A=$('shArea'),W=A.clientWidth,H=A.clientHei
 // 까만 그림자였던 친구가 색을 되찾아요. 모두 찾으면 무지개 불빛
 function shGlow(o){if(!o.w.classList.contains('dark'))return;o.w.classList.remove('dark');tone({f:700,f2:1500,d:.08,v:.16});
   const r=o.im.getBoundingClientRect();if(r.right>0&&r.left<innerWidth)burst(r.left+r.width/2,r.top+r.height/2,10,r.width*.5);
+  shPaint(SH.pals.filter(p=>!p.w.classList.contains('dark')).length/SH.pals.length,(r.left+r.width/2)/innerWidth*100);
   if(!SH.pals.some(p=>p.w.classList.contains('dark')))shParty(7);}
 // 요술봉이 닿은 친구: 폴짝·빙글·흔들 번갈아 춤추고, 음이 하나씩 올라가요. 자리는 행진 시간으로 셈해요(그림 자리를 매번 재지 않게)
 function shDance(o){const now=Date.now();if(now-o.at<520)return;o.at=now;shGlow(o);const k=o.n++%3;o.w.classList.add('dance');bell(mtof(PENT[SH.note++%PENT.length]),0,.16,.55);
@@ -5230,7 +5345,7 @@ setInterval(()=>{const now=Date.now();if(S.screen!=='shadow'||document.hidden||n
   if(SH.sought)ghostHand(sx,sy,n?fx:sx,n?fy:(sy+fy)/2,n?pic:null);
   else{const far=n||it.drag;ghostHand(fx,fy,far?sx:fx,far?sy:fy-it.z*.3,pic);}},1000);
 $('goShadow').onclick=()=>{sfx.tap();say('그림자 맞추기 해요','intro');shStart();};
-function shStop(){SH.gen++;SH.pts.clear();SH.mg=null;SH.exploring=null;SH.beam=null;SH.cast=null;clearInterval(SH.ptT);shRm.classList.remove('open','lamp');shLow(false);shSeek(null);clearTimeout(SH.hintT);busHush('shadow');shA.replaceChildren();SH.items=[];SH.pals=[];SH.sel=null;}   // 무대를 비워요: 숨은 친구들이 계속 숨쉬고 행진하지 않게
+function shStop(){SH.gen++;SH.pts.clear();SH.mg=null;SH.exploring=null;SH.beam=null;SH.cast=null;clearInterval(SH.ptT);shRm.classList.remove('open','lamp');shLow(false);shSeek(null);clearTimeout(SH.hintT);busHush('shadow');shA.replaceChildren();$('shSet').replaceChildren();SH.set=[];SH.lays=null;SH.items=[];SH.pals=[];SH.sel=null;}   // 무대를 비워요: 숨은 친구들이 계속 숨쉬고 행진하지 않게
 $('shBack').onclick=()=>{sfx.tap();shStop();show('home');};
 
 /* ================= 친구 악단: 자는 친구 깨우기 → 따라 하기 → 노래 골라 연주 → 불 끄고 공연 (노래를 고르면 다음에 누를 친구가 반짝) ================= */

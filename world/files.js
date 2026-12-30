@@ -1,5 +1,5 @@
 // 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요
-self.YJ_FILES={"v":"v97","f":{
+self.YJ_FILES={"v":"v98","f":{
 "chars/acc_bag.webp":"22118c133b50",
 "chars/acc_balloon.webp":"46eb323c2766",
 "chars/acc_bow.webp":"4b09a4ebc09c",
@@ -306,14 +306,14 @@ self.YJ_FILES={"v":"v97","f":{
 "chars/zz_whale.webp":"22304f172339",
 "chars/zz_yuju.webp":"0c6263d0359b",
 "chars/zz_yuju_play.webp":"28331d9634e0",
-"classic.html":"a157cc1487c5",
+"classic.html":"d776c3969b01",
 "css/ego.css":"b7020dd7d7d9",
 "css/fonts/Jua-Regular.woff2":"01a56fdc1cda",
 "css/fonts/OFL.txt":"44a7c6e4c557",
 "icons/icon-192.png":"d8cf80a44318",
 "icons/icon-512.png":"a6c742f43904",
 "icons/icon-maskable-512.png":"f6654061b54c",
-"index.html":"fe581a7af692",
+"index.html":"0803d213eb70",
 "js/app_mode.js":"7d924b721412",
 "js/ego.js":"02fe4cdb3643",
 "js/round.js":"23b0f72d8440",

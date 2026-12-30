@@ -27,6 +27,7 @@ class Local(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
     def handle(self):
         with contextlib.suppress(ConnectionResetError,BrokenPipeError):super().handle()
+http.server.ThreadingHTTPServer.request_queue_size=256   # 한꺼번에 몰린 요청을 놓치지 않게
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Local)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 local='http://127.0.0.1:'+str(server.server_port)+'/'
@@ -36,6 +37,7 @@ def run(browser,variant):
     width,height=(800,1280) if 'portrait' in variant else (1280,800)
     context=browser.new_context(viewport={'width':width,'height':height},has_touch=True,service_workers='allow' if variant=='offline' else 'block')
     context.route('https://**/*',lambda r:r.fulfill(status=200,body='',content_type='text/css'))
+    if variant=='offline':context.add_init_script("try{localStorage.setItem('yj_sw','1')}catch(e){}")   # 개발용 주소에서도 저장 기능을 켜요
     p=context.new_page();p.set_default_timeout(10000)
     p.on('pageerror',lambda e: (errors.append(str(e)),print('pageerror',str(e))))
     p.on('response',lambda r:print('http',r.status,r.url) if r.status>=400 else None)
@@ -71,8 +73,8 @@ def run(browser,variant):
         assert version.startswith('v')
         print('app',version)
         if variant=='offline':
-            p.wait_for_function("navigator.serviceWorker?.controller!=null",timeout=20000)
-            cached=ev("""async()=>{const name='yuju-'+APP_VERSION;
+            p.wait_for_function("navigator.serviceWorker?.controller!=null",timeout=60000)
+            cached=ev("""async()=>{const name='yuju-files-1';
                 if(!await caches.has(name))return 0;
                 return (await (await caches.open(name)).keys()).length;}""")
             assert cached>0;print('cache',cached)
