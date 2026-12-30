@@ -36,7 +36,7 @@ class Site(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if '..' in path or not re.fullmatch(r'/(?:index\.html|manifest\.json|sw\.js|(?:chars|music|icons|voice)/[a-zA-Z0-9_./-]+)?', path):
+        if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|manifest\.json|sw\.js|(?:chars|js|css|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?', path):
             self.send_error(404)
             return None
         return super().send_head()
@@ -50,7 +50,10 @@ def run(browser, base, case):
     p = ctx.new_page()
     p.set_default_timeout(18000)
     p.add_init_script('Object.defineProperty(navigator,"onLine",{get:()=>false})')  # 음성 일괄 다운로드 방지
+    p.add_init_script('window.__ego=false')  # 조각 위에 앉는 친구 장난(js/ego.js)도 끕니다
     p.add_init_script('window.__twist=window.__twist??""')  # 판마다 섞이는 손놀이(모래·방울)는 끄고 조각 맞추기만 봅니다
+    if offline:
+        p.add_init_script('try{localStorage.setItem("yj_sw","1")}catch(e){}')  # 개발용 주소에서는 저장 기능이 꺼져 있어 시험 때만 켭니다
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('response', lambda r: errors.append([r.status, r.url]) if r.status >= 400 and 'favicon' not in r.url else None)
@@ -126,12 +129,12 @@ def run(browser, base, case):
         raise AssertionError('퍼즐을 끝내지 못했습니다')
 
     try:
-        p.goto(base, wait_until='domcontentloaded')
-        wait("S.screen==='home'&&typeof PZ!=='undefined'")
+        p.goto(base if offline else base+'classic.html', wait_until='domcontentloaded')
+        wait("typeof S!=='undefined'&&S.screen==='home'&&typeof PZ!=='undefined'")
         print('BEGIN', case, ev('APP_VERSION'), flush=True)
         if offline:
             wait('navigator.serviceWorker.controller', timeout=60000)
-            assert ev("async()=> (await caches.keys()).includes('yuju-'+APP_VERSION)")
+            assert ev("async()=> (await caches.keys()).includes('yuju-files-1')")
             ctx.set_offline(True)
             p.reload(wait_until='domcontentloaded')
             wait("S.screen==='home'")
@@ -273,9 +276,13 @@ def run(browser, base, case):
             sleep(1580)
             rotate(390,844)
             for i in range(1,4):
-                tap('#stage .pal2:nth-child(%d)' % i)
+                for _ in range(8):   # 뛰어 들어오는 중이면 조금 기다렸다 다시 톡
+                    if ev('i=>!!stage.children[i-1].dataset.t', i):
+                        break
+                    tap('#stage .pal2:nth-child(%d)' % i)
+                    sleep(150)
             assert ev('PZ_S.tapped===3&&PZ_S.ending')
-            wait("document.querySelector('.pz-card')")
+            wait("document.querySelector('.pz-card')",timeout=40000)   # 세 친구가 소개말을 다 마친 뒤 넘어가요(18초쯤)
             assert ev('PZ.solved===3&&PZ_S.met.length===0')
             home()
 
@@ -293,6 +300,7 @@ server=None
 if args.live:
     url='https://kimjungho23-beep.github.io/yuju-nori/'
 else:
+    ThreadingHTTPServer.request_queue_size = 256  # 그림 백여 장을 한꺼번에 받아도 끊기지 않게
     server=ThreadingHTTPServer(('127.0.0.1',0),Site)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     url='http://127.0.0.1:%d/' % server.server_port

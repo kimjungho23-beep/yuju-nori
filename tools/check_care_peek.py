@@ -41,6 +41,7 @@ server = None
 if args.live:
     base = 'https://kimjungho23-beep.github.io/yuju-nori/'
 else:
+    ThreadingHTTPServer.request_queue_size = 256  # 그림 백여 장을 한꺼번에 받아도 끊기지 않게
     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}/'
@@ -56,6 +57,8 @@ def run(browser,case):
     p.set_default_timeout(20000)
     # 자동 음성 일괄 다운로드는 하지 않습니다. 카메라·마이크 권한을 요청하거나 켜지 않습니다.
     p.add_init_script('Object.defineProperty(navigator,"onLine",{get:()=>false})')
+    if offline:
+        p.add_init_script('try{localStorage.setItem("yj_sw","1")}catch(e){}')  # 개발용 주소에서는 저장 기능이 꺼져 있어 시험 때만 켭니다
     errors = []
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('response',lambda r:errors.append([r.status,r.url]) if r.status>=400 and 'favicon' not in r.url else None)
@@ -137,25 +140,27 @@ def run(browser,case):
         p.goto(base,wait_until='domcontentloaded')
         wait("typeof APP_VERSION!=='undefined'&&typeof HO!=='undefined'")
         print(case,ev("[APP_VERSION,document.querySelectorAll('#home .card').length]"),flush=True)
-        # 까꿍 놀이는 열 때마다 순서가 바뀌어요(js/round.js). 시험은 늘 같은 순서로 돌려요
-        ev('()=>{pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')
+        # 까꿍 놀이는 열 때마다 순서가 바뀌어요(js/round.js). 시험은 늘 같은 순서로, 친구 장난(js/ego.js)은 끄고 돌려요
+        ev('()=>{window.__ego=false;pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')
         assert ev("document.querySelectorAll('#home .card').length===10")
         if offline:
             wait('navigator.serviceWorker?.controller',timeout=90000)
-            count = ev("async()=> (await (await caches.open('yuju-'+APP_VERSION)).keys()).length")
+            count = ev("async()=> (await (await caches.open('yuju-files-1')).keys()).length")
             assert count>=331,count
             assert ev("""async()=>{
-                if(await caches.has('yuju-v00000'))return false;
-                for(const k of ['other-app-demo','yuju-voice-test','yuju-music-2']){
+                if(await caches.has('yuju-v00000')||await caches.has('yuju-music-2'))return false;   // 둘 다 v81까지 쓰던 저장소(sw.js의 OLD)
+                for(const k of ['other-app-demo','yuju-voice-test']){
                     if(!await caches.has(k))return false;
                     const hit=await (await caches.open(k)).match('./__marker__');
                     if(!hit||await hit.text()!=='keep-'+k)return false;
                 }
                 return true;
             }""")
-            print('cache',count,'removed old app only, other app and voice/music markers retained')
+            print('cache',count,'removed old app only, other app and voice markers retained')
             ctx.set_offline(True)
             p.reload(wait_until='domcontentloaded')
+            wait("typeof HO!=='undefined'&&typeof PK!=='undefined'")
+            ev('()=>{window.__ego=false;pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')   # 새로 켜면 순서도 다시 정해 줘요
         if case in ('care','portrait','offline'):
             care('icepack')
             care('roll')
