@@ -1084,7 +1084,31 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 
 /* ===== 생일 케이크 ===== */
 #cake .area{transition:background .8s}
-#cake .area.dark{background:rgba(20,20,60,.55)}
+/* 파티 무대 (v99): 깃발 줄 · 알전구 · 풍선 · 깔개. 노래할 때는 밤이 돼요 */
+.ckst{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ckst svg{position:absolute;inset:0;width:100%;height:100%}
+.ckrug{position:absolute;border-radius:50%;box-shadow:0 .9vmin 0 var(--re),0 2vmin 2.4vmin rgba(60,50,90,.22);
+  background:radial-gradient(closest-side,var(--r1) 0 34%,var(--r2) 34.6% 40%,var(--r3) 40.6% 62%,var(--r2) 62.6% 68%,var(--r1) 68.6% 91%,var(--r2) 91.6%)}
+.ckfl{position:absolute;pointer-events:auto;touch-action:none;transform-origin:50% 0}
+.ckfl>i{position:absolute;inset:0;transform-origin:50% 0;filter:drop-shadow(0 .5vmin .35vmin rgba(60,50,90,.2))}
+.ckfl>i::before{content:'';position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(rgba(255,255,255,.75) 0 9%,rgba(60,20,60,.13) 9.5%,transparent 30%),linear-gradient(100deg,transparent 48%,rgba(60,20,60,.1) 50%),var(--c)}
+.ckbl{position:absolute;inset:0;pointer-events:none}
+.ckbl>i{position:absolute;width:var(--bz);height:var(--bz);margin:calc(var(--bz)*-.3) 0 0 calc(var(--bz)*-.5);border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 16%,#fff3cf 34%,#e6c98a);box-shadow:0 .2vmin .3vmin rgba(60,50,90,.25)}
+.ckbl.lit{z-index:5;opacity:0;transition:opacity .9s}
+.ckbl.lit>i{background:radial-gradient(circle,#fff 0 20%,var(--c) 52%);box-shadow:none}
+.ckbl.lit>i::after{content:'';position:absolute;inset:-130%;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 66%);opacity:.5}
+.ckbn{position:absolute;pointer-events:auto;touch-action:none;transform-origin:50% 100%}
+.ckbn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cknt{position:absolute;inset:0;opacity:0;transition:opacity 1.1s;background:linear-gradient(#141b52 0,#27307a 42%,rgba(44,46,112,.86) 62%,rgba(34,34,92,.66) 100%)}
+.cknt i{position:absolute;inset:0 0 40%;animation:ckTw 2.6s ease-in-out infinite alternate}
+.cknt i+i{animation-delay:-1.7s;animation-duration:3.4s}
+@keyframes ckTw{from{opacity:.35}to{opacity:1}}
+.ckdim{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .9s;
+  background:radial-gradient(ellipse 74vmin 66vmin at var(--glow-x) var(--glow-y),transparent 38%,rgba(14,14,58,.5) 100%)}
+#cake .area.dark :is(.cknt,.ckbl.lit){opacity:1}
+#cake .area.dark .ckdim{opacity:var(--dim,.8)}
+#cake .area:not(.dark) .cknt i{animation-play-state:paused}
 .ckc{position:absolute;z-index:2}
 .ckc>img.cb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))}
 .ckc.wob{animation:squash .45s}
@@ -1093,6 +1117,13 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .ckc.grab .ckd{pointer-events:auto;touch-action:none}   /* 꾸밀 때와 나눠 먹을 때만 잡혀요 (촛불을 끌 때는 초가 먼저) */
 .ckc.grab .ckd.xmstar,.ckc.grab .ckn{pointer-events:none}
 .ckc.eat .ckd{filter:drop-shadow(0 0 .7vmin #fff) drop-shadow(0 0 1.6vmin #fff3a0)}
+.ckc.grab{touch-action:none}
+.ckc.grab.eat .ckd{pointer-events:none}   /* 나눠 먹을 때는 장식이 아니라 케이크 조각을 집어요 */
+.ckc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ckc.cut>img.cb{visibility:hidden}
+.ckc.cut canvas{filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))}
+.ckspk{position:absolute;z-index:29;border-radius:9px;pointer-events:none}
+.ckcr{position:absolute;z-index:22;border-radius:40%;background:#ffc95e;pointer-events:none}
 .ckc.twinkle .xmbulb{animation-duration:.24s}
 .ckd.xmstar{filter:drop-shadow(0 0 1vmin rgba(255,220,90,.7))}
 .ckd.xmstar.on{animation:popin .35s,xmTw 1.6s .35s ease-in-out infinite}
@@ -1151,6 +1182,10 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .chz.on>i{animation:none;box-shadow:0 0 0 .9vmin #fff,0 0 4vmin #fff6a8}
 .chz.fly>i{background:none;box-shadow:none}
 @keyframes chzBob{50%{transform:translateY(-5%) rotate(2deg)}}
+/* 케이크 고르기 (v99): 하얀 판 대신 작은 탁자 위에 하나씩 */
+.chz.ckpz>i,.chz.ckpz.on>i{background:none;box-shadow:none;transform-origin:50% 92%;animation:ckJel 1.9s ease-in-out infinite}
+.chz.ckpz img{inset:0;width:100%;height:100%;filter:drop-shadow(0 1.1vmin .8vmin rgba(120,40,80,.22))}
+@keyframes ckJel{0%,60%,100%{transform:none}70%{transform:scale(1.045,.95)}82%{transform:scale(.975,1.035)}92%{transform:scale(1.01,.99)}}
 
 /* ===== 병원 놀이 (v49) ===== */
 #hosp{background:#dff4ec url(chars/bg_hosp.webp) center/cover no-repeat}
@@ -1336,7 +1371,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
   border-radius:50%;background:radial-gradient(circle,#f1edff9c,transparent 70%);pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){
-  .card .art .homeic,.card .art svg,.train.go .train-wheel,.ckn:not(.out) .flame,
+  .card .art .homeic,.card .art svg,.train.go .train-wheel,.ckn:not(.out) .flame,.cknt i,.chz.ckpz>i,
   #scene::after,#sceneLand::after,.hof.recovered img.who{animation:none}
   .orchard-leaf{display:none}
 }
@@ -3171,7 +3206,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v98';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v99';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6884,8 +6919,8 @@ function ckStart(r=0,keep){show('cake');ngMark();CK.round=r;ckRound(keep?ckBack(
 // 꾸미다 나갔다 온 케이크(트리): 같은 친구, 같은 케이크에 붙여 둔 장식까지 그대로
 const ckBack=K=>(g,cs)=>{const k=cs.indexOf(K.who);if(k<0||K.xm!==CK.xm){ckRound();return;}
   const old=K.items;ckChoose(g,K.who,$('ckArea').querySelectorAll('.ckpick')[k],K.i);
-  old.forEach(([img,p])=>ckPut(img,p));CK.n=CK.decorated=old.length;ckKeep();if(old.length>=CK.need){CK.stage='candle';ckProg();}};
-const ckKeep=()=>{const P=S.party;if(P&&P.ck)P.ck.items=ckAll().map(e=>[e._img,e._p]);};
+  old.forEach(([img,p])=>ckPut(img,p));CK.n=CK.decorated=old.length;CK.sp=K.sp||[];ckDraw();ckKeep();if(old.length>=CK.need){CK.stage='candle';ckProg();}};
+const ckKeep=()=>{const P=S.party;if(P&&P.ck){P.ck.items=ckAll().map(e=>[e._img,e._p]);P.ck.sp=CK.sp;}};
 const ckHush=()=>{busHush('ck');bgmHold('cakeSong',false);};
 // 다음 단계 그림을 앞 단계에서 미리 받아 둬요 (케이크 고르는 칸이나 초 칸이 하얗게 비어 보이지 않게)
 const CK_ART=new Map(),ckWarm=()=>(ckTree()?['xm_tree','xm_star','xm_sleigh',...XM_DECO,...XM_EAT,...XM_HANG]:[...CK_CAKES,'ck_table','candle',...CK_DECO,'acc_balloon','acc_crown']).concat('gift').forEach(n=>{if(!CK_ART.has(n)){const im=new Image();CK_ART.set(n,im);im.onerror=()=>CK_ART.delete(n);im.src=`chars/${n}.webp`;}});
@@ -6897,8 +6932,120 @@ function xmGeo(W,H,land){const ar=IMG_AR.xm_tree||.75;let w,h,cx,by,fz,fx,fy;   
   if(land){h=Math.min(H*.74,W*.4/ar);w=h*ar;cx=W*.5;by=H*.95;fz=Math.min(H*.42,W*.22);fx=W*.04;fy=H-fz-H*.12;}
   else{w=Math.min(W*.7,H*.5*ar);h=w/ar;cx=W/2;by=H*.82;fz=Math.min(W*.34,H*.2);fx=W*.06;fy=Math.max(90,H*.1);}
   return{W,H,land,w,h,x:cx-w/2,y:by-h,fz,fx,fy,tray:land?'right':'bottom'};}
-function ckRound(jump){ckHush();micQuiet();if(S.screen!=='cake')return;const g=++CK.gen,A=$('ckArea');A.innerHTML='';A.classList.remove('dark');CK.xm=ckTree();ckWarm();const G=ckGeo();
-  Object.assign(CK,{G,stage:'pick',n:0,decorated:0,lit:0,cands:[],fly:0,hintAt:0,nudge:S.party&&FT.nudge>=2?2:0,last:Date.now(),nc:CK.xm?1:(roundHook('ckCandles',CK.round)||[2,3,4][CK.round%3]),sur:surp('ckOrig'),surDone:false});document.body.classList.add('land');
+/* ── 파티 무대 (v99): 친구를 고를 때부터 케이크를 다 먹을 때까지 그대로 있어요. 깃발은 쓸면 도레미, 풍선은 톡 하면 통통(세 번이면 펑!) ── */
+const CK_CALM=matchMedia('(prefers-reduced-motion: reduce)');
+const CK_FLAG=['#ff86ac','#ffd25e','#ff9d5c','#93dd8c','#bd9bff'],XM_FLAG=['#e4544f','#fff2d6','#43a868'];
+function ckStage(A,G){const xm=CK.xm,st=document.createElement('div'),land=G.land,C=xm?XM_FLAG:CK_FLAG;st.className='ckst';
+  const stars=n=>Array.from({length:n},()=>`radial-gradient(circle at ${(Math.random()*100).toFixed(1)}% ${(Math.random()*96).toFixed(1)}%,#fff 0 ${(1+Math.random()*1.3).toFixed(1)}px,transparent ${(2.4+Math.random()*1.4).toFixed(1)}px)`).join(',');
+  const rw=G.W*(land?.94:1.1),rh=G.H*(land?.37:.24),n=land?7:5,bz=Math.min(G.W,G.H)*.02;let path='',fl='',off='',on='',k=0;
+  for(let s=0;s<2;s++){const x0=G.W*(s?.5:-.03),x1=G.W*(s?1.03:.5),y0=G.H*(land?.125:.105),sag=G.H*(land?.085:.04),dx=x1-x0,at=t=>[x0+dx*t,y0+4*sag*t*(1-t)],w=dx/n*.7;
+    path+=`M${x0} ${y0}Q${x0+dx/2} ${y0+2*sag} ${x1} ${y0}`;
+    for(let i=0;i<n;i++,k++){const t=(i+.5)/n,[x,y]=at(t),r=Math.atan2(4*sag*(1-2*t),dx)*57.3;
+      fl+=`<div class="ckfl" style="left:${(x-w/2).toFixed(1)}px;top:${(y-1).toFixed(1)}px;width:${w.toFixed(1)}px;height:${(w*1.04).toFixed(1)}px;rotate:${r.toFixed(1)}deg;--c:${C[k%C.length]}"><i></i></div>`;
+      if(!i&&!s)continue;const [bx,by]=at(i/n),b=`<i style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;--bz:${bz.toFixed(1)}px;--c:${['#ffe08a','#ffb3cf','#a8e4ff'][k%3]}"></i>`;off+=b;on+=b;}}
+  st.innerHTML=`<div class="cknt"><i style="background:${stars(20)}"></i><i style="background:${stars(20)}"></i></div>
+    <div class="ckrug" style="left:${(G.W-rw)/2}px;top:${G.H*(land?.62:.68)}px;width:${rw}px;height:${rh}px;${xm?'--r1:#e8736b;--r2:#fff6e4;--r3:#6dbb83;--re:#b9504c':'--r1:#ffc2d6;--r2:#fffaf0;--r3:#bfe6fb;--re:#e58fae'}"></div>
+    <svg><path d="${path}" fill="none" stroke="${xm?'#8a5a3c':'#fff'}" stroke-width="${(bz*.24).toFixed(1)}" style="filter:drop-shadow(0 2px 1px rgba(60,50,90,.3))"/></svg>${fl}<div class="ckbl">${off}</div>`;
+  const lit=document.createElement('div');lit.className='ckbl lit';lit.innerHTML=on;A.append(st,lit);
+  const F=[...st.querySelectorAll('.ckfl')];F.forEach((f,i)=>{let t0=0;
+    const hit=(e,x)=>{const now=Date.now();if(now-t0<160)return;t0=now;ckSwing(f,x<0?-1:1);if(CK.stage!=='song')bell(mtof(PENT[i%PENT.length]),0,.13,.7);};
+    f.addEventListener('pointerdown',e=>{e.preventDefault();try{f.releasePointerCapture(e.pointerId);}catch(_){}hit(e,1);});
+    f.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!e.buttons)return;hit(e,e.movementX);});});
+  if(land)[[.015,.17,.3,0],[.085,.2,.26,150],[.785,.2,.27,-75]].forEach(([x,y,h,hue],i)=>ckBalloon(st,G,x,y,h,xm?[0,115,0][i]:hue,i));}
+const ckSwing=(f,d=1)=>{if(CK_CALM.matches)return;f.firstChild.animate([{transform:'none'},{transform:`rotate(${24*d}deg)`,offset:.18},{transform:`rotate(${-16*d}deg)`,offset:.42},{transform:`rotate(${8*d}deg)`,offset:.68},{transform:'none'}],{duration:950,easing:'ease-out'});};
+function ckBalloon(st,G,x,y,h,hue,i){const b=document.createElement('div'),H=G.H*h,W=H*229/480;b.className='ckbn';Object.assign(b.style,{left:G.W*x+'px',top:G.H*y+'px',width:W+'px',height:H+'px',rotate:[-5,6,5][i]+'deg'});
+  b.innerHTML=`<img src="chars/acc_balloon.webp" alt="" style="filter:hue-rotate(${hue}deg)">`;const im=b.firstChild;let n=0,busy=false;st.appendChild(b);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(busy)return;const r=ctr(b);
+    if(++n<3){sfx.bubble();im.animate([{transform:'none'},{transform:`scale(${1.1+n*.06},${.86-n*.03}) rotate(-6deg)`,offset:.2},{transform:`scale(.93,1.1) translateY(-${5+n*3}%) rotate(7deg)`,offset:.5},{transform:'scale(1.04,.97) rotate(-3deg)',offset:.76},{transform:'none'}],{duration:620,easing:'ease-out'});return;}
+    n=0;busy=true;noise({f:1500,f2:500,d:.09,v:.3,q:.6});tone({f:300,f2:90,d:.12,v:.2});burst(r.x,r.y-r.h*.2,22,r.w*.9,true);   // 펑! 하고 나면 후우 새로 부풀어요
+    im.animate([{opacity:0,transform:'scale(.1)',offset:0},{opacity:0,transform:'scale(.1)',offset:.35},{opacity:1,transform:'scale(.5)',offset:.55},{transform:'scale(.42)',offset:.62},{transform:'scale(.85)',offset:.8},{transform:'scale(1.06)',offset:.93},{opacity:1,transform:'none'}],{duration:1900,easing:'ease-out'}).finished.catch(()=>{}).then(()=>{busy=false;});});}
+// 노래 한 음마다 깃발 하나가 살랑, 알전구 둘이 반짝
+function ckGlee(){const A=$('ckArea'),F=A.querySelectorAll('.ckfl'),B=A.querySelectorAll('.ckbl.lit>i');if(!F.length||CK_CALM.matches)return;const i=CK.note=(CK.note||0)+1;
+  ckSwing(F[i*5%F.length],i%2?.7:-.7);[i,i+7].forEach(j=>B[j%B.length].animate([{transform:'none'},{transform:'scale(1.75)',offset:.25},{transform:'none'}],{duration:520,easing:'ease-out'}));}
+/* ── 케이크 위에 솔솔 (v99): 톡 하면 색 가루가 떨어져 그 자리에 남고, 문지르면 줄줄이 뿌려져요 ── */
+const CK_SPK=['#ff5f8f','#ffb52e','#46b8f2','#5ecb6b','#a578f5','#ff8a5c'],CK_T={x:.5,y:.23,rx:.41,ry:.2,h:.43},CK_CUT=Math.PI/4;   // 케이크 그림 속 윗면 동그라미와 높이
+function ckDent(){const k=$('ckCake');if(k&&!CK_CALM.matches)k.animate([{transform:'none'},{transform:'scale(1.022,.965)',offset:.35},{transform:'scale(.992,1.012)',offset:.7},{transform:'none'}],{duration:300,easing:'ease-out'});}
+function ckTouch(ck){const D=new Map(),ok=()=>CK.stage==='deco'||CK.stage==='candle';
+  ck.addEventListener('pointerdown',e=>{if(e.target!==ck||CK.stage==='song'||(CK.stage==='eat'&&!CK.xm))return;e.preventDefault();ckTapCake();if(CK.xm||!ok())return;D.set(e.pointerId,[e.clientX,e.clientY]);ckSprink(e.clientX,e.clientY,7);});
+  ck.addEventListener('pointermove',e=>{const p=D.get(e.pointerId);if(!p||!ok()||Math.hypot(e.clientX-p[0],e.clientY-p[1])<26)return;D.set(e.pointerId,[e.clientX,e.clientY]);ptMoved=Date.now();
+    if(!ckOn(e.clientX,e.clientY))return;ckSprink(e.clientX,e.clientY,3);bell(mtof(pick(PENT))*2,0,.045,.25);});
+  ['pointerup','pointercancel'].forEach(t=>ck.addEventListener(t,e=>D.delete(e.pointerId)));
+  if(CK.xm)return;
+  // 나눠 먹기: 손을 댄 자리의 조각이 쏙 빠져나와요
+  ptGrab(ck,{many:true,can:()=>CK.stage==='eat',
+    start:(e,d)=>{const w=ckAt(d.sx,d.sy);if(w<0)return;d.w=w;d.f=ckLift(w);sfx.pick();},
+    move:(e,d)=>ckFloatTo(d.f,e),
+    tap:(e,d)=>{const w=ckAt(d.sx,d.sy);if(w>=0)ckServe(w,ckHungry());},
+    drop:(e,d)=>{const L=d.f;if(!L)return;if(!L.isConnected||CK.sl[d.w]!==1||CK.stage!=='eat'){L.remove();return;}
+      const x=e.clientX,y=e.clientY,f=ptQuick(e,d)?ckHungry():ckFriendAt(x,y,ckOn(x,y)?1:2.6);f?ckServe(d.w,f,L):ckBackW(d.w,L);},
+    lost:d=>{if(d.f&&d.f.isConnected&&CK.sl[d.w]===1)ckBackW(d.w,d.f);}});}
+function ckSprink(cx,cy,n){const k=$('ckCake'),G=CK.G,R=ckRect(),g=CK.gen,T=CK_T;let u=(cx-R.l)/G.w,v=(cy-R.t)/G.h;if(!k)return;CK.last=Date.now();
+  const o=Math.hypot((u-T.x)/T.rx,(v-T.y)/T.ry),z=o>.8?(.35+Math.random()*.4)/o:1;u=T.x+(u-T.x)*z;v=T.y+(v-T.y)*z;   // 옆면을 만져도 윗면 안쪽으로 골고루
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,q=Math.random()*.085;let X=(u+Math.cos(a)*q-T.x)/T.rx,Y=(v+Math.sin(a)*q*.6-T.y)/T.ry;const m=Math.hypot(X,Y),lim=.8+Math.random()*.12;if(m>lim){X*=lim/m;Y*=lim/m;}
+    const s=[+(T.x+X*T.rx).toFixed(3),+(T.y+Y*T.ry).toFixed(3),+(Math.random()*3.14).toFixed(2),Math.random()*CK_SPK.length|0],e=document.createElement('i'),w=G.w*.03;e.className='ckspk';
+    e.style.cssText=`left:${s[0]*G.w-w/2}px;top:${s[1]*G.h-w*.18}px;width:${w}px;height:${w*.36}px;rotate:${s[2]}rad;background:${CK_SPK[s[3]]}`;k.appendChild(e);
+    e.animate([{translate:`${(Math.random()-.5)*w}px ${-G.h*(.3+Math.random()*.16)}px`,opacity:0},{opacity:1,offset:.25},{translate:'0 0',opacity:1}],{duration:260+Math.random()*170,delay:i*18,easing:'cubic-bezier(.5,0,.9,.6)',fill:'backwards'}).finished.catch(()=>{}).then(()=>{e.remove();if(CK.gen!==g||!k.isConnected)return;
+      CK.sp.push(s);if(CK.sp.length>140)CK.sp.shift();ckDraw();ckKeep();});}}
+const ckPt=(W,H,a,r=1)=>[CK_T.x*W+CK_T.rx*W*r*Math.cos(a),CK_T.y*H+CK_T.ry*H*r*Math.sin(a)];
+function ckSpk(c,W,H,x,y,a,i){const l=W*.0105,dx=Math.cos(a)*l,dy=Math.sin(a)*l;c.lineCap='round';c.lineWidth=W*.0105;c.strokeStyle='rgba(120,60,80,.2)';c.beginPath();c.moveTo(x-dx,y-dy+W*.003);c.lineTo(x+dx,y+dy+W*.003);c.stroke();
+  c.strokeStyle=CK_SPK[i];c.beginPath();c.moveTo(x-dx,y-dy);c.lineTo(x+dx,y+dy);c.stroke();}
+// 자른 면: 가운데에서 가장자리까지 기울여 그려요 (시트 · 크림 · 시트)
+function ckFace(c,W,H,a){const T=CK_T,ice=['#ff9dbe','#7d5b48','#b98ff3'][CK.flv],dot=['#f0506e','#6b4633','#8a55d6'][CK.flv],B=(col,y,h,x=0,w=1)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  c.save();c.transform(T.rx*W*Math.cos(a),T.ry*H*Math.sin(a),0,T.h*H,T.x*W,T.y*H);
+  B('#ffdc8c',0,1);B('#ffe7ab',.1,.3);B('#ffe7ab',.62,.3);B('#fffaf2',0,.075);B(ice,.07,.035);
+  c.fillStyle='#f0bd5c';for(let i=0;i<26;i++){const x=(i*.381+.05)%.94+.02,y=i%2?.14+(i*.173%.24):.62+(i*.137%.32);c.beginPath();c.ellipse(x,y,.012,.011,0,0,7);c.fill();}
+  B('#fffaf2',.42,.15);for(let i=0;i<5;i++){c.fillStyle=dot;c.beginPath();c.ellipse(.14+i*.18,.497,.052,.05,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.ellipse(.13+i*.18,.482,.018,.013,0,0,7);c.fill();}
+  B('rgba(200,120,30,.22)',.57,.02);B('rgba(200,120,30,.16)',.105,.018);B(ice,.02,.42,.965,.035);
+  const s=c.createLinearGradient(0,0,1,0);s.addColorStop(0,'rgba(130,60,20,.3)');s.addColorStop(.3,'rgba(130,60,20,.06)');s.addColorStop(1,'rgba(130,60,20,0)');c.fillStyle=s;c.fillRect(0,0,1,1);
+  B(`rgba(130,60,20,${(.16*(1-Math.abs(Math.cos(a)))).toFixed(2)})`,0,1);c.restore();}
+// 부채꼴 조각 하나 (a0~a1). f0 · f1: 그쪽 옆이 비어서 자른 면이 보이는지
+function ckPrism(c,im,W,H,a0,a1,f0,f1){const T=CK_T,X=T.x*W,Y=T.y*H,h=T.h*H,k=1.075;
+  if(f0&&Math.cos(a0)<-.01)ckFace(c,W,H,a0);if(f1&&Math.cos(a1)>.01)ckFace(c,W,H,a1);
+  const e0=a0-(f0?0:.012),e1=a1+(f1?0:.012),p=ckPt(W,H,e0,k),q=ckPt(W,H,e1,k);c.save();c.beginPath();c.moveTo(X,Y);c.lineTo(...p);
+  if(Math.sin((a0+a1)/2)>0){c.lineTo(p[0],p[1]+h);c.ellipse(X,Y+h,T.rx*k*W,T.ry*k*H,0,e0,e1);c.lineTo(...q);}else c.ellipse(X,Y,T.rx*k*W,T.ry*k*H,0,e0,e1);
+  c.closePath();c.clip();c.drawImage(im,0,0,W,H);c.restore();}
+function ckDraw(){const k=$('ckCake'),G=CK.G;if(!k||CK.xm)return;const im=k.querySelector('.cb');let v=CK.cv;if(!v||v.parentNode!==k){v=CK.cv=document.createElement('canvas');const d=Math.min(2,devicePixelRatio||1);v.width=Math.round(G.w*d);v.height=Math.round(G.h*d);im.after(v);}
+  const c=v.getContext('2d'),W=v.width,H=v.height,T=CK_T,X=T.x*W,sl=CK.sl,on=w=>!sl[w&7],cut=sl.some(s=>s)&&im.complete&&im.naturalWidth>0;c.clearRect(0,0,W,H);k.classList.toggle('cut',cut);
+  if(cut){const E=(y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(X,y*H,rx*W,ry*H,0,0,7);c.fill();};
+    c.save();c.beginPath();c.rect(0,H*.6,W,H*.4);c.clip();c.drawImage(im,0,0,W,H);c.restore();   // 접시 앞쪽 테두리는 원래 그림 그대로
+    E(.655,.466,.262,'#f4eef1');E(.655,.44,.24,'#e9e0e6');E(.66,.425,.226,'#fbf7f8');
+    for(let i=0;i<22;i++){const a=(i*7.13+(i%5)*1.7)%(Math.PI*2),r=.16+.72*Math.sqrt((i*.7549+.13)%1);if(on(Math.floor(a/CK_CUT)))continue;c.fillStyle=i%3?'#ffd27a':'#f3bb58';c.beginPath();c.ellipse(X+Math.cos(a)*r*T.rx*W,(.66+Math.sin(a)*r*T.ry)*H,W*(.005+i%4*.002),W*(.004+i%3*.0015),a,0,7);c.fill();}
+    for(const w of [5,6,4,7,0,3,1,2])if(on(w))ckPrism(c,im,W,H,w*CK_CUT,(w+1)*CK_CUT,!on(w+7),!on(w+1));}
+  if(CK.stage==='eat')for(let w=0;w<8;w++){if(!on(w)||!on(w+7))continue;const p=ckPt(W,H,w*CK_CUT);   // 자를 자리 금
+    c.lineCap='round';for(const [o,s] of [[0,'rgba(190,120,130,.5)'],[W*.004,'rgba(255,255,255,.85)']]){c.strokeStyle=s;c.lineWidth=W*.005;c.beginPath();c.moveTo(X,T.y*H+o);c.lineTo(p[0],p[1]+o);if(w>0&&w<4)c.lineTo(p[0]+(w===2?o:0),p[1]+T.h*H*.86);c.stroke();}}
+  CK.sp.forEach(([x,y,a,i])=>{if(!cut||on(ckWedge([x,y])))ckSpk(c,W,H,x*W,y*H,a,i);});}
+// 자리 → 몇 번째 조각 (deco: 장식은 .032만큼 떠서 앉아요)
+function ckAng(p,deco){const a=Math.atan2((p[1]+(deco?.032:0)-CK_T.y)/CK_T.ry,(p[0]-CK_T.x)/CK_T.rx);return a<0?a+Math.PI*2:a;}
+const ckWedge=(p,deco)=>Math.floor(ckAng(p,deco)/CK_CUT)&7;
+const ckMid=w=>{const a=(w+.5)*CK_CUT;return[CK_T.x+CK_T.rx*.6*Math.cos(a),CK_T.y+CK_T.ry*.6*Math.sin(a)];};
+const ckDecos=w=>ckAll().filter(e=>ckWedge(e._p,true)===w);
+const ckRest=()=>CK.xm?ckLeft().length:CK.sl.filter(s=>s<2).length;
+const ckNextW=()=>{const d=ckAll().map(e=>ckWedge(e._p,true)).find(w=>!CK.sl[w]);return d!==undefined?d:CK.sl.indexOf(0);};   // 장식이 있는 조각 먼저
+function ckAt(x,y){const G=CK.G,R=ckRect(),u=(x-R.l)/G.w,v=(y-R.t)/G.h,T=CK_T,ar=G.h/G.w;let w=-1,bd=.085;
+  ckAll().forEach(e=>{const q=ckWedge(e._p,true),d=Math.hypot(u-e._p[0],(v-e._p[1])*ar);if(!CK.sl[q]&&d<bd){bd=d;w=q;}});if(w>=0)return w;
+  const X=(u-T.x)/T.rx,Y=(v-T.y)/T.ry;w=Math.hypot(X,Y)<=1.05||Y<0?ckWedge([u,v]):Math.min(3,Math.floor(Math.acos(Math.max(-1,Math.min(1,X)))/CK_CUT));if(!CK.sl[w])return w;
+  w=-1;bd=9;CK.sl.forEach((s,i)=>{if(s)return;const m=ckMid(i),d=Math.hypot(u-m[0],(v-m[1])*ar);if(d<bd){bd=d;w=i;}});return w;}   // 빈 자리를 만지면 가장 가까운 조각
+// 손에 든 조각 그림: 자른 면이 앞을 보게 돌려서, 그 자리에 있던 장식과 가루까지 얹어요
+function ckSlice(w){const G=CK.G,d=Math.min(2,devicePixelRatio||1),W=G.w*.7*d,H=W*G.h/G.w,ox=W*.045,oy=-H*.085,v=document.createElement('canvas'),im=$('ckCake').querySelector('.cb');v.width=Math.round(W*.5);v.height=Math.round(H*.77);v._w=v.width/d;v._h=v.height/d;
+  const c=v.getContext('2d'),base=Math.PI;c.translate(-ox,-oy);if(im.complete&&im.naturalWidth)ckPrism(c,im,W,H,base,base+CK_CUT,true,true);
+  const put=(p,deco)=>{const r=Math.min(.84,Math.hypot((p[0]-CK_T.x)/CK_T.rx,(p[1]+(deco?.032:0)-CK_T.y)/CK_T.ry)),t=Math.min(CK_CUT-.1,Math.max(.1,ckAng(p,deco)-w*CK_CUT));return ckPt(W,H,base+t,deco?Math.max(.5,r):r);};
+  CK.sp.forEach(s=>{if(ckWedge(s)===w)ckSpk(c,W,H,...put(s),s[2],s[3]);});
+  const z=W*.17;ckDecos(w).map(e=>[e,put(e._p,true)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([e,q])=>{try{const k=z/Math.max(e.naturalWidth,e.naturalHeight),a=e.naturalWidth*k,b=e.naturalHeight*k;c.drawImage(e,q[0]-a/2,q[1]-b*.72,a,b);}catch(_){}});
+  return v;}
+function ckLift(w){const v=ckSlice(w),A=$('ckArea'),a=A.getBoundingClientRect(),G=CK.G,m=ckMid(w);v.className='drg hold';v._a=a;Object.assign(v.style,{left:(-v._w/2)+'px',top:(-v._h/2)+'px',width:v._w+'px',height:v._h+'px',zIndex:40,translate:`${G.x+m[0]*G.w}px ${G.y+m[1]*G.h}px`});
+  A.appendChild(v);CK.sl[w]=1;ckDecos(w).forEach(e=>e.style.visibility='hidden');ckDraw();return v;}
+function ckBackW(w,L){const g=CK.gen,c=ctr(L),R=ckRect(),m=ckMid(w);sfx.drop();   // 친구 밖에 놓으면 제자리로 쏙
+  hopTo(L,R.l+m[0]*CK.G.w-c.x,R.t+m[1]*CK.G.h-c.y,1,320,CK.G.H*.05).catch(()=>{}).then(()=>{L.remove();if(CK.gen!==g||CK.sl[w]!==1)return;CK.sl[w]=0;ckDecos(w).forEach(e=>e.style.visibility='');ckDraw();ckDent();});}
+function ckServe(w,f,L){if(CK.stage!=='eat'||!f||CK.sl[w]===2)return;L=L||ckLift(w);CK.sl[w]=2;const g=CK.gen,ds=ckDecos(w),odd=ds.find(e=>!CK_FOOD.has(e._img)),img=odd?odd._img:'fr_strawberry',s=ctr(L),c=ctr(f);
+  ds.forEach(e=>e.remove());ckDraw();CK.last=Date.now();CK.nudge=0;CK.fly++;f._ate=(f._ate||0)+1;const far=Math.hypot(c.x-s.x,c.y-s.y),k=Math.min(1,c.w*.46/s.w);tone({f:700,f2:1100,d:.09,v:.12});L.style.zIndex=21;
+  hopTo(L,c.x-s.x,c.y+c.h*.1-s.y,k,280+Math.min(420,far*.8),Math.min(CK.G.H*.16,far*.3)).catch(()=>{}).then(()=>{let n=0;(function bite(){if(CK.gen!==g||S.screen!=='cake'||!L.isConnected){L.remove();return;}   // 앙! 앙! 앙! 세 입에 냠
+    CK.last=Date.now();if(n<3){const x=L.getContext('2d'),W=L.width,H=L.height;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';for(let i=0;i<5;i++){x.beginPath();x.arc(W*(.98-n*.31+(i%2)*.05),H*(.06+i*.22),W*.2,0,7);x.fill();}x.fillRect(W*(1-n*.31),0,W,H);
+      sfx.chomp();FriendMotion.act(f,'chew');ckCrumb(c.x,c.y+c.h*.14,c.w);L.animate([{scale:'1'},{scale:'1.08 .9',offset:.4},{scale:'1'}],{duration:220});n++;setTimeout(bite,290);return;}
+    L.remove();CK.fly--;ckReact(f,img);ckEatDone(g);})();});}
+function ckCrumb(x,y,w){if(CK_CALM.matches)return;const A=$('ckArea'),a=A.getBoundingClientRect();for(let i=0;i<5;i++){const e=document.createElement('i'),z=w*(.02+Math.random()*.025),dx=(Math.random()-.5)*w*.6;e.className='ckcr';e.style.cssText=`left:${x-a.left}px;top:${y-a.top}px;width:${z}px;height:${z}px${i%3?'':';background:#fff6ea'}`;A.appendChild(e);
+    e.animate([{transform:'none'},{transform:`translate(${dx*.6}px,${-w*.12}px)`,offset:.3},{transform:`translate(${dx}px,${w*.32}px)`,opacity:0}],{duration:480+Math.random()*160,easing:'ease-out'}).finished.catch(()=>{}).then(()=>e.remove());}}
+function ckRound(jump){ckHush();micQuiet();if(S.screen!=='cake')return;const g=++CK.gen,A=$('ckArea');A.innerHTML='';A.classList.remove('dark');CK.xm=ckTree();ckWarm();const G=ckGeo();ckStage(A,G);
+  Object.assign(CK,{G,stage:'pick',n:0,decorated:0,lit:0,cands:[],fly:0,hintAt:0,nudge:S.party&&FT.nudge>=2?2:0,last:Date.now(),nc:CK.xm?1:(roundHook('ckCandles',CK.round)||[2,3,4][CK.round%3]),sur:surp('ckOrig'),surDone:false,sp:[],sl:Array(8).fill(0),cv:null,flv:0});document.body.classList.add('land');
   // 누구 생일일까요? 세 친구 중에서 골라요
   const cs=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):shuffle(friendPool(CK.round%2===1,5,true).filter(c=>c!==CK.who)).slice(0,3),z=Math.min(G.W*.24,G.H*.38);ckProg();
   if(S.party&&!CK.xm&&GIRL_PLAY&&!cs.includes(GIRL_PLAY)&&ckMe(S.party))cs[2]=GIRL_PLAY;   // 두 판에 한 번은 유주 생일일 수도 있어요 (셋째 친구는 옆에서 노래해요)
@@ -6928,17 +7075,24 @@ function ckChoose(g,who,el,flavor){const A=$('ckArea'),G=CK.G;CK.stage='cakepick
   if(CK.xm){ckProg();setTimeout(()=>{if(CK.gen===g&&CK.stage==='cakepick')ckCake(g,-1);},650);return;}
   // 어떤 케이크가 좋을까요? (v60) 셋 중에서 톡
   CK.stage='cakepick';const z=Math.min(G.h*1.05,G.W*.18,G.H*.34),gap=z*.25,rw=3*z+2*gap,cx=G.land?Math.max(G.x+G.w/2,G.fx+G.fz+G.W*.03+rw/2):G.W/2,cy=G.y+G.h/2;
-  chzShow(A,CK_CAKES.map(c=>({src:`chars/${c}.webp`})),{pos:[0,1,2].map(i=>[cx-rw/2+z/2+i*(z+gap),cy]),z,can:()=>CK.gen===g&&CK.stage==='cakepick',pick:i=>ckCake(g,i)});
+  const at=[0,1,2].map(i=>[cx-rw/2+z/2+i*(z+gap),cy]);
+  at.forEach(([x,y],i)=>{const t=document.createElement('img'),tw=z*1.24;t.className='cktable ckmini';t.src='chars/ck_table.webp';t.alt='';   // 케이크마다 작은 탁자 하나씩
+    Object.assign(t.style,{left:(x-tw/2)+'px',top:(y+z*.47-tw/IMG_AR.ck_table*.31)+'px',width:tw+'px',height:(tw/IMG_AR.ck_table)+'px'});A.appendChild(t);
+    t.animate([{transform:'translateY(20%) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:i*150,easing:'ease-out',fill:'backwards'});});
+  chzShow(A,CK_CAKES.map(c=>({src:`chars/${c}.webp`})),{pos:at,z,keep:true,can:()=>CK.gen===g&&CK.stage==='cakepick',pick:(i,b)=>{const c=ctr(b);b.remove();ckCake(g,i,c);}}).forEach(b=>b.classList.add('ckpz'));
   ckProg();
   setTimeout(()=>{if(CK.gen===g&&CK.stage==='cakepick')say(`오늘은 ${who.name} 생일이에요! 어떤 케이크가 좋을까요?`);},300);}
-function ckCake(g,i){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G;CK.stage='deco';CK.last=Date.now();if(S.party)S.party.ck={who:CK.who,i,xm:CK.xm,items:[]};
-  const ck=document.createElement('div');ck.className='ckc grab';ck.id='ckCake';ck.addEventListener('pointerdown',e=>{if(e.target!==ck||CK.stage==='song')return;e.preventDefault();ckTapCake();});Object.assign(ck.style,{left:G.x+'px',top:G.y+'px',width:G.w+'px',height:G.h+'px'});
+function ckCake(g,i,from){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G;CK.stage='deco';CK.last=Date.now();if(S.party)S.party.ck={who:CK.who,i,xm:CK.xm,items:[],sp:[]};CK.flv=Math.max(0,i);
+  A.querySelectorAll('.ckmini').forEach(t=>t.animate([{opacity:1},{opacity:0,transform:'translateY(14%) scale(.86)'}],{duration:300,fill:'forwards'}).finished.then(()=>t.remove()).catch(()=>{}));
+  const ck=document.createElement('div');ck.className='ckc grab';ck.id='ckCake';ck.style.transformOrigin='50% 92%';ckTouch(ck);Object.assign(ck.style,{left:G.x+'px',top:G.y+'px',width:G.w+'px',height:G.h+'px'});
   ck.innerHTML=`<img class="cb" src="chars/${CK.xm?'xm_tree':CK_CAKES[i]}.webp" alt="" style="filter:drop-shadow(0 1.4vmin 1vmin rgba(80,40,60,.2))">`;A.appendChild(ck);
   if(G.land&&!CK.xm){const tb=document.createElement('img'),tw=G.w*1.36,th=tw/IMG_AR.ck_table;tb.className='cktable';tb.src='chars/ck_table.webp';tb.alt='';   // 케이크 접시가 탁자 윗면 한가운데에
     Object.assign(tb.style,{left:(G.x+G.w/2-tw/2)+'px',top:(G.y+G.h-th*.3)+'px',width:tw+'px',height:th+'px'});A.insertBefore(tb,ck);
     tb.animate([{transform:'translateY(18%) scale(.93)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'ease-out'});}
-  ck.animate([{transform:'translateY(18%) scale(.93)',opacity:0},{transform:'none',opacity:1}],
-    {duration:420,delay:90,easing:'ease-out',fill:'backwards'}).finished.then(()=>{
+  const ar=A.getBoundingClientRect(),dx=from?from.x-ar.left-G.x-G.w/2:0,dy=from?from.y-ar.top-G.y-G.h/2:0;   // 고른 케이크가 그대로 큰 탁자로 폴짝
+  ck.animate(from?[{transform:`translate(${dx}px,${dy}px) scale(${from.w/G.w})`},{transform:`translate(${dx*.4}px,${dy*.4-G.H*.09}px) scale(${(from.w/G.w+2)/3})`,offset:.55},{transform:'scale(1.05,.93)',offset:.84},{transform:'none'}]
+    :[{transform:'translateY(18%) scale(.93)',opacity:0},{transform:'none',opacity:1}],
+    {duration:from?620:420,delay:from?0:90,easing:'ease-out',fill:'backwards'}).finished.then(()=>{
       if(CK.gen!==g||S.screen!=='cake'||!(CK.stage==='deco'||(CK.stage==='candle'&&!$('ckTray'))))return;
       ckTray(shuffle((CK.xm?XM_DECO:CK_DECO).slice()).slice(0,4),false);if(CK.decorated>=CK.need)ckTrayNext();
     });
@@ -6991,20 +7145,20 @@ function ckSet(el,p){const G=CK.G,z=parseFloat(el.style.width);el._p=p;Object.as
 // 장식 하나를 붙여요. 붙은 장식은 다시 잡아서 옮길 수 있고, 나눠 먹을 때는 친구에게 줄 수 있어요
 function ckPut(img,p){const z=CK.G.w*(CK.xm?.19:.15),el=document.createElement('img');el.className='ckd';el.src=`chars/${img}.webp`;el.alt='';el._img=img;
   Object.assign(el.style,{width:z+'px',height:z+'px'});ckSet(el,p);$('ckCake').appendChild(el);
-  ptGrab(el,{can:()=>(CK.stage==='deco'||CK.stage==='candle'||CK.stage==='eat')&&!el.getAnimations().some(a=>!(a instanceof CSSAnimation)),   // 날아오는 중이거나 친구가 장난으로 냠 하는 동안은 못 잡아요
+  ptGrab(el,{can:()=>(CK.stage==='deco'||CK.stage==='candle'||(CK.stage==='eat'&&CK.xm))&&!el.getAnimations().some(a=>!(a instanceof CSSAnimation)),   // 날아오는 중이거나 친구가 장난으로 냠 하는 동안은 못 잡아요
     down:()=>sfx.pick(),
     start:(e,d)=>{d.f=ckFloat(img,z,z);el.style.visibility='hidden';},
     move:(e,d)=>ckFloatTo(d.f,e),
-    tap:()=>{if(CK.stage==='eat'&&!CK.xm){ckGive(el,img,ckHungry());return;}
+    tap:()=>{
       el.animate([{rotate:'0deg'},{rotate:'-13deg',scale:'1.16'},{rotate:'11deg',scale:'1.1'},{rotate:'0deg'}],{duration:420});bell(mtof(pick(PENT)),0,.14,.4);say(CK_NAME[img]||'');},
     drop:(e,d)=>{const x=e.clientX,y=e.clientY,c=d.f.isConnected?ctr(d.f):ctr(el);d.f.remove();el.style.visibility='';if(!['deco','candle','eat'].includes(CK.stage))return;
-      if(CK.stage==='eat'){const f=!CK.xm&&ptQuick(e,d)?ckHungry():ckFriendAt(x,y,ckOn(x,y)?1:2.6);if(f){ckGive(el,img,f,c);return;}}
+      if(CK.stage==='eat'){const f=ckFriendAt(x,y,ckOn(x,y)?1:2.6);if(f){ckGive(el,img,f,c);return;}}
       const ok=ckOn(x,y);if(ok)ckSet(el,ckSpot({x,y},el));   // 케이크 밖에 놓으면 있던 자리로 돌아가요
       flyIn(el,c.x,c.y).catch(()=>{});ok?bell(mtof(pick(PENT)),.1,.14,.4):sfx.drop();ckKeep();},
     lost:d=>{if(d.f)d.f.remove();el.style.visibility='';}});
   return el;}
-// 케이크(트리)를 톡: 출렁 딩동. 트리 전구는 한꺼번에 반짝반짝. 케이크를 나눠 먹을 때는 하나 덜어 줘요
-function ckTapCake(){const k=$('ckCake');if(!k)return;if(CK.stage==='eat'&&!CK.xm){const el=ckAll().find(e=>!e.style.visibility);if(el){ckGive(el,el._img,ckHungry());return;}}
+// 케이크(트리)를 톡: 출렁 딩동. 트리 전구는 한꺼번에 반짝반짝
+function ckTapCake(){const k=$('ckCake');if(!k)return;
   k.classList.remove('wob');void k.offsetWidth;k.classList.add('wob');bell(mtof(pick(PENT)),0,.15,.6);
   if(CK.xm){k.classList.add('twinkle');const g=CK.gen;setTimeout(()=>{if(CK.gen===g)k.classList.remove('twinkle');},950);}}
 function ckDeco(img,fx,fy,near){if((CK.stage!=='deco'&&CK.stage!=='candle')||CK.n>=CK.max)return;
@@ -7012,7 +7166,7 @@ function ckDeco(img,fx,fy,near){if((CK.stage!=='deco'&&CK.stage!=='candle')||CK.
   if(++CK.n>=CK.max)document.querySelectorAll('#ckTray .ti:not(.glow)').forEach(e=>e.classList.add('off'));
   flyIn(el,fx,fy).then(()=>{
     if(CK.gen!==g||S.screen!=='cake')return;
-    const n=++CK.decorated;tone({f:700,f2:1500,d:.08,v:.2});bell(mtof(PENT[Math.min(n+1,8)]),0,.18,.5);
+    const n=++CK.decorated;tone({f:700,f2:1500,d:.08,v:.2});bell(mtof(PENT[Math.min(n+1,8)]),0,.18,.5);ckDent();
     if(CK.stage!=='deco'&&CK.stage!=='candle')return;
     if(n!==CK.need){say(CK_NAME[img]||'');egoHook('ckDeco',el,img);return;}
     $('ckCake').classList.add('wob');
@@ -7038,7 +7192,8 @@ function ckCandle(fx,fy,ready){if(CK.stage!=='candle'||CK.cands.length>=CK.nc)re
 function ckSong(g,jumpToBlow){if(CK.gen!==g||S.screen!=='cake')return;const A=$('ckArea'),G=CK.G,t=$('ckTray');t&&t.remove();ckLetGo();$('ckCake').classList.remove('grab');A.classList.add('dark');
   const light=document.createElement('i');light.className='candle-room-light';
   light.style.cssText=`--glow-x:${G.x+G.w*.5}px;--glow-y:${G.y+G.h*(CK.xm?.42:.18)}px`;
-  A.append(light);requestAnimationFrame(()=>{light.style.opacity=1;});if(CK.xm)xmBulbs();
+  const dim=document.createElement('i');dim.className='ckdim';dim.style.cssText=light.style.cssText;
+  A.append(light,dim);requestAnimationFrame(()=>{light.style.opacity=1;});if(CK.xm)xmBulbs();
   // 옆에서 노래할 친구: 기차로 데려와 간식을 나눠 먹은 친구가 먼저예요 (구경 온 손님과는 안 겹치게)
   const pals=(S.party&&S.party.pals||[]).filter(c=>c!==CK.who),gi=document.querySelector('.rd-guest img'),gs=gi?gi.src:'';
   const others=[...pals,...friendPool(CK.round%2===0,9,false).filter(c=>c!==CK.who&&!pals.includes(c)&&charSrc(c)!==gs)].slice(0,3),pos=G.land?[[.3,.58,.72],[.77,.62,.8],[.89,.85,1]]:[[.7,.1],[.06,.78],[.72,.8]],z=G.fz*.72;   // 가로: [가운데 x, 발 y, 크기]
@@ -7110,7 +7265,7 @@ function xmGrip(el,img){ptGrab(el,{can:()=>CK.stage==='eat'&&!el.getAnimations()
 function xmHang(el,img,near){const c=ctr(el),g=CK.gen;el.remove();ckHang(g,img,near,c);}
 function ckHang(g,img,near,c){CK.last=Date.now();CK.nudge=0;CK.fly++;const d=ckPut(img,ckSpot(near));
   flyIn(d,c.x,c.y).catch(()=>{}).then(()=>{if(CK.gen!==g||S.screen!=='cake')return;CK.fly--;img==='xm_bell'?jingle(0,.06):bell(mtof(pick(PENT)),0,.18,.5);say(CK_NAME[img]||'');ckTapCake();ckEatDone(g);});}
-// ── 나눠 먹기: 촛불을 끈 케이크의 장식(크리스마스는 선물에서 나온 것)을 친구에게 끌어다 줘요. 다 주거나 9초 쉬면 파티가 끝나요
+// ── 나눠 먹기: 케이크는 한 조각씩(v99), 크리스마스는 선물에서 나온 것을 친구에게 끌어다 줘요. 다 주거나 9초 쉬면 파티가 끝나요
 const ckFriends=()=>[...document.querySelectorAll('#ckArea img.ckfr:not(.gift):not(.ckpick)')];
 const ckLeft=()=>CK.xm?[...document.querySelectorAll('#ckArea .xmpop')]:ckAll();
 const ckHungry=()=>ckFriends().sort((a,b)=>(a._ate||0)-(b._ate||0))[0];   // 제일 덜 먹은 친구
@@ -7119,10 +7274,12 @@ function ckEat(g){if(CK.gen!==g||S.screen!=='cake'||CK.stage!=='done')return;
   if(!ckLeft().length){ckNext(g,1500);return;}
   CK.stage='eat';CK.last=Date.now();CK.hintAt=0;CK.fly=0;const k=$('ckCake');k.classList.add('grab');
   if(CK.xm)return;   // 트리: 할 말은 '메리 크리스마스' 다음 힌트에서
-  k.classList.add('eat');CK.cands.forEach(c=>c.el.animate([{opacity:1},{opacity:0,transform:'translateY(-45%)'}],{duration:520,easing:'ease-in',fill:'forwards'}).finished.then(()=>c.el.remove()).catch(()=>{}));   // 다 쓴 초는 쏙
+  k.classList.add('eat');CK.sl.fill(0);ckDraw();ckDent();   // 여덟 조각으로 금이 가요
+  CK.cands.forEach(c=>c.el.animate([{opacity:1},{opacity:0,transform:'translateY(-45%)'}],{duration:520,easing:'ease-in',fill:'forwards'}).finished.then(()=>c.el.remove()).catch(()=>{}));   // 다 쓴 초는 쏙
   say('다 같이 냠냠! 같이 먹어서 맛있어요!','step');}
 // 친구를 톡: 먹을 것이 남았으면 하나 날아가요
-function ckTapFriend(f){const el=ckLeft().find(e=>!e.style.visibility&&!e.classList.contains('hold')&&(!CK.xm||CK_FOOD.has(e._img)));if(!el)return false;ckGive(el,el._img,f);return true;}
+function ckTapFriend(f){if(!CK.xm){const w=ckNextW();if(w<0)return false;ckServe(w,f);return true;}
+  const el=ckLeft().find(e=>!e.style.visibility&&!e.classList.contains('hold')&&(!CK.xm||CK_FOOD.has(e._img)));if(!el)return false;ckGive(el,el._img,f);return true;}
 function ckGive(el,img,f,from){if(CK.stage!=='eat'||!f||!el.isConnected)return;const A=$('ckArea'),a=A.getBoundingClientRect(),g=CK.gen,s=from||ctr(el),c=ctr(f);
   CK.last=Date.now();CK.nudge=0;CK.fly++;f._ate=(f._ate||0)+1;el.remove();
   const L=document.createElement('img');L.className='ffly';L.src=`chars/${img}.webp`;L.alt='';Object.assign(L.style,{left:(s.x-a.left-s.w/2)+'px',top:(s.y-a.top-s.w/2)+'px',width:s.w+'px',height:s.w+'px'});A.appendChild(L);
@@ -7140,8 +7297,9 @@ function ckReact(f,img){const c=ctr(f),A=$('ckArea'),a=A.getBoundingClientRect()
     b.animate([{transform:'none'},{transform:`translate(${c.w*.5}px,${-c.h*.45}px) rotate(18deg)`},{transform:`translate(${-c.w*.35}px,${-c.h*.75}px) rotate(-16deg)`},{transform:`translate(${c.w*.4}px,${-c.h*1.1}px) rotate(14deg)`,opacity:1},{transform:`translate(0,${-c.h*1.7}px)`,opacity:0}],{duration:1900,easing:'ease-in-out'}).finished.then(()=>b.remove()).catch(()=>{});}
   else if(img==='st_heart'){heartBurst(c.x-c.w*.2,c.y-c.h*.3);heartBurst(c.x+c.w*.2,c.y-c.h*.4);say('고마워요!');}
   else{img==='xm_bell'?jingle(0,.07):sfx.giggle();heartBurst(c.x,c.y-c.h*.3);}}
-function ckEatDone(g){if(CK.stage==='eat'&&!ckLeft().length&&CK.fly<=0)setTimeout(()=>{if(CK.gen===g&&CK.stage==='eat'&&!ckLeft().length&&CK.fly<=0)ckEatEnd(g);},900);}
+function ckEatDone(g){if(CK.stage==='eat'&&!ckRest()&&CK.fly<=0)setTimeout(()=>{if(CK.gen===g&&CK.stage==='eat'&&!ckRest()&&CK.fly<=0)ckEatEnd(g);},900);}
 function ckEatEnd(g){if(CK.gen!==g||CK.stage!=='eat')return;CK.stage='done';const ate=ckFriends().some(f=>f._ate);$('ckCake').classList.remove('eat','grab');
+  if(!CK.xm){ckLetGo();CK.sl=CK.sl.map(s=>s===1?0:s);ckDraw();}   // 들고 있던 조각은 제자리로
   if(ate){say('냠냠! 정말 맛있어요! 고마워요!');sparkle();ckFriends().forEach((e,i)=>setTimeout(()=>{if(CK.gen!==g)return;ckYay(e);FriendMotion.act(e,'cheer');},i*130));}
   ckNext(g,ate?2600:300);}
 function ckNext(g,ms){setTimeout(()=>{if(CK.gen!==g||S.screen!=='cake')return;if(ptNext('cake'))return;CK.round++;ckRound();},ms);}
@@ -7149,7 +7307,7 @@ let ckClapT=0;
 $('ckArea').addEventListener('pointerdown',e=>{if(CK.stage!=='song'||Date.now()-ckClapT<140)return;ckClapT=Date.now();CK.last=Date.now();   // 노래할 때 톡 = 짝짝
   for(let i=0;i<3;i++)noise({t:i*.05,f:1800+Math.random()*1500,d:.06,v:.14,q:2});heartBurst(e.clientX,e.clientY);
   const fs=[...document.querySelectorAll('#ckArea img.ckfr')];const f=fs.includes(e.target)?e.target:pick(fs);if(f){f.classList.remove('yay');void f.offsetWidth;f.classList.add('yay');FriendMotion.act(f,'cheer');}});
-function ckNote(){const fs=[...document.querySelectorAll('#ckArea img.ckfr')];if(!fs.length)return;const singer=pick(fs),r=singer.getBoundingClientRect(),n=document.createElement('span');
+function ckNote(){ckGlee();const fs=[...document.querySelectorAll('#ckArea img.ckfr')];if(!fs.length)return;const singer=pick(fs),r=singer.getBoundingClientRect(),n=document.createElement('span');
   FriendMotion.act(singer,'sing');
   n.className='mnote';n.innerHTML=noteImg();n.style.cssText=`left:${r.left+r.width*(.3+Math.random()*.4)}px;top:${r.top+r.height*.1}px;--c:${pick(MU_COL)};--dx:${(Math.random()-.5)*12}vmin;--r:${(Math.random()*60-30)|0}deg`;
   n.addEventListener('animationend',()=>n.remove());document.body.appendChild(n);}
@@ -7166,7 +7324,7 @@ function ckBlow(c,g){c.out=true;c.el.classList.add('out');CK.last=Date.now();CK.
     }
   }
   const left=CK.cands.filter(k=>!k.out).length,light=A.querySelector('.candle-room-light');
-  if(light)light.style.opacity=left/CK.cands.length;
+  if(light)light.style.opacity=left/CK.cands.length;const dim=A.querySelector('.ckdim');if(dim)dim.style.setProperty('--dim',(1-.2*left/CK.cands.length).toFixed(2));   // 초가 꺼질 때마다 조금씩 어둑어둑
   if(left>0){say('후~!');return;}
   if(CK.sur&&!CK.surDone){CK.surDone=true;   // 깜짝: 장난꾸러기 촛불이 다시 켜져요
     setTimeout(()=>{if(CK.gen!==g||CK.stage!=='blow')return;const c=pick(CK.cands);c.out=false;c.el.classList.remove('out');CK.last=Date.now();
@@ -7198,10 +7356,10 @@ setInterval(()=>{const now=Date.now();if(document.hidden||S.screen!=='cake')retu
 document.addEventListener('visibilitychange',()=>{FT.last=CK.last=Date.now();});   // 창을 숨긴 동안은 쉰 시간으로 치지 않아요 (돌아오자마자 파티가 끝나지 않게)
 // 나눠 먹을 때: 4초 쉬면 하나 집어 덜 먹은 친구(장식이면 트리)에게 가는 손을 보여 주고, 9초 쉬면(엉뚱한 곳만 두드려도 22초면, 끌고만 다니면 45초) 파티를 마쳐요
 function ckEatWait(now){const t=Math.max(lastTouch,CK.last,ptMoved),L=ckLeft();if(CK.fly>0&&now-CK.last<6000)return;
-  if(now-t>=9000||now-CK.last>=(now-ptMoved<3000?45000:22000)){ckEatEnd(CK.gen);return;}
+  if(now-t>=(CK.xm||L.length?9000:5500)||now-CK.last>=(now-ptMoved<3000?45000:22000)){ckEatEnd(CK.gen);return;}
   if(now-t<4000||CK.hintAt===t||!L.length)return;CK.hintAt=t;const el=L.find(e=>CK_FOOD.has(e._img))||L[0],a=ctr(el),f=ckHungry(),k=ckRect();
   if(CK.xm&&!CK_FOOD.has(el._img)){ghostHand(a.x,a.y,(k.l+k.r)/2,(k.t+k.b)/2,{src:el.src,w:a.w,h:a.h});say('같이 트리를 꾸며요! 반짝반짝 장식을 달아 줘요!');return;}
-  const c=ctr(f);ghostHand(a.x,a.y,c.x,c.y,{src:el.src,w:a.w,h:a.h});say(`이번엔 ${f._ch.name}한테 줘요!`);}
+  const c=ctr(f),w=CK.xm?-1:ckWedge(el._p,true),sl=w<0?null:ckSlice(w);ghostHand(a.x,a.y,c.x,c.y,sl?{src:sl.toDataURL(),w:sl._w,h:sl._h}:{src:el.src,w:a.w,h:a.h});say(`이번엔 ${f._ch.name}한테 줘요!`);}
 // 기차 여행 (v93): 「기차」 카드 하나로 여러 놀이를 해요. 내린 역마다 다른 놀이가 기다리고, 같은 역에 또 가면 다른 놀이가 나와요.
 // 놀이가 끝나면 그 역에서 기차가 다시 떠나요. 태우고 온 친구들(S.party.pals)이 그 놀이에 그대로 나와요. 집으로 가면 여행 끝(show).
 // 들판의 'party'가 옛 「생일 파티」(과일 간식 → 케이크·촛불·선물)예요.
@@ -7726,7 +7884,7 @@ const v73Navigation={
     if(i>=o.length)pkPhoto();else pkRound();   // 친구 숨겨 주기 때는 그림이 하나 더 많아서 카메라가 한 칸 뒤예요
   }],
   ckStars:['cake',['꾸미기','초와 별','노래','촛불과 선물'],i=>{
-    const old=ckAll().map(e=>[e._img,e._p]);   // 뒤 단계로 건너뛰어도 붙여 둔 장식은 그대로 (나눠 먹을 게 있게). 꾸미기를 누르면 새 케이크부터
+    const old=ckAll().map(e=>[e._img,e._p]),spk=CK.sp||[];   // 뒤 단계로 건너뛰어도 붙여 둔 장식은 그대로 (나눠 먹을 게 있게). 꾸미기를 누르면 새 케이크부터
     CK.gen++;v73Clean();ckHush();sweepBits();roundHook('jump');if(S.party)S.party.step='cake';
     const before=$('ckWho')&&CK.who,match=$('ckCake')?.querySelector('.cb')?.getAttribute('src');
     const ix=Math.max(0,CK_CAKES.findIndex(n=>match==='chars/'+n+'.webp'));
@@ -7734,7 +7892,7 @@ const v73Navigation={
       const chosen=Math.max(0,cs.indexOf(before)),el=$('ckArea').querySelectorAll('.ckpick')[chosen];
       ckChoose(g,cs[chosen],el,ix);
       if(!i)return;
-      old.forEach(([img,p])=>ckPut(img,p));CK.n=CK.decorated=old.length;ckKeep();
+      old.forEach(([img,p])=>ckPut(img,p));CK.n=CK.decorated=old.length;CK.sp=spk;ckDraw();ckKeep();
       CK.stage='candle';ckProg();
       if(i===1){ckTray([CK.xm?'xm_star':'candle'],true);return;}
       const r=ctr($('ckCake'));
