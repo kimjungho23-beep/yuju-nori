@@ -74,6 +74,7 @@ def open_ctx(browser,offline=False,portrait=False):
     p.set_default_timeout(20000 if args.live else 12500)
     # Warm-up of the *whole* pack remains disabled, so a cold installation is tested on its own.
     p.add_init_script('Object.defineProperty(navigator,"onLine",{configurable:true,get:()=>false});localStorage.setItem("yj_music","0");localStorage.setItem("yj_hi",new Date().toDateString());')
+    if offline:p.add_init_script('try{localStorage.setItem("yj_sw","1")}catch(e){}')   # 이 컴퓨터 주소에서는 이 표시가 있어야 오프라인 저장이 켜짐
     p.add_init_script(vmInit)
     cdp=ctx.new_cdp_session(p)
     errors=[]
@@ -161,8 +162,8 @@ def audit_play():
         t=sentences[hashes.index(h)]['t']
         e("t=>{vmEvents.length=0;say(t);}",t)
         wait('!SAY.busy')
-        r=e("vmEvents.filter(z=>['request','playing','error','ended'].includes(z[0]))")
-        assert [z[0] for z in r]==['request','playing','ended'] and all(z[1]==h for z in r) and r[-1][2]>250,r
+        r=e("h=>vmEvents.filter(z=>['request','playing','error','ended'].includes(z[0])&&z[1]===h)",h)   # 뒤따라 나오는 첫 화면 인사말은 셈하지 않음
+        assert [z[0] for z in r]==['request','playing','ended'] and r[-1][2]>250,r
         print('play',h,r[-1][2],t,flush=True)
     assert not e("Array.from(window.VMISS||[])")
 
@@ -269,7 +270,10 @@ def audit_fallback():
     print('MP3 network failure, no API, remote exclusion, mock local voice, rejected speech, AbortError passed')
 def first_install():
     wait("navigator.serviceWorker?.controller!=null",timeout=120000)
-    count=e("async()=> (await (await caches.open('yuju-'+APP_VERSION)).keys()).length")
+    count=e("async()=> (await (await caches.open('yuju-files-1')).keys()).length")
+    # 녹음은 설치가 끝난 뒤 voiceWarm이 받아요. 이 시험은 미리 받기를 막으려고 onLine을 꺼 두었으니 여기서만 켜요
+    e("()=>{Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>true});voiceWarm();}")
+    wait("!voiceWarming",timeout=100000)
     saved=e("async()=> (await (await caches.open('yuju-voice-g5')).keys()).map(r=>r.url.split('/').pop().split('.')[0])")
     expect=priorities(json.loads(Path('tools/voice/lines.json').read_text('utf8')))
     assert count>=331 and set(expect)<=set(saved),(count,len(saved),sorted(set(expect)-set(saved)))

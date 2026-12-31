@@ -50,6 +50,7 @@ page.set_default_timeout(16000)
 page.on('pageerror',lambda e: errors.append(str(e)))
 page.on('response',lambda r: errors.append((r.status,r.url)) if r.status>=400 and 'favicon' not in r.url else None)
 page.add_init_script('Object.defineProperty(navigator,"onLine",{get:()=>false})')
+if 'offline' in cases: page.add_init_script('try{localStorage.setItem("yj_sw","1")}catch(e){}')   # 이 컴퓨터 주소에서는 이 표시가 있어야 오프라인 저장이 켜짐
 page.goto(url+'classic.html',wait_until='domcontentloaded')
 ev=page.evaluate;ev("()=>{window.__ego=false;window.__twist='';window.__sur='';BB.rn=0}");wait=page.wait_for_function;sleep=page.wait_for_timeout
 touch=ctx.new_cdp_session(page)
@@ -68,11 +69,11 @@ def check():
     print('VMISS',miss,'errors',errors,flush=True)
     assert not errors and not miss
 
-pairs=[('Puzzle','game','gameBack'),('Draw','draw','drawBack'),('Hosp','hosp','hoBack'),('Bubble','bubble','bbBack'),('Peek','peek','pkBack'),('Feed','feed','fdBack'),('Music','music','muBack'),('Shadow','shadow','shBack'),('Cake','train','trBack'),('Bath','bath','baBack')]
+pairs=[('Puzzle','game','gameBack'),('Draw','draw','drawBack'),('Hosp','hosp','hoBack'),('Bubble','bubble','bbBack'),('Peek','peek','pkBack'),('Music','music','muBack'),('Shadow','shadow','shBack')]
 def home_smoke(w,h):
     page.set_viewport_size({'width':w,'height':h});sleep(600)
     ids=ev("Array.from(document.querySelectorAll('#home .card')).filter(x=>x.offsetWidth>0).map(x=>x.id)")
-    assert len(ids)==10,ids
+    assert len(ids)==9,ids   # 첫 화면 카드는 9장보다 늘리지 않기로 함
     assert all('go'+k in ids for k,_,_ in pairs)
     print('Cards:',w,h,ids,flush=True)
     for c,s,b in pairs:
@@ -81,7 +82,7 @@ def home_smoke(w,h):
         assert rect['x']>=-1 and rect['y']>=-1 and rect['x']+rect['width']<=w+1 and rect['y']+rect['height']<=h+1,(c,rect)
         btn.tap();wait("S.screen==="+repr(s));sleep(700)
         page.locator('#'+b).tap();wait("S.screen==='home'");sleep(300)
-    print('All ten entries and returns',w,h,'passed',flush=True)
+    print('All entries and returns',w,h,'passed',flush=True)
     check()
 
 
@@ -246,7 +247,7 @@ def offline_test():
     resize(1280,800)
     wait('navigator.serviceWorker?.controller',timeout=90000)
     version=ev('APP_VERSION')
-    count=ev("async()=> (await (await caches.open('yuju-'+APP_VERSION)).keys()).length")
+    count=ev("async()=> (await (await caches.open('yuju-files-1')).keys()).length")
     assert count>=331,count
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')

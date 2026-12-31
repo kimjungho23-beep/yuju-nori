@@ -38,8 +38,8 @@ window.FriendMotion = (() => {
       if (eye) f.urls[1] = await make(true, false);
       if (mouth) f.urls[2] = await make(false, true);
       if (eye && mouth) f.urls[3] = await make(true, true);
-      // 바꿔 끼울 때 깜빡 비지 않게 미리 풀어 둠
-      await Promise.all(f.urls.filter(Boolean).map(u => load(u).then(i => i.decode && i.decode()).catch(() => {})));
+      // 바꿔 끼울 때 깜빡 비지 않게 미리 풀고, 쓰는 동안 놓지 않게 붙들어 둠(놓으면 다시 불러오느라 한 장면이 빔)
+      f.keep = await Promise.all(f.urls.filter(Boolean).map(u => load(u).then(i => (i.decode ? i.decode() : Promise.resolve()).then(() => i)).catch(() => null)));
       f.state = 'ready';
     }).catch(() => { f.state = 'none'; });
     return f;
@@ -64,6 +64,7 @@ window.FriendMotion = (() => {
   }
 
   function breathe(a) {
+    if (a.img.dataset.hold) { if (a.breath) { a.breath.cancel(); a.breath = null; } return; }   // 위에 딱 맞춰 덮은 그림이 있으면(그림자 요술봉) 가만히
     if (still.matches || a.breath && a.breath.playState === 'running') return;
     try {
       a.breath = a.img.animate([{ scale: '1 1' }, { scale: '1.03 .97' }, { scale: '1 1' }],   // v76: 기획서 3%(v75 1.4%는 거의 안 보였어요)

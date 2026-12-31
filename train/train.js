@@ -1676,7 +1676,7 @@ function audioTick(dt) {
 
 // ---------- 6) 갈림길 화면·도착 ----------
 // 갈림길: 위에서 내려다본 장난감 선로. 가상 1280×620 판에 그리고 화면에 맞춰 늘림
-const forkEl = document.getElementById('fork'), forkCv = document.getElementById('forkcv'), fctx = forkCv.getContext('2d');
+const awnEl = document.querySelector('#cab .awn'), forkEl = document.getElementById('fork'), forkCv = document.getElementById('forkcv'), fctx = forkCv.getContext('2d');
 const fork = { open: false, closing: false, fi: 0, pick: '', t: 0, nag: 0, nagT: 0, popT: 0, gapA: 1, gapB: 1, sc: 1, ox: 0, oy: 0, tok: 0, spark: [], vig: null, hopT: 0, hopH: 0, callT: 0 };
 const PILL = { sea: '#3a9bdc', snow: '#8fb4d9', dino: '#5aa83a', field: '#f0a830' };
 const THEME = { sea: 'tn_palm', snow: 'tn_snowtree', dino: 'tn_fern', field: 'l_hay' };
@@ -1685,8 +1685,9 @@ const FX = 400, FY = 500, FR = 253;     // 갈라지는 곳, 굽은 길 반지�
 const WX0 = 300, WY0 = 208, WR = 98;    // 기차에 탄 친구의 생각 풍선 자리
 function sizeFork() {
   forkCv.width = Math.round(W * dpr); forkCv.height = Math.round(VH * dpr);
-  fork.sc = Math.max(0.05, Math.min(W / 1280, (VH - 26) / 620));
-  fork.ox = (W - 1280 * fork.sc) / 2; fork.oy = (VH - 26 - 620 * fork.sc) / 2; fork.vig = null;
+  const top = awnEl ? awnEl.offsetHeight : 0, room = VH - 26 - top;   // 위쪽 차양에 역 이름표가 가려지지 않게 그 아래에 맞춤
+  fork.sc = Math.max(0.05, Math.min(W / 1280, room / 620));
+  fork.ox = (W - 1280 * fork.sc) / 2; fork.oy = top + (room - 620 * fork.sc) / 2; fork.vig = null;
 }
 function fRect(x, y, w, h, r) {
   const g = fctx; r = Math.min(r, w / 2, h / 2);
@@ -1947,18 +1948,20 @@ function pickPlay() {
   const kind = ask.kind; hideAsk(); snd.click(); buzz(15); partyDone({ yjTrain: 'play', kind });
 }
 function hideAsk() { ask.open = false; ask.wait = false; askEl.hidden = true; pals.forEach(p => p.el.classList.remove('off')); }
+let turn = null;                                    // 새 길 깔기가 아직 남아 있으면 그 할 일
 function pickAgain(other) {
   if (!ask.open) return;
   hideAsk(); snd.click(); buzz(15);
   say(other ? 'again_other' : 'again_start', 'ride');
   fadeEl.classList.add('on');
-  const tok = ++ask.tok;
-  setTimeout(() => {
+  const tok = ++ask.tok, job = turn = () => {
+    turn = null;
     if (tok !== ask.tok) return;
     if (other) buildTrip(ask.kind, Math.random() < 0.5 ? 1 : 2, false); else buildTrip('home', 1, false);
     restart(); cheer = true; cheerOff = 70;
     fadeEl.classList.remove('on');
-  }, 380);
+  };
+  setTimeout(() => { if (turn === job) job(); }, 380);
 }
 // 누르는 순간 바로 받음: 손가락이 조금 미끄러지거나 다른 손이 화면에 닿아 있어도 눌림. 단추가 뜨자마자(0.7초)는 두드리던 손이 우연히 누르지 않게 쉼
 for (const [id, go] of [['ask-play', pickPlay], ['ask-other', () => pickAgain(true)], ['ask-home', () => pickAgain(false)]]) for (const n of ['pointerdown', 'click'])
@@ -2703,6 +2706,7 @@ function begin() {
   snd.init();
   document.getElementById('start').hidden = true;
   running = true; idle = 0; cheer = true; cheerOff = 70;
+  last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);   // 그림을 기다리는 사이 앱을 나갔다 오면 그리기가 꺼져 있음
   const t0 = performance.now();
   (function hi() {
     if (said) return;                                  // 그새 아이가 친구를 눌러 다른 말을 했으면 인사는 안 함
@@ -2776,7 +2780,8 @@ function frame(ts) {
 const trainHush = () => { running = false; cancelAnimationFrame(raf); ask.tok++; fadeEl.classList.remove('on'); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); };
 document.addEventListener('visibilitychange', () => {
   cancelAnimationFrame(raf);
-  if (document.hidden) { letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); ask.tok++; fadeEl.classList.remove('on'); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); }
+  if (document.hidden) { if (turn) turn();              // 「다른 길로」를 누르자마자 가려지면 새 길을 바로 깔아 둠 (안 그러면 단추 없는 역에 갇힘)
+    letGo(); rubs.clear(); knobTo(lever === 'down' ? 1 : 0, false); ask.tok++; fadeEl.classList.remove('on'); soon = null; say(); snd.hushAll(); snd.rumble(0); snd.suspend(); }
   else { last = 0; snd.resume(); if (running) raf = requestAnimationFrame(frame); }
 });
 window.addEventListener('pagehide', trainHush);

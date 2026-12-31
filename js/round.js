@@ -527,8 +527,8 @@
     if (CK.gen !== g || CK.stage !== 'blow' || scr() !== 'cake') return false;
     const lit = CK.cands.filter(k => !k.out); if (lit.length < 2) return false;
     const ck = byId('ckCake'); if (!ck) return false;
-    const cr = ck.getBoundingClientRect(), shown = shownSrcs();
-    let pool = []; try { pool = ALLCH.filter(c => !shown.has(srcOf(c))); } catch (e) {}
+    const cr = ck.getBoundingClientRect(), seen = shownSrcs();   // 이름이 shown이면 아래에서 쓰는 놀이터의 shown()이 가려져 깜짝이 안 나옴
+    let pool = []; try { pool = ALLCH.filter(c => !seen.has(srcOf(c))); } catch (e) {}
     const small = pool.filter(c => ['chick', 'squirrel', 'rabbit', 'puppy', 'cat'].includes(c.id));
     const ch = one(small.length ? small : pool); if (!ch) return false;
     const z = Math.max(cr.width * .3, vm() * 13), right = cr.left - z * .85 < 0;
@@ -1028,7 +1028,10 @@ body.rd-night #ckArea .ckn:not(.out) .flame::after{inset:-140%;background:radial
   safe(() => { const st = document.createElement('style'); st.id = 'rdCss'; st.textContent = css; document.head.appendChild(st); });
 
   setInterval(() => safe(tick), 500);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && R) safe(() => { R.timers.forEach(clearTimeout); R.timers = []; R.els.forEach(e => e.remove()); R.els = []; }); });
+  document.addEventListener('visibilitychange', () => { if (R) safe(() => {
+    if (document.hidden) { R.timers.forEach(clearTimeout); R.timers = []; R.els.forEach(e => e.remove()); R.els = []; }
+    else if (R.guestEl && R.guestEl.style.opacity === '0') guestMove();   // 자리를 옮기던 중에 가려졌으면 이어서 (안 보이는 손님이 누르기를 막지 않게)
+  }); });
 
   window.RoundEngine = {
     on, egoGate, egoDone, voiceLines,

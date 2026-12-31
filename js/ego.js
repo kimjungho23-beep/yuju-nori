@@ -632,7 +632,7 @@
     const s = new Image(); s.className = 'ego-sticker'; s.alt = ''; s.draggable = false; s.dataset.spot = String(k); s.style.pointerEvents = 'auto';   // 그림(img)은 원래 톡을 안 받아서 켜 줘요
     s.src = `chars/${pickOne(['st_heart', 'st_flower', 'st_butterfly', 'st_sun', 'st_rainbow', 'st_crown'])}.webp`;
     s.style.left = spots[k][0]; s.style.top = spots[k][1]; s.style.visibility = 'hidden';
-    paper.appendChild(s);
+    paper.appendChild(s); ev.offs.push(() => { s.style.visibility = ''; });   // 붙기 전에 장난이 끝나도 숨은 스티커가 남지 않게
     later(ev, 450, () => {
       s.style.visibility = '';
       anim(s, [{ scale: '0', rotate: '-40deg' }, { scale: '1.25', rotate: '10deg', offset: .7 }, { scale: '1', rotate: '0deg' }], { duration: 520, easing: 'ease-out' });
@@ -795,7 +795,16 @@
   }
   // 놀이터: 친구가 놀이 그림 위에 올라앉아 "유주야! 나랑 놀자!" → 톡 하면 그 놀이로
   function nagEv(r) {
-    const cards = [...document.querySelectorAll('#home .card.v73-mark')].filter(visible);
+    const all = [...document.querySelectorAll('#home .card.v73-mark')].filter(visible);
+    // 앉은 친구가 다른 카드를 가리면 그 카드를 눌러도 엉뚱한 놀이가 열려요(마을 지붕에 앉으면 까꿍). 그런 자리는 빼요
+    const cards = all.filter(c => {
+      const q = c.getBoundingClientRect(), z = q.width * .8, x = q.left + q.width / 2 - z / 2, y = Math.max(4, q.top - z * .72);
+      return all.every(o => {
+        if (o === c) return true;
+        const p = o.getBoundingClientRect();
+        return Math.max(0, Math.min(x + z, p.right) - Math.max(x, p.left)) * Math.max(0, Math.min(y + z, p.bottom) - Math.max(y, p.top)) < p.width * p.height * .15;
+      });
+    });
     if (!cards.length) return false;
     const card = pickOne(cards), cr = card.getBoundingClientRect();
     const ch = favChar() || randChar(); if (!ch) return false;

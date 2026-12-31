@@ -142,6 +142,7 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 @keyframes palhop{0%,100%{transform:none}35%{transform:translateY(-26%) scale(1.05,.97)}70%{transform:scale(1.06,.93)}}
 
 /* 갈림길 화면 (운전석 판 위쪽을 덮음) */
+#cab:has(~ #fork:not([hidden]))::before,#cab:has(~ #fork:not([hidden]))::after{display:none}   /* 갈림길 그림 위로 창틀 못이 떠 보이지 않게 */
 #fork{position:absolute;left:0;right:0;top:0;bottom:calc(var(--d) - 26px);background:#7cc35a;animation:fin .35s ease-out both}
 #fork[hidden]{display:none}
 #fork.bye{animation:fout .3s ease-in forwards}
