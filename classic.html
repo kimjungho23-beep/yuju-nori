@@ -2788,6 +2788,7 @@ function pzWood(B,wp,dpr){
   x.save();box(0,S);x.clip();x.lineCap='round';
   for(let i=0;i<17;i++){const y=S*(i+.5)/17,a=Math.sin(i*2.3)*S*.012,b=Math.cos(i*1.7)*S*.014;x.strokeStyle=i%3?'rgba(190,130,66,.17)':'rgba(255,250,232,.5)';x.lineWidth=S*(.003+(i*7%5)*.0011);x.beginPath();x.moveTo(-5,y);x.bezierCurveTo(S*.3,y+a,S*.62,y+b,S+5,y-a);x.stroke();}
   x.restore();x.strokeStyle='rgba(255,252,240,.9)';x.lineWidth=S*.007;x.beginPath();x.roundRect(S*.006,S*.006,S*.988,S*.988,r*.95);x.stroke();
+  x.setTransform(1,0,0,1,0,0);   // 파인 자리는 이 판에 실제 픽셀 크기로 겹쳐 그려요. 배율을 남겨 두면 태블릿(2배 화면)에서 큰 그림자가 하나 더 찍혀요
   return c;
 }
 function pzWoodAt(w,bx,by,B){const p=pzPad(B);Object.assign(w.style,{left:bx-p+'px',top:by-p+'px',width:B+2*p+'px'});}
@@ -3241,7 +3242,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v103';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v104';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -3262,6 +3263,16 @@ if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(l
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl)return;
     if(S.screen==='home')location.reload();else pendingReload=true;});
 }
+
+/* 태블릿 맨 위 흰 띠: 전체 화면으로 열리는 앱인데도 시계 줄은 숨고 그 자리만 하얗게 비는 기기가 있어요. 그만큼 놀이가 아래로 밀려요.
+   첫 화면을 톡 할 때 틈이 있으면 전체 화면을 한 번 더 부탁해요. 그래도 틈이 그대로면 되돌리고, 이 버전에서는 다시 하지 않아요 */
+{const de=document.documentElement,gap=()=>Math.abs(screen.width-innerWidth)<2?screen.height-innerHeight:0;let at=-1e9,home=false;   // 카드는 손을 떼기 전에 화면을 넘기니, 손을 댄 순간에 첫 화면이었는지를 봐요
+if(!STORE&&de.requestFullscreen&&/Android/.test(navigator.userAgent)&&['fullscreen','standalone'].some(m=>matchMedia(`(display-mode:${m})`).matches))
+  document.addEventListener('pointerdown',()=>{home=S.screen==='home';},true),
+  document.addEventListener('pointerup',()=>{const g=gap(),now=performance.now();
+    if(!home||document.fullscreenElement||g<8||g>120||now-at<20000||store.get('yj_full','')===APP_VERSION)return;at=now;
+    de.requestFullscreen({navigationUI:'hide'}).then(()=>setTimeout(()=>{if(document.fullscreenElement!==de||gap()<g-6)return;
+      store.set('yj_full',APP_VERSION);document.exitFullscreen().catch(()=>{});},900)).catch(()=>{});},true);}
 
 // 화면 크기 변화: 작업 표시줄·상태바가 잠깐 나타나는 정도는 무시하고, 가로↔세로가 바뀔 때만 다시 배치
 let rz,lastLand=innerWidth>=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{

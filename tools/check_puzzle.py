@@ -42,9 +42,19 @@ class Site(SimpleHTTPRequestHandler):
         return super().send_head()
 
 
+# 나무판에서 파인 자리 바깥에 엉뚱하게 찍힌 점의 수 (v104: 2배 화면에서 큰 그림자가 하나 더 찍혔어요)
+GHOST = '''()=>{const w=document.querySelector('.pz-wood'),g=document.querySelector('.board .guide'),W=w.width,H=w.height,
+ dpr=Math.min(2,devicePixelRatio),pad=pzPad(G.size.B),wp=Math.round(pad*dpr),px=(c,a,b)=>c.getContext('2d').getImageData(0,0,a,b).data;
+ const a=px(pzWood(G.size.B,pad,dpr),W,H),b=px(w,W,H),m=px(g,g.width,g.height);let out=0;
+ for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])<24)continue;
+  const u=x-wp,v=y-wp;if(!(u>=0&&v>=0&&u<g.width&&v<g.height&&m[(v*g.width+u)*4+3]>0))out++;}
+ return out;}'''
+
+
 def run(browser, base, case):
     offline = case == 'offline'
     ctx = browser.new_context(viewport={'width': 1280, 'height': 800}, locale='ko-KR',
+                              device_scale_factor=2,  # 태블릿처럼 2배 화면. 1배로만 재면 배율 실수가 안 보여요
                               has_touch=True, service_workers='allow' if offline else 'block')
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
     p = ctx.new_page()
@@ -128,6 +138,10 @@ def run(browser, base, case):
             assert ev('G.draft.done.size') == n+1, (a, n, ev('G.done'))
         raise AssertionError('퍼즐을 끝내지 못했습니다')
 
+    def clean():
+        n = ev(GHOST)
+        assert n < 200, ('나무판에 그림자가 하나 더 찍혔어요', n)
+
     try:
         p.goto(base if offline else base+'classic.html', wait_until='domcontentloaded')
         wait("typeof S!=='undefined'&&S.screen==='home'&&typeof PZ!=='undefined'")
@@ -157,6 +171,7 @@ def run(browser, base, case):
             p.touchscreen.tap(*a['to'])
             sleep(460)
             assert ev('G.draft.done.size')==1
+            clean()
             b = piece()
             touch('Start',b['from'])
             touch('Move',b['to'])
@@ -258,6 +273,7 @@ def run(browser, base, case):
             tap('#goPuzzle')
             wait('G&&G.it.photo')
             sleep(450)
+            clean()
             assert ev("!G.draft.gift&&$('pzPair').hidden&&!document.querySelector('.pz-card')")
             finish()
             assert ev("PZ.solved===1&&PZ.world==='sea'&&!PZ.album?.synthetic")
