@@ -415,7 +415,7 @@
 
   // ── 구석 관중 친구 (퍼즐·요리·그림) ──
   // 그림에서는 종이 왼쪽 아래에 서요. 오른쪽 아래는 요술봉 자리예요
-  const spec = { el: null, scr: '', hideT: 0, clapAt: 0, pointAt: 0 };
+  const spec = { el: null, scr: '', hideT: 0, fitT: 0, clapAt: 0, pointAt: 0 };
   function specEnsure() {
     const s = screenNow();
     if (spec.el && spec.scr === s && spec.el.isConnected) return spec.el;
@@ -434,8 +434,11 @@
   function hideSpecEl(b) { Object.assign(b.style, { translate: '0 45%', opacity: '0', pointerEvents: 'none' }); }
   function specShow(ms) {
     const b = specEnsure(); if (!b) return null;
-    const over = specOver(b);   // 퍼즐: 아직 남은 조각과 겹치면 작아져서 구석에서 빼꼼, 그래도 겹치면 톡은 밑의 조각이 받아요
-    Object.assign(b.style, { translate: '0 0', opacity: '1', pointerEvents: over === 2 ? 'none' : '', scale: over ? '.58' : '', transformOrigin: '0 100%' });
+    // 퍼즐: 아직 남은 조각과 겹치면 작아져서 구석에서 빼꼼, 그래도 겹치면 톡은 밑의 조각이 받아요
+    // 나와 있는 동안 조각이 구석으로 미끄러져 들어오기도 해서 계속 살펴요
+    const fit = () => { const over = specOver(b); Object.assign(b.style, { pointerEvents: over === 2 ? 'none' : '', scale: over ? '.58' : '' }); };
+    Object.assign(b.style, { translate: '0 0', opacity: '1', transformOrigin: '0 100%' }); fit();
+    clearInterval(spec.fitT); if (spec.scr === 'game') spec.fitT = setInterval(fit, 100);
     clearTimeout(spec.hideT); spec.hideT = setTimeout(specHide, ms || 1800);
     return b;
   }
@@ -447,8 +450,8 @@
     const hit = k => L.some(r => r.left < x + w * k - 4 && r.right > x + 4 && r.top < y + h - 4 && r.bottom > y + h * (1 - k) + 4);
     return hit(1) ? (hit(.58) ? 2 : 1) : 0;
   }
-  function specHide() { clearTimeout(spec.hideT); if (spec.el) hideSpecEl(spec.el); }
-  function specDrop() { clearTimeout(spec.hideT); if (spec.el) { living.delete(spec.el); spec.el.remove(); } spec.el = null; spec.scr = ''; }
+  function specHide() { clearTimeout(spec.hideT); clearInterval(spec.fitT); if (spec.el) hideSpecEl(spec.el); }
+  function specDrop() { clearTimeout(spec.hideT); clearInterval(spec.fitT); if (spec.el) { living.delete(spec.el); spec.el.remove(); } spec.el = null; spec.scr = ''; }
   function specClap() {   // 잘하면 짝짝 (장난 중에는 안 나와요)
     const n = nowMs();
     if (cur || overlayOpen() || n - spec.clapAt < 1500) return;

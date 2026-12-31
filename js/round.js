@@ -841,13 +841,13 @@
     bbSpawn(b) {
       const r = R; if (!r || r.game !== 'bubble' || !b) return;
       let step = 0; try { step = BB.step; } catch (e) {}
-      if (r.stage === 'wind') { b.classList.add('rd-w'); b.style.setProperty('--rdx', rnd(8, 22).toFixed(1) + 'vw'); b.style.left = (parseFloat(b.style.left) * .72) + 'px'; }
+      if (r.stage === 'wind') { b.style.left = (parseFloat(b.style.left) * .72) + 'px'; }
       if (r.stage === 'rainbow' && step === 1 && !b.classList.contains('rainbow')) b.classList.add('rd-rbw');   // 무지개 무대: 은은한 무지개 테두리
       if (step !== 1 || b.classList.contains('rainbow')) return;
       const A = byId('bbArea');
       if (r.variant === 'big' && A) {
-        const s = parseFloat(b.style.width) * 1.35, W = A.clientWidth, Hh = A.clientHeight;
-        b.style.width = b.style.height = s + 'px'; b.style.setProperty('--rise', (Hh + s * 1.2) + 'px');
+        const s = parseFloat(b.style.width) * 1.35, W = A.clientWidth;
+        b.style.width = b.style.height = s + 'px';
         b.style.left = Math.max(0, Math.min(parseFloat(b.style.left), W - s)) + 'px'; b.classList.add('rd-big');
       } else if (r.variant === 'friend' && A) {
         const withFriend = A.querySelectorAll('.bb:not(.mini):not(.rd-empty) img').length;
@@ -1007,8 +1007,6 @@ body.rd-night :is(#scene,#sceneLand)::after{opacity:0;animation:none}
 @keyframes rdBow{from{opacity:0;transform:scale(.86)}to{opacity:.92;transform:none}}
 @keyframes rdBowBob{from{transform:none}to{transform:translateY(1vmin)}}
 body.rd-night #bbArea .bbw{box-shadow:inset 0 0 2vmin rgba(255,255,255,.85),0 0 1.4vmin rgba(255,255,255,.6),0 0 4vmin rgba(150,215,255,.85)}
-body.rd-wind #bbArea .bb.rd-w{animation-name:rdBbWind}
-@keyframes rdBbWind{from{transform:translate(var(--x0,0px),var(--y0,100%)) scale(var(--s0,1))}8%{transform:translate(calc(var(--x0,0px) * .42),calc(var(--y0,100%) - 9vh)) scale(1)}to{transform:translate(var(--rdx,16vw),calc(-1 * var(--rise)))}}
 .rd-guest,.rd-sur{position:fixed;left:0;top:0;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .rd-guest{z-index:65;transform-origin:50% 100%}
 .rd-sur{z-index:66}

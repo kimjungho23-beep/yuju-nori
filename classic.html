@@ -279,15 +279,17 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .stars .on{color:#ffd65a;animation:pop .45s}
 
 /* 비눗방울 */
-.bb{position:absolute;bottom:0;touch-action:none;animation:bbRise var(--dur) linear forwards}
-/* 통 입구(--x0,--y0)에서 뽀글 나와 제자리로 퍼지며 올라가요 */
-@keyframes bbRise{from{transform:translate(var(--x0,0px),var(--y0,100%)) scale(var(--s0,1))}8%{transform:translate(calc(var(--x0,0px) * .42),calc(var(--y0,100%) - 9vh)) scale(1)}to{transform:translateY(calc(-1 * var(--rise)))}}
+.bb{position:absolute;bottom:0;touch-action:none}
 /* 비눗방울 막(--film)과 그 위에 비친 창문 빛(--bbg)은 bbSkins()가 한 번 그려 둔 그림이에요. 아직 없으면 옛 색 번짐으로 보여요 */
 .bbw{--film:var(--bbf,radial-gradient(circle at 30% 27%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.25) 20%,rgba(200,240,255,.15) 55%,rgba(255,190,235,.35) 84%,rgba(255,255,255,.75) 100%));
   position:absolute;inset:0;border-radius:50%;animation:bbWob 3s ease-in-out infinite}
 .bbw::before,.bbw::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .bbw::before{background:var(--film) 50%/100% 100%;animation:spin 16s linear infinite}
-.bb.mini .bbw::before{animation:none}
+.bb:is(.mini,.made) .bbw::before{animation:none}   /* 여럿이 오래 떠 있는 방울은 가볍게 */
+/* 큰 방울은 bbPhy가 자리를 정해요(둥실 머물기·서로 밀기·바람). 안의 친구는 물속처럼 둥둥 */
+.bb.ph{animation:none;left:0;top:0;bottom:auto;will-change:transform}
+.bb:not(.mini) .bbw img{animation:bbIn 3.4s ease-in-out infinite;animation-delay:inherit}
+@keyframes bbIn{0%,100%{transform:translate(-2%,3.5%) rotate(-7deg)}50%{transform:translate(2%,-3.5%) rotate(7deg)}}
 .bbw::after{background:var(--bbg,none) 50%/100% 100%}
 .bbw img{position:absolute;left:16%;top:16%;width:68%;height:68%}
 @keyframes bbWob{0%,100%{transform:translateX(-7%) scale(1,1)}25%{transform:translateX(0) scale(1.04,.96)}50%{transform:translateX(7%)}75%{transform:translateX(0) scale(.96,1.04)}}
@@ -493,13 +495,9 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .bb.rainbow .bbw{box-shadow:0 0 3vmin rgba(255,230,140,.8)}
 .bb.tint .bbw{--film:var(--tf,radial-gradient(circle,color-mix(in srgb,var(--t) 72%,transparent) 50%,var(--t) 90%))}
 .bb.mini{bottom:auto;animation:miniUp var(--dur) ease-out forwards}
-.bb.made{bottom:auto;animation:bbMade var(--dur) linear forwards}
-@keyframes bbMade{from{transform:scale(.12)}4%{transform:translateY(-1vh) scale(1.1)}7%{transform:translateY(-2vh) scale(1)}to{transform:translate(var(--dx),calc(-1 * var(--rise))) scale(1)}}
 #bbArea.making .bb.made{pointer-events:none}
-/* 채 끝에 붙어서 커지는 방울(grow) → 그 크기로 둥실(fly). 크기는 scale, 자리는 translate만 바꿔요 */
-.bb.made.grow{animation:none;transform-origin:50% 92%}
-.bb.made.fly{animation:bbFly var(--dur) linear forwards}
-@keyframes bbFly{from{transform:none}to{transform:translate(var(--dx),calc(-1 * var(--rise)))}}
+/* 채 끝에 붙어서 커지는 방울(grow) → 그 크기로 둥실. 크기는 scale, 자리는 translate, 휘청은 rotate만 바꿔요 */
+.bb.made.grow{bottom:auto;animation:none;transform-origin:50% 92%}
 #bbArea .bye{pointer-events:none}
 .bbdot{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 30% 27%,#fff 0 12%,rgba(255,255,255,.35) 30%,rgba(220,245,255,.25) 60%,rgba(255,255,255,.85) 100%);animation:bbDot .9s ease-out forwards}
 @keyframes bbDot{from{transform:scale(.2);opacity:.9}35%{transform:translateY(-3vh) scale(1);opacity:1}to{transform:translateY(-11vh) scale(.9);opacity:0}}
@@ -517,7 +515,7 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .bb.giant.ready img{filter:drop-shadow(0 0 1.6vmin #fff8a1)}
 #bbArea .pal2.steering{touch-action:none;filter:drop-shadow(0 0 1.2vmin #fff)}
 #bbArea .pal2.host{z-index:4}   /* 무지개 단계: 큰 친구는 꺼내 준 작은 친구들 앞에 */
-.bb.giant .bbw{transition:scale .35s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 4vmin rgba(255,255,255,.5)}
+.bb.giant .bbw{will-change:transform;transition:scale .35s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 4vmin rgba(255,255,255,.5)}
 /* 비눗방울 마당: 마을 마당 그림 위에 해·구름·울타리. 터뜨린 방울은 꽃이 되어 남고, 무지개 방울은 하늘에 무지개를 그려요 */
 #bbArea{isolation:isolate}
 #bbArea:not([data-step="0"]) .bbtub{z-index:-1}
@@ -555,7 +553,17 @@ body.rd-rainbow #bbYard .bow .gh{opacity:.42}
 #bbYard .bow .on{--bow:64deg;opacity:0;transition:--bow .55s ease-out,opacity .7s;
   -webkit-mask:conic-gradient(from -92deg at 50% 100%,#000 calc(var(--bow) - 12deg),transparent var(--bow));mask:conic-gradient(from -92deg at 50% 100%,#000 calc(var(--bow) - 12deg),transparent var(--bow))}
 #bbYard .bow.go .on{opacity:1}
-#bbFl{position:absolute;inset:0}
+#bbFl,#bbSh{position:absolute;inset:0}
+/* 방울이 잔디에 드리운 그림자: 얇은 막이라 가운데로는 햇빛이 모여 환해요 */
+#bbSh i{position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;opacity:0;will-change:transform,opacity;background:radial-gradient(closest-side at 62% 58%,rgba(255,255,225,.5),transparent 60%),radial-gradient(closest-side,rgba(16,66,30,.42) 0 45%,rgba(16,66,30,.3) 68%,transparent)}
+body.winter #bbSh i{background:radial-gradient(closest-side at 62% 58%,rgba(255,255,255,.8),transparent 60%),radial-gradient(closest-side,rgba(60,90,150,.36) 0 45%,rgba(60,90,150,.24) 68%,transparent)}
+.bfy{position:absolute;left:0;top:0;width:9vmin;height:9vmin;margin:-4.5vmin 0 0 -4.5vmin;will-change:transform}
+/* 무지개 단계: 구름이 비켜서서 무지개가 다 보여요 */
+#bbYard .cl{transition:translate 1.8s ease-in-out}
+#bbYard.fin .cl.a{translate:-9vw -4vh}
+#bbYard.fin .cl.b{translate:26vw 13vh}
+#bbYard.fin .cl.c{translate:16vw 5vh}
+#bbYard.fin .bow .gh{opacity:.2}
 .bfl{position:absolute;width:var(--z);height:calc(var(--z) * 1.3);margin:calc(var(--z) * -1.28) 0 0 calc(var(--z) / -2);transform-origin:50% 100%;animation:bbSway 3.4s ease-in-out infinite alternate}
 @keyframes bbSway{from{rotate:-4deg}to{rotate:4deg}}
 @media (orientation:portrait){#bbYard .fen{width:34.44vmin}}
@@ -1488,7 +1496,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <div id="scene"></div>
 <div id="sceneLand"></div>
 <div id="bubbles"></div>
-<div id="bbYard" aria-hidden="true"><i class="sky"></i><i class="sky eve"></i><i class="sun"></i><span class="bow"><i class="gh"></i><i class="on"></i></span><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i><i class="hill"></i><i class="fen l"></i><i class="fen r"></i><i class="dusk"></i><div id="bbFl"></div></div>
+<div id="bbYard" aria-hidden="true"><i class="sky"></i><i class="sky eve"></i><i class="sun"></i><span class="bow"><i class="gh"></i><i class="on"></i></span><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i><i class="hill"></i><i class="fen l"></i><i class="fen r"></i><i class="dusk"></i><div id="bbSh"></div><div id="bbFl"></div></div>
 <div id="cheer"><svg viewBox="0 0 640 170"><path d="M70 62 L4 46 L30 92 L4 138 L82 124 Z" fill="#e0457a"/><path d="M570 62 L636 46 L610 92 L636 138 L558 124 Z" fill="#e0457a"/><path d="M60 54 Q320 2 580 54 L580 126 Q320 74 60 126 Z" fill="#ff6b9a"/><path d="M60 54 Q320 2 580 54 L580 64 Q320 12 60 64 Z" fill="#fff" opacity=".25"/></svg><b id="cheerTxt"></b><i class="cs" style="left:4%;top:-10%">★</i><i class="cs" style="right:6%;top:-16%">★</i><i class="cs" style="left:44%;top:-34%">♥</i></div>
 <div id="toast"></div>
 
@@ -3227,7 +3235,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v100';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v101';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -3994,6 +4002,10 @@ const bbFx=(()=>{const c=$('bbFx'),g=c.getContext('2d');let P=[],on=false,W=0,H=
       if(p.k==='d'){p.vy+=H*1.7*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ball(p.x,p.y,p.r*(1-q*.45),p.c,1-q*q);}
       else if(p.k==='r'){g.globalAlpha=(1-q)*.95;g.strokeStyle=p.c;g.lineWidth=p.r*.075*(1-q)+1;for(let i=0;i<9;i++){const a=p.a+i*.698;g.beginPath();g.arc(p.x,p.y,p.r*(1+q*.42),a,a+.5*(1-q));g.stroke();}}
       else if(p.k==='m'){const x=p.x+Math.sin(p.t*5+p.a)*p.r*.6+p.vx*p.t,y=p.y-p.vy*p.t,r=p.r*Math.min(1,q*7);g.globalAlpha=q>.85?(1-q)/.15:1;g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.lineWidth=Math.max(1.2,r*.13);g.strokeStyle='rgba(255,255,255,.9)';g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(x-r*.36,y-r*.38,r*.2,0,7);g.fill();}
+      else if(p.k==='o'){g.globalAlpha=(1-q)*.8;g.strokeStyle='#fff';g.lineWidth=p.r*.1*(1-q)+1;g.beginPath();g.arc(p.x,p.y,p.r*(.2+q),0,7);g.stroke();}
+      else if(p.k==='n'){const b=p.at();if(b){const dx=b[0]-p.x,dy=b[1]-p.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,nx=-uy,ny=ux,e=Math.max(0,d-b[2]*.9),w0=p.r*(1-q*.75),w1=b[2]*.5*(1-q*.7),w=Math.min(w0,w1)*(1-q)*.8,X=p.x+ux*e,Y=p.y+uy*e,mx=p.x+ux*e/2,my=p.y+uy*e/2;p.m=[mx,my];
+        g.globalAlpha=1;g.beginPath();g.moveTo(p.x+nx*w0,p.y+ny*w0);g.quadraticCurveTo(mx+nx*w,my+ny*w,X+nx*w1,Y+ny*w1);g.lineTo(X-nx*w1,Y-ny*w1);g.quadraticCurveTo(mx-nx*w,my-ny*w,p.x-nx*w0,p.y-ny*w0);g.closePath();
+        const G=g.createLinearGradient(p.x+nx*w0,p.y+ny*w0,p.x-nx*w0,p.y-ny*w0);G.addColorStop(0,'rgba(255,190,235,.75)');G.addColorStop(.3,'rgba(255,255,255,.2)');G.addColorStop(.7,'rgba(190,245,255,.25)');G.addColorStop(1,'rgba(170,200,255,.8)');g.fillStyle=G;g.fill();}}
       else if(p.k==='s'){for(let i=3;i>=0;i--){const z=Math.max(0,q-i*.035);ball(p.x+(p.X-p.x)*z,p.y+(p.Y-p.y)*z*z-p.h*4*z*(1-z),p.r*(1-i*.17),p.c,i?.4-i*.09:1);}}
       else{const x=p.x+Math.sin(p.t*2.2+p.a)*p.r*3,y=p.y+p.vy*p.t;g.save();g.translate(x,y);g.rotate(p.a+p.t*p.vx);g.scale(1,.45+.4*Math.sin(p.t*3+p.a));g.globalAlpha=q>.8?(1-q)/.2:1;g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,p.r,p.r*.62,0,0,7);g.fill();g.restore();}
       return true;});
@@ -4001,6 +4013,8 @@ const bbFx=(()=>{const c=$('bbFx'),g=c.getContext('2d');let P=[],on=false,W=0,H=
   return {
     pop(x,y,r,col,n=15){add({k:'r',x,y,r,c:col,a:R()*7,T:.26});for(let i=0;i<n;i++){const a=R()*7,v=r*(2+R()*3.4);add({k:'d',x:x+Math.cos(a)*r*.85,y:y+Math.sin(a)*r*.85,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*1.7,r:3+R()*r*.055,c:i%3?col:'#fff',T:.5+R()*.4});}},
     suds(x,y,r,n=1,w=1){for(let i=0;i<n;i++)add({k:'m',x:x+(R()-.5)*r*w,y:y+(R()-.5)*r*.4,vx:(R()-.5)*r*.6,vy:H*(.07+R()*.11),r:r*(.07+R()*.11),a:R()*7,T:.8+R()*.8,wait:i*.03});},
+    ring(x,y,r){add({k:'o',x,y,r,T:.42});},
+    neck(x,y,r,at){const p={k:'n',x,y,r,at,T:.34};p.end=()=>{const [X,Y]=p.m||[x,y];for(let i=0;i<5;i++)add({k:'d',x:X,y:Y,vx:(R()-.5)*r*5,vy:(R()-.7)*r*3,r:2+R()*r*.1,c:i%2?'#fff':'#c9efff',T:.45+R()*.3});};add(p);},   // 채와 방울 사이 비눗물이 늘어나다 톡 끊겨요
     seed(x,y,X,Y,col,end,wait=0){add({k:'s',x,y,X,Y,c:col,h:H*.06+R()*H*.05,r:Math.min(W,H)*.012,T:.5+Math.max(0,Y-y)/H*.5,end,wait});},
     petals(n,cs){for(let i=0;i<n;i++)add({k:'p',x:R()*W,y:-20,vx:(R()-.5)*3,vy:H*(.2+R()*.14),r:Math.min(W,H)*(.009+R()*.009),a:R()*7,c:cs[i%cs.length],T:3.6+R()*1.6,wait:R()*1.7});},
     clear(){P=[];}};})();
@@ -4026,6 +4040,7 @@ const bbFlHop=(f,d=0)=>f.el&&f.el.animate([{transform:'none'},{transform:'scale(
 function bbBow(p){const b=document.querySelector('#bbYard .bow');b.classList.toggle('go',p>0);b.lastElementChild.style.setProperty('--bow',64+p*134+'deg');BB.bow=p;}
 // 마당을 톡: 꽃은 폴짝, 해는 빙글, 구름은 말랑해지면서 빗방울을 떨어뜨려 꽃을 피워요
 function bbPoke(x,y){const W=innerWidth,H=innerHeight,now=Date.now(),vm=Math.min(W,H)/100;
+  for(const b of BB_FY)if(Math.hypot(b.x-x,b.y-y)<7.5*vm){b.up=[bbClamp(b.x+(Math.random()<.5?-1:1)*W*(.12+Math.random()*.16),W*.06,W*.94),H*(.2+Math.random()*.2)];b.to=b.t+1.5;b.f=null;[4,6,8].forEach((n,i)=>bell(mtof(PENT[n]+12),i*.07,.1,.4));hmSpark(b.x,b.y,false);return true;}
   let F=null,fd=8*vm;BB.fl.forEach(f=>{if(!f.el)return;const d=Math.hypot(f.x*W-x,f.y*H-6*vm-y);if(d<fd){fd=d;F=f;}});
   if(F){bbFlHop(F);bell(mtof(PENT[Math.floor(F.x*PENT.length)%PENT.length]+12),0,.12,.45);bbFx.pop(x,y,3*vm,'#fff6b8',5);return true;}
   if(now-(BB.pokeAt||0)<450)return false;
@@ -4061,16 +4076,72 @@ function bbRun(src,r0){const i=new Image(),m=Math.max(r0.width,Math.min(innerWid
   const K=[{transform:'none',offset:0,easing:'ease-out'},{transform:`translate(0,${-r.height*.25}px) rotate(${8*s}deg) scale(1.08)`,offset:.12,easing:'ease-in'},{transform:`translate(0,${gy}px) scale(1.14,.78)`,offset:.36,easing:'ease-out'}];
   for(let j=1;j<=n;j++){const o=.36+.64*j/n,p=.36+.64*(j-.5)/n;K.push({transform:`translate(${X*(j-.5)/n}px,${gy+h}px) rotate(${6*s}deg)`,offset:p,easing:'ease-in'},{transform:`translate(${X*j/n}px,${gy}px) scale(1.06,.92)`,offset:Math.min(1,o),easing:'ease-out'});}
   i.animate(K,{duration:850+n*230,fill:'forwards'}).finished.catch(()=>{}).then(()=>i.remove());}
-// 채가 지나가면 떠 있던 방울이 바람에 밀려 출렁여요
-const bbWd=new Set();let bbWr=0,bbWl=0,bbWa=0;
+/* 방울 움직임 (v101): 큰 방울은 가볍게 둥실 머물고, 서로 닿으면 말랑하게 밀어내고, 채 바람에 밀려요. 잔디에는 그림자가 따라다녀요.
+   b._p: x,y 가운데(px) · vx,vy(px/초) · r 반지름 · hx 머물 가로 자리 · hy 머물 높이(0~1, 없으면 위로 떠나요) · stay 머무는 시간(초) */
+const bbBod=new Set(),bbStill=matchMedia('(prefers-reduced-motion: reduce)');let bbPr=0,bbPl=0,bbWa=0;
+function bbBody(b,s,x,y,o){const p=b._p=Object.assign({x,y,vx:0,vy:0,r:s/2,k:.12,t:0,hx:x,hy:null,up:innerHeight*.13,stay:0,a:Math.random()*6.28,d:.08+Math.random()*.62,sq:0},o);
+  Object.assign(b.style,{width:s+'px',height:s+'px',left:'',top:'',translate:'',rotate:''});b.classList.add('ph');
+  const h=p.sh=document.createElement('i');$('bbSh').append(h);bbPut(b,p,innerHeight,bbLawn());bbBod.add(b);bbPhyGo();}
+// 떠 있는 방울들과 가장 멀리 떨어진 빈자리 [가로 px, 높이 0~1]
+function bbRoom(x,r,y0,y1,reach=.34){const W=bbA.clientWidth,H=bbA.clientHeight;let B=[x,(y0+y1)/2],bd=-1e9;
+  for(let i=0;i<14;i++){const X=bbClamp(x+(Math.random()-.5)*2*W*reach,r*1.15,W-r*1.15),Y=y0+Math.random()*(y1-y0);let d=W*.4;
+    for(const o of bbBod){const q=o._p;if(o.isConnected&&!o._pop)d=Math.min(d,Math.hypot(q.hx-X,(q.hy??q.y/H)*H-Y*H)-q.r-r);}
+    if(BB.step===0&&BB.wand?.x!=null)d=Math.min(d,Math.hypot(BB.wand.x-X,BB.wand.y-Y*H)-r-BB.wand.w*.5);   // 채 뒤에 숨지 않게
+    d-=Math.abs(X-x)*.12;if(d>bd){bd=d;B=[X,Y];}}return B;}
+function bbPut(b,p,H,L){b.style.transform=`translate(${(p.x-p.r).toFixed(1)}px,${(p.y-p.r).toFixed(1)}px) scale(${p.k.toFixed(3)})`;
+  const g=H-L*p.d,h=Math.max(0,g-p.y)/H,w=p.r*p.k/50*(1+h*.5);p.sh.style.transform=`translate(${p.x.toFixed(1)}px,${g.toFixed(1)}px) scale(${w.toFixed(3)},${(w*.27).toFixed(3)})`;p.sh.style.opacity=b.classList.contains('bye')?0:bbClamp(.85-h*1.05,0,.75).toFixed(2);}
+// 말랑: 닿은 쪽으로 눌리고, 안의 친구는 반대로 쏠려요
+function bbSquash(b,nx,ny,k=1){const p=b._p;if(!b.firstElementChild||p.t-p.sq<.45)return;p.sq=p.t;if(bbStill.matches)return;const h=Math.abs(nx)>Math.abs(ny),q=(a,c)=>h?`${a} ${c}`:`${c} ${a}`;
+  b.firstElementChild.animate([{scale:'1'},{scale:q(1-.13*k,1+.09*k)},{scale:q(1+.08*k,1-.06*k)},{scale:q(1-.03*k,1+.02*k)},{scale:'1'}],{duration:620,easing:'ease-out'});
+  b.querySelector('img')?.animate([{translate:'0 0'},{translate:`${(nx*11*k).toFixed(1)}% ${(ny*11*k).toFixed(1)}%`,offset:.3},{translate:`${(-nx*4*k).toFixed(1)}% ${(-ny*4*k).toFixed(1)}%`,offset:.65},{translate:'0 0'}],{duration:760,easing:'ease-out'});}
+function bbPhyGo(){if(!bbPr){bbPl=performance.now();bbPr=requestAnimationFrame(bbPhy);}}
+function bbPhy(now){bbPr=0;const dt=Math.min(.035,Math.max(.001,(now-bbPl)/1000));bbPl=now;
+  if(S.screen!=='bubble'){bbBod.forEach(b=>b._p.sh.remove());bbBod.clear();return;}
+  const W=innerWidth,H=innerHeight,m=Math.min(W,H),L=bbLawn(),wind=document.body.classList.contains('rd-wind')?W*.05:0,P=[];
+  for(const b of bbBod){const p=b._p;if(!b.isConnected||b._pop){p.sh.remove();bbBod.delete(b);continue;}
+    p.t+=dt;p.k=p.t<.45&&p.k<1?bbClamp(.12+1.05*Math.sin(Math.min(1,p.t/.4)*1.85)*.95,.12,1.12):1;
+    if(p.hy!=null&&BB.step>0&&p.t>p.stay)p.hy=null;   // 오래 머문 방울은 하나둘 하늘로 떠나요
+    const near=p.t<2.6;if(!near)p.hx+=(p.x-p.hx)*dt*.3;if(p.hy!=null)p.hx=bbClamp(p.hx,Math.min(W/2,p.r*1.5),Math.max(W/2,W-p.r*1.5));
+    let ax=(p.hx-p.x)*(near?2.1:.5)+Math.sin(p.t*1.05+p.a)*m*.035+wind*(p.hy!=null?1.5*Math.sin(p.t*.7+p.a):1+Math.sin(p.t*.7+p.a)),ay=p.hy!=null?(p.hy*H+Math.sin(p.t*1.3+p.a)*m*.014-p.y)*1.7:(-p.up-p.vy)*1.6;
+    if(p.hy!=null&&p.y-p.r<H*.2)ay+=(H*.2-p.y+p.r)*14;   // 위쪽 진행 그림은 가리지 않아요
+    p.vx+=ax*dt;p.vy+=ay*dt;P.push(b);}
+  // 채 끝에서 크는 방울도 옆 방울을 밀어내요
+  const G=BB.grow,gk=G&&G.s*bbHoldK(G)/3.8,gb=G&&{x:G.x,y:G.y-G.s*.42*Math.min(1,bbHoldK(G)/1.9),r:gk};
+  for(let i=0;i<P.length;i++){const b=P[i],p=b._p;if(b.classList.contains('bye'))continue;
+    for(let j=i+1;j<=P.length;j++){const c=P[j],q=j<P.length?c._p:gb;if(!q||(c&&c.classList.contains('bye')))continue;
+      const dx=q.x-p.x,dy=q.y-p.y,R=p.r*p.k+q.r*(q.k||1);if(Math.abs(dx)>R||Math.abs(dy)>R)continue;const d=Math.hypot(dx,dy)||1,o=R-d;if(o<=0)continue;
+      const nx=dx/d,ny=dy/d,f=Math.min(o,m*.12)*80*dt,wp=q.r*q.r/(p.r*p.r+q.r*q.r),hit=(p.vx-(q.vx||0))*nx+(p.vy-(q.vy||0))*ny;
+      p.vx-=nx*f*wp*2;p.vy-=ny*f*wp*2;if(c){q.vx+=nx*f*(1-wp)*2;q.vy+=ny*f*(1-wp)*2;}
+      if(hit>m*.05){bbSquash(b,nx,ny,Math.min(1,hit/(m*.25)+.35));if(c)bbSquash(c,-nx,-ny,Math.min(1,hit/(m*.25)+.35));}}}
+  const e=Math.exp(-1.7*dt),V=m*1.1;
+  for(const b of P){const p=b._p;p.vx=bbClamp(p.vx*e,-V,V);p.vy=bbClamp(p.vy*(p.hy!=null?e:1),-V,V);p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const r=p.r*.96;if(p.x<r){if(p.vx<-m*.1)bbSquash(b,-1,0,.7);p.x=r;p.vx=Math.abs(p.vx)*.5;}else if(p.x>W-r){if(p.vx>m*.1)bbSquash(b,1,0,.7);p.x=W-r;p.vx=-Math.abs(p.vx)*.5;}
+    if(p.y>H-r-L*.1&&p.hy!=null){p.y=H-r-L*.1;p.vy=-Math.abs(p.vy)*.5;}
+    if(p.y<-p.r*1.25){p.sh.remove();bbBod.delete(b);b.remove();continue;}
+    bbPut(b,p,H,L);}
+  // 채와 채 끝 방울은 움직이는 반대쪽으로 휘청
+  const w=BB.wand;if(BB.step===0&&w&&w.x!=null){const v=(w.x-(w.px??w.x))/dt;w.px=w.x;w.av=(w.av||0)+((v/m*16-(w.an||0))*70-(w.av||0)*9)*dt;w.an=bbClamp((w.an||0)+w.av*dt,-24,24);w.el.style.rotate=(w.an*.55).toFixed(2)+'deg';if(G)G.b.style.rotate=(-w.an*1.5).toFixed(2)+'deg';}
+  const fly=bbFlies(dt,W,H,m);
+  if(bbBod.size||fly||BB.step===0)bbPr=requestAnimationFrame(bbPhy);}
+// 채가 지나가면 떠 있던 방울이 바람에 밀려 출렁여요 (vx,vy: px/ms)
 function bbWind(x,y,vx,vy){const now=performance.now();if(now-bbWa<30)return;bbWa=now;const m=Math.min(innerWidth,innerHeight);
-  bbA.querySelectorAll('.bb.made:not(.grow):not(.bye)').forEach(b=>{const r=b.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y,d=Math.hypot(dx,dy)||1,R=r.width*.5+m*.14;if(d>R)return;
-    const k=1-d/R,L=m*.0011;b._vx=bbClamp((b._vx||0)+vx*.34*k+dx/d*L*k,-m*.0016,m*.0016);b._vy=bbClamp((b._vy||0)+vy*.3*k+dy/d*L*k,-m*.0014,m*.0012);
-    if(now-(b._sq||0)>420){b._sq=now;b.firstElementChild.animate([{scale:'1'},{scale:'1.13 .88'},{scale:'.93 1.08'},{scale:'1'}],{duration:440,easing:'ease-out'});}bbWd.add(b);});
-  if(bbWd.size&&!bbWr){bbWl=now;bbWr=requestAnimationFrame(bbWindT);}}
-function bbWindT(now){const dt=Math.min(40,now-bbWl),W=innerWidth,H=innerHeight,q=Math.exp(-dt/420);bbWl=now;bbWr=0;
-  for(const b of bbWd){if(!b.isConnected){bbWd.delete(b);continue;}b._ox=bbClamp((b._ox||0)+b._vx*dt,-W*.34,W*.34);b._oy=bbClamp((b._oy||0)+b._vy*dt,-H*.2,H*.16);b._vx*=q;b._vy*=q;b.style.translate=`${b._ox.toFixed(1)}px ${b._oy.toFixed(1)}px`;if(Math.hypot(b._vx,b._vy)<.006)bbWd.delete(b);}
-  if(bbWd.size)bbWr=requestAnimationFrame(bbWindT);}
+  for(const b of bbBod){const p=b._p;if(b._pop)continue;const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||1,R=p.r+m*.14;if(d>R)continue;
+    const k=1-d/R,l=m*.0009;p.vx+=bbClamp(vx*.3*k+dx/d*l*k,-m*.0011,m*.0011)*1000;p.vy+=bbClamp(vy*.26*k+dy/d*l*k,-m*.0009,m*.0009)*1000;bbSquash(b,-dx/d,-dy/d);}}
+/* 꽃이 피면 나비가 찾아와요: 세 송이에 한 마리, 여덟 송이에 둘, 열넷에 셋. 꽃마다 옮겨 앉고, 톡하면 팔랑 날아올라요 */
+const BB_FY=[];
+function bbFlies(dt,W,H,m){if(bbStill.matches)return false;const F=BB.fl.filter(f=>f.el&&!f.gone),n=F.length,want=n>=14?3:n>=8?2:n>=3?1:0;
+  if(BB_FY.length<want&&BB.step>0){const i=BB_FY.length,c=document.createElement('canvas'),g=c.getContext('2d'),im=new Image(),s=Math.random()<.5?-1:1;c.width=c.height=150;c.className='bfy';
+    im.onload=()=>{g.filter=`hue-rotate(${[0,150,55][i]}deg)`;g.drawImage(im,0,0,150,150);};im.src='chars/st_butterfly.webp';
+    $('bbYard').append(c);BB_FY.push({el:c,x:s<0?-m*.1:W+m*.1,y:H*.5,vx:0,vy:0,f:null,to:0,t:i*2,up:null});}
+  for(const b of BB_FY){b.t+=dt;let tx,ty,sit=false;
+    if(b.up){[tx,ty]=b.up;if(b.t>b.to)b.up=null;}
+    else{if(!b.f||b.f.gone||(b.to&&b.t>b.to)){const L=F.filter(f=>f!==b.f&&!BB_FY.some(o=>o!==b&&o.f===f));b.f=L.length?rand(L):b.f&&!b.f.gone?b.f:null;b.to=0;}
+      if(b.f){const z=b.f.el.offsetHeight||m*.1;tx=b.f.x*W;ty=b.f.y*H-z*.86;}else{tx=W*.5;ty=H*.5;}
+      const d=Math.hypot(tx-b.x,ty-b.y);if(b.f&&d<m*.02){sit=true;if(!b.to){b.to=b.t+2.2+Math.random()*2.6;bbFlHop(b.f);}}}
+    if(sit){b.x+=(tx-b.x)*Math.min(1,dt*8);b.y+=(ty-b.y)*Math.min(1,dt*8);b.vx*=.8;b.vy*=.8;}
+    else{const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1,v=m*(b.up?.75:.26)*Math.min(1,d/(m*.08)+.15),q=Math.min(1,dt*(b.up?6:3));b.vx+=(dx/d*v-b.vx)*q;b.vy+=(dy/d*v+Math.cos(b.t*7)*m*.1*Math.min(1,d/(m*.15))-b.vy)*q;b.x+=b.vx*dt;b.y+=b.vy*dt;}
+    const w=sit?.62+.38*Math.sin(b.t*2.6):.3+.7*Math.abs(Math.sin(b.t*(b.up?19:12)));b.el.style.transform=`translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${bbClamp(b.vx/m*70,-26,26).toFixed(1)}deg) scaleX(${w.toFixed(3)})`;}
+  return BB_FY.length>0||want>0;}
 // 다음 단계로: 내가 만든 방울은 그대로 두고, 나머지 방울과 친구는 스르르 사라져요 (한꺼번에 뚝 없어지지 않게)
 function bbClear(keep){[...$('bbArea').children].forEach(c=>{
   if(c.classList.contains('bye')||(keep&&c.classList.contains('made')&&!c.classList.contains('grow')))return;
@@ -4079,7 +4150,7 @@ function bbClear(keep){[...$('bbArea').children].forEach(c=>{
   c.classList.add('bye');const m=c.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});m.onfinish=()=>c.remove();});}
 function bbStart(){if(S.screen!=='bubble')$('bbArea').replaceChildren();show('bubble');const g=++BB.gen;BB.count=0;BB.party=false;BB.t0=Date.now();BB.grow=null;clearTimeout(BB.againT);BB.againT=0;bbH.clear();document.body.classList.toggle('land',BB.world==='land');
   bbClear(BB.step===1);if(BB.step===0)BB.freed=[];
-  $('bbArea').dataset.step=BB.step;if(BB.step<4){bbBow(0);bbTubIn();}else bbTubOut();
+  $('bbArea').dataset.step=BB.step;if(BB.step<4){bbBow(0);bbTubIn();}else bbTubOut();$('bbYard').classList.toggle('fin',BB.step===4);bbPhyGo();
   clearInterval(BB.timer);clearInterval(BB.hintT);BB.timer=null;BB.mode=BB.step===2?'color':'free';BB.goal=roundHook('bbGoal',BB.step)||5;BB.wand=null;$('bbArea').classList.toggle('making',BB.step===0);
   if(BB.step===0)BB.giant=(S.party&&S.party.pals[0])||pick(BB.world==='land'&&LAND.length?LAND:CHARS);   // 이번 이야기에서 방울에 갇힐 친구
   if(BB.step===2)BB.target=pick(BTINT.filter(t=>t!==BB.target&&t[1]!==(BB.world==='sea'?'파란':'분홍')));   // 낮 하늘엔 파란 방울, 노을엔 분홍 방울이 바탕과 닮아서 찾기 목표로는 안 내요
@@ -4121,16 +4192,18 @@ function bbSpawn(){if(S.screen!=='bubble'||BB.step<1||BB.step>2)return;const A=$
   let left=Math.random()*(W-s);
   if(BB.mode==='color'){
     // 처음과 마지막 목표색을 터뜨린 직후엔 목표색을 우선. 새 방울끼리 겹치지 않도록 빈 쪽으로 보내요.
-    const low=[...A.querySelectorAll('.bb.tint')].filter(x=>x.getBoundingClientRect().top>H*.58);
-    const gap=x=>low.reduce((d,el)=>Math.min(d,Math.abs(x+s/2-(el.offsetLeft+el.offsetWidth/2))),W);
+    const low=[...A.querySelectorAll('.bb.tint')].filter(x=>x._p&&x._p.y>H*.4);
+    const gap=x=>low.reduce((d,el)=>Math.min(d,Math.abs(x+s/2-el._p.hx)),W);
     if(low.length){for(const q of [.09,.36,.63,.91]){const x=q*(W-s);if(gap(x)>gap(left))left=x;}}
     const t=bbNeedsColor()||Math.random()<.5?BB.target:pick(BTINT);b.classList.add('tint');b.style.setProperty('--t',t[0]);b.style.setProperty('--tf',`var(--bbf${BTINT.indexOf(t)})`);b.dataset.tint=t[1];}
-  b.style.cssText+=`;left:${left}px;width:${s}px;height:${s}px;--dur:${(7+Math.random()*4)*(rainbow?1.3:1)}s;--rise:${H+s*1.2}px`;
+  b.style.cssText+=`;left:${left}px;width:${s}px;height:${s}px;`;
   b.innerHTML=`<div class="bbw" style="animation-delay:-${(Math.random()*3).toFixed(2)}s"><img src="${charSrc(ch)}" alt=""></div>`;
   b.addEventListener('pointerdown',e=>{e.preventDefault();bbPop(b);});b._ch=ch;
-  b.addEventListener('animationend',e=>{if(e.target===b)b.remove();});roundHook('bbSpawn',b);
-  const m=bbTubPuff(2,.8);if(m){const a=A.getBoundingClientRect(),w=parseFloat(b.style.width),l=parseFloat(b.style.left);b.style.setProperty('--x0',(m.x-a.left-l-w/2)+'px');b.style.setProperty('--y0',(m.y-a.top-H+w/2)+'px');b.style.setProperty('--s0','.12');}   // 통에서 뽀글
-  A.appendChild(b);}
+  roundHook('bbSpawn',b);
+  const m=bbTubPuff(2,.8),w=parseFloat(b.style.width),l0=parseFloat(b.style.left);let l=l0;   // 통에서 뽀글 나와 제자리로 퍼지며 올라가요
+  if(!b.classList.contains('tint')){const z=(W-w)*(document.body.classList.contains('rd-wind')?.72:1),gap=x=>{let d=W*.3;for(const o of bbBod){const q=o._p;if(!o._pop&&q.hy==null&&q.y>H*.25)d=Math.min(d,Math.abs(q.hx-x-w/2)-q.r-w/2);}return d;};
+    for(let i=0;i<5;i++){const x=Math.random()*z;if(gap(x)>gap(l)+W*.02)l=x;}}   // 이미 올라가는 방울과 겹치지 않는 자리
+  A.appendChild(b);bbBody(b,w,m?m.x:l+w/2,m?m.y:H+w/2,{hx:l+w/2,vy:-H*.3,up:H*(.105+Math.random()*.05)*(rainbow?.8:1)});}
 function bbMini(x,y,free){const A=$('bbArea'),Ar=A.getBoundingClientRect();   // 무지개 방울·크게 만든 방울이 터지면 작은 방울이 와르르 (free: 덤이라 세지 않아요)
   for(let i=0;i<7;i++){const s=Math.min(Ar.width,Ar.height)*(.07+Math.random()*.05),b=document.createElement('div');b.className='bb mini'+(free?' free':'');
     b.style.cssText=`left:${x-Ar.left-s/2}px;top:${y-Ar.top-s/2}px;width:${s}px;height:${s}px;--dur:${3.5+Math.random()*2}s;--dx:${(Math.random()-.5)*40}vw`;
@@ -4143,7 +4216,8 @@ function bbPop(b){if(b._pop||!b.isConnected)return;b._pop=true;const r=b.firstEl
     if(b._ch&&BB.step===1&&BB.freed.length<3&&b._ch!==BB.giant&&!BB.freed.includes(b._ch)){BB.freed.push(b._ch);bbSit(b._ch,face);}   // 꺼내 준 친구는 잔디에 앉아 구경하다가 마지막에 같이 불어요
     else bbRun(im.src,face);}
   if(BB.step>=1&&BB.step<=2&&!b.classList.contains('mini')){bbSeed(px,py,tint||rand(BB_FLC));if(b.matches('.rainbow,.huge'))BB_FLC.slice(0,3).forEach((c,i)=>bbSeed(px,py,c,.08+i*.07));}
-  if(b.classList.contains('rain')&&BB.step===4&&!BB.party)bbBow(Math.min(1,((BB.bowN=(BB.bowN||0)+1))/15));
+  if(b.classList.contains('rain')&&BB.step===4&&!BB.party){const v=Math.min(1,(BB.bowN=(BB.bowN||0)+1)/15),g=BB.gen,w=document.querySelector('#bbYard .bow').getBoundingClientRect(),t=(v*134-34)*Math.PI/180,X=w.left+w.width*(.5+.4*Math.sin(t)),Y=w.top+w.height*(.86-.68*Math.cos(t));
+    bbFx.seed(px,py,X,Y,col,()=>{if(BB.gen!==g||BB.party||v<BB.bow)return;bbBow(v);hmSpark(X,Y,false);});}   // 색 방울이 하늘로 날아가 무지개를 이어요
   b.remove();burst(px,py,b.classList.contains('rainbow')?26:8,r.width*.7);sfx.pop();
   if(b.classList.contains('rainbow')){bbMini(r.left+r.width/2,r.top+r.height/2);[0,1,2,3,4,5].forEach(i=>bell(mtof(PENT[i+2]),i*.05,.12,.45));
     if(!BB.party)say('우와! 무지개 방울이에요!');}
@@ -4203,13 +4277,13 @@ function bbNew(cls){
   if(!BB.bag||!BB.bag.length)BB.bag=shuffle((BB.world==='land'&&LAND.length?LAND:CHARS).slice());
   const ch=BB.bag.pop(),b=document.createElement('div');b.className='bb made '+cls;b._ch=ch;
   b.innerHTML=`<div class="bbw" style="animation-delay:-${(Math.random()*3).toFixed(2)}s"><img src="${charSrc(ch)}" alt=""></div>`;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();bbPop(b);});b.addEventListener('animationend',e=>{if(e.target===b)b.remove();});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();bbPop(b);});
   roundHook('bbMade',b,++BB.nth);return b;}
-// (x,y)를 가운데로 둥실 띄우기
-function bbFloat(b,x,y,s){const W=$('bbArea').clientWidth,tx=Math.max(s*.5,Math.min(W-s*.5,x+(Math.random()-.5)*W*.3));
-  b.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;--dur:${(b.classList.contains('huge')?25+Math.random()*6:15+Math.random()*5).toFixed(1)}s;--rise:${(y+s).toFixed(0)}px;--dx:${(tx-x).toFixed(0)}px`;}   // 크게 만든 방울은 느릿느릿 떠서 터뜨리기 단계까지 남아요
+// (x,y)를 가운데로 둥실 띄우기: 위쪽 진행 그림을 가리지 않는 빈자리로 가서 머물러요. 크게 만든 방울은 더 오래
+function bbFloat(b,x,y,s,o){const H=bbA.clientHeight,r=s/2,lo=Math.min(.42,.2+r/H),[hx,hy]=bbRoom(x,r,lo,Math.max(lo+.06,.62-r/H*.6));
+  bbBody(b,s,x,y,{hx,hy,stay:(b.classList.contains('huge')?60:42)+Math.random()*14,vy:-H*.12,...o});}
 function bbBlow(x,y,k=.85+Math.random()*.3,n=1){if(BB.made>=BB.need||!BB.wand)return;
-  const b=bbNew('');bbFloat(b,x,y,bbUnit()*k);$('bbArea').appendChild(b);bbCount(n,k);}
+  const b=bbNew('');$('bbArea').appendChild(b);bbFloat(b,x,y,bbUnit()*k);bbCount(n,k);}
 // 채 끝에 방울을 붙여 둬요. 대고 있는 동안 0.7배에서 1.9배까지 커지고, 가장 커지면 저절로 둥실 (auto: 가만히 있을 때 도와주는 방울)
 const bbHoldK=G=>.7+1.2*Math.min(1,(Date.now()-G.t)/BB_GROW);
 function bbHold(x,y,auto){
@@ -4232,8 +4306,10 @@ function bbHoldAt(x,y){const G=BB.grow;G.x=x;G.y=y;G.b.style.translate=`${x}px $
 function bbLet(flick){
   const G=BB.grow;if(!G)return;BB.grow=null;
   const k=bbHoldK(G),s=G.s*k/1.9,b=G.b,age=Date.now()-G.t;
-  G.an.cancel();b.classList.remove('grow');if(age>110)b.classList.add('fly');if(k>=1.5)b.classList.add('huge');
-  bbFloat(b,G.x,G.y-s*.42,s);bbCount(k>=1.5?2:flick&&age<220?.5:1,k);
+  G.an.cancel();b.classList.remove('grow');if(k>=1.5)b.classList.add('huge');
+  const w=BB.wand,a=bbA.getBoundingClientRect();bbFloat(b,G.x,G.y-s*.42,s,age>110?{k:1,t:.5,vx:bbClamp((w.av||0)*4,-200,200),vy:-innerHeight*.1}:null);
+  if(age>110){bbFx.neck(a.left+G.x,a.top+G.y,w.w*.34,()=>b.isConnected&&!b._pop&&[a.left+b._p.x,a.top+b._p.y,b._p.r]);b._p.sq=-9;bbSquash(b,1,0,1.5);}   // 채에서 쭈욱 늘어났다 톡 떨어져 출렁
+  bbCount(k>=1.5?2:flick&&age<220?.5:1,k);
 }
 // 이끄는 손이 아직 닿아 있으면 새 방울을 다시 붙여요 (휙휙 젓는 동안에는 기다려요)
 function bbAgain(ms=190){const g=BB.gen;if(BB.againT)return;BB.againT=setTimeout(()=>{BB.againT=0;
@@ -4289,8 +4365,9 @@ function bbEmpty(x,y){
 function bbRescue(g,b){
   const image=b.querySelector('img'),shell=b.querySelector('.bbw');
   const active=()=>BB.gen===g&&BB.step===3&&BB.gt<3&&S.screen==='bubble';
-  const reset=()=>{b.classList.remove('pulling','ready');image.style.translate='';shell.style.transform='';};
-  dragTap(b,{can:active,down:(e,d)=>{b._dn=e.pointerId;b._d=d;b.classList.add('pulling');sfx.pick();},start:()=>b.classList.add('pulling'),
+  const reset=()=>{const t=shell.style.transform;b.classList.remove('pulling','ready');image.style.translate='';shell.style.transform='';
+    if(t)shell.animate([{transform:t},{transform:'scale(.93,1.05)'},{transform:'scale(1.05,.96)'},{transform:'scale(.985,1.01)'},{transform:'none'}],{duration:560,easing:'ease-out'});};   // 놓으면 출렁
+  dragTap(b,{can:active,down:(e,d)=>{b._dn=e.pointerId;b._d=d;b.classList.add('pulling');bbFx.ring(e.clientX,e.clientY,b.offsetWidth*.2);sfx.pick();},start:()=>b.classList.add('pulling'),
     move:(e,d)=>{
       if(!active())return;
       const z=b.offsetWidth,dx=e.clientX-d.sx,dy=e.clientY-d.sy,len=Math.hypot(dx,dy),k=Math.min(1,z*.69/Math.max(1,len));
@@ -4298,7 +4375,7 @@ function bbRescue(g,b){
       if(ready&&!b.classList.contains('ready'))bell(880,0,.12,.24);
       b.classList.toggle('ready',ready);
       image.style.translate=dx*k+'px '+dy*k+'px';
-      shell.style.transform='scale('+(1-Math.min(.09,len/z*.12))+')';
+      const q=Math.min(1,len/(z*.5)),an=Math.atan2(dy,dx);shell.style.transform=`translate(${dx*k*.12}px,${dy*k*.12}px) rotate(${an}rad) scale(${1+q*.15},${1-q*.07}) rotate(${-an}rad)`;   // 당기는 쪽으로 막이 쭈욱
     },lost:reset,
     tap:()=>{reset();if(active())bbGiantTap(g);},
     drop:(e,d)=>{

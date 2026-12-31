@@ -31,7 +31,7 @@ class Static(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if '..' in path or not re.fullmatch(r'/(?:index\.html|manifest\.json|sw\.js|(?:chars|music|icons|voice)/[A-Za-z0-9_./-]+)?', path):
+        if '..' in path or not re.fullmatch(r'/(?:(?:index|classic)\.html|manifest\.json|sw\.js|(?:chars|music|icons|voice|css|js|sfx|world|train)/[A-Za-z0-9_./-]+)?', path):
             self.send_error(404)
             return None
         return super().send_head()
@@ -41,7 +41,7 @@ srv=ThreadingHTTPServer(('127.0.0.1',0),Static)
 Thread(target=srv.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%d/'%srv.server_port
 pw=sync_playwright().start()
-browser=pw.chromium.launch(headless=True,args=['--mute-audio','--disable-background-networking'])
+browser=pw.chromium.launch(headless=True,channel='chrome',args=['--mute-audio','--disable-background-networking'])
 ctx=browser.new_context(viewport={'width':1280,'height':800},has_touch=True,service_workers='allow' if 'offline' in cases else 'block',locale='ko-KR')
 errors=[]
 ctx.route('**/*',lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
@@ -50,8 +50,8 @@ page.set_default_timeout(16000)
 page.on('pageerror',lambda e: errors.append(str(e)))
 page.on('response',lambda r: errors.append((r.status,r.url)) if r.status>=400 and 'favicon' not in r.url else None)
 page.add_init_script('Object.defineProperty(navigator,"onLine",{get:()=>false})')
-page.goto(url,wait_until='domcontentloaded')
-ev=page.evaluate;wait=page.wait_for_function;sleep=page.wait_for_timeout
+page.goto(url+'classic.html',wait_until='domcontentloaded')
+ev=page.evaluate;ev("()=>{window.__ego=false;window.__twist='';window.__sur='';BB.rn=0}");wait=page.wait_for_function;sleep=page.wait_for_timeout
 touch=ctx.new_cdp_session(page)
 def pt(x,y):return {'x':round(x),'y':round(y)}
 def press(kind,*pts):
@@ -170,11 +170,11 @@ def bubble_test(width=1280,height=800):
     assert page.locator('#bbGiant.ready').count()==1
     press('touchEnd')
     wait("BB.step===4");sleep(710)
-    fx,fy=xy('#bbArea .pal2')
+    fx,fy=xy('#bbArea .pal2.host')
     assert fx<width*.4,(fx,width)
     drag(fx,fy,width*.8,fy,steps=15)
     sleep(270)
-    newx,_=xy('#bbArea .pal2')
+    newx,_=xy('#bbArea .pal2.host')
     assert newx>width*.65,(fx,newx)
     print('Rescue, carry over and steer',width,round(fx),round(newx),flush=True)
     tap('#bbBack');sleep(650)
@@ -226,9 +226,9 @@ def rotate_test():
     assert ev('BB.gt===1')
     drag(x,y,x-120,y)
     wait("BB.step===4");sleep(550)
-    assert on_screen('#bbArea .pal2')[0]<390*.4
+    assert on_screen('#bbArea .pal2.host')[0]<390*.4
     resize(844,390)
-    assert on_screen('#bbArea .pal2')[0]<844*.4
+    assert on_screen('#bbArea .pal2.host')[0]<844*.4
     tap('#bbBack');sleep(515)
     page.locator('#goShadow').tap();sleep(710)
     page.touchscreen.tap(*shadow(0));page.touchscreen.tap(*animal(0));sleep(840)
@@ -261,7 +261,7 @@ def offline_test():
     x,y=xy('#bbGiant')
     drag(x,y,x+285,y)
     wait("BB.step===4");sleep(530)
-    assert on_screen('#bbArea .pal2')[0]>1280*.6
+    assert on_screen('#bbArea .pal2.host')[0]>1280*.6
     tap('#bbBack');sleep(620)
     print('Offline after install:',version,'resources:',count)
     check()
