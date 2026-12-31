@@ -26,18 +26,6 @@ BTINT.forEach(([,a])=>{add(`이번엔 ${a} 방울만 터뜨려요!`,'bb');add(`$
 NAMES.forEach(n=>{add(`어머! ${ga(n)} 큰 비눗방울 안에 있어요! 톡톡 눌러요!`,'bb');add(`${ga(n)} 나왔어요! 고마워요!`,'bb');add(`고마워! ${ga(n)} 무지개 방울을 불어요! 톡톡 터뜨려요!`,'bb');});
 // 까꿍
 NAMES.forEach(n=>{add(`나는 ${iya(n)}! 숨을게, 잘 봐!`,'pk');add(`까꿍! ${eul(n)} 찾았어요! 한 친구가 더 있어요`,'pk');add(`까꿍! ${eul(n)} 찾았어요!`,'pk');});
-// 밥 주기 + 요리
-Object.entries(FEEDS).forEach(([wk,w])=>{const unit=wk==='sea'?'마리':'개';
-  const asks=[];w.items.forEach(it=>{asks.push([it,`${it.say} 주세요!`]);asks.push([it,`${it.say} 두 ${unit} 주세요!`]);});
-  asks.forEach(([it,a])=>{add(a,'fd');w.items.forEach(o=>{if(o!==it)add(`${o.wrong} ${a}`,'fd');});});
-  add(`배가 빵빵해요! ${w.who} 배를 톡톡 두드려 줘요`,'fd');
-  const c=COOK[wk==='land'?'land':'sea'];
-  ['','이번엔 '].forEach(p=>add(`${p}${iga(w.who)} 배고파요! 맛있는 ${eul(c.dish)} 만들어 줘요!`,'cook'));
-  c.ing.forEach(([,nm])=>{add(`${nm} 퐁당!`,'cook');add(`${eul(nm)} 냄비에 넣어요!`,'cook');});
-  add(`보글보글! 맛있는 ${c.dish} 다 됐어요!`,'cook');add(`이제 안 뜨거워요! ${w.who}한테 갖다줘요!`,'cook');
-  add(`이번엔 ${iga(w.who)} 좋아하는 간식을 줘요!`,'cook');add(`그릇을 톡 눌러서 ${w.who}한테 줘요!`,'cook');
-  add(`${w.who} 기분 최고예요! 고마워요!`,'fd');});
-add('둘! 배불러요! 고마워요!','fd');
 // 그림자
 NAMES.forEach(n=>{add(`${n}! 어느 그림자일까요?`,'sh');add(`여기는 ${eul(n).slice(0,-1)} 그림자예요`,'sh');add(`${n}!`,'name');});
 // 악단
@@ -61,13 +49,11 @@ NAMES.forEach(n=>{add(`이번엔 ${n}한테 줘요!`,'ft');add(`${n}도 냠냠! 
 Object.values(CK_NAME).forEach(t=>{add(t,'ck');add(`${t}! 우와, 예쁜 케이크예요! 이제 초를 꽂아요!`,'ck');add(`${t}! 우와, 예쁜 트리예요! 이제 꼭대기에 별을 달아요!`,'ck');});
 NAMES.forEach(n=>add(`와! ${n}, 메리 크리스마스!`,'ck'));   // 크리스마스 파티
 NAMES.forEach(n=>{add(`오늘은 ${n} 생일이에요! 케이크를 예쁘게 꾸며 줘요!`,'ck');add(`오늘은 ${n} 생일이에요! 어떤 케이크가 좋을까요?`,'ck');add(`사랑하는 ${n}, 생일 축하해요! 이제 촛불을 톡 눌러요! 후~`,'ck');add(`사랑하는 ${n}, 생일 축하해요! 이제 입으로 촛불을 후~ 불어요!`,'ck');add(`와! ${n}, 생일 축하해요!`,'ck');});
-// 목욕
-NAMES.forEach(n=>{add(`${ga(n)} 진흙 웅덩이를 찾았어요! 톡톡 눌러 봐요!`,'ba');add(`${ga(n)} 물감 놀이를 해요! 물감 통을 톡톡 눌러 봐요!`,'ba');
-  add(`반짝반짝! ${ga(n)} 깨끗해졌어요!`,'ba');add(`${ga(n)} 침대에 누웠어요. 토닥토닥 해 줘요!`,'ba');add(`잘 자요, ${n}!`,'ba');add(`좋은 아침, ${n}!`,'ba');});
 // 병원 (v49)
 NAMES.forEach(n=>{HO_STORY.forEach(st=>add(st.intro(n),'ho'));add(`와! ${ga(n)} 다 나았어요! 고마워요!`,'ho');});
 Object.values(HO_ASK).forEach(t=>add(t,'ho'));Object.values(HO_RUBSAY).forEach(t=>add(t,'ho'));Object.values(HO_BEAT1).forEach(t=>add(t,'ho'));
-HO_STORY.forEach(st=>st.steps.forEach((k,i)=>{const nx=st.steps[i+1];if(nx)add(`${HO_DONE[k]} ${HO_ASK[nx]}`,'ho');}));
+add(HO_WRAPSAY,'ho');
+HO_STORY.forEach(st=>st.steps.forEach((k,i)=>{const nx=st.steps[i+1];if(nx&&k!=='ice'&&nx!=='ice')add(`${HO_DONE[k]} ${HO_ASK[nx]}`,'ho');}));
 // 자아 있는 친구들 (v75, js/ego.js)
 if(window.EgoEngine&&EgoEngine.voiceLines)EgoEngine.voiceLines().forEach(t=>add(t,'ego'));
 // 판 감독 (v77, js/round.js)

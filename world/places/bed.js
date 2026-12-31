@@ -388,7 +388,7 @@ export default {
   // 가득 찬 침대에 또 올라오면: 가장 오래 안 만진 친구가 폴짝 내려와 자리를 내줘요
   yield1(p, f) {
     let b = null, m = 1e9; for (const s of p.seats) { const o = s.in; if (!o || !awake(o) || o.under || o.ptr || W.t - o.tchT < 4) continue; const t = o.tchT || 0; if (t < m) { m = t; b = o; } } if (!b) return false; const s = b.slot, q = this.calm(p);
-    b.offT = W.t + 1.6; b.launch((p.X(1150) - b.s.cx) / .92, -960); b.bedOk = 0; b.lane = 756; b.gape(.6, 1.5); S.play('hop', { x: b.x, v: q ? .2 : .5 }); if (!q) b.say('어서 와!', { again: 6 }) || b.laugh(); f.put(s); return true;
+    b.offT = W.t + 1.6; b.launch((p.X(1150) - b.s.cx) / .92, -960); b.bedOk = 0; b.lane = 756; b.gape(.6, 1.5); S.play('hop', { x: b.x, v: q ? .2 : .5 }); if (!q) b.say('히히, 비켜줄게!', { again: 6 }) || b.laugh(); f.put(s); return true;
   },
   init(p) {
     roomInit(p, { bg: 'bg_bed', lamp: { x: LX, y: 440 }, win: { x: WX, y: WY, w: WW, h: WW * 640 / 622, tap: q => this.sky(p, q), after: R => this.moon(p, R) }, dark: [.31, .35, .66], auto: false }); p.wind.bg = true;

@@ -602,7 +602,7 @@ const BM = new Float32Array(4);
 function munch(f) {
   if (doing(f, 'munch')) { Q(f).a.t = Math.max(Q(f).a.t, .5 + Q(f).a.n * .3); return; } act(f, 'munch', { dur: 3.2, on(f, a, q) { q.bam = .01; q.bd = f.m.an.m[0] > .5 ? -1 : 1; q.b1 = 1; snd('rustle', f, .4, 1.2); }, end(f, a, q) { q.bam = 0; f.mouthTo = 1; }, tick(f, dt, a, q) {
     q.bam += (q.b1 * smooth(0, .2, a.t) - q.bam) * Math.min(1, dt * 20); f.gape(.05, Math.sin(a.t * 21) > 0 ? 1.34 : 1); if (a.t < .5 + a.n * .3) return; if (++a.n > 6) return true; q.b1 = 1 - a.n * .165; const m = f.pt('m', P1); snd('chomp', f, .45, 1 + .05 * a.n); f.s.squash(-130); f.s.wobble(q.bd * 120); FX.burst(K.leaf, m.x + q.bd * 20, m.y + 10, 2, { sp: 240, s: 22, s1: 14, g: 700, life: .7, vr: 6, cs: [[.50, .84, .28], [.36, .72, .22]] });
-    if (a.n === 6) { f.s.squash(-300); if (!f.say('냠냠!', { again: 6 })) f.laugh(); FX.hearts(m.x, m.y - f.h * .3, 2); }
+    if (a.n === 6) { f.s.squash(-300); if (!f.say('음~ 좋아!', { again: 6 })) f.laugh(); FX.hearts(m.x, m.y - f.h * .3, 2); }
   } });
 }
 give('panda', {

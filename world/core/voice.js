@@ -9,7 +9,7 @@ const PAIR = { '이': ['이', '가'], '은': ['은', '는'], '을': ['을', '를
 export const J = (w, j) => { const c = w.charCodeAt(w.length - 1) - 0xAC00, b = c >= 0 && c < 11172 && c % 28 > 0, P = PAIR[j]; return w + (P ? P[b && !(j === '으로' && c % 28 === 8) ? 0 : 1] : j); };
 
 // 톤이 센 말은 작게, 드물게: [크기, 온 마을에서 다시 말하기까지 초]. 나머지는 10초
-const CALM = { '으악, 차가워!': [.6, 45], '깜짝이야, 히히!': [.7, 25], '히히!': [.8, 12], '히히히, 간지러워!': [.62, 26], '히히, 장난이야!': [.66, 25] };
+const CALM = { '으악, 차가워!': [.6, 45], '깜짝이야, 히히!': [.7, 25], '히히!': [.8, 12], '히히히, 간지러워!': [.62, 26], '히히, 장난이야!': [.66, 90] };
 export const V = {
   on: true, rate: 1, quiet: null, set: null, fset: null, dir: 'voice/g5/', fdir: 'voice/f1/', now: null, next: null, t: 0, lolT: 0, lastEnd: -99, hist: new Map(), miss: new Set(), caption: null,
   init() { const P = window.VOICE_PACK, F = window.FRIEND_PACK; if (P && P.h) { this.set = new Set(P.h.split(' ')); this.dir = `voice/${P.id}/`; } if (F && F.h) { this.fset = new Set(F.h.split(' ')); this.fdir = `voice/${F.id}/`; } },

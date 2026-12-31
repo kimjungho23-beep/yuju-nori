@@ -29,10 +29,14 @@ try {
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id).res(d.result || {}); pend.delete(d.id); } };
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.navigate', { url: 'http://localhost:8765/classic.html?gen=' + Date.now() });
-  for (let i = 0; i < 50; i++) { await sleep(200); if (await ev(`typeof ALLCH!=='undefined'&&typeof COOK!=='undefined'`)) break; }
+  for (let i = 0; i < 50; i++) { await sleep(200); if (await ev("typeof HO!=='undefined'&&document.readyState==='complete'")) break; }
   const lits = fs.readFileSync(path.join(DIR, 'literals.json'), 'utf8');
   const gen = fs.readFileSync(path.join(DIR, 'gen.js'), 'utf8');
-  const out = await ev(`(${gen})(${lits})`);
+  // 마을과 기차, 예전 놀이의 녹음도 한 목록을 써요. 기존 문장과 순서를 보존하고 새 문장만 추가해요.
+  const current = await ev(`(${gen})(${lits})`);
+  const out = JSON.parse(fs.readFileSync(path.join(DIR, 'lines.json'), 'utf8'));
+  const seen = new Set(out.map(row => row.t));
+  out.push(...current.filter(row => !seen.has(row.t)));
   fs.writeFileSync(path.join(DIR, 'lines.json'), JSON.stringify(out, null, 0).replace(/},{/g, '},\n{'), 'utf8');
   const chars = out.reduce((a, o) => a + o.t.length, 0);
   const tags = {}; out.forEach(o => tags[o.tag] = (tags[o.tag] || 0) + 1);

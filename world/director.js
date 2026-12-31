@@ -1,6 +1,6 @@
 // 연출: 오늘 누가 나와 있을지, 새 날마다 달라지는 '아침 장면', 노는 중에 저절로 생기는 작은 일, 가만히 있을 때, 하루의 시작과 끝
 //  - 아침 장면(SC): 새 날에 하나. 본 것은 다 돌 때까지 다시 안 나와요. 말도 화살표도 없이 '만지고 싶은 모습'으로 벌여 놓기만 해요
-//  - 작은 일(SM): 손이 쉬는 틈에 30~50초마다 하나. 유주가 만지고 있는 친구는 건드리지 않아요
+//  - 작은 일(SM): 손이 쉬는 틈에 45~70초마다 하나. 유주가 만지고 있는 친구는 건드리지 않아요
 import { W, G, clamp, lerp, rnd, pick, chance, smooth } from './core/world.js';
 import { FX, K } from './core/fx.js';
 import { S, Music } from './core/sound.js';
@@ -208,7 +208,7 @@ export const Dir = {
   t: { soak, napTub, put, fill, grime },   // 시험용
   game: null, A: null, idleT: 0, say: 0, seed: 0, met: {}, been: {}, fond: {}, ev: [], days: 0, sc: null, smT: 34, last: [],
   async start(game, o) {
-    this.game = game; this.o = o; Plants.init(); this.idleT = rnd(9, 14); this.smT = rnd(26, 38); this.day = new Date().toDateString(); let h = 0; for (const c of this.day) h = (h * 31 + c.charCodeAt(0)) >>> 0; this.seed = h;
+    this.game = game; this.o = o; Plants.init(); this.idleT = rnd(18, 26); this.smT = rnd(36, 50); this.day = new Date().toDateString(); let h = 0; for (const c of this.day) h = (h * 31 + c.charCodeAt(0)) >>> 0; this.seed = h;
     // 누가 만져 주면 붙잡아 둔 마음을 놓아 주고, 유주가 좋아하는 친구를 세어 둬요
     W.on('down', (p, t) => { if (!t || !t.isFriend) return; if (t.stayT && !(this.ld && this.ld.f === t)) this.free1(t); if (this.sc && this.sc.touch) this.sc.touch(t); });
     W.on('tap', (t, p) => { const q = this.ld; if (!q || q.f !== t || p.t > .5 || W.cam.to) return; this.ld = null; this.free1(t); if (W.step(q.s, t)) W.after(.4, () => { if (!t.held && !t.slot) t.walk([300, 420, 180, 540].map(d => q.e + q.s * d).find(x => !blind(x)) || q.e + q.s * 300, f => f.hop(0, 1.1)); }, t); });   // 부르는 친구를 톡: 같이 옆방으로
@@ -324,9 +324,15 @@ export const Dir = {
     if (this.nap) { if (!this.sun1 && chance(dt)) { const f = W.friends.find(f => (f.mode === 'free' || f.mode === 'slot') && !f.ptr && !f.air && !f.bedT && W.t - (f.tchT || -9) > 4); if (f) f.sleep(); } return; }   // 밤에 깨워도 조금 있으면 다시 스르르
     const q = this.ld, p = q && q.f.ptr; if (q && (q.f.dead || q.f.held || q.f.slot || W.t > q.t || Math.abs(W.cam.x + W.vw / 2 - q.e + q.s * W.vw / 2) > 60 || p && (p.t > .5 || p.mode === 'drag' && (!p.rub || p.path > 90)))) { this.ld = null; if (p) this.free1(q.f); }   // 문지르거나 집거나 화면이 벌써 옮겨 갔으면 이끌기는 그만
     if (asking()) return; const busy = W.ptr.size > 0; this.stage(dt); this.clear(dt);
-    // 작은 일: 유주가 놀고 있을 때(1분 안에 만진 적 있음), 손이 1.2초 쉬는 틈에
-    if (W.idle < 60 && !(sc && sc.t < 20)) this.smT -= dt; if (this.smT < 0 && !busy && W.idle > 1.2 && !W.cam.to && !W.focus) this.tiny();
-    if (W.idle < 1) { this.idleT = rnd(11, 17); return; } this.idleT -= dt; if (this.idleT > 0) return; this.idleT = rnd(12, 20); this.nudge();
+    // 손이 쉬는 틈에만 나서고, 작은 일과 먼저 말 걸기가 연달아 나오지 않게 해요.
+    if (W.idle < 60 && !(sc && sc.t < 20)) this.smT -= dt;
+    if (busy || W.idle < 1 || W.cam.to || W.focus) { this.idleT = rnd(18, 26); return; }
+    if (this.smT < 0 && W.idle > 2.5 && this.tiny()) return;
+    this.idleT -= dt;
+    if (this.idleT > 0) return;
+    this.idleT = rnd(22, 32);
+    this.smT = Math.max(this.smT, 18);
+    this.nudge();
   },
   // 눈앞에 늘 네다섯 명은 있게: 모자라면 가까운 친구가 화면 안 빈자리로 걸어 들어와요
   room(f, v = W.cam.x) { const U = W.friends.filter(o => o !== f && !o.hide && o.s.cx > v && o.s.cx < v + W.vw), B = W.things.filter(t => t.kind === 'snow' && t.w > 100 && t.x > v && t.x < v + W.vw); let b = null, bd = -1e9; for (let i = 0; i < 18; i++) { const x = v + rnd(100, W.vw - 100), p = W.placeAt(x), q = (p.def.avoid || []).find(q => x > p.x + q[0] && x < p.x + q[1]), d = Math.min(320, ...U.map(o => Math.abs((o.act && o.act.x !== undefined ? o.act.x : o.s.cx) - x) - (o.w + f.w) * .4), ...B.map(o => Math.abs(o.x - x) - (o.w + f.w) * .4)) - (q ? q[2] ? 60 : 400 : 0) - (high(f, x) ? 300 : 0); if (d > bd) { bd = d; b = x; } } return b; },
@@ -357,11 +363,11 @@ export const Dir = {
     const gate = s => clamp(s < 0 ? W.cam.x - f.w * .5 - 60 : W.cam.x + W.vw + f.w * .5 + 60, 70, W.len - 70), ok = s => !W.seen(gate(s), f.w * .4); let s = x < c ? -1 : 1; if (!ok(s)) s = -s; if (!inView(f, 60) && ok(s) && ((f.x < c) !== (s < 0) || Math.abs(f.x - gate(s)) > 420)) { const X = gate(s); put(f, X, row(f, X)); } f.walk(x, f => { if (chance(.4)) f.hop(0, 1); }, row(f, x));
   },
   tiny(k) { const L = W.friends.filter(f => cool(f) && inView(f)), N = (k ? [k] : Object.keys(SM).filter(n => !this.last.includes(n)).sort(() => Math.random() - .5)); if (!k && !this.last.length) N.unshift(...(chance(.5) ? ['roll', 'lead'] : ['lead', 'roll'])); if (!k && this.unseen() && !this.last.slice(-3).includes('lead')) N.unshift('lead'); this.smT = 6;   // 켜고 처음 생기는 일은 옆방을 알려 주는 것으로. 오늘 안 간 방이 남아 있으면 이끄는 친구가 먼저
-    for (const n of N) { let ok = false; try { ok = SM[n](this, L); } catch (e) { console.warn('작은 일 실패', n, e); } if (ok) { this.last.push(n); if (this.last.length > 7) this.last.shift(); this.smT = rnd(30, 50); this.idleT = Math.max(this.idleT, 8); return n; } } return null; },
+    for (const n of N) { let ok = false; try { ok = SM[n](this, L); } catch (e) { console.warn('작은 일 실패', n, e); } if (ok) { this.last.push(n); if (this.last.length > 7) this.last.shift(); this.smT = rnd(45, 70); this.idleT = Math.max(this.idleT, 18); return n; } } return null; },
   // 가만히 있으면 한 친구가 먼저 말을 걸거나, 장소마다 정해 둔 '먼저 해 보이기'를 해요
   nudge() {
     const L = W.friends.filter(f => inView(f, -90) && f.mode !== 'sleep' && f.mode !== 'held' && !f.hide && !f.glass && !f.hid); if (!L.length) { SM.peek(this, []); return; } this.say++; const n = this.say % 4; if (n === 2 || n === 0) for (const p of W.places) if (p.vis && p.def.hint && p.def.hint(p, L)) return; const f = pick(L);
-    if (n === 3 && !f.slot && !f.air) { f.toGlass(true); return; } if (n === 1) { f.say(['유주야! 나랑 놀자!', '유주야, 왔구나!', '유주야! 또 만났네!'], { again: 30 }) || f.cry(.6); if (!f.slot) f.hop(0, 1.2); else f.s.squash(-300); const h = f.s.at(.5, .02, {}); FX.add({ k: K.bang, x: h.x, y: h.y - 30, s0: 10, s1: 44, life: .5, c: [1, .9, .4] }); return; } if (!this.tiny()) f.trick();
+    if (n === 3 && !f.slot && !f.air) { f.toGlass(true); return; } if (n === 1) { f.say(['유주야! 나랑 놀자!', '유주야, 왔구나!', '유주야! 또 만났네!'], { again: 30 }) || f.cry(.6); if (!f.slot) f.hop(0, 1.2); else f.s.squash(-300); const h = f.s.at(.5, .02, {}); FX.add({ k: K.bang, x: h.x, y: h.y - 30, s0: 10, s1: 44, life: .5, c: [1, .9, .4] }); return; } f.trick();
   },
 
   // ---- 하루의 끝과 시작 ----

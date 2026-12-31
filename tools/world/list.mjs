@@ -12,6 +12,8 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), at = p => path.join(ROOT, p), OUT = 'world/files.js';
 const LISTS = ['index.html', 'classic.html', 'manifest.json', 'icons', 'voice/list.js', 'voice/friends.js', 'sfx', 'music', 'chars', 'js', 'css', 'train', 'world'];
+// 문장 번호를 유지한 채 다시 편집한 '옷'과 '목'은 기기에 저장된 예전 무음 파일보다 내용 해시가 우선해요.
+LISTS.push('voice/g5/31a4bdf6.mp3', 'voice/g5/ab520f04.mp3');
 const TEXT = /\.(html|js|mjs|css|json|svg|txt)$/;
 const git = (...a) => { try { return execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).split('\n').filter(Boolean); } catch { return []; } };   // 읽기만 해요. 깃이 없으면 빈 목록
 const ignored = new Set(git('ls-files', '--others', '--ignored', '--exclude-standard', '--', ...LISTS));   // .gitignore에 걸린 것(예: chars/원본)은 올라가지 않으니 목록에서도 빼요

@@ -1719,6 +1719,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <script src="chars/motion.js"></script>
 <script src="voice/list.js"></script>
 <script src="voice/friends.js"></script>
+<script src="js/voice_mix.js"></script>
 <script>
 // 출시판(js/app_mode.js)일 때만 달라지는 것: 화면 글(T·shown), 부모 확인(adult), 앱 안에 파일이 다 들어 있음(BUNDLED). 개인용에서는 원래 글 그대로, 확인 없이 지나가요
 const APP=window.APP||null,STORE=!!(APP&&APP.store),BUNDLED=!!(APP&&APP.bundled),T=(k,d,v)=>STORE?APP.t(k,v):d,shown=s=>STORE?APP.text(s):s,adult=fn=>STORE?APP.gate(fn):fn();
@@ -1910,7 +1911,7 @@ function applySound(){const on=soundOn();if(AU.master&&AU.ctx){const t=AU.ctx.cu
   if(!on){sayStop();bgmStop();CRY.on.forEach(cryOff);}else if(S.music&&unlocked)bgmStart();}
 // 이미 캐시된 world/sfx/*.mp3를 클래식 놀이터에서도 활용해 용량 증가 없이 부드럽고 재밌는 소리를 내요(미로딩 시 즉시 Web Audio 폴백)
 const WSFX={buf:{},wait:{},warmed:false};
-const WSFX_PRE='tap1 tap2 pick boop pop bubpop1 bubpop2 giggle1 giggle2 chomp burp1 sneeze tada sparkle whoosh pour click boing mud1 splash1 poof beep jingle squish1 yay yawn'.split(' ');
+const WSFX_PRE='tap1 tap2 bubblewipe pop pick boop bubpop1 bubpop2 giggle1 giggle2 chomp burp1 sneeze tada sparkle whoosh pour click boing mud1 splash1 poof beep jingle squish1 yay yawn'.split(' ');
 function wsfxLoad(n){
   if(WSFX.buf[n]||WSFX.wait[n])return WSFX.wait[n]||Promise.resolve(WSFX.buf[n]);
   return WSFX.wait[n]=fetch(`world/sfx/${n}.mp3`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})
@@ -1921,7 +1922,7 @@ function wsfxWarm(){
   if(WSFX.warmed)return;WSFX.warmed=true;let i=0;
   const go=()=>{if(i>=WSFX_PRE.length)return;if(document.hidden){setTimeout(go,1500);return;}
     wsfxLoad(WSFX_PRE[i++]);if(i<WSFX_PRE.length)wsfxLoad(WSFX_PRE[i++]);setTimeout(go,260);};
-  setTimeout(go,900);
+  go();
 }
 function wsfx(n,{v=.6,p=1,d=0,out}={}){
   if(document.hidden||!soundOn())return true;
@@ -2067,7 +2068,9 @@ Object.assign(sfx,{
   shutter(){if(!wsfx('click',{v:.78}))noise({f:1800,d:.045,v:.18,q:1.2});bell(mtof(84),.14,.11,.45);bell(mtof(91),.24,.09,.55);},
   undo(){if(wsfx('boop',{v:.46,p:.78}))return;tone({f:900,f2:450,d:.14,v:.18});},
   rub(){noise({f:1600,d:.08,v:.05,q:1.5});},
-  pop(){if(wsfx('pop',{v:.62,p:.92+Math.random()*.18}))return;noise({f:1900,d:.045,v:.15,q:1.2});tone({f:1200,f2:320,d:.11,v:.2});},
+  pop(p=1,v=.48){if(wsfx('pop',{v,p:p*(.94+Math.random()*.12)}))return;noise({f:1900,d:.045,v:v*.22,q:1.2});tone({f:1200*p,f2:320*p,d:.11,v:v*.34});},
+  wipe(){if(wsfx('bubblewipe',{v:.36,d:.045}))return;   // 첫 손길에는 파일을 기다리지 않고 가벼운 두 방울
+    tone({f:340,f2:790,t:.07,d:.11,v:.13});tone({f:500,f2:1060,t:.145,d:.09,v:.085});},
   giggle(){if(wsfx(Math.random()<.5?'giggle1':'giggle2',{v:.56}))return;[0,.13,.26].forEach((t,i)=>tone({f:760+i*90,f2:1080+i*90,t,d:.09,v:.12,type:'triangle'}));},
   peek(){if(wsfx('yay',{v:.54}))return;tone({f:300,f2:1200,d:.3,v:.2,type:'triangle'});[0,1,2,3].forEach(i=>bell(mtof(PENT[i+3]),.25+i*.07,.1,.4));},
   chomp(){if(wsfx('chomp',{v:.62}))return;[0,.2].forEach(t=>{tone({f:230,f2:110,t,d:.13,v:.25,type:'triangle'});noise({f:700,t,d:.08,v:.15});});},
@@ -2143,11 +2146,12 @@ function bgmApply(){const hush=bgmHushed(),c=AU.ctx;
   if(bgmTimer&&c){AU.bgm.gain.cancelScheduledValues(c.currentTime);AU.bgm.gain.setTargetAtTime(hush?0:synthVol(),c.currentTime,hush?.08:.4);}
   if(!BGA||!bgaOn)return;
   if(hush)bgaFade(0,450,()=>{if(bgmHushed())BGA.pause();});
-  else{clearInterval(bgaFadeT);bgaSync();if(!bgaOn)return;BGA.volume=0;BGA.play().then(()=>{if(!bgmHushed())bgaFade(bgaTarget(),900);}).catch(()=>{});}}
+  else{clearInterval(bgaFadeT);bgaSync();BGA.volume=0;bgaPlay(900);}}
 function bgmDuck(){
   if(bgmHushed())return;
   if(bgmTimer&&AU.ctx){const t=AU.ctx.currentTime;AU.bgm.gain.cancelScheduledValues(t);AU.bgm.gain.setTargetAtTime(synthVol(),t,SAY.busy?.08:.35);}
-  if(BGA&&bgaOn&&!BGA.paused)bgaFade(bgaTarget(),SAY.busy?180:550);
+  // 줄이던 곡을 바꾸는 예약은 살려 두고, 새 곡이 시작될 때 말하는지 다시 봐요.
+  if(BGA&&bgaOn&&!BGA.paused&&bgaCur===bgaWant)bgaFade(bgaTarget(),SAY.busy?180:550);
 }
 // 화면이 바뀔 때: 악단과 기차 화면에서는 쉬어요 (생일 케이크는 노래할 때만 ckSong에서 정밀하게 쉬어요)
 function bgmHoldScreen(id){const was=bgmHushed();BGM_HOLD.clear();if(id==='music'||id==='rail')BGM_HOLD.add('screen');if(was!==bgmHushed())bgmApply();}
@@ -2192,17 +2196,19 @@ function bgmStart(){if(bgaOn||!soundOn())return;audio();
     BGA.addEventListener('error',()=>{if(bgaF)BGA_BAD.add(bgaF);const n=bgaNext(bgaCur,bgaF);if(!n){bgaGiveUp();return;}
       bgaSet(n,0);if(bgaOn&&!bgmHushed()&&!document.hidden)bgaPlay(600);});}
   bgaOn=true;clearInterval(bgaFadeT);bgaSync();if(!bgaOn)return;
-  BGA.volume=bgaTarget();if(!bgmHushed())BGA.play().catch(()=>{});}   // 쉬는 중이면 켜 두기만 하고 나중에 틀어요
-// 틀고 나서 소리가 줄어 있으면(바꾸는 중에 곡이 안 읽혀 건너뛴 때 등) 다시 키워요
-function bgaPlay(ms){if(!soundOn())return;BGA.play().then(()=>{if(!bgmHushed()&&BGA.volume<bgaTarget()*.5)bgaFade(bgaTarget(),ms);}).catch(()=>{});}
+  BGA.volume=0;bgaPlay(600);}   // 쉬는 중이면 켜 두기만 하고 나중에 틀어요
+function bgaPlay(ms){
+  const tok=bgaTok,ready=()=>bgaOn&&soundOn()&&!document.hidden&&!bgmHushed()&&tok===bgaTok&&bgaCur===bgaWant;
+  if(ready())BGA.play().then(()=>{if(ready())bgaFade(bgaTarget(),ms);}).catch(()=>{});
+}
 function bgmStop(){bgaOn=false;clearInterval(bgaFadeT);if(BGA)BGA.pause();synthStop();}
 // 화면이 바뀔 때: 다른 놀이 노래면 살짝 줄였다가 바꿔서 다시 키워요 (쉬는 중이면 조용히 바꿔 두기만)
-function bgmFor(id){const k=bgmKey(id);if(!k)return;if(k===bgaWant){if(BGA&&bgaOn&&!BGA.paused&&!bgmHushed()&&BGA.volume<bgaTarget()*.5)bgaFade(bgaTarget(),600);return;}bgaWant=k;
+function bgmFor(id){const k=bgmKey(id);if(!k||k===bgaWant)return;bgaWant=k;
   if(!BGA||!bgaOn)return;
   if(BGA.paused||bgmHushed()){clearInterval(bgaFadeT);bgaSync();return;}
-  bgaFade(0,350,()=>{if(bgaWant!==k)return;bgaSync();if(!bgaOn||bgmHushed()||document.hidden||!soundOn())return;
-    BGA.play().then(()=>{if(!bgmHushed()&&bgaWant===k)bgaFade(bgaTarget(),900);}).catch(()=>{});});}
-document.addEventListener('visibilitychange',()=>{if(!BGA)return;if(document.hidden){BGA.pause();return;}
+  if(k===bgaCur){bgaFade(bgaTarget(),450);return;}   // 금세 원래 놀이로 돌아오면 듣던 자리를 유지
+  bgaFade(0,350,()=>{if(bgaWant!==k)return;bgaSync();bgaPlay(900);});}
+document.addEventListener('visibilitychange',()=>{if(!BGA)return;if(document.hidden){clearInterval(bgaFadeT);BGA.pause();BGA.volume=0;return;}
   if(!bgaOn||bgmHushed())return;bgaSync();if(!bgaOn)return;
   bgaPlay(600);});
 
@@ -2252,7 +2258,7 @@ function voiceEnd(tok){
   if(document.hidden)return sayStop();
   // 말이 끝나면 그 친구의 진짜 울음소리. 다 울 때까지 다음 말은 기다려요
   const h={t:'',scr:tok.scr},ms=tok.cry&&tok.scr===S.screen?cry(tok.cry,{end:()=>voiceEnd(h)}):0;
-  if(ms){h.cryK=CRY.k;SAY.u=h;SAY.busy=true;return voiceTimer(h,ms+1200,()=>voiceEnd(h));}
+  if(ms){h.cryK=CRY.k;SAY.u=h;SAY.busy=true;bgmDuck();return voiceTimer(h,ms+1200,()=>voiceEnd(h));}
   // 먹은 맛·회복과 선물의 하나/둘/셋 등 이미 일어난 결과는 짧은 순서대로. 일반 힌트는 최신 한 문장만.
   while(SAY.steps.length){
     const step=SAY.steps.shift();
@@ -2269,7 +2275,7 @@ function voiceCaption(tok){
 function sayTTS(tok){
   if(SAY.u!==tok)return;
   // 파일 오류가 두 번 오거나 뒤늦게 재생돼도 목소리가 겹치지 않게 소유권을 교체해요.
-  voiceReset();tok={...tok};SAY.u=tok;SAY.busy=true;SAY.file=false;
+  voiceReset();tok={...tok};SAY.u=tok;SAY.busy=true;SAY.file=false;bgmDuck();
   const fail=()=>{
     if(SAY.u!==tok||tok.failed)return;
     tok.failed=true;
@@ -2299,7 +2305,11 @@ function voicePlay(tok){
     const tick=()=>{if(SAY.u===tok&&!a.paused)voiceTimer(tok,4700,back);};
     a.onended=()=>{if(a.ended)voiceEnd(tok);};
     a.onerror=()=>{if(a.error)back();};a.onplaying=a.ontimeupdate=tick;
-    a.defaultPlaybackRate=rate;a.src=url;a.playbackRate=rate;
+    // 녹음마다 말이 시작되는 위치와 음량이 달라요. 출시판의 대체 녹음은 별도로 측정해요.
+    const [,pack,file]=url.split('/'),h=file.split('.')[0],mix=window.VOICE_MIX;
+    const [start,volume]=(STORE&&mix?.['voice_store/'+pack]?.[h])||mix?.['voice/'+pack]?.[h]||[0,1];
+    a.onloadedmetadata=()=>{if(SAY.u===tok&&start&&start/1000<a.duration-.15)try{a.currentTime=start/1000;}catch(e){}};
+    a.volume=volume;a.defaultPlaybackRate=rate;a.src=url;a.playbackRate=rate;
     voiceTimer(tok,4500,back);
     const pr=a.play();if(pr&&pr.catch)pr.catch(back);
   }catch(e){back();}
@@ -2389,7 +2399,7 @@ function bubbleWipe(){
     w.append(b);
   }
   document.body.append(w);setTimeout(()=>w.remove(),540);
-  sfx.pop();
+  sfx.wipe();
 }
 // v75 자아 있는 친구들(js/ego.js). 이 파일이 없거나 오류가 나도 놀이는 그대로 돼요
 function egoHook(k,...a){try{const E=window.EgoEngine;return E&&E.on?E.on(k,...a):undefined;}catch(e){console.warn('[ego]',e);return undefined;}}
@@ -2423,7 +2433,7 @@ let unlocked=false;
 // 소리 깨우기 (v48): 크롬은 손가락을 '뗄 때'(pointerup·touchend·click)부터 소리를 허락해요. 누르는 순간(pointerdown)에
 // 켜려다 거절되면 배경음악이 그날 내내 안 나오던 것 → 누를 때도, 뗄 때도 깨우고, 켜져 있어야 하는데 멈춰 있으면 다시 틀어요
 function bgmKick(){if(!S.music||!soundOn()||!bgaOn||!BGA||!BGA.paused||bgmHushed()||document.hidden)return;
-  bgaSync();if(!bgaOn)return;BGA.play().then(()=>{if(!bgmHushed()&&BGA.volume<bgaTarget()*.5)bgaFade(bgaTarget(),600);}).catch(()=>{});}
+  bgaSync();bgaPlay(600);}
 function audioKick(){audio();wsfxWarm();if(!unlocked){unlocked=true;if(S.music&&soundOn())bgmStart();}else bgmKick();}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,audioKick,true));
 /* 화면에 닿아 있는 손가락을 한곳에서 기억해요 (v86).
@@ -3242,7 +3252,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v105';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v106';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -4236,7 +4246,10 @@ function bbPop(b){if(b._pop||!b.isConnected)return;b._pop=true;const r=b.firstEl
   if(BB.step>=1&&BB.step<=2&&!b.classList.contains('mini')){bbSeed(px,py,tint||rand(BB_FLC));if(b.matches('.rainbow,.huge'))BB_FLC.slice(0,3).forEach((c,i)=>bbSeed(px,py,c,.08+i*.07));}
   if(b.classList.contains('rain')&&BB.step===4&&!BB.party){const v=Math.min(1,(BB.bowN=(BB.bowN||0)+1)/15),g=BB.gen,w=document.querySelector('#bbYard .bow').getBoundingClientRect(),t=(v*134-34)*Math.PI/180,X=w.left+w.width*(.5+.4*Math.sin(t)),Y=w.top+w.height*(.86-.68*Math.cos(t));
     bbFx.seed(px,py,X,Y,col,()=>{if(BB.gen!==g||BB.party||v<BB.bow)return;bbBow(v);hmSpark(X,Y,false);});}   // 색 방울이 하늘로 날아가 무지개를 이어요
-  b.remove();burst(px,py,b.classList.contains('rainbow')?26:8,r.width*.7);sfx.pop();
+  b.remove();burst(px,py,b.classList.contains('rainbow')?26:8,r.width*.7);
+  // 작은 방울은 가볍고 높게, 친구를 품은 큰 방울은 낮고 통통하게
+  const tiny=b.matches('.mini,.rd-mini'),big=b.matches('.huge,.rainbow,.rd-big');
+  sfx.pop(tiny?1.27:big?.77:1,tiny?.28:big?.51:.42);
   if(b.classList.contains('rainbow')){bbMini(r.left+r.width/2,r.top+r.height/2);[0,1,2,3,4,5].forEach(i=>bell(mtof(PENT[i+2]),i*.05,.12,.45));
     if(!BB.party)say('우와! 무지개 방울이에요!');}
   if(b.matches('.rain,.free,.rd-mini')){bell(mtof(PENT[(BB.rn++)%PENT.length]),0,.14,.5);return;}   // 무지개 방울 비와 덤 방울: 세지 않고 딩동댕
@@ -4309,7 +4322,9 @@ function bbHold(x,y,auto){
   const A=$('bbArea'),s=Math.min(bbUnit()*1.9,Math.min(A.clientWidth,A.clientHeight)*.46),b=bbNew('grow');
   b.style.cssText=`left:${-s/2}px;top:${-s*.92}px;width:${s}px;height:${s}px`;A.appendChild(b);
   const G=BB.grow={b,s,x,y,auto:!!auto,big:false,t:Date.now(),an:b.animate([{scale:'.06'},{scale:String(.7/1.9),offset:.06},{scale:'1'}],{duration:BB_GROW,fill:'forwards'})};
-  bbHoldAt(x,y);sfx.pick();
+  bbHoldAt(x,y);
+  // 방울이 붙을 때는 공기가 스치는 소리만. 짧게 톡 해도 뗄 때의 퐁 소리와 겹치지 않아요.
+  noise({f:580,f2:1120,d:.14,v:.075,q:.9});
   const g=BB.gen,tick=()=>{
     if(BB.gen!==g||S.screen!=='bubble'||BB.grow!==G)return;
     const k=bbHoldK(G);
@@ -4336,7 +4351,10 @@ function bbAgain(ms=190){const g=BB.gen;if(BB.againT)return;BB.againT=setTimeout
   const a=bbA.getBoundingClientRect();bbHold(f.x-a.left,f.y-a.top);},ms);}
 function bbCount(n,k){
   if(BB.made>=BB.need){sfx.bubble();return;}   // 다른 손이 벌써 다 채웠으면 남은 방울은 그냥 둥실
-  const g=BB.gen;BB.made=Math.min(BB.need,BB.made+n);bbDots();bell(mtof(PENT[Math.max(0,Math.min(8,Math.ceil(BB.made)-1))]),0,.16,.5);sfx.bubble();
+  const g=BB.gen;BB.made=Math.min(BB.need,BB.made+n);bbDots();
+  const p=1.2-.25*Math.min(1.9,k);
+  if(!wsfx(Math.random()<.5?'bubpop1':'bubpop2',{v:.31,p}))tone({f:540*p,f2:1210*p,d:.09,v:.12});
+  bell(mtof(PENT[Math.max(0,Math.min(8,Math.ceil(BB.made)-1))]),.032,.125,.44);
   bbTubPuff(k>=1.5?7:3,k>=1.5?1.5:1);
   if(k>=1.85)say('엄청 크다!');else if(k>=1.5)say('커졌다!');
   BB.wand.el.animate([{transform:'rotate(-14deg) scale(1)'},{transform:'rotate(-6deg) scale(1.14)'},{transform:'rotate(-14deg) scale(1)'}],{duration:260});
@@ -5558,13 +5576,20 @@ function muFlowers(add){let n=+store.get('yj_mu_fl',0)||0;const f=$('muFlow');if
 let muLandBand=null;
 const muBand=()=>{if(!(MU.world==='land'&&LAND.length))return CHARS.slice(0,8);
   if(!muLandBand)muLandBand=[...shuffle(LAND.slice()).slice(0,GIRL?6:7),...(GIRL?[GIRL_PLAY]:[]),CHARS[4]];return muLandBand;};
+// 끝을 감싼 채로 치는 실로폰. 굴릴 때는 높은 배음보다 나무 막대의 통통한 울림이 남아요.
+function muBar(f,t,v,roll=false){
+  const out=busOut('music');
+  tone({f,t,v,d:roll?.28:.62,a:.005,out});
+  tone({f:f*3.96,t,v:v*(roll?.1:.16),d:roll?.075:.13,a:.004,out});
+  tone({f:f*.74,f2:f*.48,t,v:v*.34,d:.065,a:.003,type:'triangle',out});
+}
 function muNote(i,t=0,who=i){const f=mtof(MU_NOTES[i]);   // who: 독창하는 친구 (가락은 그대로, 목소리만 그 친구)
   if(MU.mode==='animal'){const id=muCry(who);
     if(!id){voc({f,t,d:.42,v:.75,type:'triangle',p:[[0,.97],[1,1]],f1:[[0,300],[.18,850],[1,800]],f2:[[0,1700],[.18,1250],[1,1200]],vib:5.5,vd:.015});return;}   // 랄라~
     tone({f,t,d:.55,v:.17});tone({f:f*2,t,d:.25,v:.04});
     if(MU.step===3&&who===MU.solo&&Date.now()-MU.soloT<2500&&Date.now()-(muK.t||0)<800)return;   // 독창할 때 울음이 음마다 끊기지 않게
     muK.t=Date.now();cryOff(muK[who]);cry(id,{v:.8,cut:900});muK[who]=CRY.k;return;}
-  tone({f,t,d:.55,v:.24});tone({f:f*2,t,d:.25,v:.06});tone({f:f*4,t,d:.06,v:.05});}
+  muBar(f,t,.23);}
 /* '랄라~' 노랫소리 (v65): 톱니 소리를 입 모양 필터 두 개(F1·F2)에 통과시켜 모음 느낌을 내요. 유주와 울음 녹음이 또렷하지 않은 친구가 동물 합창단에서 불러요 */
 function voc({f,t=0,d=.4,v=.8,type='sawtooth',p=[[0,1]],f1=[[0,700]],f2=[[0,1200]],vib=0,vd=.03,a=.02}){if(document.hidden)return;const c=audio();if(!c)return;const s=c.currentTime+t;
   const o=c.createOscillator(),g=c.createGain(),ramp=(prm,pts,m)=>pts.forEach(([x,y],k)=>k?prm.exponentialRampToValueAtTime(y*m,s+d*x):prm.setValueAtTime(y*m,s));
@@ -5675,7 +5700,7 @@ function muThump(i){const k=MU.keys[i];if(!k||muStill.matches)return;
 // 꾹 누르고 있으면 채로 또르르르 굴리는 소리 (2초까지)
 function muPress(){const on=new Set([...muP.values()].map(p=>p.i));MU.keys.forEach((k,i)=>k.classList.toggle('dn',on.has(i)));clearInterval(MU.rollT);if(![...on].some(i=>i>=0))return;
   let n=0;const g=MU.gen;MU.rollT=setInterval(()=>{if(++n<5)return;const hold=[...new Set([...muP.values()].map(p=>p.i))].filter(i=>i>=0&&MU.keys[i]);if(n>24||!hold.length||MU.gen!==g||S.screen!=='music'||document.hidden){clearInterval(MU.rollT);return;}
-    if(MU.mode==='animal'||MU.demo||MU.step===3)return;hold.forEach(i=>{const f=mtof(MU_NOTES[i]);tone({f,d:.2,v:n%2?.13:.09});tone({f:f*4,d:.04,v:.03});muStill.matches||MU.keys[i].firstElementChild.animate([{rotate:'0deg'},{rotate:(n%2?.8:-.8)+'deg'},{rotate:'0deg'}],{duration:90});});},95);}
+    if(MU.mode==='animal'||MU.demo||MU.step===3)return;hold.forEach(i=>{muBar(mtof(MU_NOTES[i]),0,n%2?.105:.077,true);muStill.matches||MU.keys[i].firstElementChild.animate([{rotate:'0deg'},{rotate:(n%2?.8:-.8)+'deg'},{rotate:'0deg'}],{duration:90});});},95);}
 function muPop(k){if(k.classList.contains('hit')){k.classList.remove('hit');void k.offsetWidth;}k.classList.add('hit');clearTimeout(k._ht);k._ht=setTimeout(()=>k.classList.remove('hit'),460);}   // 친 표시는 잠깐만 — 남아 있으면 반짝임을 덮어요
 function muHit(i,t=0,who=i){const k=MU.keys[who];if(!k)return;const im=k.querySelector('img');let r=k.classList.contains('hit')?null:im.getBoundingClientRect();muNote(i,t,who);muPop(k);muThump(who);   // t: 조금 뒤에(초) · who: 이 음을 부르는 친구
   FriendMotion.act(im,'sing');r=r||im.getBoundingClientRect();   // 자리는 모양을 바꾸기 전에 재요 (쭉 훑을 때 화면 계산이 건반마다 두 번씩 되지 않게)
@@ -5957,7 +5982,7 @@ function openParent(){const P=$('parent');P.classList.add('on');renderPhotos();
   const rs=$('rateSeg');rs.innerHTML='';const cur=store.get('yj_rate','.9');[['.8','천천히'],['.9','보통'],['1','조금 빠르게']].forEach(([v,t])=>{const b=document.createElement('button');
     b.textContent=t;b.className=cur===v?'sel':'';b.onclick=()=>{store.set('yj_rate',v);openParent();sayStop();SAY.last='';say('이 빠르기로 말할게요');};rs.appendChild(b);});
   const vs2=$('volSeg');vs2.innerHTML='';const cv=store.get('yj_bgmvol','.12');[['.05','아주 작게'],['.12','작게'],['.22','보통'],['.35','크게']].forEach(([v,t])=>{const b=document.createElement('button');
-    b.textContent=t;b.className=cv===v?'sel':'';b.onclick=()=>{store.set('yj_bgmvol',v);if(BGA&&bgaOn&&!bgmHushed())BGA.volume=bgaTarget();if(bgmTimer&&AU.ctx&&!bgmHushed())AU.bgm.gain.setTargetAtTime(synthVol(),AU.ctx.currentTime,.05);openParent();};vs2.appendChild(b);});
+    b.textContent=t;b.className=cv===v?'sel':'';b.onclick=()=>{store.set('yj_bgmvol',v);bgmDuck();openParent();};vs2.appendChild(b);});
   const ds=$('dsndSeg');ds.innerHTML='';DRAWSND.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=drawSnd()===v?'sel':'';
     b.onclick=()=>{store.set('yj_drawsnd',v);openParent();for(let k=0;k<14;k++)setTimeout(()=>{SCR.dist=999;SCR.lastB=0;drawSound(14,false,PH*(.2+k*.05),v);},k*(v==='scratch'?35:160));};ds.appendChild(b);});
   const vl=$('voiceList');vl.innerHTML='';const vs=localKoreanVoices();

@@ -9,16 +9,17 @@
   if (window.EgoEngine) return;
 
   const CFG = {
-    deckSize: 20, deckYes: 13,     // v76: 한 판에 장난이 나올 확률 13/20 = 65% (v75 45%는 너무 드물었어요). 카드 20장을 섞어 한 장씩 뽑아요(한쪽으로 몰리지 않게)
-    minRound: 1,                   // v76: 첫 판부터. 앱을 열고 놀이마다 첫 장난은 꼭 나와요(firstDone)
+    deckSize: 20, deckYes: 4,      // 판 감독이 없는 놀이와 홈도 첫 방문부터 같은 묶음에서 한 장씩
+    minRound: 1,
     autoMin: 2500, autoMax: 3000,  // 아무것도 안 하면 2.5~3초 뒤 저절로 제자리
     debounce: 500,                 // 장난이 시작되고 0.5초 동안은 누름을 받지 않아요
-    gap: 1500,                     // 장난이 끝나고 다음 장난까지 최소 간격
+    gap: 35000,                    // 다른 놀이로 옮겨도 직전 장난 뒤에는 한동안 쉬어요
+    jokeGap: 90000,                // 저절로 끝날 때 같은 대사가 자주 들리지 않게
     tapPx: 24, rubPx: 45,          // 톡(24px 미만) / 쓱쓱(누적 45px 이상)
     dizzyTaps: 5, dizzyWin: 1800, dizzyCool: 4000,
-    homeIdle: [3000, 4000],        // 놀이터 화면: 마지막으로 만진 뒤 3~4초(v76). 놀이터에 올 때마다 한 번은 꼭
-    peekIdle: [8000, 9000],        // 까꿍: 힌트(5초) 뒤에 겹치지 않게
-    drawIdle: [6000, 8000],        // 그림: 칠하다 멈추고 6~8초
+    homeIdle: [9000, 13000],
+    peekIdle: [12000, 16000],      // 까꿍: 힌트(5초) 뒤에 찾아볼 시간
+    drawIdle: [10000, 14000],      // 그림: 칠하다 멈추고 10~14초
     lifeEvery: [6000, 9000]        // 귀 쫑긋·꼬리 살랑·작은 하품(v76: 더 자주, 더 크게)
   };
 
@@ -97,7 +98,7 @@
 
   // ── 말하기: 녹음이 있으면 목소리로, 아직 없으면 말풍선 글자만(로봇 목소리를 섞지 않게) ──
   // 부모 메뉴에서 기기 목소리를 골랐으면 다른 대사처럼 기기 목소리로 말해요.
-  let lastLine = '', lastLineAt = 0, bubbleEl = null;
+  let lastLine = '', lastLineAt = 0, lastJokeAt = -Infinity, bubbleEl = null;
   const recorded = (t, who) => { try { const s = sayText(t); return VSET.has(vHash(s)) || !!fUrl(s, who); } catch (e) { return false; } };
   // 말풍선이 붙은 친구가 누구인지 → 그 친구 목소리로 말해요
   function speaker(near) {
@@ -108,10 +109,16 @@
   const deviceVoice = () => { try { return !vOn(); } catch (e) { return false; } };
   function talk(t, near, again) {
     const n = nowMs();
+    if (t === LN.joke) {
+      if (n - lastJokeAt < CFG.jokeGap || SAY.busy) return;
+      lastJokeAt = n;
+    }
     const who = safe(() => speaker(near)) || '', key = who + '|' + t;
     if (!again && key === lastLine && n - lastLineAt < 2500) return;
     lastLine = key; lastLineAt = n;
     bubble(t, near);
+    // 다른 말이 들릴 때는 말풍선만 보여 줘요. 떠난 친구의 인사가 뒤늦게 나오지 않게 해요.
+    if (screenNow() === 'home' && SAY.busy && [LN.hello, LN.back, LN.back2, LN.nag].includes(t)) return;
     if (recorded(t, who) || deviceVoice()) safe(() => say(t, 'auto', null, { who }));
   }
   function bubble(t, near) {
@@ -373,7 +380,7 @@
     o = o || {};
     const f = forced();
     if (f === false || cur || overlayOpen() || document.hidden) return null;
-    if (nowMs() - lastEnd < CFG.gap) return null;
+    if (f !== true && nowMs() - lastEnd < CFG.gap) return null;
     const r = roundOf(screenNow());
     if (r.used) return null;
     const gt = f === true ? undefined : gate(r.s);   // v77: 판 감독(round.js)이 이 판 깜짝 카드를 정했으면 그대로 따라요
@@ -382,19 +389,18 @@
       if (r.n < (o.minRound || CFG.minRound)) return null;
       if (o.sur) return null;                        // 그 판에 v74 깜짝 놀람이 있으면 쉬어요
     }
-    // v76: 앱을 열고 그 놀이에서 아직 장난이 없었으면(또는 놀이터처럼 always면) 이번 판은 꼭 해요. 못 하고 판이 끝나면 다음 판에 또 꼭
-    if (r.dec === null || (gt === true && !r.dec)) { r.dec = gt === true || f === true || o.always || !firstDone.has(r.s) ? true : drawCard(); r.at = o.at ? rint(o.at[0], o.at[1]) : 1; }
+    // 가만히 있을 때 여러 번 확인해도 한 판에 딱 한 장만 뽑아요.
+    if (r.dec === null || (gt === true && !r.dec)) { r.dec = gt === true || f === true || drawCard(); r.at = o.at ? rint(o.at[0], o.at[1]) : 1; }
     if (!r.dec) return null;
     r.c++;
     if (f !== true && r.c < r.at) return null;
     return r;
   }
-  const firstDone = new Set();   // 이번에 앱을 열고 장난이 한 번이라도 나온 화면
   // v77 판 감독(js/round.js)과 나눠 쓰기: true(이 판은 장난 카드) / false(이 판은 다른 깜짝이나 없음) / undefined(판 감독이 안 맡은 놀이)
   function gate(s) { try { const R = window.RoundEngine; return R && R.egoGate ? R.egoGate(s) : undefined; } catch (e) { return undefined; } }
   function told(s) { try { const R = window.RoundEngine; if (R && R.egoDone) R.egoDone(s); } catch (e) {} }
   function begin(type, r, ev) {
-    r.used = true; lastType = type; firstDone.add(r.s); told(r.s);
+    r.used = true; lastType = type; told(r.s);
     Object.assign(ev, { type, t0: nowMs(), timers: [], offs: [], done: false });
     cur = ev;
     ev.autoT = setTimeout(() => finishEv('auto'), rnd(CFG.autoMin, CFG.autoMax));
@@ -670,7 +676,7 @@
     if (screenNow() !== 'train' || !Array.isArray(evs) || !evs.length) return null;
     try { if (!IMG_AR.zz_bear) return null; } catch (e) { return null; }
     const r = allow('train', {}); if (!r) return null;
-    r.used = true; lastType = 'train'; told('train');
+    r.used = true; lastType = 'train'; lastEnd = nowMs(); told('train');
     const out = evs.slice(); out[out.length - 1] = 'bear';
     return out;
   }
@@ -680,7 +686,7 @@
     let n = 0, done = false, autoT = 0;
     const laterTr = (ms, fn) => { try { return trLater(ms, fn); } catch (e) { return setTimeout(fn, ms); } };
     const wake = joke => {
-      if (done) return; done = true; clearTimeout(autoT);
+      if (done) return; done = true; lastEnd = nowMs(); clearTimeout(autoT);
       const zz = p.querySelector('.trzzz'); if (zz) zz.remove();
       const im = p.querySelector('img'), awake = (window.CHAR_IMG || {}).bear;
       if (im && awake) im.src = awake;
@@ -879,9 +885,8 @@
   function homeTick() {
     if (screenNow() !== 'home' || cur || overlayOpen()) return;
     const n = nowMs();
-    if (n < homeBusyUntil || n - homeShownAt < 2500) return;
-    if (n - lastInput() < homeIdleAt) return;
-    const r = allow(lastType === 'knock' ? 'nag' : 'knock', { minRound: 1, always: true }); if (!r) return;   // 놀이터에 올 때마다 한 번은 꼭
+    if (n < homeBusyUntil || n - Math.max(lastInput(), homeShownAt) < homeIdleAt) return;
+    const r = allow(lastType === 'knock' ? 'nag' : 'knock'); if (!r) return;
     const useNag = lastType === 'knock' || (lastType !== 'nag' && Math.random() < .5);
     if (!(useNag ? nagEv(r) : knockEv(r, favChar() || randChar()))) r.used = true;   // 못 하면 이번 방문은 쉬어요
   }

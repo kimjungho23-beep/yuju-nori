@@ -261,8 +261,24 @@ export default {
     tap(p, t) { if (!t.isFriend) return; if (t.bur > .2) snowBurst(t); else if (t.mud > .06) W.after(.25, () => mudRoll(t), t); },
     // 손에 묻은 진흙은 다음에 만지는 친구에게 옮겨 묻어요
     down(p, q, t) { if (p.handT > W.t && t && t.isFriend) { q.dirt = 1.6; q.dc = MC; q.dirtOf = null; if (!(f0.t > W.t)) { f0.t = W.t + 4; t.say(['으악, 차가워!', '히히!'], { again: 9 }); S.play('mud', { x: q.x, v: .4 }); } } },
-    // 깨끗해진 돼지는 못 참고 진흙으로!
-    clean(p, f) { if (W.ask || !f.c.joy.includes('mud') || f.id !== 'pig' && chance(.5) || Math.abs(f.x - p.X(MUD.x)) > 1100) return; W.after(2.6, () => { if (f.mode === 'held' || f.ptr || f.mode === 'sleep' || f.glass || p.mudS.list.length > 1) return; f.lookAt = { x: p.X(MUD.x), y: 720 }; f.say(['히히, 장난이야!', '히히!'], { again: 0 }) || f.laugh(true); W.after(1.1, () => { f.lookAt = null; if (f.mode === 'held' || f.ptr || f.mode === 'sleep') return; if (f.slot) { const d = f.x > p.X(MUD.x) ? -1 : 1; f.launch(d * 620, -1180, d * 2); } f.runMud = true; W.after(f.flew ? 1.1 : .1, () => f.mode === 'free' && p.def.run(p, f), f); }, f); }, f); },
+    // 목욕 뒤에 가끔만 진흙으로 돌아가요. 다른 친구가 이어서 뛰어들지 않게 함께 쉬어요.
+    clean(p, f) {
+      if (W.ask || p.mudJokeUntil > W.t || !f.c.joy.includes('mud') || Math.abs(f.x - p.X(MUD.x)) > 1100 || !chance(f.id === 'pig' ? .25 : .125)) return;
+      const start = W.t, busy = () => W.ask || f.tchT > start || f.mode === 'held' || f.ptr || f.mode === 'sleep' || f.glass || p.mudS.list.length > 1;
+      W.after(2.6, () => {
+        if (busy() || p.mudJokeUntil > W.t) return;
+        p.mudJokeUntil = W.t + 90;
+        f.lookAt = { x: p.X(MUD.x), y: 720 };
+        f.say(['히히, 장난이야!', '히히!'], { again: 8 }) || f.laugh(true);
+        W.after(1.1, () => {
+          f.lookAt = null;
+          if (busy()) return;
+          if (f.slot) { const d = f.x > p.X(MUD.x) ? -1 : 1; f.launch(d * 620, -1180, d * 2); }
+          f.runMud = true;
+          W.after(f.flew ? 1.1 : .1, () => f.mode === 'free' && f.runMud && p.def.run(p, f), f);
+        }, f);
+      }, f);
+    },
     sit(p, f, s) { f.runMud = false; },
     blow(p, x, y, d, k) { snowBlow(p, x, y, d, k); }, toot(p, f, k) { snowToot(p, f, k); },
     shakeoff(p, f) { if (f.x < p.x + p.w && f.mud > .1) for (let i = 0; i < 5; i++) p.snow.stain(f.s.cx + rnd(-1, 1) * f.w, f.lane + rnd(-14, 14), rnd(8, 16), rnd(5, 8), .8); },

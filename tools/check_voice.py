@@ -2,6 +2,7 @@
 python tools/check_voice.py [inventory clips games quick fallback offline]
 python tools/check_voice.py --live games quick offline
 python tools/check_voice.py fork_fast fork_normal
+python tools/check_voice.py mix             # 곡 전환·음성 시작 위치·기차 복귀·음소거
 python tools/check_voice.py guides visibility paint music shadow bubble birthday xmas
 python tools/check_voice.py warm   # 로컬에서 연결 복구·전체 저장 후 실제 오프라인 28개
 python tools/check_voice.py device # 선택: 설치된 로컬 한국어가 있을 때만 무음 합성 시험
@@ -10,6 +11,7 @@ python tools/check_voice.py device # 선택: 설치된 로컬 한국어가 있�
 import argparse
 import contextlib
 import http.server
+import io
 import json
 import os
 from pathlib import Path
@@ -25,20 +27,39 @@ parser.add_argument('--live', action='store_true')
 parser.add_argument('cases', nargs='*')
 args=parser.parse_args()
 cases=['inventory','clips','games','quick','fallback','offline']
-extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas']
+extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas','mix']
 if not set(args.cases)<=set(cases+extra):parser.error(', '.join(cases+extra))
 version=re.search(r"(?:const|window\.)\s*APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):
         pass
     def handle(self):
-        with contextlib.suppress(ConnectionResetError,BrokenPipeError):
+        with contextlib.suppress(ConnectionResetError,ConnectionAbortedError,BrokenPipeError):
             super().handle()
     def send_head(self):
         path=urlsplit(self.path).path
         if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|sw\.js|manifest\.json|(?:chars|js|css|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?',path):
             self.send_error(404)
             return None
+        # 브라우저가 앞의 긴 무음을 건너뛰도록 실제 서버처럼 MP3 구간 요청에 응답한다.
+        part=re.fullmatch(r'bytes=(\d+)-(\d*)',self.headers.get('Range',''))
+        if part and path.endswith('.mp3'):
+            mp3=Path(self.translate_path(path))
+            if mp3.is_file():
+                size=mp3.stat().st_size
+                start,end=int(part[1]),min(int(part[2] or size-1),size-1)
+                if start>end:
+                    self.send_error(416)
+                    return None
+                self.send_response(206)
+                self.send_header('Content-Type','audio/mpeg')
+                self.send_header('Accept-Ranges','bytes')
+                self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
+                self.send_header('Content-Length',str(end-start+1))
+                self.end_headers()
+                with mp3.open('rb') as src:
+                    src.seek(start)
+                    return io.BytesIO(src.read(end-start+1))
         return super().send_head()
 class Server(http.server.ThreadingHTTPServer):
     request_queue_size=64
@@ -57,7 +78,7 @@ window.vmEvents=[];let eventTimes=()=>Math.round(performance.now());
 const seenAudio=new WeakSet();
 const origPlay=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(...args){
- if(this.src.includes('/voice/g5/')){
+ if(this.src.includes('/voice/g5/')||this.src.includes('/voice/f1/')){
   const h=()=>this.src.split('/').pop().split('.')[0];
   const log=(evt)=>vmEvents.push([evt,h(),Math.round(this.currentTime*1000),Math.round(this.duration*1000)||0,eventTimes()]);
   if(!seenAudio.has(this)){seenAudio.add(this);for(const evt of ['playing','ended','pause','error','waiting'])this.addEventListener(evt,()=>log(evt),true);}
@@ -150,7 +171,7 @@ def audit_decode():
           }return results;
         }""",rows))
     assert len(out)==len(files)
-    silent=[h for h,d,r in out if r<.0001 or d<.15]
+    silent=[h for h,d,r in out if r<.004 or d<.15]
     print('decoded',len(out),'silent_or_empty',silent,'dupes',[v for v in sig.values() if len(v)>1], 'duration',[round(min(x[i] for x in out),4) for i in (1,2)],flush=True)
     assert not silent
 def audit_play():
@@ -174,16 +195,23 @@ def audit_inventory():
     rows=json.loads(Path('tools/voice/lines.json').read_text('utf8'))
     literals=json.loads(Path('tools/voice/literals.json').read_text('utf8'))
     actual=e(Path('tools/voice/gen.js').read_text('utf8'),literals)
-    assert actual==rows
+    # 전체 팩에는 마을과 예전 놀이의 문장도 있다. 지금 앱이 부르는 문장은 모두 팩에 있어야 한다.
+    required={r['t'] for r in actual}
+    missing=required-{r['t'] for r in rows}
+    assert not missing,sorted(missing)
     hashes=[h(r['t']) for r in rows]
     assert e('a=>a.map(x=>vHash(sayText(x.t)))',rows)==hashes
     assert sorted(hashes)==e('Array.from(VSET).sort()')
     assert len(set(hashes))==len(rows)
     files={x.stem for x in Path('voice/g5').glob('*.mp3')}
     assert set(hashes)<=files
-    first=re.search("const VOICE_FIRST = '([^']+)'",Path('sw.js').read_text('utf-8'))[1].split()
-    assert first==priorities(rows) and set(first)<=set(hashes)
-    print('inventory',len(rows),'pack',len(hashes),'files',len(files),'unused',sorted(files-set(hashes)),'priority',len(first))
+    friends={x.stem for x in Path('voice/f1').glob('*.mp3')}
+    assert set(e('Array.from(FSET)'))==friends
+    for pack,expected in [('g5',set(hashes)),('f1',friends)]:
+        table=e("pack=>VOICE_MIX['voice/'+pack]",pack)
+        assert set(table)==expected and all(t>=0 and 0<v<=1 for t,v in table.values())
+    assert set(priorities(rows))<=set(hashes)
+    print('inventory',len(rows),'current',len(required),'friends',len(friends),'files',len(files),'unused',sorted(files-set(hashes)))
     audit_decode()
 
 def audit_cards(quick=False):
@@ -261,7 +289,7 @@ def audit_fallback():
     e('sayStop()')
     ctx.unroute(path)
     e("""()=>{window.realPlay=HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play=function(...a){return this.src.includes('/voice/g5/')?
+      HTMLMediaElement.prototype.play=function(...a){return this.src.includes('/voice/')?
         Promise.reject(new DOMException('Test','AbortError')):realPlay.apply(this,a);};
       say('안녕! 반가워!');}""")
     wait("!$('voiceCaption').hidden")
@@ -326,7 +354,9 @@ def audit_warm():
     wait("!voiceWarming",timeout=140000)
     saved=e("async()=> (await (await caches.open('yuju-voice-g5')).keys()).map(r=>r.url.split('/').pop().split('.')[0])")
     required=e("Array.from(VSET)")
-    assert set(required)<=set(saved),len(set(required)-set(saved))
+    # 다시 편집한 녹음은 일반 파일 저장소에서 해시로 관리한다.
+    pinned=e("""async()=> (await (await caches.open('yuju-files-1')).keys()).filter(r=>r.url.includes('/voice/g5/')).map(r=>r.url.split('/').pop().split('.')[0])""")
+    assert set(required)<=set(saved+pinned),sorted(set(required)-set(saved+pinned))
     print('local reconnect cache',len(required),len(saved),flush=True)
     ctx.set_offline(True)
     p.reload(wait_until='domcontentloaded')
@@ -692,6 +722,36 @@ def test_guides():
     heard('51286259')
     go_home('pkBack')
     check_clean()
+def test_mix():
+    # 그림은 show 직후에 안내를 시작한다. 목소리가 나와도 곡이 바뀌어야 한다.
+    e("()=>{S.music=true;localStorage.setItem('yj_music','1')}")
+    tap('#goDraw')
+    wait("bgaCur==='draw'&&!BGA.paused&&BGA.volume>0")
+    assert e("bgmList('draw').includes(bgaF)")
+    e("()=>{sayNow('와! 유주가 다 나았어요! 고마워요!')}")
+    wait("VA.readyState>=2&&!VA.paused&&VA.currentTime>2",timeout=1500)
+    wait("BGA.volume<=bgaVol()*.5&&!VA.paused",timeout=1500)
+    assert e("VA.volume===VOICE_MIX['voice/g5']['91d1f8b2'][1]")
+    tap('#drawBack')
+    tap('#goBubble')
+    wait("bgaCur==='bubble'&&!BGA.paused&&BGA.volume>0")
+    tap('#bbBack')
+    tap('#goMusic')
+    wait("S.screen==='music'&&BGA.paused")
+    tap('#muBack')
+    wait("bgaCur==='home'&&!BGA.paused&&BGA.volume>0")
+    tap('#goTrain')
+    wait("RAIL.fr?.contentWindow?.__train&&BGA.paused")
+    tap('#railBack')
+    wait("S.screen==='home'&&!RAIL.fr&&!BGA.paused&&BGA.volume>0")
+    e("()=>{store.set('yj_sound','0');applySound()}")
+    tap('#goDraw')
+    sleep(600)
+    assert e("S.screen==='draw'&&BGA.paused&&VA.paused&&AU.master.gain.value<.001")
+    e("()=>{store.set('yj_sound','1');applySound()}")
+    wait("bgaCur==='draw'&&!BGA.paused&&BGA.volume>0")
+    print('voice cue / draw / bubble / music / rail / mute passed')
+
 def test_visibility():
     tap('#goPuzzle')
     wait("!!SAY.q&&!!VA&&!VA.paused")

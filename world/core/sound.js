@@ -66,8 +66,14 @@ export const S = {
       if (!b) h.stop(); if (h.dead) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = o.loop ? seamless(c, b) : b; s.loop = !!o.loop;
       s.playbackRate.value = h.wantP !== undefined ? h.wantP : (o.p || 1) * cp * (1 + (Math.random() * 2 - 1) * (o.rnd !== undefined ? o.rnd : .04)); let v = h.wantV !== undefined ? h.wantV * base : (o.v !== undefined ? o.v : 1) * base * dim; if (!o.loop && name !== 'v' && (o.bus || 'sfx') === 'sfx') { if (!name.startsWith('cry_')) { v *= this.tired(name, o.x) * this.soft; v *= this.crowd(v); } if (v < .012) { h.dead = true; return; } } g.gain.value = v;
       let n = g, rv = null; if (o.x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (o.x - this.ear) / this.wide * 1.3)); g.connect(p); n = p; h.pan = p; } s.connect(g); n.connect(this.bus[o.bus || (name.startsWith('cry_') ? 'cry' : 'sfx')]); if (o.rev) { rv = c.createGain(); rv.gain.value = o.rev; n.connect(rv); rv.connect(this.rev); }
-      const st = c.currentTime + (o.d || 0), fade = o.fade !== undefined ? o.fade : (o.loop ? .015 : 0);
+      // 물·젓기처럼 앞뒤가 바로 이어지는 파일을 한 번만 틀 때는 양끝의 턱을 없애요.
+      const single = !o.loop && (this.loopy(url) || name === 'waves');
+      const st = c.currentTime + (o.d || 0), fade = o.fade !== undefined ? o.fade : (o.loop ? .015 : single ? .005 : 0);
       if (fade > 0) { g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(v, st + fade); }
+      if (single && !o.dur && s.playbackRate.value > 0) {
+        const len = (b.duration - (o.at || 0)) / s.playbackRate.value;
+        if (len > fade + .01) { g.gain.setValueAtTime(v, st + len - .01); g.gain.linearRampToValueAtTime(0, st + len); }
+      }
       s.start(st, o.at || 0); if (o.dur > 0) { g.gain.setTargetAtTime(0, st + o.dur, .02); try { s.stop(st + o.dur + .2); } catch { } } h.src = s; h.g = g; s.onended = () => { h.dead = true; this.loops.delete(h); try { g.disconnect(); } catch { } try { if (h.pan) h.pan.disconnect(); } catch { } try { if (rv) rv.disconnect(); } catch { } if (o.end) o.end(); }; if (o.loop) this.loops.add(h);
     };
     h.stop = (f = .05) => { h.dead = true; this.loops.delete(h); if (h.src) { const c = this.ctx, n = c.currentTime; h.g.gain.cancelScheduledValues(n); h.g.gain.setValueAtTime(h.g.gain.value, n); h.g.gain.setTargetAtTime(0, n, f / 3); try { h.src.stop(n + f + .05); } catch { } } };

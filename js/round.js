@@ -23,7 +23,7 @@
     guestRate: .65,                // 손님 판 비율
     guestDelay: [5000, 10000],     // 판 시작 뒤 손님이 나오는 때(ms)
     variantBase: 1 / 3,            // 기본 구성이 나올 비율
-    surDeck: { ego: 6, orig: 4, new: 7, none: 3 },   // 깜짝 덱 20장 (85%는 깜짝이 있어요)
+    surDeck: { ego: 3, orig: 4, new: 7, none: 6 },   // 첫 판부터 20장 중 3장만 장난
     autoMin: 2500, autoMax: 3000,  // 안 누르면 손가락 힌트 뒤 이만큼 있다가 저절로 지나가요(ego.js와 같게)
     hintAt: 2000,                  // 누르는 깜짝의 손가락 힌트
     debounce: 500,                 // 나오자마자 누른 건 세지 않아요(연타 막기)
@@ -93,7 +93,7 @@
   const keep = (list, v, n) => { list.push(v); while (list.length > n) list.shift(); return list; };
   function recordSur(kind) { if (kind) { keep(LOG.recentSur, kind, 3); save(); } }
 
-  // ── 깜짝 덱: 장난 6 · 원래 깜짝 4 · 새 깜짝 7 · 없음 3. 다 쓰면 다시 섞어요 ──
+  // ── 깜짝 덱: 다 쓰면 다시 섞어요 ──
   function drawToken() {
     if (!LOG.deck.length) {
       const d = []; for (const [t, n] of Object.entries(CFG.surDeck)) for (let i = 0; i < n; i++) d.push(t);
@@ -104,8 +104,7 @@
   const egoOn = () => window.__ego !== false && !!(window.EgoEngine && window.EgoEngine.on);
   const bearOk = () => { try { return !!IMG_AR.zz_bear; } catch (e) { return false; } };
   const EGO_KINDS = new Set(['trBear', 'ckDeco', 'pkEgo']);
-  const egoSeen = new Set();   // 앱을 열고 장난이 한 번이라도 나온 놀이(ego.js firstDone과 같은 뜻)
-  const firstPick = new Map(); // 앱을 열고 그 놀이 첫 판에 장난(ego)과 새 깜짝(new) 중 무엇이 나왔는지
+  const egoSeen = new Set();   // 시험 화면에서 실제로 장난이 나온 놀이 확인
   // 놀이마다 쓸 수 있는 깜짝 종류
   function kindsFor(s, r) {
     switch (s) {
@@ -126,21 +125,12 @@
       return null;
     }
     if (s === 'peek' && isXmas()) return 'pkGuest';   // 12월 까꿍은 v74처럼 산타가 늘 숨어 있어요
-    // 앱을 열고 그 놀이 첫 판: 장난과 새 깜짝을 반반. 첫 판이 새 깜짝이었으면 장난이 나올 때까지 다음 판은 장난(번갈아)
-    if ((K.ego || []).length && !egoSeen.has(s)) {
-      const was = firstPick.get(s);
-      const pick = was === undefined ? (Math.random() < .5 || !(K.new || []).length ? 'ego' : 'new') : 'ego';
-      if (was === undefined) firstPick.set(s, pick);
-      if (pick === 'ego') return K.ego[0];
-      const fresh = mix(K.new).filter(k => !LOG.recentSur.includes(k));
-      return fresh[0] || K.new[0];
-    }
     let token = drawToken();
     if (token === 'none') {   // 보통 무대에 손님도 없는 판이면 '없음' 대신 깜짝을 꼭 하나 넣어요(맹탕 판 0%)
       if (!(r && r.needSur)) return null;
-      token = one(['new', 'orig', 'ego'].filter(t => (K[t] || []).length)) || 'new';
+      token = one(['new', 'orig'].filter(t => (K[t] || []).length)) || 'new';
     }
-    const order = [token, ...['new', 'orig', 'ego'].filter(t => t !== token)];   // 그 놀이에 없는 종류면 새 깜짝으로 채워요
+    const order = [token, ...['new', 'orig'].filter(t => t !== token)];   // 다른 카드가 최근에 나왔어도 장난으로 바꾸지는 않아요
     let first = null;
     for (const t of order) for (const k of mix(K[t] || [])) { if (!first) first = k; if (!LOG.recentSur.includes(k)) return k; }
     return first;   // 다 최근에 나왔으면 원래 뽑힌 것

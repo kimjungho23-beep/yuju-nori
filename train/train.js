@@ -1388,7 +1388,12 @@ const snd = (() => {
   // off초 뒤에 냄. len을 주면 그만큼만 내고 짧게 잦아듦
   function smp(n, vol, off = 0, len = 0) {
     const b = trs[n] && trs[n].b; if (!b || !ac) return null;
-    if (!trG) { trG = ac.createGain(); trG.connect(out); }
+    if (!trG) {
+      // 증기와 역 종의 높은 쇳소리만 살짝 누른다. 안내와 동물 울음은 원래 통로로 간다.
+      const shelf = ac.createBiquadFilter();
+      shelf.type = 'highshelf'; shelf.frequency.value = 3400; shelf.gain.value = -4;
+      trG = ac.createGain(); trG.connect(shelf); shelf.connect(out);
+    }
     const t = ac.currentTime + off, s = ac.createBufferSource(), g = ac.createGain(), p = { s, g };
     s.buffer = b; g.gain.value = vol;
     if (len && len < b.duration) { g.gain.setValueAtTime(vol, t + Math.max(0, len - 0.06)); g.gain.linearRampToValueAtTime(0, t + len); }
@@ -1503,11 +1508,13 @@ const voice = (() => {
   let lines = null, base = null, gen = 0, busy = false, left = [], cur = null, curG = null, curFin = null, curKey = '', curP = null, vg = null, crying = '', run = null;
   const bytes = {}, loading = {}, opening = {}, buf = new Map();
   const voiceRate = () => { try { const r = localStorage.getItem('yj_rate'); return r === '.8' ? 0.95 : r === '1' ? 1.25 : 1.1; } catch (e) { return 1.1; } };
-  const level = b => {
+  const voiceMix = b => {
     const x = b.getChannelData(0), n = 512, e = []; let m = 0;
     for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = 0; j < n; j += 2) s += x[i + j] * x[i + j]; s = Math.sqrt(s * 2 / n); e.push(s); if (s > m) m = s; }
     let a = 0, c = 0; for (const v of e) if (v > m * 0.12) { a += v * v; c++; }
-    return c ? Math.max(0.42, Math.min(1.8, 0.15 / Math.sqrt(a / c))) : 1;
+    // 앞에 긴 정적이 있는 대사도 레버를 당기면 곧바로 대답하게. 작은 첫 자음은 남긴다.
+    const first = e.findIndex(v => v >= Math.min(.01, m * .09)) * n / b.sampleRate;
+    return { offset: first >= .25 ? first - .15 : 0, level: c ? Math.max(0.42, Math.min(1.8, 0.15 / Math.sqrt(a / c))) : 1 };
   };
   const fnv = s => {
     let h = 0x811c9dc5;
@@ -1569,21 +1576,26 @@ const voice = (() => {
   function stop() {
     run = null; curKey = ''; curP = null;
     if (crying) { snd.cry.hush(crying); crying = ''; }
+    let fading = false;
     if (cur) {
-      cur.onended = null;
       try {
-        if (curG && snd.ctx && snd.ctx.state === 'running') { const t = snd.ctx.currentTime; curG.gain.cancelScheduledValues(t); curG.gain.setValueAtTime(curG.gain.value, t); curG.gain.setTargetAtTime(0, t, 0.02); cur.stop(t + 0.07); }
+        if (curG && snd.ctx && snd.ctx.state === 'running') {
+          const t = snd.ctx.currentTime, g = curG.gain, v = g.value;
+          g.cancelScheduledValues(t); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + .035);
+          cur.stop(t + .04); fading = true;
+        }
         else cur.stop();
       } catch (e) { /* 이미 끝남 */ }
     }
-    const f = curFin; cur = null; curG = null; curFin = null; if (f) f();
+    // 잦아드는 도중에 연결을 끊지 않고 onended에서 정리한다.
+    const f = curFin; cur = null; curG = null; curFin = null; if (f && !fading) f();
   }
   function play(b) {
     const ac = snd.ctx;
     return new Promise(res => {
       if (!ac || !snd.out || document.hidden) { res(); return; }
       if (!vg) { vg = ac.createGain(); vg.gain.value = 1; vg.connect(snd.out); }
-      const rate = voiceRate(), lv = level(b), t0 = ac.currentTime;
+      const rate = voiceRate(), { level: lv, offset } = voiceMix(b), t0 = ac.currentTime;
       const g = ac.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(lv, t0 + 0.01);
       const src = ac.createBufferSource(); src.buffer = b; src.playbackRate.value = rate; src.connect(g); g.connect(vg);
       let done = false, tm = 0;
@@ -1593,7 +1605,8 @@ const voice = (() => {
         if (cur === src) { cur = null; curG = null; curFin = null; }
         res();
       };
-      const dur = b.duration / rate, end = t0 + dur;
+      const dur = (b.duration - offset) / rate, end = t0 + dur;
+      if (dur > .04) { g.gain.setValueAtTime(lv, end - .012); g.gain.linearRampToValueAtTime(0, end); }
       let seen = -1, still = 0;
       const guard = () => {                // onended가 안 오거나 소리가 멈춰 버린 폰 대비
         if (done) return;
@@ -1603,7 +1616,7 @@ const voice = (() => {
       };
       src.onended = fin; cur = src; curG = g; curFin = fin;
       tm = setTimeout(guard, dur * 1000 + 600);
-      src.start();
+      src.start(t0, offset);
     });
   }
   function tell(key, b) {   // 한 마디. '토끼가 탔어요!'는 이어서 토끼가 우는 것까지 한 묶음
