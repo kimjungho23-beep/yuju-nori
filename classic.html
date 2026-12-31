@@ -1038,9 +1038,26 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 @media (orientation:portrait){#trStars.steps{gap:1vmin}#trStars.steps img{max-width:9vw;height:6vw}.trcall{top:20%}}
 
 /* ===== 과일 따기 ===== */
-.ftree{position:absolute;z-index:1;transform-origin:50% 95%}
-.ftree img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1.4vmin 1vmin rgba(0,60,20,.18))}
-.ftree.shake{animation:treeShake .6s ease}
+/* 나무: 줄기(.ftree)는 가만히, 잎 뭉치(.ftcr)는 바람에 살랑. 씻을 때는 둘을 담은 .ftg가 통째로 저 멀리 물러나요 */
+.ftg{position:absolute;inset:0;z-index:1;pointer-events:none}
+.ftree{position:absolute;z-index:1;pointer-events:auto;touch-action:none}
+.ftree img{width:100%;height:100%;object-fit:fill;display:block;clip-path:polygon(34% 59%,63% 59%,63% 73%,82% 73%,82% 100%,16% 100%,16% 73%,34% 73%)}
+.ftcr{position:absolute;inset:0;z-index:2;pointer-events:none;animation:ftBreeze 3.4s ease-in-out infinite alternate}
+@keyframes ftBreeze{from{transform:rotate(-.65deg) skewX(.35deg)}to{transform:rotate(.65deg) skewX(-.35deg)}}
+.ftcv{position:absolute;pointer-events:auto;touch-action:none}
+.ftcv img{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 0,100% 0,100% 73%,62% 73%,62% 67.4%,57% 66.6%,49% 64%,42% 66%,36% 66.6%,35.5% 73%,0 73%)}
+.ftcv canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.fspr{position:absolute;z-index:4;pointer-events:none;transform-origin:50% 70%}
+.fspr i{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:.885;background:url(chars/fx_leaf.webp) center/contain no-repeat;transform-origin:12% 96%}
+.fspr i:first-child{transform:translate(-14%,-92%) rotate(34deg)}
+.fspr i:last-child{transform:translate(-14%,-92%) scaleX(-1) rotate(38deg) scale(.86)}
+.fshd{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse,rgba(16,58,58,.36),rgba(16,58,58,.17) 48%,transparent 71%)}
+.fbask::before,.fbasin::before,.fpal::before{content:'';position:absolute;left:-4%;right:-4%;bottom:-6%;height:26%;border-radius:50%;background:radial-gradient(ellipse,rgba(16,58,72,.34),rgba(16,58,72,.15) 48%,transparent 71%);pointer-events:none}
+.fsnow{position:absolute;z-index:3;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 36% 30%,#fff 0 40%,#e3f0fb 74%,#c9dff2)}
+.fpet{position:absolute;z-index:3;pointer-events:none;border-radius:70% 0 70% 0}
+.frip{position:absolute;z-index:1;pointer-events:none;border-radius:50%;border:max(2px,.42vmin) solid rgba(255,255,255,.85);translate:-50% -50%}
+.fbub{position:absolute;z-index:23;border-radius:50%;touch-action:none;background:radial-gradient(circle at 32% 28%,#fff 0 9%,rgba(255,255,255,.35) 20%,rgba(190,232,255,.2) 56%,rgba(255,196,238,.5) 82%,rgba(255,255,255,.9));box-shadow:0 0 0 max(1px,.16vmin) rgba(255,255,255,.65)}
+.fbub::after{content:'';position:absolute;inset:-35%;border-radius:50%}   /* 작은 손가락도 톡 맞히게 */
 .ftsq{position:absolute;z-index:0;pointer-events:none;transform-origin:50% 100%;animation:sqUp .55s cubic-bezier(.3,1.6,.5,1) .12s both}
 .ftsq.rt{scale:-1 1}
 .ftsq img{width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;animation:sqWig .42s ease-in-out .75s 4 alternate}
@@ -1048,10 +1065,12 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 @keyframes sqUp{0%{transform:translateY(75%) scale(.85,.6);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
 @keyframes sqDown{0%{transform:none}100%{transform:translateY(85%) scale(.9,.6);opacity:0}}
 @keyframes sqWig{0%{rotate:-8deg}100%{rotate:8deg}}
-@keyframes treeShake{20%{transform:rotate(-2.5deg)}40%{transform:rotate(2.5deg)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}
-.fru{position:absolute;z-index:3;touch-action:none;transform-origin:50% 10%}
-.fru img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 .5vmin .4vmin rgba(0,50,0,.25));animation:sway 2.4s ease-in-out infinite;transform-origin:50% 0}
+.fru{position:absolute;z-index:3;touch-action:none;pointer-events:auto;transform-origin:50% 10%}
+.fru img{width:100%;height:100%;object-fit:contain;display:block;animation:sway 2.4s ease-in-out infinite;transform-origin:50% 0}
 @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.fru.flr img{clip-path:ellipse(62% 56% at 50% 40%)}
+.fru.flr img[src*="banana"]{clip-path:polygon(0 0,100% 0,100% 82%,76% 82%,62% 85%,48% 91%,34% 95%,6% 95%,0 84%)}
+.fru.flr img[src*="peach"]{clip-path:polygon(0 0,100% 0,100% 90%,72% 91.5%,56% 93.5%,44% 93.5%,28% 91.5%,0 90%)}   /* 그림에 구워진 바닥 그림자는 매달려 있을 때 안 보이게 */
 .fru.no img{animation:hint .6s}
 .fru.hintme img{animation:hint 1s}
 .fbask{position:absolute;z-index:4}
@@ -1064,7 +1083,8 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .fbasin{position:absolute;z-index:3;touch-action:none}
 .fbasin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1.2vmin 1vmin rgba(0,60,20,.18))}
 .fbasin>img.fr{z-index:20;clip-path:inset(44% 0 0 0);filter:none}   /* 대야 앞쪽 테두리만 과일 앞에 */
-.fbasin .wf{position:absolute;object-fit:contain;z-index:2;animation:fishBob 1.6s ease-in-out infinite}
+.fbasin .wf{position:absolute;object-fit:contain;z-index:2;clip-path:ellipse(78% 86% at 50% 0);animation:fishBob 1.6s ease-in-out infinite}   /* 아래쪽은 물에 잠겨요 */
+.fbasin .wf.up{clip-path:none;z-index:24}
 .fbasin .wf.clean{filter:brightness(1.12) drop-shadow(0 0 1vmin #fff)}
 .fbasin.pop{animation:squash .45s}
 .fbasin.give .wf{filter:drop-shadow(0 0 .8vmin #fff) drop-shadow(0 0 1.8vmin #fff3a0)}   /* 나눠 줄 과일이 빛나요 */
@@ -1073,7 +1093,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .fbask.glow{transform-origin:50% 100%;animation:bkTilt 1.5s ease-in-out infinite}
 @keyframes bkTilt{0%,100%{transform:none}35%{transform:rotate(-12deg) translateX(-3%)}55%{transform:rotate(-9deg) translateX(-3%)}}
 .ffly{position:absolute;z-index:21;object-fit:contain}
-.fpal{position:absolute;z-index:5;touch-action:none}
+.fpal{position:absolute;z-index:5;touch-action:none;transition:rotate .22s ease-out;transform-origin:50% 92%}
 .fpal img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25))}
 .fpal.munch img{animation:munch .3s ease-in-out 4}
 .fpal.jump img{animation:keyJump .5s ease-out}
@@ -1374,6 +1394,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
   .card .art .homeic,.card .art svg,.train.go .train-wheel,.ckn:not(.out) .flame,.cknt i,.chz.ckpz>i,
   #scene::after,#sceneLand::after,.hof.recovered img.who{animation:none}
   .orchard-leaf{display:none}
+  .ftcr{animation:none}
 }
 </style>
 <style>
@@ -3206,7 +3227,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v99';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v100';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6656,8 +6677,8 @@ setInterval(()=>{
 $('trBack').onclick=()=>{sfx.tap();sayStop();show('home');};
 
 /* ================= 과일 따기: 나무의 과일을 톡! 바구니에 쏙 → 대야에 씻고 → 친구들에게 나눠 주고 → 다 같이 냠냠 ================= */
-const FRUITS=[{img:'fr_apple',name:'사과',col:'빨간'},{img:'fr_banana',name:'바나나',col:'노란'},{img:'fr_orange',name:'오렌지',col:'주황색'},
-  {img:'fr_peach',name:'복숭아',col:'분홍색'},{img:'fr_grape',name:'포도',col:'보라색'},{img:'fr_blueberry',name:'블루베리',col:'파란'}];
+const FRUITS=[{img:'fr_apple',name:'사과',jc:'#ff6a5e',col:'빨간'},{img:'fr_banana',name:'바나나',jc:'#ffe36b',col:'노란'},{img:'fr_orange',name:'오렌지',jc:'#ffa53a',col:'주황색'},
+  {img:'fr_peach',name:'복숭아',jc:'#ff9fc0',col:'분홍색'},{img:'fr_grape',name:'포도',jc:'#a45be0',col:'보라색'},{img:'fr_blueberry',name:'블루베리',jc:'#5b7bf0',col:'파란'}];
 const FSPOT=[[.30,.17],[.52,.12],[.72,.19],[.17,.33],[.40,.29],[.62,.31],[.83,.35],[.27,.48],[.50,.46],[.73,.48]];   // 나무 잎 속 과일 자리
 const PILE=[[.3,.3],[.5,.31],[.7,.3],[.4,.21],[.6,.21],[.5,.13],[.22,.22],[.78,.22]];   // 바구니 속 자리
 const FWASH=[[.28,.31],[.5,.26],[.72,.31],[.39,.37],[.61,.37]];   // 대야 물 위 과일 자리
@@ -6681,45 +6702,46 @@ function ftGeo(){const A=$('frArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;
     return[cx-z/2,H-z-(land?H*.11:H*.04)-(i%2?z*.06:0),z];};   // 가로: 꽃밭 뒤 풀밭에 서요
   return{W,H,land,tw,th,tx,ty,bw,bh,bx,by,ez,ex,ey,fz:tw*.16,wz,wh,wx,wy,pal};}
 function ftRound(){if(S.screen!=='fruit')return;const g=++FT.gen,A=$('frArea');A.innerHTML='';const G=ftGeo();
-  Object.assign(FT,{G,fr:[],got:0,inB:0,busy:false,last:Date.now(),stage:'pick',act:false,pe:[],wf:[],nIn:0,inW:0,scrub:0,given:0,rub:0,nudge:0,sur:surp('ftSquirrel'),surDone:false});FT.ptr.clear();document.body.classList.add('land');
+  Object.assign(FT,{G,fr:[],got:0,inB:0,busy:false,last:Date.now(),stage:'pick',act:false,pe:[],wf:[],nIn:0,inW:0,scrub:0,given:0,rub:0,nudge:0,far:false,sur:surp('ftSquirrel'),surDone:false});FT.ptr.clear();document.body.classList.add('land');
   // 순서: 한 가지 과일 나무(다섯 개) → "빨간 사과 두 개" 찾기 → 다른 과일 나무 → …
   FT.mode=roundHook('ftMode',FT.round)||(FT.round%2===0?'free':'mission');let list;
   if(FT.mode==='free'){FT.kind=FRUITS[(FT.k0+Math.floor(FT.round/2))%FRUITS.length];FT.target=FT.kind;FT.need=S.party?3:4;list=Array(6).fill(FT.kind);}   // 네 개 → 두 친구가 두 개씩
   else{FT.target=pick(FRUITS.filter(f=>f!==FT.kind));FT.need=S.party?3:FT.round<4?2:3;const ot=shuffle(FRUITS.filter(f=>f!==FT.target)).slice(0,2);
     list=[...Array(FT.need+1).fill(FT.target),...Array(6-FT.need).fill(0).map((_,i)=>ot[i%2])];}
   list=shuffle(list);const spots=shuffle(FSPOT.slice());
-  const tree=document.createElement('div');tree.className='ftree';Object.assign(tree.style,{left:G.tx+'px',top:G.ty+'px',width:G.tw+'px',height:G.th+'px'});
-  tree.innerHTML='<img src="chars/tree.webp" alt="">';tree.addEventListener('pointerdown',e=>{e.preventDefault();ftShake();});A.appendChild(tree);
-  list.forEach((f,i)=>{const [sx,sy]=spots[i],el=document.createElement('div');el.className='fru';const x=G.tx+G.tw*sx-G.fz/2,y=G.ty+G.th*sy-G.fz/2;
-    Object.assign(el.style,{left:x+'px',top:y+'px',width:G.fz+'px',height:G.fz+'px'});
-    el.innerHTML=`<img src="chars/${f.img}.webp" alt="" style="animation-delay:-${(Math.random()*2.4).toFixed(2)}s">`;
-    const it={el,f,x,y,picked:false};el.addEventListener('pointerdown',e=>{e.preventDefault();ftTap(it);});A.appendChild(el);FT.fr.push(it);});
+  ftTree(A,G,list,spots,g);
   const b=document.createElement('div');b.className='fbask';b.id='fbask';Object.assign(b.style,{left:G.bx+'px',top:G.by+'px',width:G.bw+'px',height:G.bh+'px'});
   b.innerHTML='<img class="bk" src="chars/basket.webp" alt=""><img class="fr" src="chars/basket.webp" alt="">';A.appendChild(b);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(FT.stage==='pick'||FT.stage==='scrub'||FT.stage==='clean'||!FT.act)ftJolt(1);});
   const t=FT.mode==='free'?`${eul(FT.kind.name)} 따 주세요!`:`${FT.target.col} ${FT.target.name} ${KNUM[FT.need]} 개 따 주세요!`;FT.askText=t;
   const ask=document.createElement('div');ask.className='ask';ask.id='ftAsk';ask.style.fontSize='clamp(18px,3.6vmin,36px)';
   ask.innerHTML=`${`<img src="chars/${FT.target.img}.webp" alt="" style="width:clamp(40px,7vmin,70px)">`.repeat(FT.mode==='free'?1:FT.need)}<span>${t}</span>`;
   Object.assign(ask.style,G.land?{left:((G.tx+G.tw+G.W)/2)+'px',top:Math.max(100,G.H*.17)+'px',transform:'translateX(-50%)'}:{left:'50%',top:(G.ty+G.th+6)+'px',transform:'translateX(-50%)'});
   A.appendChild(ask);FT.pals=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):friendPool(Math.floor(FT.round/2)%2===1,FT.need%3===0?3:2,true);ftProg();   // 똑같이 나눠지게 (2개→2명, 3개→3명, 4개→2명)
   setTimeout(()=>{if(FT.gen===g)say(FT.mode==='free'?`${FT.kind.name} 나무예요! ${t}`:t,'step',()=>FT.gen===g&&FT.stage==='pick'&&!FT.busy);},400);}   // 아직 더 따야 할 때만 (다 딴 뒤에 부탁하지 않게)
-function ftTap(it){if(FT.busy||it.picked||FT.stage!=='pick')return;
+function ftTap(it){if(FT.busy||it.picked||FT.stage!=='pick'){if(!it.picked)ftRustle(it.x+FT.G.fz/2,1);return;}
   if(FT.mode==='mission'&&it.f!==FT.target){it.el.classList.remove('no');void it.el.offsetWidth;it.el.classList.add('no');sfx.nope();
     if(Date.now()-FT.noT>2500){FT.noT=Date.now();say(`이건 ${it.f.col} ${ieyo(it.f.name)}. ${FT.askText}`);}return;}
-  ftGo();it.picked=true;FT.got++;const n=FT.got;tone({f:900,f2:500,d:.12,v:.15});
+  ftGo();it.picked=true;const n=it.n=++FT.got;tone({f:900,f2:500,d:.12,v:.15});
   if(n>=FT.need)FT.busy=true;ftDrop(it,FT.gen);}
 async function ftDrop(it,g){const G=FT.G,el=it.el,fruit=el.querySelector('img');fruit.style.animation='none';
-  const slot=PILE[(FT.got-1)%PILE.length],pz=G.bw*.26,tx=G.bx+G.bw*slot[0],ty=G.by+G.bh*slot[1];
+  // 톡 잡아당기면 가지가 따라 휘었다가 → 똑! 떨어지고 가지는 핑 튕겨 올라가요
+  const d=it.x+G.fz/2<G.tx+G.tw/2?-1:1;
+  if(!CK_CALM.matches){it.spr.animate([{transform:'none'},{transform:'translateY(16%) scale(.94,1.12)',offset:.24},{transform:`translateY(-20%) rotate(${-16*d}deg) scale(1.06,.94)`,offset:.44},{transform:`translateY(7%) rotate(${8*d}deg)`,offset:.68},{transform:'none'}],{duration:640,easing:'ease-out'});
+    await el.animate([{transform:'none'},{transform:'translateY(15%) scale(.93,1.12)'}],{duration:140,easing:'ease-out'}).finished.catch(()=>{});if(FT.gen!==g||S.screen!=='fruit')return;ftLean(d,.6);ftLeaves(it.x+G.fz/2,it.y+G.fz*.3,3);}
+  $('frArea').appendChild(el);
+  const slot=PILE[(it.n-1)%PILE.length],pz=G.bw*.26,tx=G.bx+G.bw*slot[0],ty=G.by+G.bh*slot[1];
   const dx=tx-it.x-G.fz/2,dy=ty-it.y-G.fz/2,twist=dx<0?-22:22;
   const duration=620+Math.min(240,Math.hypot(dx,dy)*.35);
   el.classList.add('in-flight');
   fruit.animate([{transform:`rotate(${-twist*.42}deg)`},{transform:`rotate(${twist}deg)`,offset:.58},{transform:'none'}],
     {duration,easing:'ease-in-out'});
-  await hopTo(el,dx,dy,pz/G.fz,duration,Math.min(G.H*.12,G.fz*1.1));
+  await hopTo(el,dx,dy,pz/parseFloat(el.style.width),duration,Math.min(G.H*.12,G.fz*1.1));
   if(FT.gen!==g||S.screen!=='fruit')return;
   el.remove();const n=++FT.inB;tone({f:300,f2:170,d:.1,v:.2,type:'triangle'});
   const p=document.createElement('img');p.className='pile';p.src=`chars/${it.f.img}.webp`;p.alt='';
-  Object.assign(p.style,{left:(G.bw*slot[0]-pz/2)+'px',top:(G.bh*slot[1]-pz/2)+'px',width:pz+'px',height:pz+'px',zIndex:1+Math.round(slot[1]*20)});$('fbask').appendChild(p);
-  const b=$('fbask');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');bell(mtof(PENT[Math.min(n,8)]),0,.2,.6);
+  Object.assign(p.style,{left:(G.bw*slot[0]-pz/2)+'px',top:(G.bh*slot[1]-pz/2)+'px',width:pz+'px',height:pz+'px',zIndex:1+Math.round(slot[1]*20)});ftJolt();$('fbask').appendChild(p);
+  bell(mtof(PENT[Math.min(n,8)]),0,.2,.6);
   if(n<FT.need){say(NUM[n-1]);return;}
   say(FT.mode==='free'?`${NUM[n-1]}! 다 땄어요!`:`${NUM[n-1]}! ${FT.target.name} ${KNUM[n]} 개!`);setTimeout(()=>ftWash(g),1300);}
 // 물방울 튀기기 (x,y는 놀이 영역 안 좌표)
@@ -6750,8 +6772,9 @@ function ptGrab(el,h){const D=new Map();   // 손가락마다 따로
 function ftWash(g){if(FT.gen!==g||S.screen!=='fruit')return;const G=FT.G,A=$('frArea');FT.stage='wash';FT.act=false;FT.last=Date.now();ftProg();
   const ab=A.getBoundingClientRect();FT.box={x:ab.left,y:ab.top,l:G.wx,t:G.wy-G.wh*.12,r:G.wx+G.wz,b:G.wy+G.wh};
   $('fbask').querySelectorAll('.pile').forEach(p=>{p.style.transition='filter .6s';p.style.filter=ftDust(0);});   // 씻을 때가 됐어요: 먼지가 뿌옇게 보여요
-  [...A.querySelectorAll('.ftree,.fru,#ftAsk,.ftsq')].forEach(el=>{el.style.pointerEvents='none';
+  [...A.querySelectorAll('#ftAsk,.ftsq')].forEach(el=>{el.style.pointerEvents='none';
     el.animate([{opacity:1},{opacity:0,transform:'scale(.9)'}],{duration:500,fill:'forwards'}).finished.then(()=>el.remove()).catch(()=>{});});
+  ftFar(A,G);   // 나무는 사라지지 않고 저 멀리 물러나서 끝까지 같이 있어요
   const w=document.createElement('div');w.className='fbasin';w.id='fbasin';Object.assign(w.style,{left:G.wx+'px',top:G.wy+'px',width:G.wz+'px',height:G.wh+'px'});
   w.innerHTML='<img class="bk" src="chars/fr_basin.webp" alt=""><img class="fr" src="chars/fr_basin.webp" alt="">';A.appendChild(w);
   w.animate([{transform:'translateY(25%) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:500,delay:140,easing:'ease-out',fill:'backwards'})
@@ -6759,14 +6782,14 @@ function ftWash(g){if(FT.gen!==g||S.screen!=='fruit')return;const G=FT.G,A=$('fr
       if(FT.gen!==g||S.screen!=='fruit')return;
       FT.act=true;ftPlop();say('과일을 물에 씻어요! 바구니를 톡톡 눌러요');$('fbask').classList.add('glow');
     });
-  w.addEventListener('pointerdown',e=>{e.preventDefault();FT.stage==='wash'?ftToBasin():FT.stage==='scrub'?ftScrub(e.clientX-FT.box.x,e.clientY-FT.box.y,2):0;});
+  w.addEventListener('pointerdown',e=>{e.preventDefault();ftDip(e.clientX-FT.box.x,e.clientY-FT.box.y);FT.stage==='wash'?ftToBasin():FT.stage==='scrub'?ftScrub(e.clientX-FT.box.x,e.clientY-FT.box.y,2):0;});
   // 나눠 주기: 대야에서 가까운 과일을 집어 친구에게 끌어다 줘요 (톡 하면 아직 못 먹은 친구에게 날아가요)
-  const dim=d=>{if(!FT.wf.some(q=>q._f&&q._f!==d.f))FT.pe.forEach(p=>p.el.classList.remove('glow'));};   // 다른 손이 아직 들고 있으면 줄 친구는 계속 반짝
+  const dim=d=>{ftLook();if(!FT.wf.some(q=>q._f&&q._f!==d.f))FT.pe.forEach(p=>p.el.classList.remove('glow'));};   // 다른 손이 아직 들고 있으면 줄 친구는 계속 반짝
   ptGrab(w,{many:true,can:()=>FT.stage==='share'&&FT.act,
     start:(e,d)=>{const q=ftNear(d.sx,d.sy);if(!q)return;const r=ctr(q),f=document.createElement('img');f.className='drg hold';f.src=q.src;f.alt='';
       Object.assign(f.style,{left:(-r.w/2)+'px',top:(-r.w/2)+'px',width:r.w+'px',height:r.w+'px',zIndex:40});A.appendChild(f);q._f=f;q.style.visibility='hidden';d.q=q;d.f=f;sfx.pick();
       const min=Math.min(...FT.pe.map(p=>p.ate));FT.pe.forEach(p=>p.el.classList.toggle('glow',p.ate===min));},
-    move:(e,d)=>{if(d.f)d.f.style.translate=`${e.clientX-FT.box.x}px ${e.clientY-FT.box.y}px`;},
+    move:(e,d)=>{if(d.f){d.f.style.translate=`${e.clientX-FT.box.x}px ${e.clientY-FT.box.y}px`;ftLook(e.clientX-FT.box.x);}},
     tap:(e,d)=>{const q=ftNear(d.sx,d.sy);if(q||Date.now()-ptMoved>1000)ftGive(null,q);},   // 다른 손이 끌고 있는 마지막 과일은 뺏지 않아요
     drop:(e,d)=>{dim(d);const q=d.q;if(!q||q._f!==d.f)return;if(ptQuick(e,d)&&ftGive(null,q))return;
       const x=e.clientX,y=e.clientY,bx=FT.box,inB=x-bx.x<bx.r&&x-bx.x>bx.l&&y-bx.y>bx.t&&y-bx.y<bx.b;let it=null,bd=inB?.7:2;
@@ -6781,7 +6804,7 @@ function ftToBasin(){if(FT.stage!=='wash'||!FT.act)return;const ps=[...$('fbask'
   hopTo(L.f,tx-L.x,ty-L.y,z/L.w,560,G.H*.14).then(()=>{if(FT.gen!==g)return;L.f.remove();
     const e=document.createElement('img');e.className='wf';e.src=L.f.src;e.alt='';
     Object.assign(e.style,{left:(G.wz*s[0]-z/2)+'px',top:(G.wh*s[1]-z/2)+'px',width:z+'px',height:z+'px',animationDelay:`-${(k*.37).toFixed(2)}s`,filter:ftDust(0)});e._c=0;
-    $('fbasin').appendChild(e);FT.wf.push(e);ftPlop();ftSplash(tx,ty,5);const n=++FT.inW;
+    $('fbasin').appendChild(e);FT.wf.push(e);ftPlop();ftSplash(tx,ty,7);ftRing(tx,ty+z*.3,1);ftBob(e);const n=++FT.inW;
     if(n<FT.need){say(`${NUM[n-1]}, 퐁당!`);return;}
     FT.stage='scrub';FT.last=Date.now();FT.rub=0;FT.ptr.clear();say('쓱쓱 문질러요!','step',()=>FT.gen===g&&FT.stage==='scrub');setTimeout(()=>{if(FT.gen===g&&FT.stage==='scrub')$('fbasin').classList.add('glow');},600);}).catch(()=>{});}
 // 문지르기: 손가락마다 마지막 자리를 따로 기억해서, 다른 손이 얹혀 있어도 움직이는 손만 세요 (S펜이 떠 있기만 한 것은 빼요)
@@ -6801,9 +6824,9 @@ function ftScrub(x,y,k=1){if(FT.stage!=='scrub')return;ftGo();const g=FT.gen,G=F
   if(w.querySelectorAll('.foam').length<18)for(let i=0;i<(k>1?3:2);i++){const f=document.createElement('i');f.className='foam';const z=G.wz*(.08+Math.random()*.07);
     f.style.cssText=`left:${G.wz*(wx+(Math.random()-.5)*.16)-z/2}px;top:${G.wh*(wy+(Math.random()-.5)*.1)-z/2}px;width:${z}px;height:${z}px`;
     f.addEventListener('animationend',e=>{if(e.animationName==='foamFade')f.remove();});w.appendChild(f);}
-  ftSplash(G.wx+G.wz*wx,G.wy+G.wh*wy,k>1?6:3);noise({f:2200+Math.random()*900,d:.2,v:.07,q:.7});bell(mtof(PENT[n]),.05,.12,.45);
+  ftSplash(G.wx+G.wz*wx,G.wy+G.wh*wy,k>1?6:3);ftRing(G.wx+G.wz*wx,G.wy+G.wh*wy,.8);ftBubble(G.wx+G.wz*wx,G.wy+G.wh*wy);if(k>1)ftBubble(G.wx+G.wz*(.3+Math.random()*.4),G.wy+G.wh*.3);noise({f:2200+Math.random()*900,d:.2,v:.07,q:.7});bell(mtof(PENT[n]),.05,.12,.45);
   if(n<FT_RUB){if(!a)say('쓱싹쓱싹!');else if(a<4&&n>=4)say('보글보글!');return;}
-  FT.stage='clean';FT.act=false;FT.wf.forEach(e=>e.classList.add('clean'));sparkle();
+  FT.stage='clean';FT.act=false;FT.wf.forEach((e,i)=>{e.classList.add('clean');setTimeout(()=>FT.gen===g&&ftDive(e),260+i*190);});sparkle();
   FT.wf.forEach((e,i)=>{const t=document.createElement('i');t.className='fshine';t.textContent='✦';const r=parseFloat(e.style.width);
     t.style.cssText=`left:${parseFloat(e.style.left)+r*.7}px;top:${parseFloat(e.style.top)-r*.1}px;font-size:${(r*.45).toFixed(0)}px;animation-delay:-${(i*.15).toFixed(2)}s`;w.appendChild(t);
     setTimeout(()=>t.remove(),2200);});
@@ -6819,8 +6842,7 @@ function ftShare(g){if(FT.gen!==g||S.screen!=='fruit')return;const G=FT.G,A=$('f
   const b=$('fbask');b.style.pointerEvents='none';b.animate([{opacity:1},{opacity:0,transform:'translateY(20%)'}],{duration:450,fill:'forwards'});
   FT.pe=FT.pals.map((ch,i)=>{const [x,y,z]=G.pal(i,FT.pals.length),d=document.createElement('div');d.className='fpal';d.innerHTML=`<img src="${charSrc(ch)}" alt="">`;
     Object.assign(d.style,{left:x+'px',top:y+'px',width:z+'px',height:z+'px'});A.appendChild(d);
-    const arrival=d.animate([{transform:`translateX(${G.W-x+40}px)`},{transform:'translate(5%,-9%)',offset:.79},{transform:'none'}],
-      {duration:790+i*150,easing:'ease-out'});
+    const arrival=d.animate(ftHops(G.W-x+40,z),{duration:980+i*170,easing:'linear'});   // 깡충깡충 뛰어와요
     const im=d.querySelector('img');FriendMotion.mount(im,ch);
     const it={el:d,im,ch,ate:0,arrival};d.addEventListener('pointerdown',e=>{e.preventDefault();ftGive(it);});return it;});
   sfx.giggle();
@@ -6838,40 +6860,147 @@ function ftGive(it,src){if(FT.stage==='party'&&it){it.el.classList.remove('munch
   ftGo();it.ate++;const g=FT.gen,G=FT.G,L=ftLift(e._f||e),a=$('frArea').getBoundingClientRect();
   const [px,py,pz]=G.pal(FT.pe.indexOf(it),FT.pe.length),c={x:a.left+px+pz/2,y:a.top+py+pz/2,w:pz,h:pz};   // 걸어 들어오는 중이어도 설 자리로
   e._f=null;e.remove();FT.wf=FT.wf.filter(x=>x!==e);it.el.classList.remove('glow');tone({f:700,f2:1100,d:.09,v:.12});
-  hopTo(L.f,c.x-a.left-L.x,c.y-a.top-c.h*.12-L.y,.85,620,G.H*.16).then(()=>{if(FT.gen!==g)return;L.f.remove();
-    sfx.chomp();it.el.classList.remove('munch','jump');void it.el.offsetWidth;it.el.classList.add('munch');FriendMotion.act(it.im,'chew');heartBurst(c.x,c.y-c.h*.25);
+  hopTo(L.f,c.x-a.left-L.x,c.y-a.top+c.h*.16-L.y,.9,620,G.H*.16).then(()=>{if(FT.gen!==g)return;ftBites(L.f,it,g);
+    it.el.classList.remove('munch','jump');void it.el.offsetWidth;it.el.classList.add('munch');FriendMotion.act(it.im,'chew');heartBurst(c.x,c.y-c.h*.25);
     const n=++FT.given;say(n>=FT.need?`${it.ch.name}도 냠냠! 다 나눠 줬어요!`:pick([`${it.ch.name}, 냠냠!`,`${it.ch.name}, 맛있어요!`,'고마워요!']));
     if(n>=FT.need){FT.act=false;setTimeout(()=>ftParty(g),2400);}}).catch(()=>{});return true;}
 // 4단계: 다 같이 폴짝폴짝 냠냠 파티
-function ftParty(g){if(FT.gen!==g||S.screen!=='fruit')return;FT.stage='party';ftProg();
+function ftParty(g){if(FT.gen!==g||S.screen!=='fruit')return;FT.stage='party';ftProg();ftDance(g);
   cheer('나눠 먹으니 맛있어요!');sfx.fanfare();say('다 같이 냠냠! 같이 먹어서 맛있어요!');burst(innerWidth/2,innerHeight/2,40,Math.min(innerWidth,innerHeight)*.4,true);
   FT.pe.forEach((p,i)=>[0,1].forEach(j=>setTimeout(()=>{if(FT.gen!==g)return;p.el.classList.remove('munch','jump');void p.el.offsetWidth;p.el.classList.add('jump');
     if(!j){const c=ctr(p.el);heartBurst(c.x,c.y-c.h*.3);}bell(mtof(PENT[(i+j*2+3)%PENT.length]),0,.16,.5);},400+i*330+j*1300)));
   setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;if(ptNext('fruit'))return;FT.round++;ftRound();},4600);}
 let ftShT=0;
-function ftLeaves(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const A=$('frArea'),G=FT.G;
-  for(let i=0;i<7;i++){
-    const leaf=document.createElement('i');leaf.className='orchard-leaf';
-    const side=i%2?1:-1;
-    leaf.style.left=(G.tx+G.tw*(.16+Math.random()*.68))+'px';
-    leaf.style.top=(G.ty+G.th*(.25+Math.random()*.3))+'px';
-    A.append(leaf);
-    leaf.animate([
-      {opacity:0,transform:'scale(.6) rotate(-20deg)'},
-      {opacity:1,transform:`translate(${side*2}vmin,1vmin) rotate(40deg)`,offset:.2},
-      {opacity:.8,transform:`translate(${side*5}vmin,7vmin) rotate(135deg)`,offset:.66},
-      {opacity:0,transform:`translate(${side*8}vmin,17vmin) rotate(235deg)`}
-    ],{duration:900+i*105,delay:i*48,fill:'both'}).finished.then(()=>leaf.remove());
-  }
-}
-function ftShake(){if(FT.stage!=='pick'||Date.now()-ftShT<800)return;ftShT=Date.now();const t=document.querySelector('.ftree');if(!t)return;
-  t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');for(let i=0;i<6;i++)noise({t:i*.07,f:3000+Math.random()*2000,d:.08,v:.06,q:1.5});
-  ftLeaves();if(FT.sur&&!FT.surDone&&!FT.busy&&FT.fr.some(it=>!it.picked)){FT.surDone=true;ftPeek();}   // 깜짝: 한 판에 한 번 다람쥐가 까꿍
+// 잎이 팔랑팔랑 떨어져요 (x,y 둘레에서 n장, 한꺼번에 스물네 장까지)
+function ftLeaves(x,y,n=5){if(CK_CALM.matches)return;const A=$('frArea'),G=FT.G;n=Math.min(n,24-A.querySelectorAll('.orchard-leaf').length);
+  for(let i=0;i<n;i++){const l=document.createElement('i'),d=Math.random()<.5?-1:1,w=G.H*(.03+Math.random()*.09)*d,h=Math.min(G.H*(.2+Math.random()*.16),G.H*.95-y);l.className='orchard-leaf';
+    l.style.left=(x+(Math.random()-.5)*G.fz*1.3)+'px';l.style.top=(y+(Math.random()-.5)*G.fz*.6)+'px';A.append(l);
+    l.animate([{opacity:0,transform:'scale(.6) rotate(-20deg)'},{opacity:1,transform:`translate(${w*.5}px,${h*.12}px) rotate(${50*d}deg)`,offset:.14},
+      {opacity:1,transform:`translate(${-w*.35}px,${h*.45}px) rotate(${-24*d}deg)`,offset:.46},{opacity:1,transform:`translate(${w*.8}px,${h*.8}px) rotate(${70*d}deg)`,offset:.78},
+      {opacity:0,transform:`translate(${w*.4}px,${h}px) rotate(${20*d}deg)`}],{duration:1300+Math.random()*700,delay:i*40,fill:'both'}).finished.then(()=>l.remove()).catch(()=>{});}}
+const FT_IM={},ftImg=n=>FT_IM[n]||(FT_IM[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete FT_IM[n];no();};i.src=`chars/${n}.webp`;}));
+const FT_CROWN=[[0,0],[1,0],[1,.73],[.62,.73],[.62,.674],[.57,.666],[.49,.64],[.42,.66],[.36,.666],[.355,.73],[0,.73]];   // 잎 뭉치 테두리 (.ftcv img와 같은 모양)
+// 나무 한 그루: 줄기 + 잎 뭉치(과일은 잎 뭉치에 매달려 같이 흔들려요). 겨울에는 꼭대기에 눈이 소복해요
+function ftTree(A,G,list,spots,g){const o=document.createElement('div'),box=`left:${G.tx}px;top:${G.ty}px;width:${G.tw}px;height:${G.th}px`,px=G.tx+G.tw*.49,py=G.ty+G.th*.66;o.className='ftg';o.id='ftG';
+  o.innerHTML=`<i class="fshd" style="left:${G.tx+G.tw*.1}px;top:${G.ty+G.th*.9}px;width:${G.tw*.78}px;height:${G.th*.12}px"></i>
+    <div class="ftree" style="${box}"><img src="chars/tree.webp" alt=""></div><div class="ftcr" id="ftCr" style="transform-origin:${px}px ${py}px"><div class="ftcv" style="${box};height:${G.th*.73}px"><img src="chars/tree.webp" alt="" style="height:${G.th}px"></div></div>`;A.appendChild(o);
+  const cr=o.querySelector('.ftcr'),cv=o.querySelector('.ftcv');FT.snow=[];FT.rubAt=0;
+  const at=e=>{const b=A.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
+  [o.querySelector('.ftree'),cv].forEach(t=>{t.addEventListener('pointerdown',e=>{e.preventDefault();ftShake(...at(e));});
+    t.addEventListener('pointermove',e=>{if(!e.buttons||Date.now()-FT.rubAt<240||Math.hypot(e.movementX,e.movementY)<2)return;FT.rubAt=Date.now();const [x,y]=at(e);ftRustle(x,e.movementX<0?-1:1,y);});});   // 나무를 쓰다듬으면 손을 따라 사르르
+  list.forEach((f,i)=>{const [sx,sy]=spots[i],z=G.fz*(.94+sy*.36),x=G.tx+G.tw*sx-G.fz/2,y=G.ty+G.th*sy-G.fz/2,cx=x+G.fz/2,cy=y+G.fz/2,el=document.createElement('div');   // 아래(앞)쪽 과일일수록 조금 더 커요
+    const spr=document.createElement('div');
+    el.className='fru'+(/apple|banana|orange|peach/.test(f.img)?' flr':'');Object.assign(el.style,{left:cx-z/2+'px',top:cy-z/2+'px',width:z+'px',height:z+'px',zIndex:3});
+    el.innerHTML=`<img src="chars/${f.img}.webp" alt="" style="animation-delay:-${(Math.random()*2.4).toFixed(2)}s">`;
+    spr.className='fspr';spr.style.cssText=`left:${cx-z*.5}px;top:${cy-z*.62}px;width:${z}px;height:${z*.5}px;rotate:${(Math.random()*24-12).toFixed(0)}deg`;spr.innerHTML='<i></i><i></i>';
+    const it={el,f,x,y,spr,picked:false};el.addEventListener('pointerdown',e=>{e.preventDefault();ftTap(it);});cr.append(el,spr);FT.fr.push(it);});
+  ftFoliage(cv,G,g);}
+// 매끈한 잎 뭉치에 잎사귀를 심고, 겨울이면 윗면에 눈을 얹어요 (한 판에 한 번만 그려 둬요)
+function ftFoliage(cv,G,g){Promise.all([ftImg('tree'),ftImg('fx_leaf')]).then(([t,lf])=>{if(FT.gen!==g||!cv.isConnected)return;
+  const k=Math.min(2,devicePixelRatio||1),w=Math.round(G.tw*k),H=Math.round(G.th*k),h=Math.round(H*.73),mk=(W=w,Y=h)=>{const c=document.createElement('canvas');c.width=W;c.height=Y;return[c,c.getContext('2d')];};
+  const R=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v);},pad=Math.round(w*.08),[c,x]=mk(w+pad*2,h+pad*2);   // 둘레에 여유를 둬서 비죽 나온 잎이 잘리지 않아요
+  x.translate(pad,pad);x.save();x.beginPath();FT_CROWN.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a*w,b*H));x.clip();x.drawImage(t,0,0,w,H);x.restore();
+  // 작은 본: 어디가 나무이고 얼마나 밝은지 봐 둬요
+  const mw=160,mh=Math.round(mw*h/w),m=document.createElement('canvas');m.width=mw;m.height=mh;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(c,pad,pad,w,h,0,0,mw,mh);
+  const D=mx.getImageData(0,0,mw,mh).data,px4=(u,v)=>(Math.min(mh-1,Math.max(0,Math.round(v*mh)))*mw+Math.min(mw-1,Math.max(0,Math.round(u*mw))))*4,inn=(u,v)=>u>=0&&u<1&&v>=0&&v<1&&D[px4(u,v)+3]>128,lum=(u,v)=>D[px4(u,v)+1];
+  // 잎사귀 세 가지 색 (그늘·가운데·햇빛), 밑그림자까지 미리 한 장씩
+  const z0=Math.round(w*.1),leaf=['rgba(10,96,22,.5)','rgba(30,140,14,.22)','rgba(206,240,70,.34)'].map(col=>{const [a,b]=mk(z0,Math.round(z0*1.13));b.drawImage(lf,0,0,a.width,a.height);b.globalCompositeOperation='source-atop';b.fillStyle=col;b.fillRect(0,0,a.width,a.height);
+    const [q,y]=mk(Math.round(z0*1.4),Math.round(z0*1.5));y.shadowColor='rgba(8,70,6,.6)';y.shadowBlur=z0*.1;y.shadowOffsetY=z0*.07;y.drawImage(a,z0*.2,z0*.16);return q;});
+  const put=(i,u,v,z,r,al)=>{x.save();x.translate(u*w,v*h);x.rotate(r);x.globalAlpha=al;x.drawImage(leaf[i],-z*.7,-z*.75,z*1.4,z*1.5);x.restore();};
+  // 가장자리로 비죽 나온 잎끝: 잎 뭉치 뒤에 끼워요
+  x.globalCompositeOperation='destination-over';
+  for(let i=0;i<46;i++){const a=i/46*Math.PI*2+R(i+400)*.1,cu=Math.cos(a),cv2=Math.sin(a)*w/h;let r=.62;while(r>.1&&!inn(.5+cu*r,.5+cv2*r))r-=.006;r-=.004;put(i%3===0?0:1,.5+cu*r,.5+cv2*r,w*(.062+R(i+500)*.022),a+Math.PI/2+(R(i+600)-.5)*.9,1);}
+  // 안쪽 잎: 아래 줄부터 깔아 기왓장처럼 겹쳐요
+  x.globalCompositeOperation='source-atop';let n=0;
+  for(let row=13;row>=0;row--)for(let col=0;col<13;col++){n++;const u=(col+.5+(row%2?.28:-.22)+(R(n)-.5)*.6)/13,v=(row+.5+(R(n+99)-.5)*.6)/14;if(!inn(u,v))continue;
+    const L=lum(u,v),i=L<150+R(n+7)*26?0:L>186+R(n+17)*22?2:1;put(i,u,v,w*(.062+R(n+7)*.026),Math.PI+(R(n+31)-.5)*1.7-(u-.5)*1.5,.5+R(n+3)*.32);}
+  const sh=x.createRadialGradient(w*.4,H*.16,w*.1,w*.5,H*.34,w*.62);sh.addColorStop(0,'rgba(255,255,170,.2)');sh.addColorStop(.5,'rgba(255,255,170,0)');sh.addColorStop(1,'rgba(0,62,20,.36)');x.fillStyle=sh;x.fillRect(-pad,-pad,w+pad*2,h+pad*2);
+  // 과일이 매달린 자리의 그늘 (나무 안에만 져요)
+  FT.fr.forEach(it=>{const u=(it.x+G.fz/2-G.tx)*k,v=(it.y+G.fz*.54-G.ty)*k,r=G.fz*.8*k,d=x.createRadialGradient(u,v,0,u,v,r);d.addColorStop(0,'rgba(12,84,10,.4)');d.addColorStop(.55,'rgba(14,90,10,.28)');d.addColorStop(1,'rgba(16,90,8,0)');x.fillStyle=d;x.fillRect(u-r,v-r,r*2,r*2);});
+  c.style.cssText=`left:${-pad/k}px;top:${-pad/k}px;width:${c.width/k}px;height:${c.height/k}px`;cv.appendChild(c);if(!winter())return;
+  // 눈: 나무 윗선을 따라 몽실몽실한 덩이를 얹어요 → 왼쪽·꼭대기·오른쪽 셋으로 나눠서, 건드린 쪽만 후두둑 떨어져요
+  const top=u=>{for(let v=0;v<mh;v++)if(D[(v*mw+Math.round(u*(mw-1)))*4+3]>128)return v/mh;return null;};
+  [[0,.3],[.3,.7],[.7,1]].forEach(([a,b],i)=>{const [q,z]=mk(w,h+pad),bl=[];
+    for(let u=a+.012;u<b-.004;u+=.017){const v=top(u),l=top(Math.max(0,u-.02)),r=top(Math.min(1,u+.02));if(v===null||l===null||r===null||v>.5)continue;const st=Math.abs(l-r)*h/(w*.04);if(st>1.5)continue;
+      const e=1-st/1.9,s=R(u*991+i);bl.push([u*w,v*h+pad,w*(.017+.02*s)*e+w*.008,s]);}
+    const lay=(col,dy,f)=>{z.fillStyle=col;z.beginPath();bl.forEach(([X,Y,r,s])=>{z.moveTo(X+r*f,Y+dy*r);z.arc(X,Y+dy*r,r*f,0,7);});z.fill();};
+    z.shadowColor='rgba(10,60,30,.5)';z.shadowBlur=w*.012;z.shadowOffsetY=w*.008;lay('#b9d3ec',.62,1.06);z.shadowColor='transparent';lay('#dbe9f7',.34,1.04);lay('#fff',.02,1);
+    q.style.cssText=`top:${-pad/k}px;height:${(h+pad)/k}px`;cv.appendChild(q);FT.snow.push({q,x:G.tx+G.tw*[.17,.5,.83][i],y:G.ty+G.th*[.24,.07,.24][i]});});
+  }).catch(()=>{});}
+// 눈덩이가 톡톡 튀거나 떨어져요 (up이면 땅에서 폴폴)
+function ftPuff(x,y,n,up){if(CK_CALM.matches)return;const A=$('frArea'),G=FT.G;n=Math.min(n,30-A.querySelectorAll('.fsnow').length);
+  for(let i=0;i<n;i++){const e=document.createElement('i'),z=G.H*(.012+Math.random()*.022),dx=(Math.random()-.5)*G.H*(up?.2:.12),h=up?-G.H*(.04+Math.random()*.08):G.H*(.2+Math.random()*.25);e.className='fsnow';
+    e.style.cssText=`left:${x+(Math.random()-.5)*G.fz*(up?.5:1.6)-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px`;A.appendChild(e);
+    e.animate(up?[{transform:'scale(.5)',opacity:1},{transform:`translate(${dx*.6}px,${h}px)`,opacity:1,offset:.42,easing:'ease-in'},{transform:`translate(${dx}px,${G.H*.02}px) scale(.7)`,opacity:0}]
+      :[{transform:'none',opacity:1,easing:'ease-in'},{transform:`translate(${dx}px,${h}px)`,opacity:1,offset:.86},{transform:`translate(${dx}px,${h}px) scale(1.7,.4)`,opacity:0}],{duration:(up?520:620)+Math.random()*320,delay:up?0:i*28,easing:'ease-out',fill:'both'}).finished.then(()=>e.remove()).catch(()=>{});}}
+function ftSnowOff(x){const s=(FT.snow||[]).filter(s=>!s.off).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(!s||!$('ftG')||FT.far)return;s.off=true;
+  if(CK_CALM.matches){s.q.remove();return;}
+  s.q.animate([{transform:'none',opacity:1},{transform:'translateY(2.5%)',opacity:1,offset:.35},{transform:'translateY(13%)',opacity:0}],{duration:480,easing:'ease-in',fill:'forwards'}).finished.then(()=>s.q.remove()).catch(()=>{});
+  setTimeout(()=>S.screen==='fruit'&&ftPuff(s.x,s.y+FT.G.th*.06,12),220);noise({f:420,f2:180,t:.2,d:.24,v:.13,q:.7});}
+// 잎 뭉치가 d쪽으로 휘청했다가 돌아와요 (살랑거리는 움직임 위에 얹어요)
+let ftLeanT=0;
+function ftLean(d=1,k=1){const c=$('ftCr');if(!c||CK_CALM.matches||Date.now()-ftLeanT<150)return;ftLeanT=Date.now();
+  c.animate([{transform:'none'},{transform:`rotate(${3.4*d*k}deg) scale(${1+.012*k},${1-.02*k})`,offset:.18},{transform:`rotate(${-2.2*d*k}deg) scale(${1-.006*k},${1+.014*k})`,offset:.42},{transform:`rotate(${1.1*d*k}deg)`,offset:.68},{transform:'none'}],{duration:980,easing:'ease-out',composite:'add'});}
+// 사르르: 과일은 떨어지지 않고 잎만 흔들려요
+function ftRustle(x,d=1,y){const G=FT.G;if(!G)return;ftLean(d,FT.far?1:.55);for(let i=0;i<3;i++)noise({t:i*.06,f:3000+Math.random()*2000,d:.08,v:.05,q:1.5});
+  if(!FT.far)ftLeaves(x,Math.min(y??G.ty+G.th*.4,G.ty+G.th*.6),2);}
+function ftShake(x,y){const G=FT.G;if(FT.stage!=='pick'){ftRustle(x,1,y);return;}if(Date.now()-ftShT<800)return;ftShT=Date.now();if(!$('ftCr'))return;
+  x??=G.tx+G.tw/2;const d=x<G.tx+G.tw/2?1:-1;ftLeanT=0;ftLean(d,1.25);for(let i=0;i<6;i++)noise({t:i*.07,f:3000+Math.random()*2000,d:.08,v:.06,q:1.5});
+  ftLeaves(x,Math.min(y??G.ty+G.th*.4,G.ty+G.th*.6),4);ftLeaves(G.tx+G.tw*(.2+Math.random()*.6),G.ty+G.th*.45,3);ftSnowOff(x);if(FT.sur&&!FT.surDone&&!FT.busy&&FT.fr.some(it=>!it.picked)){FT.surDone=true;ftPeek();}   // 깜짝: 한 판에 한 번 다람쥐가 까꿍
   FT.fr.filter(it=>!it.picked).forEach(it=>{it.el.classList.remove('no');void it.el.offsetWidth;it.el.classList.add('no');});
-  if(FT.mode==='free'&&!FT.busy){const g=FT.gen;setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;const left=FT.fr.filter(it=>!it.picked);if(left.length)ftTap(pick(left));},380);}}   // 한 가지 과일 나무는 흔들면 하나 떨어져요
-function ftPeek(){const p=LAND.find(c=>c.id==='squirrel');if(!p)return;const G=FT.G,A=$('frArea'),g=FT.gen,z=G.tw*.26,rt=Math.random()<.5,cx=G.tx+G.tw*(rt?.74:.26),by=G.ty+G.th*.1;
+  if(FT.mode==='free'&&!FT.busy){const g=FT.gen;setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;const left=FT.fr.filter(it=>!it.picked);if(left.length)ftTap(left.reduce((m,q)=>Math.abs(q.x+G.fz/2-x)<Math.abs(m.x+G.fz/2-x)?q:m));},380);}}   // 한 가지 과일 나무는 흔들면 손 가까이 있는 것이 하나 떨어져요
+// 바구니가 묵직하게 출렁하고, 담긴 과일들이 들썩여요 (tap: 아이가 바구니를 톡 했을 때)
+function ftJolt(tap){const b=$('fbask');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  if(!CK_CALM.matches)b.querySelectorAll('.pile').forEach((p,i)=>p.animate([{transform:'none'},{transform:`translateY(${-(tap?34:20)-i%3*7}%) rotate(${i%2?11:-11}deg)`,offset:.38,easing:'ease-in'},{transform:'translateY(3%) scale(1.05,.94)',offset:.76},{transform:'none'}],{duration:400+i%3*50,easing:'ease-out'}));
+  if(tap){tone({f:240,f2:330,d:.09,v:.18,type:'triangle'});noise({f:900,d:.06,v:.06,q:1.2});}}
+// 나무가 저 멀리 물러나요 (남은 과일도 그대로 매달린 채)
+function ftFar(A,G){const o=$('ftG');if(!o)return;FT.far=true;const k=G.land?.46:.5,bx=G.tx+G.tw*.49,by=G.ty+G.th*.97,X=G.land?G.W*.475:G.W*.5,Y=G.land?G.H*.585:G.wy+G.wh*.12;
+  o.style.transformOrigin=`${bx}px ${by}px`;o.style.transform=`translate(${X-bx}px,${Y-by}px) scale(${k})`;
+  if(!CK_CALM.matches)o.animate([{transform:'none'},{transform:`translate(${(X-bx)*.5}px,${(Y-by)*.5-G.H*.05}px) scale(${(1+k)/2})`,offset:.5},{transform:o.style.transform}],{duration:760,easing:'ease-in-out'});}
+// 물결 동그라미
+function ftRing(x,y,s=1){const w=$('fbasin'),G=FT.G;if(!w||CK_CALM.matches||w.querySelectorAll('.frip').length>7)return;
+  const lx=Math.min(.72,Math.max(.28,(x-G.wx)/G.wz)),ly=Math.min(.36,Math.max(.27,(y-G.wy)/G.wh)),rw=G.wz*.3*s;
+  [0,170].forEach(t=>{const r=document.createElement('i');r.className='frip';r.style.cssText=`left:${lx*100}%;top:${ly*100}%;width:${rw}px;height:${rw*.42}px`;w.appendChild(r);
+    r.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(.45)',opacity:.95,offset:.2},{transform:'scale(1.25)',opacity:0}],{duration:820,delay:t,easing:'ease-out',fill:'both'}).finished.then(()=>r.remove()).catch(()=>{});});}
+// 물에 뜬 과일이 출렁
+const ftBob=me=>{if(!CK_CALM.matches)FT.wf.forEach((e,i)=>e.animate([{transform:'none'},{transform:`translateY(${e===me?16:-9}%) rotate(${i%2?7:-7}deg)`,offset:.28},{transform:`translateY(${e===me?-9:5}%) rotate(${i%2?-4:4}deg)`,offset:.62},{transform:'none'}],{duration:640,easing:'ease-out'}));};
+// 대야를 만지면: 물은 찰랑, 나무통은 통통
+let ftDipT=0;
+function ftDip(x,y){const G=FT.G,v=(y-G.wy)/G.wh;if(Date.now()-ftDipT<120)return;ftDipT=Date.now();
+  if(v<.44){ftRing(x,y,.9);ftSplash(x,Math.min(y,G.wy+G.wh*.36),3);if(FT.stage!=='share')ftBob();tone({f:620+Math.random()*160,f2:260,d:.09,v:.12});}
+  else{tone({f:190,f2:120,d:.11,v:.2,type:'triangle'});const w=$('fbasin');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}}
+// 비눗방울이 둥실둥실 올라가요. 톡 하면 퐁!
+function ftBubble(x,y){if(CK_CALM.matches)return;const A=$('frArea'),G=FT.G;if(A.querySelectorAll('.fbub').length>=6)return;const b=document.createElement('i'),z=G.H*(.05+Math.random()*.045),dx=(Math.random()-.4)*G.W*.16,h=y-G.H*(.12+Math.random()*.1);b.className='fbub';
+  b.style.cssText=`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px`;A.appendChild(b);let pop=false;
+  const a=b.animate([{transform:'scale(.2)',opacity:0},{transform:`translate(${dx*.3+z*.3}px,${-h*.2}px)`,opacity:1,offset:.16},{transform:`translate(${dx*.5-z*.3}px,${-h*.5}px) scale(1.05,.96)`,offset:.45},{transform:`translate(${dx*.8+z*.25}px,${-h*.8}px)`,opacity:1,offset:.8},{transform:`translate(${dx}px,${-h}px) scale(1.15)`,opacity:0}],{duration:3000+Math.random()*1200,easing:'linear'});
+  a.finished.then(()=>b.remove()).catch(()=>{});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(pop)return;pop=true;const r=ctr(b),q=A.getBoundingClientRect();sfx.bubble();ftSplash(r.x-q.left,r.y-q.top,5);b.style.visibility='hidden';});}
+// 다 씻은 과일이 돌고래처럼 폴짝! 했다가 퐁당
+function ftDive(e){if(!e.isConnected||CK_CALM.matches||e._f)return;const G=FT.G,z=parseFloat(e.style.width),x=G.wx+parseFloat(e.style.left)+z/2,y=G.wy+parseFloat(e.style.top)+z*.7;e.classList.add('up');ftSplash(x,y,4);tone({f:480,f2:980,d:.14,v:.12});
+  e.animate([{transform:'none',easing:'ease-out'},{transform:'translateY(-105%) rotate(180deg) scale(1.08)',offset:.48,easing:'ease-in'},{transform:'rotate(360deg)'}],{duration:620}).finished.then(()=>{e.classList.remove('up');if(e.isConnected&&S.screen==='fruit'){ftSplash(x,y,5);ftRing(x,y,1);ftPlop();}}).catch(()=>{});}
+// 깡충깡충 세 번 뛰어 들어오는 길
+function ftHops(from,z){const K=[],N=3,M=6;for(let h=0;h<N;h++)for(let i=0;i<M;i++){const t=i/M,p=(h+t)/N,q=t<.12?1-t*4:t>.9?.8:1;K.push({offset:p,transform:`translate(${from*(1-p)}px,${-z*.3*4*t*(1-t)}px) rotate(${(1-t*2)*-5}deg) scale(${2-q},${q<1?q:1+.05*Math.sin(Math.PI*t)})`});}
+  K[0].transform=`translateX(${from}px)`;K.push({offset:1,transform:'none'});return K;}
+// 과일을 들고 다니면 친구들이 그쪽으로 몸을 기울여요
+function ftLook(x){FT.pe.forEach((p,i)=>{if(x==null){p.el.style.rotate='';return;}const [px,,pz]=FT.G.pal(i,FT.pe.length),v=(x-px-pz/2)/FT.G.W*30;p.el.style.rotate=Math.max(-10,Math.min(10,v)).toFixed(1)+'deg';});}
+// 냠, 냠, 냠: 세 번에 나눠 작아지면서 과일 색 즙이 튀어요
+function ftBites(f,it,g){const A=$('frArea'),b=A.getBoundingClientRect(),r=f.getBoundingClientRect(),x=r.left-b.left+r.width/2,y=r.top-b.top+r.height/2,jc=(FRUITS.find(q=>f.src.includes(q.img+'.'))||{}).jc||'#ffd65a';
+  f.getAnimations().forEach(a=>a.cancel());Object.assign(f.style,{left:x-r.width/2+'px',top:y-r.height/2+'px',width:r.width+'px',height:r.height+'px',transition:'scale .12s ease-out,rotate .12s'});
+  [0,1,2].forEach(i=>setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit'||!f.isConnected)return;sfx.chomp();f.style.scale=[.76,.5,0][i];f.style.rotate=[-10,9,0][i]+'deg';ftJuice(x,y-r.height*.1,r.width,jc);if(i===2)setTimeout(()=>f.remove(),160);},60+i*330));}
+function ftJuice(x,y,w,c){if(CK_CALM.matches)return;for(let i=0;i<6;i++){const e=document.createElement('i'),z=w*(.07+Math.random()*.09),dx=(Math.random()-.5)*w*1.5;e.className='fpet';e.style.cssText=`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px;border-radius:50%;background:${c};z-index:22`;$('frArea').appendChild(e);
+  e.animate([{transform:'none',opacity:1,easing:'ease-out'},{transform:`translate(${dx*.6}px,${-w*(.2+Math.random()*.4)}px)`,opacity:1,offset:.4,easing:'ease-in'},{transform:`translate(${dx}px,${w*.6}px) scale(.6)`,opacity:0}],{duration:520+Math.random()*160}).finished.then(()=>e.remove()).catch(()=>{});}}
+// 잔치: 멀리 선 나무도 들썩들썩, 대야 물은 분수처럼 퐁퐁
+function ftDance(g){for(let i=0;i<7;i++)setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;const G=FT.G;ftLean(i%2?1:-1,1.5);ftSplash(G.wx+G.wz*[.5,.32,.68][i%3],G.wy+G.wh*.3,6);ftRing(G.wx+G.wz*[.5,.32,.68][i%3],G.wy+G.wh*.32,1);},350+i*520);}
+// 빈 곳도 살아 있어요: 하늘을 만지면 바람이 휘잉, 땅을 만지면 눈(꽃잎)이 폴폴
+let ftAirT=0;
+$('frArea').addEventListener('pointerdown',e=>{if(e.target!==e.currentTarget||!FT.G||Date.now()-ftAirT<180)return;ftAirT=Date.now();const b=e.currentTarget.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,G=FT.G;
+  if(y<G.H*.48){const d=x<G.W*.5?1:-1;ftLean(d,1);noise({f:480,f2:950,d:.5,v:.06,q:.7});if(!FT.far)ftLeaves(G.tx+G.tw*(d>0?.7:.3),G.ty+G.th*.35,4);return;}
+  if(winter()){ftPuff(x,y,7,true);noise({f:700,f2:350,d:.13,v:.08,q:.8});return;}
+  bell(mtof(PENT[Math.floor(Math.random()*6)]),0,.08,.4);if(CK_CALM.matches||e.currentTarget.querySelectorAll('.fpet').length>24)return;
+  for(let i=0;i<7;i++){const p=document.createElement('i'),z=G.H*(.016+Math.random()*.014),dx=(Math.random()-.5)*G.H*.22;p.className='fpet';p.style.cssText=`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px;background:${['#ff9fc0','#ffe36b','#fff','#8edb5c'][i%4]}`;e.currentTarget.appendChild(p);
+    p.animate([{transform:'scale(.4)',opacity:1,easing:'ease-out'},{transform:`translate(${dx*.6}px,${-G.H*(.05+Math.random()*.08)}px) rotate(120deg)`,opacity:1,offset:.4,easing:'ease-in'},{transform:`translate(${dx}px,${G.H*.02}px) rotate(300deg)`,opacity:0}],{duration:760+Math.random()*300}).finished.then(()=>p.remove()).catch(()=>{});}});
+function ftPeek(){const p=LAND.find(c=>c.id==='squirrel');if(!p)return;const G=FT.G,A=$('frArea'),g=FT.gen,z=G.tw*.26,rt=Math.random()<.5,cx=G.tx+G.tw*(rt?.86:.14),by=G.ty+G.th*.33;   // 어깨 뒤에서 쏙 (위쪽 진행 그림에 가리지 않게)
+ 
   const d=document.createElement('div');d.className='ftsq'+(rt?' rt':'');d.style.cssText=`left:${cx-z/2}px;top:${by-z}px;width:${z}px;height:${z}px`;
   d.innerHTML=`<img src="${charSrc(p)}" alt="">`;A.appendChild(d);
   tone({f:520,f2:1250,t:.12,d:.16,v:.14});tone({f:1300,t:.34,d:.07,v:.1});tone({f:1500,t:.44,d:.07,v:.1});say('까꿍! 나도 과일 좋아해!');
