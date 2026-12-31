@@ -1080,6 +1080,10 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .fru.flr img[src*="banana"]{clip-path:polygon(0 0,100% 0,100% 82%,76% 82%,62% 85%,48% 91%,34% 95%,6% 95%,0 84%)}
 .fru.flr img[src*="peach"]{clip-path:polygon(0 0,100% 0,100% 90%,72% 91.5%,56% 93.5%,44% 93.5%,28% 91.5%,0 90%)}   /* 그림에 구워진 바닥 그림자는 매달려 있을 때 안 보이게 */
 .fru.no img{animation:hint .6s}
+.fru.held{z-index:4!important}
+.ftwg{position:absolute;z-index:3;pointer-events:none;height:0;border-radius:9px;background:linear-gradient(90deg,#6f4526,#a87343 45%,#7a4c2a);transform-origin:50% 0}   /* 당길 때 늘어나는 가지 */
+#ftCr{transition:rotate .35s ease-out}
+.fru.held img{animation-play-state:paused}
 .fru.hintme img{animation:hint 1s}
 .fbask{position:absolute;z-index:4}
 .fbask>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,0,.2))}
@@ -3235,7 +3239,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v101';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v102';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6796,15 +6800,52 @@ function ftRound(){if(S.screen!=='fruit')return;const g=++FT.gen,A=$('frArea');A
   Object.assign(ask.style,G.land?{left:((G.tx+G.tw+G.W)/2)+'px',top:Math.max(100,G.H*.17)+'px',transform:'translateX(-50%)'}:{left:'50%',top:(G.ty+G.th+6)+'px',transform:'translateX(-50%)'});
   A.appendChild(ask);FT.pals=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):friendPool(Math.floor(FT.round/2)%2===1,FT.need%3===0?3:2,true);ftProg();   // 똑같이 나눠지게 (2개→2명, 3개→3명, 4개→2명)
   setTimeout(()=>{if(FT.gen===g)say(FT.mode==='free'?`${FT.kind.name} 나무예요! ${t}`:t,'step',()=>FT.gen===g&&FT.stage==='pick'&&!FT.busy);},400);}   // 아직 더 따야 할 때만 (다 딴 뒤에 부탁하지 않게)
-function ftTap(it){if(FT.busy||it.picked||FT.stage!=='pick'){if(!it.picked)ftRustle(it.x+FT.G.fz/2,1);return;}
+// 손맛: 과일을 잡고 당기면 가지가 따라 휘고 꼭지가 팽팽해지다가 똑! 덜 당기고 놓으면 핑 돌아가요
+// 아직 당길 줄 모르는 아이도 막히지 않게, 같은 과일을 두 번 톡 하면 그냥 떨어져요
+function ftGrab(it,e){if(it.hold)return;
+  if(FT.busy||it.picked||FT.stage!=='pick'||(FT.mode==='mission'&&it.f!==FT.target)){ftTap(it);return;}
+  ftGo();[it.el,it.spr].forEach(q=>q.getAnimations().forEach(a=>a.cancel()));
+  it.hold={id:e.pointerId,x:e.clientX,y:e.clientY,g:FT.gen,k:0,tick:0,ox:0,oy:0,far:0};try{it.el.setPointerCapture(e.pointerId);}catch(_){}
+  it.tw=document.createElement('div');it.tw.className='ftwg';it.spr.parentNode.insertBefore(it.tw,it.el);it.el.classList.add('held');it.el.classList.remove('hintme','no');tone({f:420,f2:360,d:.07,v:.08,type:'triangle'});ftPull(it,e.clientX,e.clientY);}
+function ftPull(it,X,Y){const h=it.hold,z=FT.G.fz,dx=X-h.x,dy=Y-h.y,m=Math.hypot(dx,dy),k=h.k=Math.min(1,m/(z*.5));h.far=Math.max(h.far,m);
+  h.ox=dx*.8;h.oy=dy*.8+z*.05;const t=Math.max(-26,Math.min(26,h.ox/z*52));
+  it.el.style.translate=`${h.ox}px ${h.oy}px`;it.el.style.rotate=`${-t*.5}deg`;it.el.style.scale=`${1.03-.08*k} ${1.03+.1*k}`;
+  it.spr.style.translate=`${h.ox*.72}px ${h.oy*.72}px`;it.spr.style.rotate=`${it.r0-t}deg`;it.spr.style.scale=`${1-.08*k} ${1+.28*k}`;
+  const zz=parseFloat(it.el.style.width),L=Math.hypot(h.ox,h.oy+zz*.14),cr=$('ftCr');   // 가지는 당길수록 길고 가늘어져요
+  Object.assign(it.tw.style,{left:it.x+z/2-zz*.05+'px',top:it.y+z/2-zz*.5+'px',width:zz*.1+'px',height:L+'px',transform:`rotate(${Math.atan2(-h.ox,h.oy+zz*.14)}rad) scaleX(${1-.45*k})`});
+  if(cr&&!CK_CALM.matches)cr.style.rotate=`${(h.ox/z*1.6).toFixed(2)}deg`;
+  const n=k>=.75?2:k>=.4?1:0;if(n>h.tick){h.tick=n;tone({f:240+n*70,f2:200+n*70,d:.06,v:.07,type:'triangle'});noise({f:2600+n*500,d:.05,v:.04,q:2});ftLeaves(it.x+z/2,it.y+z*.2,n);}   // 팽팽해질수록 뿌드득
+  if(k>=1)ftLetGo(it,true);}
+function ftLetGo(it,snap){const h=it.hold;if(!h)return;it.hold=null;it.tw?.remove();it.tw=null;if($('ftCr'))$('ftCr').style.rotate='';it.el.classList.remove('held');try{it.el.releasePointerCapture(h.id);}catch(_){}
+  const rest=()=>{for(const q of [it.el,it.spr]){q.style.translate=q.style.scale='';}it.el.style.rotate='';it.spr.style.rotate=it.r0+'deg';};
+  if(h.g!==FT.gen||it.picked){rest();return;}
+  if(snap===null)it.tug=it.tug||0;else it.tug=(it.tug||0)+1;
+  const from=[it.el,it.spr].map(q=>({translate:q.style.translate,rotate:q.style.rotate,scale:q.style.scale}));rest();
+  if(snap!==null&&(snap||it.tug>1)&&!FT.busy&&FT.stage==='pick'){ftTap(it,{ox:h.ox,oy:h.oy,el:from[0],spr:from[1]});return;}
+  if(CK_CALM.matches)return;
+  [it.el,it.spr].forEach((q,i)=>{const e=i?.72:1,r=i?it.r0:0,at=(k,w,sx,sy,o)=>({translate:`${h.ox*e*k}px ${h.oy*e*k}px`,rotate:`${r+w}deg`,scale:`${sx} ${sy}`,...(o?{offset:o}:{})}),w=(h.ox<0?-1:1)*(i?9:6);
+    q.animate([from[i],at(-.42,w,1.06,.93,.26),at(.24,-w*.7,.97,1.04,.5),at(-.1,w*.35,1.01,.99,.74),at(0,0,1,1)],{duration:620,easing:'ease-out'});});
+  tone({f:300,f2:520,d:.1,v:.09,type:'triangle'});ftFlick(it,h);
+  if(snap===false&&h.far<FT.G.fz*.14&&Date.now()-(FT.pullT||0)>5000){FT.pullT=Date.now();const c=ctr(it.el);ghostHand(c.x,c.y,c.x,c.y+FT.G.fz*.7,null);}}   // 톡만 했으면 손이 '이렇게 당겨요'를 보여 줘요
+// 가지가 핑 튕겨 돌아가는 순간: 당긴 만큼 잎이 우수수 솟았다가 하늘하늘, 옆 과일도 같이 대롱대롱 (겨울엔 눈가루도)
+function ftFlick(it,h){const g=FT.gen,k=h.k,d=h.ox<0?1:-1;setTimeout(()=>{const G=FT.G;if(FT.gen!==g||S.screen!=='fruit'||!$('ftG'))return;const x=it.x+G.fz/2,y=it.y+G.fz*.1;
+  ftLeaves(x,y,1+Math.round(k*8),.3+k*.7);if(k>.25)ftLean(d,.3+k*.6);if(winter()&&k>.25)ftPuff(x,y,Math.round(k*8));
+  for(let i=0;i<1+Math.round(k*3);i++)noise({t:i*.05,f:2800+Math.random()*2000,d:.07,v:.03+k*.03,q:1.5});
+  FT.fr.forEach(o=>{const q=Math.hypot(o.x-it.x,o.y-it.y)/G.fz;if(o===it||o.picked||o.hold||q>3)return;const w=(4+k*11)*(1-q/4)*d;
+    o.el.animate([{rotate:'0deg'},{rotate:w+'deg',offset:.2},{rotate:-w*.7+'deg',offset:.46},{rotate:w*.35+'deg',offset:.72},{rotate:'0deg'}],{duration:760,delay:q*45,easing:'ease-out'});});},130);}
+function ftTap(it,by){if(it.hold)ftLetGo(it,null);if(FT.busy||it.picked||FT.stage!=='pick'){if(!it.picked)ftRustle(it.x+FT.G.fz/2,1);return;}
   if(FT.mode==='mission'&&it.f!==FT.target){it.el.classList.remove('no');void it.el.offsetWidth;it.el.classList.add('no');sfx.nope();
     if(Date.now()-FT.noT>2500){FT.noT=Date.now();say(`이건 ${it.f.col} ${ieyo(it.f.name)}. ${FT.askText}`);}return;}
   ftGo();it.picked=true;const n=it.n=++FT.got;tone({f:900,f2:500,d:.12,v:.15});
-  if(n>=FT.need)FT.busy=true;ftDrop(it,FT.gen);}
-async function ftDrop(it,g){const G=FT.G,el=it.el,fruit=el.querySelector('img');fruit.style.animation='none';
+  if(n>=FT.need)FT.busy=true;ftDrop(it,FT.gen,by);}
+async function ftDrop(it,g,by){const G=FT.G,el=it.el,fruit=el.querySelector('img');fruit.style.animation='none';
   // 톡 잡아당기면 가지가 따라 휘었다가 → 똑! 떨어지고 가지는 핑 튕겨 올라가요
   const d=it.x+G.fz/2<G.tx+G.tw/2?-1:1;
-  if(!CK_CALM.matches){it.spr.animate([{transform:'none'},{transform:'translateY(16%) scale(.94,1.12)',offset:.24},{transform:`translateY(-20%) rotate(${-16*d}deg) scale(1.06,.94)`,offset:.44},{transform:`translateY(7%) rotate(${8*d}deg)`,offset:.68},{transform:'none'}],{duration:640,easing:'ease-out'});
+  if(by){it.x+=by.ox;it.y+=by.oy;el.style.left=parseFloat(el.style.left)+by.ox+'px';el.style.top=parseFloat(el.style.top)+by.oy+'px';   // 손으로 당겨 땄으면 당긴 자리에서 바로 똑
+    noise({f:3400,d:.05,v:.12,q:1.2});if(!CK_CALM.matches){const o=k=>`${by.ox*.72*k}px ${by.oy*.72*k}px`,w=by.ox<0?-1:1;
+      it.spr.animate([by.spr,{translate:o(-.7),rotate:it.r0+15*w+'deg',scale:'1.1 .86',offset:.2},{translate:o(.36),rotate:it.r0-9*w+'deg',scale:'.96 1.08',offset:.44},{translate:o(-.16),rotate:it.r0+5*w+'deg',scale:'1.02 .98',offset:.7},{translate:'0px 0px',rotate:it.r0+'deg',scale:'1 1'}],{duration:760,easing:'ease-out'});
+      el.animate([{rotate:by.el.rotate,scale:by.el.scale},{rotate:'0deg',scale:'1.08 .92',offset:.45},{rotate:'0deg',scale:'1 1'}],{duration:240,easing:'ease-out'});ftFlick({...it,x:it.x-by.ox,y:it.y-by.oy},{k:1,ox:by.ox});}}
+  else if(!CK_CALM.matches){it.spr.animate([{transform:'none'},{transform:'translateY(16%) scale(.94,1.12)',offset:.24},{transform:`translateY(-20%) rotate(${-16*d}deg) scale(1.06,.94)`,offset:.44},{transform:`translateY(7%) rotate(${8*d}deg)`,offset:.68},{transform:'none'}],{duration:640,easing:'ease-out'});
     await el.animate([{transform:'none'},{transform:'translateY(15%) scale(.93,1.12)'}],{duration:140,easing:'ease-out'}).finished.catch(()=>{});if(FT.gen!==g||S.screen!=='fruit')return;ftLean(d,.6);ftLeaves(it.x+G.fz/2,it.y+G.fz*.3,3);}
   $('frArea').appendChild(el);
   const slot=PILE[(it.n-1)%PILE.length],pz=G.bw*.26,tx=G.bx+G.bw*slot[0],ty=G.by+G.bh*slot[1];
@@ -6949,12 +6990,12 @@ function ftParty(g){if(FT.gen!==g||S.screen!=='fruit')return;FT.stage='party';ft
   setTimeout(()=>{if(FT.gen!==g||S.screen!=='fruit')return;if(ptNext('fruit'))return;FT.round++;ftRound();},4600);}
 let ftShT=0;
 // 잎이 팔랑팔랑 떨어져요 (x,y 둘레에서 n장, 한꺼번에 스물네 장까지)
-function ftLeaves(x,y,n=5){if(CK_CALM.matches)return;const A=$('frArea'),G=FT.G;n=Math.min(n,24-A.querySelectorAll('.orchard-leaf').length);
+function ftLeaves(x,y,n=5,up=0){if(CK_CALM.matches)return;const A=$('frArea'),G=FT.G;n=Math.min(n,24-A.querySelectorAll('.orchard-leaf').length);
   for(let i=0;i<n;i++){const l=document.createElement('i'),d=Math.random()<.5?-1:1,w=G.H*(.03+Math.random()*.09)*d,h=Math.min(G.H*(.2+Math.random()*.16),G.H*.95-y);l.className='orchard-leaf';
     l.style.left=(x+(Math.random()-.5)*G.fz*1.3)+'px';l.style.top=(y+(Math.random()-.5)*G.fz*.6)+'px';A.append(l);
-    l.animate([{opacity:0,transform:'scale(.6) rotate(-20deg)'},{opacity:1,transform:`translate(${w*.5}px,${h*.12}px) rotate(${50*d}deg)`,offset:.14},
+    l.animate([{opacity:0,transform:'scale(.6) rotate(-20deg)'},{opacity:1,transform:`translate(${w*(.5+up)}px,${up?-G.fz*(.35+Math.random()*.7)*up:h*.12}px) rotate(${50*d}deg)`,offset:.14},
       {opacity:1,transform:`translate(${-w*.35}px,${h*.45}px) rotate(${-24*d}deg)`,offset:.46},{opacity:1,transform:`translate(${w*.8}px,${h*.8}px) rotate(${70*d}deg)`,offset:.78},
-      {opacity:0,transform:`translate(${w*.4}px,${h}px) rotate(${20*d}deg)`}],{duration:1300+Math.random()*700,delay:i*40,fill:'both'}).finished.then(()=>l.remove()).catch(()=>{});}}
+      {opacity:0,transform:`translate(${w*.4}px,${h}px) rotate(${20*d}deg)`}],{duration:1300+Math.random()*700,delay:i*(up?16:40),fill:'both'}).finished.then(()=>l.remove()).catch(()=>{});}}
 const FT_IM={},ftImg=n=>FT_IM[n]||(FT_IM[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete FT_IM[n];no();};i.src=`chars/${n}.webp`;}));
 const FT_CROWN=[[0,0],[1,0],[1,.73],[.62,.73],[.62,.674],[.57,.666],[.49,.64],[.42,.66],[.36,.666],[.355,.73],[0,.73]];   // 잎 뭉치 테두리 (.ftcv img와 같은 모양)
 // 나무 한 그루: 줄기 + 잎 뭉치(과일은 잎 뭉치에 매달려 같이 흔들려요). 겨울에는 꼭대기에 눈이 소복해요
@@ -6970,7 +7011,9 @@ function ftTree(A,G,list,spots,g){const o=document.createElement('div'),box=`lef
     el.className='fru'+(/apple|banana|orange|peach/.test(f.img)?' flr':'');Object.assign(el.style,{left:cx-z/2+'px',top:cy-z/2+'px',width:z+'px',height:z+'px',zIndex:3});
     el.innerHTML=`<img src="chars/${f.img}.webp" alt="" style="animation-delay:-${(Math.random()*2.4).toFixed(2)}s">`;
     spr.className='fspr';spr.style.cssText=`left:${cx-z*.5}px;top:${cy-z*.62}px;width:${z}px;height:${z*.5}px;rotate:${(Math.random()*24-12).toFixed(0)}deg`;spr.innerHTML='<i></i><i></i>';
-    const it={el,f,x,y,spr,picked:false};el.addEventListener('pointerdown',e=>{e.preventDefault();ftTap(it);});cr.append(el,spr);FT.fr.push(it);});
+    const it={el,f,x,y,spr,picked:false,r0:parseFloat(spr.style.rotate)||0},mine=e=>it.hold&&it.hold.id===e.pointerId;
+    el.addEventListener('pointerdown',e=>{e.preventDefault();ftGrab(it,e);});el.addEventListener('pointermove',e=>{if(mine(e)){FT.last=Date.now();ftPull(it,e.clientX,e.clientY);}});
+    el.addEventListener('pointerup',e=>{if(mine(e))ftLetGo(it,false);});['pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,e=>{if(mine(e))ftLetGo(it,null);}));cr.append(el,spr);FT.fr.push(it);});
   ftFoliage(cv,G,g);}
 // 매끈한 잎 뭉치에 잎사귀를 심고, 겨울이면 윗면에 눈을 얹어요 (한 판에 한 번만 그려 둬요)
 function ftFoliage(cv,G,g){Promise.all([ftImg('tree'),ftImg('fx_leaf')]).then(([t,lf])=>{if(FT.gen!==g||!cv.isConnected)return;
@@ -7097,7 +7140,7 @@ setInterval(()=>{const now=Date.now(),busy=now-Math.max(lastTouch,ptMoved)<6000;
     say(st==='wash'?'바구니를 톡 눌러요! 과일이 퐁당':st==='scrub'?'쓱쓱 문질러요!':'친구한테 과일을 줘요!');return;}
   if(FT.busy)return;FT.last=now;
   const it=FT.fr.find(it=>!it.picked&&it.f===FT.target);if(!it)return;help(()=>ftTap(it));const c=ctr(it.el);
-  it.el.classList.remove('hintme');void it.el.offsetWidth;it.el.classList.add('hintme');ghostHand(c.x+c.w*.6,c.y-c.h*.9,c.x,c.y,null);say(FT.askText);},1000);
+  it.el.classList.remove('hintme');void it.el.offsetWidth;it.el.classList.add('hintme');ghostHand(c.x,c.y,c.x,c.y+c.h*.7,null);say(FT.askText);},1000);
 $('frBack').onclick=()=>{sfx.tap();FT.gen++;FT.ptr.clear();show('home');};
 
 /* ================= 생일 케이크: 꾸미고 → 초 꽂고 → 다 같이 노래 → 후~ ================= */
