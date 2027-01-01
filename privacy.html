@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>개인정보처리방침 · 유주네 마을 (Yuju's Town) | YJ Studio</title>
+  <meta name="description" content="YJ Studio의 유주네 마을 1.0 무료판이 아동의 개인정보를 보호하고 놀이 기록을 기기에 보관하는 방법과 보호자 문의처를 안내합니다.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2308655e'/%3E%3Cpath d='M6 15 16 6l10 9v11H6Z' fill='%23fff2cc'/%3E%3Cpath d='M13 26v-6a3 3 0 0 1 6 0v6' fill='%23ef815b'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box }
+    :root { color-scheme: light; --ink: #163d40; --teal: #09665d; --line: #dce8e6 }
+    body { margin: 0; color: #30474c; font: 1.0625rem/1.8 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: white; overflow-wrap: anywhere }
+    :lang(ko) { word-break: keep-all }
+    :lang(en) { word-break: normal }
+    h1, h2, p, dl, dd { margin: 0 }
+    h1, h2, strong, dt { color: var(--ink) }
+    h1, h2 { letter-spacing: -.04em; line-height: 1.35; text-wrap: balance }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.95rem); margin: .12em 0 .35em }
+    h2 { font-size: 1.35rem }
+    a { color: var(--teal); text-underline-offset: .22em; text-decoration-thickness: .08em }
+    a:hover { color: #94481b }
+    a:focus-visible { outline: 3px solid #b15322; outline-offset: 4px }
+    header { background: linear-gradient(175deg, #e4f6fc, #f2fbf8); overflow: hidden }
+    .wrap { max-width: 56rem; margin: auto; padding-inline: clamp(1.25rem, 5vw, 3rem) }
+    .bar, .brand, .jump, footer .wrap { display: flex; align-items: center; gap: .55rem }
+    .bar, footer .wrap { justify-content: space-between; flex-wrap: wrap }
+    .bar { padding-block: 1.45rem .4rem }
+    .brand { font-weight: 800; color: var(--ink); letter-spacing: -.035em; font-size: 1.1rem }
+    .jump { font-size: .9rem; font-weight: 650; padding: .4rem .95rem; background: white; border-radius: 2rem; text-decoration: none; border: 1px solid #cce3e3; min-height: 44px }
+    .hero { position: relative; padding-block: 2.6rem 3.25rem }
+    .name { color: var(--teal); font-weight: 700; font-size: 1.12rem }
+    .name span { font-weight: 550; margin-inline-start: .35rem }
+    .date { color: #48636b; font-size: .96rem }
+    .town { width: 48%; position: absolute; right: -5%; bottom: 0; pointer-events: none }
+    .intro { display: flex; align-items: flex-start; gap: 1rem; margin: 2.25rem 0 .35rem; padding: 1.3rem 1.5rem; background: #eff9f4; border-radius: 1rem }
+    .intro svg { flex: none; margin-top: .15rem }
+    .intro strong { display: block; color: #095a50; font-size: 1.14rem; line-height: 1.55; margin-bottom: .25rem }
+    .intro p { font-size: 1rem }
+    article { counter-reset: topic }
+    section { padding-block: 1.85rem; scroll-margin-top: 1rem }
+    section + section { border-top: 1px solid var(--line) }
+    article h2 { display: flex; align-items: baseline; gap: .75rem; counter-increment: topic }
+    article h2::before { content: counter(topic, decimal-leading-zero); font: 750 1rem/1 system-ui, sans-serif; color: var(--teal); letter-spacing: .02em }
+    h2 + p, p + p { margin-top: .65rem }
+    .note { font-size: .94rem; color: #4b636a }
+    .contact { font-weight: 650 }
+    #english { border-top: 2px solid #9ccdc0; padding-bottom: 2.3rem }
+    #english h2 { font-size: 1.55rem }
+    #english p { margin-top: .95rem }
+    #english .date { margin-top: .4rem }
+    footer { background: #f3f8f8; color: #435e63; font-size: .9rem }
+    footer .wrap { padding-block: 1.65rem; gap: 1rem }
+    footer dl { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; row-gap: .15rem }
+    dt { font-weight: 650 }
+    code { font-size: .92em }
+    @media (max-width: 45rem) {
+      body { font-size: 1rem }
+      .hero { padding: 1.8rem 0 0 }
+      .town { position: static; display: block; width: min(19rem, 86%); margin: .5rem auto 0 }
+      .bar { padding-top: 1rem }
+      .intro { padding: 1rem 1.1rem; margin-top: 1.5rem; gap: .65rem }
+      .intro strong { font-size: 1.04rem }
+      .intro svg { width: 1.4rem; height: 1.4rem }
+      h2 { font-size: 1.22rem }
+      section { padding-block: 1.55rem }
+      .name { font-size: 1rem }
+      .date { font-size: .9rem }
+    }
+    @media print {
+      body { font-size: 11pt; line-height: 1.55 }
+      .jump, .town, .intro svg { display: none }
+      header, footer, .intro { background: none }
+      .wrap, .intro, .hero, .bar, section { margin: 0; padding: .65rem 0 }
+      article section, p, footer { break-inside: avoid }
+      #english { break-before: page }
+    }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <div class="wrap">
+      <div class="bar">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="10" fill="#09665d"/>
+            <path d="M6 15 16 6l10 9v10H6Z" fill="#fff1cd"/>
+            <path d="M13 25v-5a3 3 0 0 1 6 0v5" fill="#ed8059"/>
+          </svg>
+          YJ Studio
+        </div>
+        <a class="jump" href="#english" lang="en" hreflang="en">English <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero">
+        <p class="name">유주네 마을 <span lang="en">Yuju's Town</span></p>
+        <h1>개인정보처리방침</h1>
+        <p class="date">무료 버전 1.0 · <time datetime="2027-01-01">2027년 1월 1일</time> 시행</p>
+        <svg class="town" viewBox="0 0 392 188" fill="none" aria-hidden="true">
+          <circle cx="269" cy="48" r="30" fill="#ffce60"/>
+          <g stroke="#f6ad40" stroke-width="4" stroke-linecap="round">
+            <path d="M269 5v5m-31 7 4 4m-16 27h5m69-31-4 4m11 27h5"/>
+          </g>
+          <path d="M75 53c0-9 8-15 17-13 6-24 40-21 41 4 13-4 21 5 19 14H76Z" fill="white"/>
+          <path d="M291 71c-1-10 7-16 17-14 6-20 33-16 34 4 8-1 15 4 15 10Z" fill="white"/>
+          <path d="M175 32q7-2 12 5 2-7 10-9m7 21q6-4 11 1 1-6 7-8" stroke="#5c968b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M12 188Q79 81 196 122 314 58 388 188" fill="#bfdfc3"/>
+          <path d="M302 155q-13-22 2-54 17-37 34-4c11 23 14 59-11 60Z" fill="#55af93"/>
+          <path d="M320 166v-52m0 21 10-12m-10 21-10-8" stroke="#277764" stroke-width="4" stroke-linecap="round"/>
+          <path d="M215 162v-46l41-31 42 31v46Z" fill="#ffe1ad"/>
+          <path d="m212 116 44-36 45 36" stroke="#e9775d" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+          <rect x="249" y="122" width="19" height="20" rx="4" fill="#79b7be" stroke="white" stroke-width="4"/>
+          <path d="M259 112v-12" stroke="#fcf5e9" stroke-width="6" stroke-linecap="round"/>
+          <path d="M66 143c-19-21-5-74 16-74s39 61 15 76Z" fill="#32997e"/>
+          <path d="M83 165v-64m0 26 12-14m-12 22-12-11" stroke="#226959" stroke-width="4" stroke-linecap="round"/>
+          <rect x="183" y="57" width="19" height="43" rx="3" fill="#dc7458"/>
+          <path d="M118 165v-64l48-38 55 38v64" fill="#fff4db"/>
+          <path d="m106 104 58-53q4-4 9 0l59 53q5 6-2 10h-13l-48-41-47 41h-13q-9-2-3-10" fill="#176b66"/>
+          <circle cx="169" cy="100" r="9" fill="#ffc958" stroke="#e09749" stroke-width="3"/>
+          <path d="M155 164v-28a14 14 0 0 1 28 0v28" fill="#eb8860"/>
+          <circle cx="177" cy="141" r="2.3" fill="#9b4731"/>
+          <path d="M137 125v12m64-12v12" stroke="#81b9c5" stroke-width="11" stroke-linecap="round"/>
+          <path d="M45 173c-3-15 12-26 26-19 7-22 34-23 40-3 15-6 29 6 25 22m131 2c-4-20 12-34 29-22 11-24 38-18 42 2 13-5 24 6 21 19Z" fill="#74bb77"/>
+          <path d="M0 188q101-53 210-26 118-17 182 26" fill="#91cf8c"/>
+          <path d="M158 155c28 10-10 16-15 33h54c0-17 21-21-16-32Z" fill="#ffdfaa"/>
+          <g fill="#fffce8"><circle cx="58" cy="174" r="4"/><circle cx="115" cy="166" r="3"/><circle cx="253" cy="177" r="4"/><circle cx="331" cy="168" r="3"/></g>
+          <g fill="#ffdc65"><circle cx="96" cy="172" r="5"/><circle cx="237" cy="170" r="3"/><circle cx="306" cy="175" r="5"/></g>
+        </svg>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true">
+        <path d="M15 1 28 6v8q0 11-13 17Q2 25 2 14V6Z" fill="#148173"/>
+        <path d="m9 15 4 4 8-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <strong>앱은 아이와 보호자의 개인정보를 수집하지 않습니다.</strong>
+        <p>회원가입이나 로그인 없이 바로 놀 수 있습니다. 설정과 놀이 기록은 사용 중인 기기에만 남습니다.</p>
+      </div>
+    </div>
+    <article aria-label="한국어 개인정보처리방침">
+      <section>
+        <h2>적용 대상과 개인정보 보호</h2>
+        <p>YJ Studio는 만 5세 이하의 어린이를 포함한 아동과 가족을 위해 유주네 마을을 운영합니다. 이 방침은 Google Play에서 제공하는 유주네 마을 1.0 무료판에 적용됩니다.</p>
+        <p>앱은 이름, 이메일 주소, 전화번호, 위치 정보, Android 광고 ID(AAID), 기기 식별자 등 개인정보를 수집하거나 외부로 전송하지 않습니다. 다른 회사나 개인에게 제공하거나 판매하지도 않습니다.</p>
+      </section>
+      <section>
+        <h2>기기 권한과 광고</h2>
+        <p>앱은 마이크, 카메라, 연락처, 사진첩 권한을 요청하거나 사용하지 않습니다. 광고나 이용 행태 분석을 위한 소프트웨어 개발 도구(SDK)를 포함하지 않습니다. 1.0 무료판에는 광고와 인앱 결제가 없습니다.</p>
+      </section>
+      <section>
+        <h2>기기에 저장하는 정보와 삭제 방법</h2>
+        <p>소리 크기, 하루 놀이 시간 제한, 놀이 시간과 진행 기록을 기기 안의 앱 전용 저장소에만 저장합니다. 선택한 설정을 유지하고, 시간 제한을 적용하고, 놀이를 이어가기 위해 사용합니다.</p>
+        <p>앱은 이 정보를 외부로 보내지 않습니다. 기기에서 앱을 삭제하면 앱에 저장된 설정과 기록도 함께 삭제됩니다. 앱을 유지하면서 기록을 지우려면 Android 설정에서 유주네 마을의 앱 데이터를 삭제할 수 있습니다.</p>
+      </section>
+      <section>
+        <h2>외부 링크와 보호자 확인</h2>
+        <p>아동의 놀이 화면에는 외부 링크나 광고가 없습니다. 부모님 설정에 들어갈 때와 설정 안에서 이 방침 같은 외부 안내를 열 때는 보호자 확인을 거칩니다.</p>
+        <p class="note">이 방침은 GitHub Pages에서 제공합니다. 이 웹페이지를 열면 GitHub가 보안을 위해 방문자의 IP 주소를 기록합니다. 앱에 저장된 놀이 기록은 이 페이지로 전송되지 않습니다.</p>
+      </section>
+      <section>
+        <h2>아동 보호와 이메일 문의</h2>
+        <p>개인정보 보호나 기록 삭제에 관해 궁금한 점은 보호자가 아래 주소로 문의해 주세요. 아이의 이름, 사진이나 연락처 등 개인정보는 보내지 마세요.</p>
+        <p class="contact">YJ Studio · <a href="mailto:kimjungho23@gmail.com">kimjungho23@gmail.com</a></p>
+        <p>자발적으로 보내신 이메일의 발신 주소와 내용은 문의 담당자만 답변을 위해 사용하며, 응대가 끝나면 지체 없이 파기합니다. 광고나 추가 연락에 사용하지 않습니다.</p>
+        <p>아동이 직접 문의한 경우에는 필요한 답변을 한 번만 보낸 뒤 이메일 주소와 내용을 즉시 삭제합니다. 답변하지 않는 경우에도 즉시 삭제합니다.</p>
+      </section>
+      <section>
+        <h2>방침 변경 안내</h2>
+        <p>방침이 바뀌면 변경 내용과 시행일을 이 페이지에 미리 알립니다. 유료 기능을 추가하거나 개인정보 처리 방식이 달라질 때는 적용 전에 앱의 부모님 설정에도 안내하고, 법령상 필요한 경우 보호자의 동의를 먼저 받습니다.</p>
+      </section>
+    </article>
+    <section id="english" lang="en" aria-labelledby="summary">
+      <h2 id="summary">Privacy Policy Summary (English)</h2>
+      <p class="date">Yuju's Town · Free version 1.0 · Effective January 1, 2027</p>
+      <p>YJ Studio offers Yuju's Town to children, including those aged five and under, and their families. No account or sign-in is required. The app does not collect, transmit, share or sell personal information, including names, email addresses, phone numbers, location, Android advertising IDs (AAID) or device identifiers.</p>
+      <p>The app does not request or use microphone, camera, contacts or photo library permissions. It contains no ads, advertising or analytics SDKs, or in-app purchases.</p>
+      <p>Sound levels, daily play limits and play history stay in the app's private storage on the device. The app uses these settings to manage play time and resume play. Clearing app data or uninstalling the app deletes these records from the device.</p>
+      <p>Children see no external links during play. A parental gate protects the parent menu and its external links. GitHub Pages hosts this policy and logs visitors' IP addresses for security. The app does not send play history to this page.</p>
+      <p>Parents can contact YJ Studio at <a href="mailto:kimjungho23@gmail.com">kimjungho23@gmail.com</a> about privacy or deletion. Please omit children's personal details. We use the sender's address and message only to answer the inquiry and delete both promptly afterward. If a child writes to us, we reply at most once and delete the message and address immediately after replying or deciding not to reply.</p>
+      <p>We will announce changes here before they take effect. We will also notify parents in the app before introducing paid features or changing how we handle personal information. We will obtain parental consent in advance when required by law.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <dl>
+        <dt>운영자</dt><dd>YJ Studio</dd>
+        <dt>패키지명</dt><dd><code>com.yjstudio.yujutown</code></dd>
+      </dl>
+      <a class="jump" href="#top">한국어 <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
+</html>
