@@ -10,7 +10,7 @@
 //   2. 다 받고 하나하나 맞춰 본 뒤에야 새 버전이 설치돼요. 받다가 끊기면 쓰던 버전이 그대로 남고, 받은 것은 다음에 이어 써요.
 //   3. 새 버전은 기다렸다가 아무도 안 볼 때만 바뀌어요. 화면이 'go'를 보내야 넘어가요(index.html의 지킴이, world/shell.js의 swap, classic.html).
 //   4. 앱은 늘 저장본으로 열어요. 인터넷을 기다리지 않아요.
-const VERSION = 'v117';
+const VERSION = 'v118';
 importScripts('./world/files.js');   // self.YJ_FILES = { v: 버전, f: { '경로': '해시' } }
 
 const STORE = 'yuju-files-1', FONT = 'yuju-font-1', OLD = /^yuju-(v\d+|music-2)$/;   // OLD: v81까지 쓰던 저장소
@@ -63,8 +63,11 @@ async function fill() {
   const missing = new Set(paths.filter(p => !have.has(keyOf(p))));
   const olds = await Promise.all((await caches.keys()).filter(k => OLD.test(k)).map(k => caches.open(k))); if (olds.length && missing.size) await aside(olds);
   // 지난 버전이 받아 둔 녹음을 그대로 쓸 수 있으면 서버에 다시 요청하지 않아요.
-  const saved = await caches.open('yuju-voice-g5');
-  const recorded = new Set((await saved.keys()).map(r => r.url));
+  const recorded = new Map();
+  for (const pack of ['g5', 'f1']) {
+    const saved = await caches.open('yuju-voice-' + pack);
+    for (const r of await saved.keys()) recorded.set(r.url, saved);
+  }
   // 일부만 비었거나 전 버전 녹음이 있으면 해당 묶음을 건너뛰고 없는 파일만 받아요.
   const batches = [];
   if (!olds.length) for (const [name, h, parts] of self.YJ_FILES.b || []) {
@@ -84,7 +87,7 @@ async function fill() {
   const run = async () => {
     while (i < todo.length && !fail) {
       const p = todo[i++]; let ok = false;
-      if (p.startsWith('voice/g5/') && recorded.has(abs(p))) ok = await keep(c, p, await saved.match(abs(p)));
+      if (p.startsWith('voice/') && recorded.has(abs(p))) ok = await keep(c, p, await recorded.get(abs(p)).match(abs(p)));
       for (const o of olds) for (const u of [abs(p), keyOf(p)]) if (!ok) ok = await keep(c, p, await o.match(u, { ignoreVary: true }));
       for (let n = 0; !ok && n < 3 && !fail; n++) {
         if (n) await nap(700 * n);

@@ -12,15 +12,31 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), at = p => path.join(ROOT, p), OUT = 'world/files.js';
 const LISTS = ['index.html', 'classic.html', 'manifest.json', 'icons', 'voice/list.js', 'voice/friends.js', 'sfx', 'music', 'chars', 'js', 'css', 'train', 'world'];
-// 음성 내려받기가 채 끝나기 전에 인터넷을 꺼도 첫 안내와 퍼즐·그림은 들려요.
+// 음성 내려받기가 채 끝나기 전에 인터넷을 꺼도 첫 안내와 친구 인사, 퍼즐·그림은 들려요.
 // 이름표와 문장 번호는 classic.html의 vHash와 같아요. 예전에 무음이던 '옷'과 '목'도 내용 해시로 확인해요.
 const coreTags = new Set(['lit', 'name', 'num', 'pz', 'intro', 'draw', 'mu']);
 const coreSpeech = new Set(['31a4bdf6', 'ab520f04']);
-for (const { t, tag } of JSON.parse(fs.readFileSync(at('tools/voice/lines.json'), 'utf8'))) {
-  if (!coreTags.has(tag) && !/배고파요! 맛있는|숨을게, 잘 봐!|진흙 웅덩이를 찾았어요!|물감 놀이를 해요!/.test(t)) continue;
+function speechId(t) {
   let h = 0x811c9dc5;
   for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0;
-  coreSpeech.add(h.toString(16).padStart(8, '0'));
+  return h.toString(16).padStart(8, '0');
+}
+for (const { t, tag } of JSON.parse(fs.readFileSync(at('tools/voice/lines.json'), 'utf8'))) {
+  if (!coreTags.has(tag) && !/배고파요! 맛있는|숨을게, 잘 봐!|진흙 웅덩이를 찾았어요!|물감 놀이를 해요!/.test(t)) continue;
+  coreSpeech.add(speechId(t));
+}
+// js/ego.js의 지도 인사. 첫 친구는 매번 달라져요. fUrl이 고르는 개별 녹음과 공통 녹음을 모두 챙겨요.
+const friends = Object.keys(JSON.parse(fs.readFileSync(at('world/fr.json'), 'utf8')));
+const friendClips = new Set(fs.readFileSync(at('voice/friends.js'), 'utf8').match(/\b[0-9a-f]{8}\b/g));
+for (const line of ['유주야! 또 만났네!', '유주야, 왔구나!', '재밌었어? 또 놀자!', '유주야! 나랑 놀자!']) {
+  coreSpeech.add(speechId(line));
+  for (const t of [line, ...friends.map(who => who + '|' + line)]) {
+    const id = speechId(t);
+    if (!friendClips.has(id)) continue;
+    const p = 'voice/f1/' + id + '.mp3';
+    if (!fs.existsSync(at(p))) throw Error('설치할 녹음이 없어요 ' + p);
+    LISTS.push(p);
+  }
 }
 for (const id of coreSpeech) {
   const p = 'voice/g5/' + id + '.mp3';
@@ -60,7 +76,7 @@ for (const p of files) { const b = bytes(p); now[p] = hash(b); size[p] = b.lengt
 // 이름별로 자리를 정해 파일 하나를 고쳐도 다른 묶음이 줄줄이 달라지지 않아요.
 const bins = new Map(), batches = [];
 files.forEach((p, i) => {
-  const kind = p.startsWith('voice/g5/') ? 'voice' :
+  const kind = /^voice\/(g5|f1)\//.test(p) ? 'voice' :
     size[p] <= 32768 && p.endsWith('.webp') ? 'art' :
     size[p] <= 32768 && /^(world\/)?sfx\/[^/]+\.mp3$/.test(p) ? 'fx' : '';
   if (!kind) return;
