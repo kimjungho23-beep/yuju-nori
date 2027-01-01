@@ -78,9 +78,12 @@ def capture(*args):
 def manifest(xml):
     root = ET.fromstring(xml)
     assert root.get('package') == APP
-    assert root.get(NS + 'versionCode') == '1' and root.get(NS + 'versionName') == '1.0.0'
+    assert root.get(NS + 'versionCode') == '2' and root.get(NS + 'versionName') == '1.0.0'
     assert int(root.find('uses-sdk').get(NS + 'targetSdkVersion')) >= 36
     application = root.find('application')
+    main = next(a for a in application.findall('activity') if a.get(NS + 'name') == APP + '.MainActivity')
+    # bundletool prints SCREEN_ORIENTATION_SENSOR_LANDSCAPE as its enum value.
+    assert main.get(NS + 'screenOrientation') in ('sensorLandscape', '6')
     assert application.get(NS + 'allowBackup') == 'false'
     assert application.get(NS + 'usesCleartextTraffic') == 'false'
     permissions = [n.get(NS + 'name') for n in root if n.tag.startswith('uses-permission')]

@@ -3,7 +3,10 @@ package com.yjstudio.yujutown;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.widget.Toast;
@@ -43,6 +46,21 @@ public class MainActivity extends BridgeActivity {
         });
 
         if (bridge == null) return;
+        // 큰 화면이나 분할 창에서는 시스템이 sensorLandscape를 무시할 수 있습니다.
+        // 세로로 남은 창에서는 놀이판 전체를 가운데에 두고 터치 좌표도 그대로 맞춥니다.
+        FrameLayout content = findViewById(android.R.id.content);
+        android.view.View game = content.getChildAt(0);
+        content.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            int width = r - l, height = b - t;
+            if (width <= 0 || height <= 0) return;
+            int target = width <= height ? width * 5 / 8 : ViewGroup.LayoutParams.MATCH_PARENT;
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) game.getLayoutParams();
+            if (params.height != target) {
+                params.height = target;
+                params.gravity = Gravity.CENTER;
+                game.setLayoutParams(params);
+            }
+        });
         bridge.getWebView().getSettings().setGeolocationEnabled(false);
         bridge.getWebView().getSettings().setAllowFileAccess(false);
         bridge.getWebView().getSettings().setAllowContentAccess(false);
