@@ -25,14 +25,15 @@ export const S = {
     this.master = c.createGain(); this.master.connect(out); const end = this.end = c.createGain(); end.gain.value = .86; out.connect(end); end.connect(c.destination);   // 큰 소리가 겹쳐도 찢어지지 않게 끝에서 조금 낮춰요
     // 물속·벽 너머에서 먹먹하게 들리게 하는 문
     this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(this.master);
+    this.fx = c.createGain(); this.fx.gain.value = window.APP?.effects?.value ?? 1; this.fx.connect(this.lp);
     const sh = c.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 3800; sh.gain.value = -6;   // 놀이 소리의 날카로운 높은 음만 눌러요(진짜 동물 울음은 손대지 않고 따로 'cry' 통로로)
     // 놀이 소리가 지나는 길 둘: 보통은 way[0], 유주가 누른 친구가 우는 동안은 way[1](큰 소리만 눌러서 울음이 위로 올라오고 작은 톡 소리는 그대로). 누르는 장치가 6ms 늦어서 way[0]도 똑같이 늦춰요
     const dl = c.createDelay(.02), cp = c.createDynamicsCompressor(); dl.delayTime.value = .006; cp.threshold.value = -32; cp.knee.value = 4; cp.ratio.value = 20; cp.attack.value = .001; cp.release.value = .1;
-    this.way = [dl, cp].map((n, i) => { const g = c.createGain(); g.gain.value = 1 - i; sh.connect(n); n.connect(g); g.connect(this.lp); return g; });
-    for (const [k, v] of [['sfx', .9], ['cry', .9], ['amb', .5], ['music', 1], ['band', .9], ['voice', 1]]) { const g = c.createGain(); g.gain.value = v; g.connect(k === 'voice' ? this.master : k === 'sfx' ? sh : this.lp); this.bus[k] = g; }
+    this.way = [dl, cp].map((n, i) => { const g = c.createGain(); g.gain.value = 1 - i; sh.connect(n); n.connect(g); g.connect(this.fx); return g; });
+    for (const [k, v] of [['sfx', .9], ['cry', .9], ['amb', .5], ['music', 1], ['band', .9], ['voice', 1]]) { const g = c.createGain(); g.gain.value = v; g.connect(k === 'voice' ? this.master : k === 'sfx' ? sh : k === 'music' ? this.lp : this.fx); this.bus[k] = g; }
     // 작은 울림(방 느낌)
     const n = c.sampleRate * 1.1 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 400 ? i / 400 : 1); }
-    this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .32; this.rev.connect(rg); rg.connect(this.master);
+    this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = this.wet = c.createGain(); rg.gain.value = .32 * this.fx.gain.value; this.rev.connect(rg); rg.connect(this.master);
     if (this.muted) this.master.gain.value = 0;
   },
   // awake: 첫 손길이 있었는지. 소리 장치는 켤 때 미리 만들어 두고(만드는 데 0.1초쯤), 말과 음악은 손길 뒤에만 해요
@@ -106,6 +107,13 @@ export const S = {
   },
   // 물속(1)·벽 너머에서 먹먹하게
   muffle(a) { if (!this.ctx) return; const f = 20000 * Math.pow(700 / 20000, Math.max(0, Math.min(1, a))); this.lp.frequency.setTargetAtTime(f, this.ctx.currentTime, .15); },
+  effectsVolume(v) {
+    if (!this.ctx) return;
+    for (const [bus, level] of [[this.fx, v], [this.wet, .32 * v]]) {
+      const g = bus.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t);
+      if (this.ctx.state === 'running') g.setTargetAtTime(level, t, .015); else g.value = level;
+    }
+  },
   // 말할 때 음악·놀이 소리 줄이기
   duck(on) { if (!this.ctx) return; this.ducked = on; this.mix(); },
   // 친구들이 연주하는 동안 배경음악만 낮추기(말할 때 줄이기와 겹쳐도 안 꼬여요). 끝나면 lull(0)

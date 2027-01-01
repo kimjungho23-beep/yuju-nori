@@ -12,10 +12,12 @@
 <style>
 /* 글씨체 Jua(SIL OFL 1.1, css/fonts/OFL.txt). 인터넷 없이도 나오게 앱 안에 둬요 */
 @font-face{font-family:'Jua';src:url('css/fonts/Jua-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+/* 첫 화면에는 제목과 카드에 필요한 글자만. 나머지 글자는 원본 주아체로 이어져요. */
+@font-face{font-family:'NoriHome';src:url('css/fonts/NoriHome.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 :root{--sea1:#c4f1ff;--sea2:#86d4f6;--sea3:#55b4e6;--ink:#2b3a55;--pink:#ff8fb1;--yellow:#ffd65a;--green:#5ccf95;--purple:#b8a6ff}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{font-family:'Jua',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sea1),var(--sea2) 55%,var(--sea3));
+body{font-family:'NoriHome','Jua',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sea1),var(--sea2) 55%,var(--sea3));
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
 img{-webkit-user-drag:none;pointer-events:none}
@@ -79,7 +81,7 @@ img.shf,img.ckfr,img.shd,img.xmgift{pointer-events:auto}
 .pic{position:relative;width:clamp(110px,17vmin,180px);aspect-ratio:1;border:none;border-radius:14%;background:#fff;padding:1vmin;
   box-shadow:0 1.1vmin 0 rgba(30,90,140,.2);transition:transform .12s}
 .pic:active{transform:scale(.94)}
-.pic img{width:100%;height:100%;object-fit:cover;border-radius:11%;display:block}
+.pic img,.pic>svg{width:100%;height:100%;object-fit:cover;border-radius:11%;display:block}
 .pic b{position:absolute;left:50%;bottom:-1.8vmin;transform:translateX(-50%);background:var(--yellow);font-weight:400;
   font-size:clamp(18px,3.2vmin,30px);padding:.3vmin 2vmin;border-radius:99px;white-space:nowrap}
 .pic.add{background:rgba(255,255,255,.55);border:.6vmin dashed #fff;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -162,6 +164,7 @@ img.shf,img.ckfr,img.shd,img.xmgift{pointer-events:auto}
 #lineCv{pointer-events:none}
 #lineCv.lift{transition:opacity .6s ease-out;opacity:0}
 .scrPop{position:absolute;z-index:3;pointer-events:none;object-fit:contain}
+.paper canvas.scrBit{inset:auto;z-index:4;width:5%;height:auto;pointer-events:none}
 .stampFx{position:absolute;z-index:3;pointer-events:none;object-fit:contain;will-change:transform}
 /* 마법 스케치북 (v64): 다 칠하면 요술봉 → 내가 칠한 친구가 바다에서 헤엄쳐요 */
 .dmWand{position:absolute;right:2.5%;bottom:3%;z-index:4;width:15%;aspect-ratio:451/480;display:none;cursor:pointer;touch-action:none}
@@ -205,6 +208,11 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .overlay.on{display:flex;animation:fadein .25s}
 .ovBox{background:rgba(255,255,255,.9);border-radius:4vmin;padding:3vmin 4vmin 4vmin;display:flex;flex-direction:column;align-items:center;gap:3vmin;max-height:100%;overflow:auto}
 .ovBox h3{font-weight:400;font-size:clamp(24px,5vmin,48px)}
+#draw .ovBox{position:relative;touch-action:pan-y}
+#draw .ovBox h3{padding:0 44px;text-align:center;line-height:1.16;min-height:40px;display:grid;place-items:center}
+.pickClose{position:absolute;top:6px;right:6px;width:44px;height:44px;border:none;border-radius:50%;
+  color:#5d65af;font:700 30px/1 system-ui;background:#e0e7ff;box-shadow:0 3px 0 #b9c6ef;display:grid;place-items:center}
+.pickClose:active{transform:translateY(2px);box-shadow:none}
 .ovGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4vmin;max-width:94vmin}
 .ovGrid .pic{width:clamp(96px,15vmin,160px)}
 .ovGrid .pic.blank{display:grid;place-items:center;font-size:clamp(18px,3vmin,28px);color:#9ab}
@@ -222,9 +230,16 @@ body.winter #drawMagic.land{background-image:url(chars/bg_land_winter.webp)}
 .flash.go{animation:flash .5s ease-out}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
 @media (orientation:portrait){
-  .dwrap{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto}
+  .dwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
   .paperBox{grid-row:2}.tools{grid-row:3;flex-direction:row;justify-content:center;flex-wrap:wrap}
-  .colors{grid-row:4;grid-template-columns:repeat(5,auto);justify-content:center}
+  .colors{grid-row:4;grid-template-columns:repeat(4,auto);justify-content:center}
+}
+@media (max-width:440px){
+  #draw .dwrap{padding-inline:10px}
+  .dtop{gap:1.2vw}
+  .dtop .rbtn{width:min(58px,calc((91.6vw - 20px)/6));height:auto;aspect-ratio:1;min-width:0}
+  #draw .ovBox h3{font-size:clamp(19px,5.6vw,24px);padding-inline:36px}
+  #stampGrid .pic{width:clamp(56px,17vw,74px)}
 }
 
 /* 옷입히기 */
@@ -807,6 +822,27 @@ body.land.winter #dress{background:linear-gradient(180deg,#e6f3ff,#f1f5fd 60%,#d
 #parent{position:fixed;inset:0;z-index:190;background:rgba(25,60,100,.55);display:none;align-items:center;justify-content:center;padding:16px}
 #parent.on{display:flex;animation:fadein .2s}
 .pbox{background:#fff;border-radius:3vmin;padding:3vmin 4vmin;width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:2vmin;font-size:clamp(16px,2.6vmin,22px)}
+.pbox{touch-action:pan-y;overscroll-behavior:contain;padding-top:0;word-break:keep-all;overflow-wrap:anywhere}
+.pbox>*{flex-shrink:0}
+.phead{position:sticky;top:0;z-index:2;display:grid;align-items:center;background:white;padding:10px 0 6px;border-bottom:1px solid #edf1f6}
+#parentX,.pbox h3{grid-area:1/1}
+#parentX{border:0;justify-self:end;z-index:1;display:grid;place-items:center;width:44px;height:44px;font:400 28px/1 system-ui,sans-serif;border-radius:50%;background:#eef4fb;color:#435977}
+#parent .prow[hidden]{display:none}
+#parent :is(.seg button,.pb,.vlist button){min-height:44px}
+#parent .vlist{touch-action:pan-y}
+#parent .prow small{color:#5b6c83}
+#parent :is(.seg,.vlist) button.sel{background:#ffc0d7;color:#6e2145}
+#parent .pb.main{background:#1678ae}
+#parent .prow .seg{max-width:100%}
+@media(max-width:460px){
+  #parent{padding:10px}
+  .pbox{gap:12px}
+  #parent .prow{gap:6px 10px}
+  #parent :is(#limitSeg,#dsndSeg,#volSeg,#rateSeg){width:100%;gap:4px}
+  #parent :is(#limitSeg,#dsndSeg,#volSeg,#rateSeg) button{flex:1 1 auto;padding:6px 5px;white-space:nowrap}
+  #parent .seg button{min-width:48px}
+  #parent .seg{font-size:15px}
+}
 .pbox h3{font-weight:400;font-size:clamp(22px,4vmin,34px);text-align:center}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:2vmin;flex-wrap:wrap}
 .prow.col{flex-direction:column;align-items:stretch}
@@ -1482,9 +1518,16 @@ body.trip #bbStars>:nth-child(3),body.trip #shStars>:nth-child(-n+2){display:non
 .v73-step[aria-current="step"]{background:#fff1af;box-shadow:0 2px #d18b4b85}
 .stars.steps.v73-steps img{max-width:70%;height:64%;pointer-events:none}
 .stars.steps.v73-steps img.now{transform:none}
+/* 다섯 단계가 있어도 홈과 음악을 가리지 않도록 가운데 버튼만 남은 폭에 맞춰요. */
 @media(max-width:435px){
-  .stars.steps.v73-steps{position:absolute;left:50%;translate:-50% 0;max-width:none;gap:1px}
-
+  :is(#bubble,#peek,#cake) .topbar{align-items:center;padding-inline:clamp(3px,calc(8vw - 22px),14px);column-gap:2px}
+  :is(#bubble,#peek,#cake) .topbar .rbtn{flex:none;width:clamp(44px,calc(20vw - 20px),58px);height:auto;aspect-ratio:1}
+  .stars.steps.v73-steps{min-width:0;max-width:none;gap:1px}
+  .v73-step{min-width:0;flex-shrink:1;overflow:hidden}
+}
+@media(orientation:portrait) and (max-width:510px){
+  #music .songs:not(.pick){gap:3px}
+  #music .songs:not(.pick) button{width:clamp(33px,calc(12.5vw - 6.5px),48px);height:44px;justify-content:center;padding:3px}
 }
 /* v79 새 기차: train/ 폴더의 놀이를 화면 가득 띄움. 뒤에 가려진 배경 움직임은 쉬게 함 */
 #rail{background:linear-gradient(#9fdcff,#e9f8ff 55%,#a9dd86 56%,#8ccb6a)}
@@ -1498,6 +1541,8 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <link rel="stylesheet" href="css/ego.css">
 </head>
 <body>
+<script>/* 첫 그림을 그릴 때부터 계절을 맞춰 두 배경이 함께 내려오지 않게 해요. */
+{const m=new Date().getMonth();document.body.classList.toggle('winter',window.__winter??(m===11||m<2));}</script>
 <div id="voiceCaption" role="status" aria-live="polite" hidden></div>
 <div id="scene"></div>
 <div id="sceneLand"></div>
@@ -1563,13 +1608,13 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
       <button class="rbtn musicBtn" aria-label="음악"></button>
     </div>
     <div class="tools" id="tools"></div>
-    <div class="paperBox" id="paperBox"><div class="paper" id="paper"><canvas id="paintCv"></canvas><canvas id="lineCv"></canvas><div class="dmWand" id="dmWand"><img src="chars/sh_wand.webp" alt=""></div></div></div>
+    <div class="paperBox" id="paperBox"><div class="paper" id="paper"><canvas id="paintCv"></canvas><canvas id="lineCv"></canvas><div class="dmWand" id="dmWand"><img loading="lazy" src="chars/sh_wand.webp" alt=""></div></div></div>
     <div class="colors" id="colors"></div>
     <div class="penFx" id="penFx"><i></i></div>
   </div>
   <div id="drawMagic"><button class="rbtn" id="dmReturn" aria-label="그림으로 돌아가기" data-ic="crayon"></button></div>
-  <div class="overlay" id="pagePick"><div class="ovBox"><h3>어떤 종이에 그릴까?</h3><div class="ovGrid" id="pageGrid"></div></div></div>
-  <div class="overlay" id="stampPick"><div class="ovBox"><h3>어떤 친구 도장을 찍을까?</h3><div class="ovGrid" id="stampGrid"></div></div></div>
+  <div class="overlay" id="pagePick"><div class="ovBox"><h3>어떤 종이에 그릴까?</h3><button class="pickClose" aria-label="종이 고르기 닫기">×</button><div class="ovGrid" id="pageGrid"></div></div></div>
+  <div class="overlay" id="stampPick"><div class="ovBox"><h3>어떤 친구 도장을 찍을까?</h3><button class="pickClose" aria-label="도장 고르기 닫기">×</button><div class="ovGrid" id="stampGrid"></div></div></div>
   <div class="flash" id="flash"></div>
 </section>
 
@@ -1613,11 +1658,13 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <div id="reward"><div class="rays"></div><div class="rs" id="rewardStk"></div><b>스티커!</b></div>
 
 <!-- 부모님 설정: 첫 화면 제목을 2초 꾹 누르면 열림 -->
-<div id="parent"><div class="pbox">
-  <h3 data-i18n="parent.title">부모님 설정</h3>
+<div id="parent" role="dialog" aria-modal="true" aria-labelledby="parentTitle"><div class="pbox">
+  <div class="phead"><h3 id="parentTitle" data-i18n="parent.title">부모님 설정</h3><button id="parentX" type="button" aria-label="닫기" data-i18n-label="parent.close">×</button></div>
   <div class="prow noStore" id="pNew" hidden><b>새 버전이 준비됐어요</b><button class="pb" id="pSwap">지금 바꾸기</button></div>
   <div class="prow"><b>장난감 마을</b><button class="pb" id="goNew">장난감 마을 가기</button></div>
   <div class="prow"><b data-i18n="parent.sound">전체 소리</b><div class="seg" id="sndSeg"></div></div>
+  <div class="prow"><b data-i18n="parent.effects">효과음 크기</b><div class="seg" id="fxSeg"></div></div>
+  <div class="prow"><b data-i18n="parent.pranks">친구의 자동 장난</b><div class="seg" id="prankSeg"></div></div>
   <div class="prow"><b data-i18n="parent.limit">하루 놀이 시간</b><div class="seg" id="limitSeg"></div></div>
   <div class="prow"><b data-i18n="parent.today">오늘 논 시간</b><span id="todayTime"></span></div>
   <div class="prow col noStore"><b>목소리 <small>(눌러서 들어보고 고르기)</small></b><div class="vlist" id="voiceList"></div></div>
@@ -1670,7 +1717,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <div id="album"><div class="abox"><h3>퍼즐 도감</h3><div class="agrid" id="albumGrid"></div><button class="pb main" id="albumClose">닫기</button></div></div>
 
 <!-- 놀이 시간이 끝나면 -->
-<div id="sleep"><div class="sl"><img src="chars/sleep_shark.webp" alt=""></div>
+<div id="sleep"><div class="sl"><img loading="lazy" src="chars/sleep_shark.webp" alt=""></div>
   <b data-i18n="sleep.title">오늘은 여기까지!</b><span data-i18n="sleep.sub">내일 또 같이 놀자</span><div class="hold" id="sleepHold" data-i18n="sleep.hold">부모님: 여기를 3초 꾹 누르면 10분 더</div></div>
 
 <section id="shadow" class="screen">
@@ -1712,7 +1759,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
   <div class="area" id="hoArea"></div>
   <div class="topbar"><button class="rbtn" id="hoBack" aria-label="처음으로" data-ic="home"></button><div class="stars" id="hoStars"></div><button class="rbtn musicBtn" aria-label="음악"></button></div>
 </section>
-<img class="sponge" id="hoCur" src="chars/ho_cream.webp" alt="">
+<img class="sponge" id="hoCur" loading="lazy" src="chars/ho_cream.webp" alt="">
 
 <script src="js/app_mode.js"></script>
 <script src="chars/chars.js"></script>
@@ -1720,6 +1767,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <script src="voice/list.js"></script>
 <script src="voice/friends.js"></script>
 <script src="js/voice_mix.js"></script>
+<script src="js/scratch.js"></script>
 <script>
 // 출시판(js/app_mode.js)일 때만 달라지는 것: 화면 글(T·shown), 부모 확인(adult), 앱 안에 파일이 다 들어 있음(BUNDLED). 개인용에서는 원래 글 그대로, 확인 없이 지나가요
 const APP=window.APP||null,STORE=!!(APP&&APP.store),BUNDLED=!!(APP&&APP.bundled),T=(k,d,v)=>STORE?APP.t(k,v):d,shown=s=>STORE?APP.text(s):s,adult=fn=>STORE?APP.gate(fn):fn();
@@ -1895,7 +1943,7 @@ function ic(n){return `<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">$
 
 /* ================= 소리 (world/sfx MP3 + Web Audio 폴백 하이브리드) ================= */
 const soundOn=()=>{try{return localStorage.getItem('yj_sound')!=='0';}catch(e){return true;}};
-const AU={ctx:null,master:null,bgm:null,sfxT:0};   // sfxT: 효과음이 끝나는 시각 (마이크가 내 소리를 '후~'로 듣지 않게)
+const AU={ctx:null,master:null,fx:null,bgm:null,sfxT:0};   // sfxT: 효과음이 끝나는 시각 (마이크가 내 소리를 '후~'로 듣지 않게)
 function audio(){
   if(!AU.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
     AU.ctx=new C();
@@ -1903,10 +1951,15 @@ function audio(){
     comp.threshold.value=-9;comp.knee.value=8;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.16;
     const end=AU.ctx.createGain();end.gain.value=.86;
     AU.master=AU.ctx.createGain();AU.master.gain.value=soundOn()?.9:0;AU.master.connect(comp);comp.connect(end);end.connect(AU.ctx.destination);
+    AU.fx=AU.ctx.createGain();AU.fx.gain.value=APP?.effects?.value??1;AU.fx.connect(AU.master);
     AU.bgm=AU.ctx.createGain();AU.bgm.gain.value=.3;AU.bgm.connect(AU.master);}
   if(AU.ctx.state==='suspended'&&!document.hidden)AU.ctx.resume().catch(()=>{});
   return AU.ctx;
 }
+addEventListener('yj-fx-volume',()=>{
+  if(!AU.fx)return;const g=AU.fx.gain,t=AU.ctx.currentTime;
+  g.cancelScheduledValues(t);if(AU.ctx.state==='running')g.setTargetAtTime(APP.effects.value,t,.015);else g.value=APP.effects.value;
+});
 function applySound(){const on=soundOn();if(AU.master&&AU.ctx){const t=AU.ctx.currentTime;AU.master.gain.cancelScheduledValues(t);AU.master.gain.setTargetAtTime(on?.9:0,t,.02);}
   if(!on){sayStop();bgmStop();CRY.on.forEach(cryOff);}else if(S.music&&unlocked)bgmStart();}
 // 이미 캐시된 world/sfx/*.mp3를 클래식 놀이터에서도 활용해 용량 증가 없이 부드럽고 재밌는 소리를 내요(미로딩 시 즉시 Web Audio 폴백)
@@ -1931,7 +1984,7 @@ function wsfx(n,{v=.6,p=1,d=0,out}={}){
   const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime+(d||0);
   s.buffer=b;s.playbackRate.value=p*(.96+Math.random()*.08);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);
-  s.connect(g);g.connect(out||AU.master);s.start(t);
+  s.connect(g);g.connect(out||AU.fx);s.start(t);
   s.onended=()=>{try{g.disconnect();}catch(e){}};
   if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+(d+b.duration/p)*1000);
   return true;
@@ -1943,7 +1996,7 @@ function tone({f,f2,t=0,at,d=.15,type='sine',v=.3,a=.006,out}){
   const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,s);
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d*.8);
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);
-  o.connect(g);g.connect(out||AU.master);o.start(s);o.stop(s+d+.05);if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);
+  o.connect(g);g.connect(out||AU.fx);o.start(s);o.stop(s+d+.05);if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);
 }
 function bell(f,t,v=.22,d=.6,at){tone({f,t,at,d,v});tone({f:f*2,t,at,d:d*.5,v:v*.28});tone({f:f*3.01,t,at,d:d*.25,v:v*.1});}
 function heartBeat(v,t=0,d=.13,out){
@@ -1969,7 +2022,7 @@ function noise({t=0,d=.2,v=.2,f=1200,f2,q=.8,type='bandpass',out}){if(document.h
   const s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NB;
   fl.type=type;fl.frequency.setValueAtTime(f,s);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,s+d);fl.Q.value=q;
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);
-  src.connect(fl);fl.connect(g);g.connect(out||AU.master);src.start(s);src.stop(s+d+.05);if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);}
+  src.connect(fl);fl.connect(g);g.connect(out||AU.fx);src.start(s);src.stop(s+d+.05);if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);}
 /* ================= 동물 소리와 물소리 (v81) =================
    sfx/cry_<친구>.mp3의 재생 길이(ms). 출처와 편집 내용은 부모님 설정과 docs/소리출처.md 참고. 기린·코알라는 울음이 없어요. */
 const CRY_MS={puppy:380,cat:1170,chick:1440,cow:1780,duck:1640,sheep:1150,pig:1380,tiger:899,lion:1740,bear:1580,elephant:1090,monkey:850,whale:2050,dolphin:1440,penguin:1110,fox:920,squirrel:630,raccoon:890,deer:980,rabbit:1190,panda:1900,shark:1270,fish:1270,octo:1080,turtle:1140,crab:700};
@@ -1986,7 +2039,7 @@ function cry(id,{v=1,cut=0,out,end}={}){
   cryBuf(id).then(b=>{
     if(!b||k.off||document.hidden||performance.now()-t0>900)return done();   // 늦게 온 소리는 내지 않아요
     const s=k.s=c.createBufferSource(),g=k.g=c.createGain(),t=c.currentTime;
-    s.buffer=b;s.onended=done;g.gain.setValueAtTime(gv,t);s.connect(g);g.connect(out||AU.master);s.start(t);
+    s.buffer=b;s.onended=done;g.gain.setValueAtTime(gv,t);s.connect(g);g.connect(out||AU.fx);s.start(t);
     if(ms<len){const fadeDur=Math.min(.15,ms/2000);g.gain.setValueAtTime(gv,t+ms/1000-fadeDur);g.gain.linearRampToValueAtTime(0,t+ms/1000);s.stop(t+ms/1000+.02);}
     if(!out)AU.sfxT=Math.max(AU.sfxT,performance.now()+ms);
   }).catch(done);
@@ -2379,7 +2432,7 @@ pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}cat
 const S={frame:store.get('yj_frame','char')==='square'?'square':'char',shape:['square','jigsaw','wave','mix'].includes(store.get('yj_shape','jigsaw'))?store.get('yj_shape','jigsaw'):'jigsaw',
   pieces:[4,6].includes(+store.get('yj_pieces',4))?+store.get('yj_pieces',4):4,music:store.get('yj_music','1')==='1',cur:0,photos:[],screen:'home'};
 try{S.photos=JSON.parse(store.get('yj_photos','[]'))||[];}catch(e){S.photos=[];}
-const items=()=>[...CHARS.map(c=>({...c,thumb:svgURL(c.svg(true))})),...S.photos.map(p=>({id:p.id,photo:true,src:p.src,thumb:p.src}))];
+const items=()=>[...CHARS,...S.photos.map(p=>({id:p.id,photo:true,src:p.src,thumb:p.src}))];
 
 function sweepBits(){document.querySelectorAll('body > .pt, body > .mnote').forEach(e=>e.remove());}   // 날리던 별·하트와 음표는 다음 화면까지 따라가지 않아요 (show()에서)
 function sweepFloats(all){document.querySelectorAll('body > .stkFloat, body > .dragItem, body > .gcarry, body > .ghand, body > .runner, body > .bbChar, body > .scene-ripple, body > .giftfly'+(all?', body > .dancer':'')).forEach(e=>e.remove());
@@ -2537,7 +2590,7 @@ const PLABEL={1:'그림자',2:'2조각',4:'4조각',6:'6조각'};
 function renderSelect(){
   const g=$('picGrid');g.innerHTML='';
   items().forEach((it,i)=>{const b=document.createElement('button');b.className='pic';
-    b.innerHTML=`<img src="${it.thumb}" alt="">${it.name?`<b>${it.name}</b>`:''}`;
+    b.innerHTML=`${it.photo?`<img src="${it.thumb}" alt="">`:it.svg(true)}${it.name?`<b>${it.name}</b>`:''}`;
     if(it.photo){const x=document.createElement('span');x.className='del';x.textContent='×';
       x.onclick=e=>{e.stopPropagation();if(confirm('이 사진을 지울까요?')){S.photos=S.photos.filter(p=>p.id!==it.id);savePhotos();renderSelect();}};b.appendChild(x);}
     b.onclick=()=>{sfx.tap();if(it.name)say(it.name);S.cur=i;startGame();};g.appendChild(b);});
@@ -2703,12 +2756,12 @@ async function pzBuild(it,draft){
   pzStill();G=null;PZ_RUB.clear();PZ_ALT.clear();stage.replaceChildren();sweepFloats(false);renderProg();$('pzPair').hidden=true;
   if(draft.twist==='dig')await pzDigArt();
   let src;
-  try{src=await loadImg(it.photo?it.src:svgURL(it.svg(false)));}
+  try{src=await loadImg(charSrc(it));}
   catch(_){if(gen===PZ_S.gen&&S.screen==='game'){PZ_S.draft=null;toast('그림을 불러오지 못했어요');$('gameBack').click();}return;}
   if(gen!==PZ_S.gen||S.screen!=='game')return;
   const size=pzSize(),{W,H,B,bx,by}=size,dpr=Math.min(2,window.devicePixelRatio||1),R=Math.round(B*dpr);
   const full=document.createElement('canvas');full.width=full.height=R;full.className='full';
-  const fctx=full.getContext('2d',{willReadFrequently:cm});fctx.drawImage(src,0,0,R,R);
+  const fctx=full.getContext('2d',{willReadFrequently:cm});const pad=cm&&it.img?R*.03:0;fctx.drawImage(src,pad,pad,R-pad*2,R-pad*2);
   const cd=cm?fctx.getImageData(0,0,R,R).data:null;
   // 캐릭터 모양일 때: 캐릭터가 실제로 있는 영역(투명 아닌 곳)만 나눔
   let ox=0,oy=0,AW=B,AH=B;
@@ -3245,32 +3298,42 @@ $('album').addEventListener('click',e=>{if(e.target.id==='album'&&Date.now()-alb
 history.pushState({yj:1},'');
 addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(STORE&&APP.gateClose())return;
-  if($('pagePick').classList.contains('on')){$('pagePick').classList.remove('on');return;}
-  if($('stampPick').classList.contains('on')){$('stampPick').classList.remove('on');return;}
+  if($('parent').classList.contains('on')){closeParent();return;}
+  if($('pagePick').classList.contains('on')){drawQuiet();$('pagePick').classList.remove('on');return;}
+  if($('stampPick').classList.contains('on')){drawQuiet();$('stampPick').classList.remove('on');return;}
   if($('drawMagic').classList.contains('on')){dmClose();return;}
   if($('album').classList.contains('on')){closeAlbum();return;}
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v106';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v107';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
-  const hadCtrl=!!navigator.serviceWorker.controller;
+  let hadCtrl=!!navigator.serviceWorker.controller;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-    swReg=reg;
-    const showNew=()=>{const r=$('pNew');if(r)r.hidden=!(reg&&reg.waiting);};
-    showNew();
-    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',showNew);});
-    // 등록이 차단된 WebView 등에서 등록 객체 없이 끝나도 화면 복귀를 방해하지 않아요.
     if(typeof reg?.update!=='function')return;
+    swReg=reg;
+    // 이미 받는 중이던 버전도 지켜봐요. 내려받기가 끝날 때 화면이 여전히 가려져 있으면 그때 넘겨요.
+    let goT=0,hiddenLong=false;
+    const showNew=()=>{
+      const r=$('pNew');if(r)r.hidden=!reg.waiting;
+      if(hiddenLong&&document.hidden&&reg.waiting)reg.waiting.postMessage('go');
+    };
+    const watch=()=>reg.installing?.addEventListener('statechange',showNew);
+    watch();showNew();reg.addEventListener('updatefound',watch);
     setTimeout(()=>{const c=navigator.serviceWorker.controller;if(c)c.postMessage({tidy:APP_VERSION});},10000);   // 잘 켜졌으니 지난 버전 파일은 비워도 된다고 알려요(sw.js)
     // 앱으로 돌아올 때마다 새 버전 확인
     // 화면이 가려져 있을 때, 다 받아 둔 새 버전이 있으면 바꿔도 된다고 알려요. 다른 화면으로 떠날 때도 '가려졌다'고 나오는데 그때 바꾸면 다음 화면에서 버전이 섞여서, 조금 뒤에도 가려져 있을 때만 알려요
-    let goT=0;document.addEventListener('visibilitychange',()=>{clearTimeout(goT);if(!document.hidden)reg.update().then(showNew).catch(()=>{});else goT=setTimeout(()=>{if(document.hidden&&reg.waiting)reg.waiting.postMessage('go');},400);});
+    const onView=()=>{
+      clearTimeout(goT);hiddenLong=false;
+      if(!document.hidden)reg.update().then(showNew).catch(()=>{});
+      else goT=setTimeout(()=>{hiddenLong=true;showNew();},400);
+    };
+    document.addEventListener('visibilitychange',onView);if(document.hidden)onView();
   }).catch(()=>{}));
   // 새 버전이 준비되면: 첫 화면이면 바로, 놀이 중이면 첫 화면으로 돌아갈 때 새로고침 (그리던 그림이 날아가지 않게)
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl){voiceWarm();return;}
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl){hadCtrl=true;voiceWarm();return;}
     if(S.screen==='home')location.reload();else pendingReload=true;});
 }
 
@@ -3311,7 +3374,7 @@ const SIZES=[16,40,62];
 const D={tool:'crayon',color:COLORS[0][0],size:1,hue:0,stampIdx:0,stampFix:null,sgen:0,undo:[],strokes:new Map(),lastPen:0,page:null,lastNote:0,lastSave:0,
   im:null,sil:null,box:null,lineBase:null,ink:0,act:0,hints:0,told:0,near:0,rub:0,rubAt:null,r0:0,flip:false,seen:new Set()};
 // 도장: 바다·숲속 친구 모두. 그림은 처음 쓸 때 만들어요
-const STAMPS=[];function stampImg(i){let im=STAMPS[i];if(!im){const ch=ALLCH[i];im=STAMPS[i]=new Image();im.src=ch._src||(ch._src=svgURL(ch.svg(false)));}return im;}
+const STAMPS=[];function stampImg(i){let im=STAMPS[i];if(!im||(im.complete&&!im.naturalWidth)){const ch=ALLCH[i];im=STAMPS[i]=new Image();im.src=charSrc(ch);}return im;}
 const stampCur=()=>D.stampFix??D.stampIdx;
 // 도장 친구가 찍힐 때 내는 소리
 const STAMP_CRY={상어:'앙앙!',펭귄:'뒤뚱뒤뚱!',고래:'푸우우!',문어:'흐물흐물!',거북이:'엉금엉금!',꽃게:'싹둑싹둑!',물고기:'뻐끔뻐끔!',돌고래:'끼익끼익!',
@@ -3383,7 +3446,7 @@ function drawSound(d,er,y,mode){mode=mode||drawSnd();if(mode==='off'||!isFinite(
     src.buffer=NB;f.type='bandpass';f.frequency.value=(er?1100:2300)+Math.random()*1600;f.Q.value=3;
     const v=(er?.045:.06)*(.45+Math.random()*.55)*Math.min(1,.35+d/28);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-    src.connect(f);f.connect(g);g.connect(AU.master);src.start(t,Math.random()*.9,len+.02);return;}
+    src.connect(f);f.connect(g);g.connect(AU.fx);src.start(t,Math.random()*.9,len+.02);return;}
   SCR.dist+=d;const step=mode==='bubble'?130:150;if(SCR.dist<step||now-SCR.lastB<110)return;SCR.dist=0;SCR.lastB=now;
   if(er){tone({f:300,f2:200,d:.08,v:.03,type:'triangle'});return;}
   if(mode==='bubble'){const f0=380+Math.random()*320;tone({f:f0,f2:f0*1.9,d:.09,v:.05});return;}   // 동글동글 방울 소리
@@ -3439,7 +3502,7 @@ paper.addEventListener('pointerup',endStroke);paper.addEventListener('pointercan
 
 // 살아있는 도장: 띠용 튀어나와 통통 흔들리다 종이에 콩 내려앉고, 친구가 소리를 내요
 let stampCryAt=0,stampCryT=0,stampPickAt=0;
-function stampAt(p,e){const i=stampCur(),ch=ALLCH[i],img=stampImg(i),s=PH*.26,x=p.x-s/2,y=p.y-s/2,g=D.sgen,cx=e.clientX,cy=e.clientY;
+function stampAt(p,e){const i=stampCur(),ch=ALLCH[i],img=stampImg(i),s=PH*.26*.94,x=p.x-s/2,y=p.y-s/2,g=D.sgen,cx=e.clientX,cy=e.clientY;
   if(D.stampFix==null){D.stampIdx=(D.stampIdx+1)%ALLCH.length;renderTools();}
   const fx=document.createElement('img');fx.className='stampFx';fx.alt='';fx.src=img.src;
   Object.assign(fx.style,{left:x/PW*100+'%',top:y/PH*100+'%',width:s/PW*100+'%',height:s/PH*100+'%'});paper.appendChild(fx);
@@ -3454,12 +3517,12 @@ function stampAt(p,e){const i=stampCur(),ch=ALLCH[i],img=stampImg(i),s=PH*.26,x=
     {transform:'scale(1.07) rotate(2deg)',offset:.84},{transform:'scale(1) rotate(0)'}],{duration:520,easing:'ease-out'}).onfinish=go;}
 function lineKeep(){if(D.lineBase)return;const c=document.createElement('canvas');c.width=PW;c.height=PH;c.getContext('2d').drawImage(lineCv,0,0);D.lineBase=lctx.createPattern(c,'no-repeat');}   // 도장을 지울 때 되돌릴 깨끗한 밑그림
 function stampCancel(){D.sgen++;paper.querySelectorAll('.stampFx').forEach(n=>n.remove());}
-function openStampPick(){const g=$('stampGrid');g.innerHTML='';
+function openStampPick(){drawQuiet();const g=$('stampGrid');g.innerHTML='';
   const mix=document.createElement('button');mix.className='pic blank mix'+(D.stampFix==null?' on':'');mix.textContent='골고루';
   mix.onclick=()=>{sfx.pick();D.stampFix=null;say('골고루');$('stampPick').classList.remove('on');renderTools();};g.appendChild(mix);
   ALLCH.forEach((ch,i)=>{const b=document.createElement('button');b.className='pic'+(D.stampFix===i?' on':'');b.innerHTML=`<img alt="" src="${stampImg(i).src}">`;
     b.onclick=()=>{sfx.pick();D.stampFix=i;say(ch.name);$('stampPick').classList.remove('on');renderTools();};g.appendChild(b);});
-  say('어떤 친구 도장을 찍을까요?');$('stampPick').classList.add('on');stampPickAt=Date.now();}
+  say('어떤 친구 도장을 찍을까요?');$('stampPick').classList.add('on');g.parentElement.scrollTop=0;stampPickAt=Date.now();}
 
 /* 색칠 종이 살펴보기: 종이를 160x110으로 줄여서 봐요 (한 칸 = 종이 10) */
 const MW=160,MH=110,miniCv=document.createElement('canvas');miniCv.width=MW;miniCv.height=MH;const mctx=miniCv.getContext('2d',{willReadFrequently:true});
@@ -3478,9 +3541,12 @@ function paintState(){const a=paintLook(),M=D.sil,cnt=COLRGB.map(()=>0),H=new Ui
   if(H[h])for(let y=(h>>4)*10;y<(h>>4)*10+10;y++)for(let x=(h&15)*10;x<(h&15)*10+10;x++){const i=y*MW+x;if(M[i]&&a[i*4+3]<=40){sx+=x;sy+=y;sn++;}}
   return{r:tot?hit/tot:0,n:cnt.filter(c=>c>tot*.04).length,hole:sn?{x:(sx/sn+.5)*10,y:(sy/sn+.5)*10}:null};}
 // 톡: 손끝에서 물감이 퐁 번져요. 같은 데를 또 톡 하면 하얀 데까지 더 넓게 번져서, 톡만 해도 끝까지 칠할 수 있어요
-function inkPuff(p,cx,cy,o={}){if(!D.sil)return;const rb=!o.col&&D.tool==='rainbow',col=o.col||(rb?hsl2hex((D.hue=(D.hue+47)%360),90,62):D.color),rgb=hexRGB(col),a=paintLook();
-  let R=o.R||110,t,s;const look=()=>{t=s=0;nearCells(p,R,i=>{t++;if(a[i*4+3]>200&&(rb||o.under||rgbFar(a,i*4,rgb)<40))s++;});};look();
-  if(t<8){if(!o.auto){sfx.nope();sceneRipple(cx,cy,70,col);pageWig();}return;}   // 친구 밖을 톡 하면 친구가 '나 여기!' 하고 흔들려요
+function inkPuff(p,cx,cy,o={}){
+  // 밑그림을 내려받는 동안에도 첫 터치를 받아요. 나중에 올라오는 밑그림이 친구 밖의 물감만 가려 줘요.
+  if(!D.sil&&(!D.page||o.auto))return;
+  const rb=!o.col&&D.tool==='rainbow',col=o.col||(rb?hsl2hex((D.hue=(D.hue+47)%360),90,62):D.color),rgb=hexRGB(col),a=paintLook();
+  let R=o.R||110,t=0,s=0;const look=()=>{t=s=0;nearCells(p,R,i=>{t++;if(a[i*4+3]>200&&(rb||o.under||rgbFar(a,i*4,rgb)<40))s++;});};if(D.sil)look();
+  if(D.sil&&t<8){if(!o.auto){sfx.nope();sceneRipple(cx,cy,70,col);pageWig();}return;}   // 친구 밖을 톡 하면 친구가 '나 여기!' 하고 흔들려요
   while(s>t*.86&&R<1400){R+=40;look();}
   if(R>=1400&&!rb){if(!o.auto){sfx.bubble();sceneRipple(cx,cy,90,col);burst(cx,cy,5,60);pageWig();}return;}   // 온통 그 색이면 간지러워하기만
   R=Math.min(R,900);if(!o.auto)inkUndo(o.by);
@@ -3594,7 +3660,7 @@ $('dmReturn').onclick=()=>{sfx.tap();dmClose();};
 const drawPick=()=>{let L=ALLCH.filter(c=>!D.seen.has(c.id));if(!L.length){D.seen.clear();L=ALLCH.filter(c=>c.id!==D.page);}return pick(L);};
 let nextN=0;   // 지우거나 되돌리면 번호가 바뀌어서, 그림을 만드느라 늦게 온 '다음 친구'는 나오지 않아요
 function drawNextOff(){nextN++;paper.querySelectorAll('.dmNext').forEach(n=>n.remove());}
-async function drawNext(){drawNextOff();D.act=Date.now();D.hints=0;const pg=D.pg,k=nextN,sc=D.scratch,kind=sc&&(sc.kind==='night'?'snow':'night'),ch=sc?null:drawPick(),src=sc?scrThumb(kind):await pageThumb(ch).catch(()=>charSrc(ch));
+async function drawNext(){drawNextOff();D.act=Date.now();D.hints=0;const pg=D.pg,k=nextN,sc=D.scratch,kind=sc&&scrNext(sc.kind),ch=sc?null:drawPick(),src=sc?scrThumb(kind):await pageThumb(ch).catch(()=>charSrc(ch));
   if(pg!==D.pg||k!==nextN||S.screen!=='draw'||paper.querySelector('.dmNext'))return;
   const n=document.createElement('div');n.className='dmNext'+(sc?' scr':'');n.innerHTML=`<img src="${src}" alt="">`;sfx.bubble();
   n.go=()=>{if(sc)return setScratch(kind);const p=setPage(ch);drawHello(ch);return p;};
@@ -3625,12 +3691,16 @@ setInterval(()=>{if(S.screen!=='draw'||document.hidden||['pagePick','stampPick',
   else if(!D.scratch&&!D.page&&!D.undo.length&&D.hints<2)did=go({x:PW*.35,y:PH*.5},{x:PW*.65,y:PH*.5});
   if(did){D.act=now;D.hints++;}},1000);
 
-/* 긁기 종이 (v64): 밤하늘·눈밭 덮개를 손가락으로 긁으면 무지개 무늬와 숨은 친구가 나와요 */
+/* 긁기 종이: 덮개를 손가락으로 긁으면 무지개 무늬와 숨은 친구가 나와요 */
+const PAPERS=[['night','밤하늘 긁기'],['sand','모래밭 긁기'],['snow','눈밭 긁기'],['grove','낙엽 긁기']].filter(([k])=>window.ScratchArt||k==='night'||k==='snow');
+const scrNext=kind=>PAPERS[(PAPERS.findIndex(([k])=>k===kind)+1)%PAPERS.length][0];
 let scrLast=null;const SCRTH={};
 function scrRainbow(x,w,h){const L=Math.hypot(w,h),n=9,bw=L/n;x.save();x.translate(w/2,h/2);x.rotate(-.42);
   for(let i=0;i<n;i++){x.fillStyle=`hsl(${i*40},92%,62%)`;x.fillRect(-L,-L/2+i*bw,L*2,bw+1);}x.restore();
   x.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<w*h/9000;i++){const X=Math.random()*w,Y=Math.random()*h,r=(1.5+Math.random()*4)*w/1600;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fill();}}
-function scrCover(x,w,h,kind){const k=w/1600,gr=x.createLinearGradient(0,0,0,h);
+function scrCover(x,w,h,kind,target){
+  if(kind==='sand'||kind==='grove')return ScratchArt.cover(x,w,h,kind,target);
+  const k=w/1600,gr=x.createLinearGradient(0,0,0,h);
   if(kind==='night'){gr.addColorStop(0,'#141b48');gr.addColorStop(.6,'#2a1d62');gr.addColorStop(1,'#1b2a5c');}else{gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#e3ecf8');}
   x.globalCompositeOperation='source-over';x.fillStyle=gr;x.fillRect(0,0,w,h);
   if(kind==='night'){for(let i=0;i<w*h/5200;i++){const X=Math.random()*w,Y=Math.random()*h,r=(1+Math.random()*3)*k;x.fillStyle=Math.random()<.3?'#ffe9a8':'#ffffff';x.globalAlpha=.5+Math.random()*.5;x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fill();}
@@ -3642,26 +3712,46 @@ function scrThumb(kind){if(SCRTH[kind])return SCRTH[kind];const c=document.creat
   scrRainbow(x,300,300);const t=document.createElement('canvas');t.width=t.height=300;const y=t.getContext('2d');scrCover(y,300,300,kind);
   y.globalCompositeOperation='destination-out';y.lineCap='round';y.lineWidth=34;y.beginPath();y.moveTo(50,200);y.bezierCurveTo(100,90,150,250,250,110);y.stroke();
   x.drawImage(t,0,0);return SCRTH[kind]=c.toDataURL();}
-async function setScratch(kind){if(D.tool==='eraser'||D.tool==='stamp'){D.tool='crayon';renderTools();}await setPage(null);const g=D.pg,pool=ALLCH.filter(c=>c.id!==scrLast),ch=pick(pool);scrLast=ch.id;
-  say(kind==='night'?'밤하늘을 손가락으로 쓱쓱 긁어 봐요! 누가 숨어 있을까요?':'눈밭을 손가락으로 쓱쓱 긁어 봐요! 누가 숨어 있을까요?');
-  let im;try{im=await loadImg(charSrc(ch));}catch(e){return;}if(g!==D.pg)return;
+async function setScratch(kind){
+  if(D.tool==='eraser'||D.tool==='stamp'){D.tool='crayon';renderTools();}
+  setPage(null);
+  const g=D.pg,pool=kind==='sand'?CHARS:kind==='grove'&&LAND.length>1?LAND:ALLCH;
+  const ch=pick(pool.filter(c=>c.id!==scrLast));scrLast=ch.id;
+  if(kind==='sand')say('이번엔 모래 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!');
+  else if(kind==='grove')say('이번엔 낙엽 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!');
+  else say(kind==='night'?'밤하늘을 손가락으로 쓱쓱 긁어 봐요! 누가 숨어 있을까요?':'눈밭을 손가락으로 쓱쓱 긁어 봐요! 누가 숨어 있을까요?');
   const s=Math.round(PH*.6),cx=PW/2+(Math.random()*2-1)*PW*.18,cy=PH/2+(Math.random()*2-1)*PH*.06,x0=Math.round(cx-s/2),y0=Math.round(cy-s/2);
+  // 친구 파일이 늦어도 먼저 긁을 수 있어요. 그동안 걷어 낸 자리는 그대로 남겨요.
+  const card=D.scratch={kind,ch,cx:x0+s/2,cy:y0+s/2,s,hint:false,done:false,lastChk:0,lastSpark:0,lastBell:0};
+  pctx.globalCompositeOperation='source-over';scrRainbow(pctx,PW,PH);
+  scrCover(lctx,PW,PH,kind,{x:cx,y:cy});
+  let im;
+  try{im=await loadImg(charSrc(ch));}
+  catch(e){
+    if(g!==D.pg)return;
+    // 그새 다른 놀이로 갔다면 그쪽 소리는 그대로 둬요. 다음에 그림을 열 때 새 종이로 시작해요.
+    if(S.screen!=='draw'){D.started=false;D.scratch=null;return;}
+    setPage(null);toast('그림을 불러오지 못했어요');openPagePick();return;
+  }
+  if(g!==D.pg)return;
   const f=document.createElement('canvas');f.width=f.height=s;const fx=f.getContext('2d',{willReadFrequently:true}),sl=document.createElement('canvas');sl.width=sl.height=s;const sx=sl.getContext('2d');
   sx.drawImage(im,0,0,s,s);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,s,s);   // 하얀 테두리를 두른 스티커처럼
   for(let i=0;i<16;i++){const a=i*Math.PI/8;fx.drawImage(sl,Math.cos(a)*12,Math.sin(a)*12);}fx.drawImage(im,0,0,s,s);
-  pctx.globalCompositeOperation='source-over';scrRainbow(pctx,PW,PH);pctx.drawImage(f,x0,y0);
+  pctx.drawImage(f,x0,y0);
   const keep=document.createElement('canvas');keep.width=PW;keep.height=PH;keep.getContext('2d').drawImage(paintCv,0,0);   // 지우개가 되돌려 줄 처음 그림
   const fd=fx.getImageData(0,0,s,s).data,bx=Math.max(0,x0),by=Math.max(0,y0),bw=Math.min(PW,x0+s)-bx,bh=Math.min(PH,y0+s)-by,pts=[];
   for(let y=0;y<s;y+=5)for(let x=0;x<s;x+=5){const X=x0+x,Y=y0+y;if(X<bx||Y<by||X>=bx+bw||Y>=by+bh)continue;if(fd[(y*s+x)*4+3]>100)pts.push((Y-by)*bw+(X-bx));}
-  scrCover(lctx,PW,PH,kind);D.undo=[];
-  D.scratch={kind,ch,box:[bx,by,bw,bh],pts,cx:x0+s/2,cy:y0+s/2,s,f,base:pctx.createPattern(keep,'no-repeat'),hint:false,done:false,lastChk:0,lastSpark:0,lastBell:0};}
+  Object.assign(card,{box:[bx,by,bw,bh],pts,f,base:pctx.createPattern(keep,'no-repeat')});
+  if(card.lastChk&&S.screen==='draw')scrCheck();}
 function scrLine(a,b,e,d,tap){const S=D.scratch,w=tap?200:[60,95,130][D.size]||95;lctx.globalCompositeOperation='destination-out';lctx.strokeStyle=lctx.fillStyle='#000';lctx.lineCap=lctx.lineJoin='round';lctx.lineWidth=w;
   if(d<1){lctx.beginPath();lctx.arc(b.x,b.y,w/2,0,Math.PI*2);lctx.fill();}else{lctx.beginPath();lctx.moveTo(a.x,a.y);lctx.lineTo(b.x,b.y);lctx.stroke();}
   lctx.globalCompositeOperation='source-over';const now=Date.now(),snd=drawSnd()!=='off';if(snd)drawSound(Math.max(d,6),false,b.y,'scratch');
-  if(now-S.lastSpark>150){S.lastSpark=now;burst(e.clientX,e.clientY,3,40);}
+  if(now-S.lastSpark>150){S.lastSpark=now;
+    if(S.kind==='sand'||S.kind==='grove')ScratchArt.scatter(paper,S.kind,b.x/PW,b.y/PH);
+    else burst(e.clientX,e.clientY,3,40);}
   if(snd&&d>0&&now-S.lastBell>520){S.lastBell=now;bell(mtof(pick(PENT)),0,.05,.35);}
   if(now-S.lastChk>350){S.lastChk=now;scrCheck();}}
-function scrCheck(){const S=D.scratch;if(!S||S.done)return;const [bx,by,bw,bh]=S.box;let a;try{a=lctx.getImageData(bx,by,bw,bh).data;}catch(e){return;}
+function scrCheck(){const S=D.scratch;if(!S||!S.pts||S.done)return;const [bx,by,bw,bh]=S.box;let a;try{a=lctx.getImageData(bx,by,bw,bh).data;}catch(e){return;}
   let hit=0;for(const i of S.pts)if(a[i*4+3]<90)hit++;const r=S.pts.length?hit/S.pts.length:1;
   if(r>=.65){scrReveal();return;}
   if(r>=.25&&!S.hint){S.hint=true;sfx.peek();say('어? 누가 보여요! 더 긁어 봐요!');}}
@@ -3697,37 +3787,55 @@ function pageShade(I){const d=I.data,H=new Uint32Array(256),lum=k=>.3*d[k]+.59*d
   return I;}
 const PTH={};
 async function pageThumb(ch){if(PTH[ch.id])return PTH[ch.id];const im=await loadImg(charSrc(ch)),N=240,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});
-  x.drawImage(im,0,0,N,N);const I=x.getImageData(0,0,N,N),A=I.data.filter((_,i)=>i%4===3);pageShade(I);for(let i=0;i<A.length;i++){const k=i*4,a=I.data[k+3]/255;for(let j=0;j<3;j++)I.data[k+j]=I.data[k+j]*a+255*(1-a);I.data[k+3]=A[i];}   // 작은 그림은 하얀 친구 모양으로 오려 둬요
+  x.drawImage(im,N*.03,N*.03,N*.94,N*.94);const I=x.getImageData(0,0,N,N),A=I.data.filter((_,i)=>i%4===3);pageShade(I);for(let i=0;i<A.length;i++){const k=i*4,a=I.data[k+3]/255;for(let j=0;j<3;j++)I.data[k+j]=I.data[k+j]*a+255*(1-a);I.data[k+3]=A[i];}   // 작은 그림은 하얀 친구 모양으로 오려 둬요
   x.putImageData(I,0,0);return PTH[ch.id]=c.toDataURL();}
-async function setPage(ch){const pg=D.pg=(D.pg||0)+1;D.ink++;D.scratch=null;stampCancel();D.strokes.clear();penOff();scribbleOff();paper.querySelectorAll('.scrPop,.ego-sticker').forEach(n=>n.remove());lineCv.classList.remove('lift');dmClose(true);dmWandShow(false);drawNextOff();D.undo=[];D.act=Date.now();D.hints=D.near=D.rub=D.r0=0;pctx.clearRect(0,0,PW,PH);lctx.clearRect(0,0,PW,PH);D.page=ch?ch.id:null;D.alive=false;D.im=D.sil=D.box=D.lineBase=null;
+function drawQuiet(){
+  D.act=Date.now();clearTimeout(stampCryT);sayStop();sweepBits();
+  clearTimeout(cheerT);$('cheer').classList.remove('on');
+}
+async function setPage(ch){drawQuiet();const pg=D.pg=(D.pg||0)+1;D.ink++;D.scratch=null;stampCancel();D.strokes.clear();penOff();scribbleOff();paper.querySelectorAll('.scrPop,.scrBit,.ego-sticker').forEach(n=>n.remove());lineCv.classList.remove('lift');dmClose(true);dmWandShow(false);drawNextOff();D.undo=[];D.act=Date.now();D.hints=D.near=D.rub=D.r0=0;pctx.clearRect(0,0,PW,PH);lctx.clearRect(0,0,PW,PH);D.page=ch?ch.id:null;D.alive=false;D.im=D.sil=D.box=D.lineBase=null;
   if(ch){if(D.tool==='eraser'||D.tool==='stamp')D.tool='crayon';renderTools();
-    let im;try{im=await loadImg(charSrc(ch));}catch(e){if(pg===D.pg)D.page=null;return;}if(pg!==D.pg)return;
-    const s=PH*.94,X=Math.floor((PW-s)/2),Y=Math.floor((PH-s)/2),n=Math.ceil(s)+1;lctx.globalCompositeOperation='source-over';lctx.drawImage(im,(PW-s)/2,(PH-s)/2,s,s);
+    let im;try{im=await loadImg(charSrc(ch));}catch(e){
+      if(pg===D.pg){
+        D.page=null;
+        if(S.screen==='draw'&&!$('pagePick').classList.contains('on')){drawQuiet();toast('밑그림을 못 불러와서 빈 종이에 그려요');}
+      }
+      return;
+    }
+    if(pg!==D.pg)return;
+    const s=PH*.94*.94,X=Math.floor((PW-s)/2),Y=Math.floor((PH-s)/2),n=Math.ceil(s)+1;lctx.globalCompositeOperation='source-over';lctx.drawImage(im,(PW-s)/2,(PH-s)/2,s,s);
     const I=pageShade(lctx.getImageData(X,Y,n,n));lctx.fillStyle='#fff';lctx.fillRect(0,0,PW,PH);lctx.putImageData(I,X,Y);   // 친구가 있는 가운데만 읽어서 바꿔요 (둘레는 그냥 하얀 종이)
     // 칠할 수 있는 곳(친구 모양)은 줄인 종이로 기억해요
     mctx.clearRect(0,0,MW,MH);mctx.drawImage(im,(MW-s/10)/2,(MH-s/10)/2,s/10,s/10);const a=mctx.getImageData(0,0,MW,MH).data,M=new Uint8Array(MW*MH);let x0=MW,y0=MH,x1=0,y1=0;
     for(let i=0;i<M.length;i++)if(a[i*4+3]>100){const x=i%MW,y=i/MW|0;M[i]=1;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
     D.im=im;D.sil=M;D.box=[Math.max(0,x0*10-20),Math.max(0,y0*10-20),Math.min(PW-1,x1*10+30),Math.min(PH-1,y1*10+30)];D.seen.add(ch.id);}}
 let pageAt=0;
-async function openPagePick(){const g=$('pageGrid');g.innerHTML='';
-  [['night','밤하늘 긁기'],['snow','눈밭 긁기']].forEach(([k,n])=>{const b=document.createElement('button');b.className='pic scr';b.innerHTML=`<img alt="" src="${scrThumb(k)}"><b>${n}</b>`;
+async function openPagePick(){drawQuiet();const g=$('pageGrid');g.innerHTML='';
+  PAPERS.forEach(([k,n])=>{const b=document.createElement('button');b.className='pic scr';b.dataset.paper=k;b.innerHTML=`<img alt="" src="${scrThumb(k)}"><b>${n}</b>`;
     b.onclick=()=>{sfx.tap();$('pagePick').classList.remove('on');setScratch(k);};g.appendChild(b);});
   const blank=document.createElement('button');blank.className='pic blank';blank.textContent='빈 종이';
   blank.onclick=()=>{sfx.tap();setPage(null);$('pagePick').classList.remove('on');};g.appendChild(blank);
   for(const ch of ALLCH){const b=document.createElement('button');b.className='pic';b.innerHTML=`<img alt=""><b>${ch.name}</b>`;g.appendChild(b);
     b.onclick=()=>{sfx.tap();$('pagePick').classList.remove('on');setPage(ch);drawHello(ch);};}
-  $('pagePick').classList.add('on');pageAt=Date.now();
+  $('pagePick').classList.add('on');g.parentElement.scrollTop=0;pageAt=Date.now();
   const imgs=g.querySelectorAll('.pic:not(.blank):not(.scr) img');
-  for(let i=0;i<ALLCH.length;i++){const u=await pageThumb(ALLCH[i]).catch(()=>charSrc(ALLCH[i]));imgs[i].src=u;}}
+  // 네 장씩 읽어 앞줄부터 보여 줘요. 골랐거나 닫았으면 남은 칸을 따라 내려받지 않아요.
+  let next=0;
+  const fill=async()=>{while(next<ALLCH.length&&imgs[0].isConnected&&$('pagePick').classList.contains('on')){
+    const i=next++;imgs[i].src=await pageThumb(ALLCH[i]).catch(()=>charSrc(ALLCH[i]));}};
+  await Promise.all(Array.from({length:4},fill));}
 
 $('goDraw').onclick=()=>{sfx.tap();show('draw');paperGrain();renderTools();renderColors();fitPaper();requestAnimationFrame(fitPaper);
   D.act=Date.now();D.hints=0;const w=$('dmWand').classList,over=w.contains('on')&&w.contains('used')||D.scratch?.done;   // 다 논 그림이면 새 친구로, 칠하던 그림이면 이어서
   if(!D.started||over){D.started=true;const ch=drawPick();setPage(ch);drawHello(ch);}else{say('그림 그려요');colorSoon(900);}};   // 다 칠하자마자 집에 갔다 왔으면 이제 요술봉이 나와요
-$('drawBack').onclick=()=>{sfx.tap();D.ink++;stampCancel();drawNextOff();D.strokes.clear();penOff();scribbleOff();show('home');};   // 내려앉던 도장·긋던 획은 여기서 멈춰요
+$('drawBack').onclick=()=>{sfx.tap();drawQuiet();D.ink++;stampCancel();drawNextOff();D.strokes.clear();penOff();scribbleOff();show('home');};   // 내려앉던 도장·긋던 획은 여기서 멈춰요
+document.querySelectorAll('#draw .pickClose').forEach(b=>b.onclick=()=>{
+  drawQuiet();b.closest('.overlay').classList.remove('on');sfx.tap();
+});
 $('pageBtn').onclick=()=>{sfx.tap();openPagePick();};
 document.querySelector('#draw .dwrap').addEventListener('pointerdown',e=>{if(!e.target.closest('button,#paper'))sceneRipple(e.clientX,e.clientY,90,'rgba(255,255,255,.8)');});   // 종이 바깥을 톡 해도 동그라미가 퐁
-$('pagePick').addEventListener('click',e=>{if(e.target.id==='pagePick'&&Date.now()-pageAt>700)$('pagePick').classList.remove('on');});
-$('stampPick').addEventListener('click',e=>{if(e.target.id==='stampPick'&&Date.now()-stampPickAt>700)$('stampPick').classList.remove('on');});
+$('pagePick').addEventListener('click',e=>{if(e.target.id==='pagePick'&&Date.now()-pageAt>700){drawQuiet();$('pagePick').classList.remove('on');}});
+$('stampPick').addEventListener('click',e=>{if(e.target.id==='stampPick'&&Date.now()-stampPickAt>700){drawQuiet();$('stampPick').classList.remove('on');}});
 $('undoBtn').onclick=()=>{if(paper.querySelector('.stampFx')){stampCancel();sfx.undo();return;}   // 아직 내려앉지 않은 도장부터 취소
   const u=D.undo.pop();if(!u){sfx.nope();return;}D.ink++;strokeHold();if(u.l)lctx.putImageData(u.l,0,0);if(u.p){pctx.putImageData(u.p,0,0);checkColoring(true);}sfx.undo();};
 $('clearBtn').onclick=()=>{stampCancel();if(D.scratch){sfx.whoosh();setScratch(D.scratch.kind);paper.classList.remove('wig');void paper.offsetWidth;paper.classList.add('wig');return;}   // 긁기 종이는 새 친구로 다시 덮어요
@@ -3937,7 +4045,14 @@ $('resetBtn').onclick=()=>{DS={...DDEF};store.set('yj_doll','{}');sfx.whoosh();d
 let dLastSave=0;
 $('dSaveBtn').onclick=async()=>{if(STORE||Date.now()-dLastSave<3000)return;dLastSave=Date.now();
   const bg=`<defs><radialGradient id="dbg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffc9de"/></radialGradient></defs><rect x="0" y="-40" width="400" height="700" fill="url(#dbg)"/>`;
-  const img=await loadImg(svgURL(dollSVG(DS,true,null,bg)));const c=document.createElement('canvas');c.width=800;c.height=1400;
+  // 내려받는 SVG 안의 손인형은 외부 그림 주소를 읽지 못해요.
+  let art=dollSVG(DS,true,null,bg);
+  for(const ch of CHARS.slice(0,2))if(ch.img&&art.includes(ch.img)){
+    const blob=await (await fetch(ch.img)).blob(),r=new FileReader();
+    const url=await new Promise((ok,no)=>{r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob);});
+    art=art.replaceAll(ch.img,url);
+  }
+  const img=await loadImg(svgURL(art));const c=document.createElement('canvas');c.width=800;c.height=1400;
   c.getContext('2d').drawImage(img,0,0,800,1400);
   c.toBlob(b=>{const a=document.createElement('a'),dt=new Date(),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);
     a.download=`${STORE?'':'유주'}옷입히기-${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}${p(dt.getSeconds())}.png`;
@@ -3949,9 +4064,10 @@ $('dressBack').onclick=()=>{sfx.tap();show('home');};
 
 function renderStars(id,n,total){$(id).innerHTML=Array.from({length:total},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('');}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const charSrc=ch=>{const i=ALLCH.indexOf(ch);if(i>=0)return stampImg(i).src;if(ch.photo)return ch.src;return ch._src||(ch._src=svgURL(ch.svg(false)));};
-// 눈 깜빡임·입 뻥긋(chars/motion.js)이 친구 그림을 알아보게: 놀이 화면 그림(여백 있음)과 원래 그림
-[...ALLCH,GIRL,GIRL_PLAY].forEach(ch=>{if(!ch||!ch.img)return;const id=ch===GIRL_PLAY&&GIRL_PLAY!==GIRL?'yuju_play':ch.id;FriendMotion.know(charSrc(ch),id,true);FriendMotion.know(ch.img,id,false);});
+// 주소만 알아볼 때 그림 28장을 한꺼번에 만들지 않아요. 퍼즐과 색칠 종이는 예전 SVG의 사방 3% 여백을 캔버스에 남겨요.
+const charSrc=ch=>ch.photo?ch.src:ch.img||(ch._src||(ch._src=svgURL(ch.svg(false))));
+// 눈 깜빡임·입 뻥긋(chars/motion.js)이 친구 그림을 알아보게 해요. 그림 주소를 등록하는 동안에는 파일을 받지 않아요
+[...ALLCH,GIRL,GIRL_PLAY].forEach(ch=>{if(!ch||!ch.img)return;const id=ch===GIRL_PLAY&&GIRL_PLAY!==GIRL?'yuju_play':ch.id;FriendMotion.know(ch.img,id,false);});
 
 /* ================= 비눗방울: 채로 방울 만들기 → 톡톡 터뜨리기 → 색깔 방울 → 큰 방울에 갇힌 친구 구하기 → 친구가 불어 주는 무지개 방울 ================= */
 const BB={timer:null,count:0,party:false,world:'sea',mode:'free',goal:8,target:null,lastNo:0,step:0,gen:0,giant:null,gt:0,rn:0,need:8,mk:1,made:0,t0:0,grow:null,freed:[],safeX:.5};
@@ -5094,7 +5210,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){bbH.at=Da
 
 /* ================= 그림자 맞추기: 친구를 자기 그림자에 쏙 → 요술봉으로 쓱쓱 문질러 그림자 밝히기 → 퍼레이드 ================= */
 // 미리 예약해 두는 긴 소리(팡파르·박수·훌쩍)는 놀이 통로로 내요: 집으로 가면 busHush가 남은 것까지 바로 꺼요
-function inBus(k,f){const o=busOut(k),m=AU.master;if(o)AU.master=o;try{f();}finally{AU.master=m;}}
+function inBus(k,f){const o=busOut(k),m=AU.fx;if(o)AU.fx=o;try{f();}finally{AU.fx=m;}}
 const SH={story:0,step:0,items:[],done:0,n:0,last:0,gen:0,met:[],pts:new Map(),goAt:0,hintN:0,hintAt:0,runner:null,ran:false,runStep:0,pals:[],note:0,rpT:0};
 // 문지르는 손가락: 손가락마다 마지막 자리를 따로 기억해요. go = 정말 8px 넘게 움직인 손가락(화면에 댄 손바닥과 구별)
 function shFinger(pts,e){let p=pts.get(e.pointerId);if(!p)pts.set(e.pointerId,p={sx:e.clientX,sy:e.clientY,lp:null,go:false,dist:0});
@@ -5597,7 +5713,7 @@ function voc({f,t=0,d=.4,v=.8,type='sawtooth',p=[[0,1]],f1=[[0,700]],f2=[[0,1200
   if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib;lg.gain.value=f*vd;l.connect(lg);lg.connect(o.frequency);l.start(s);l.stop(s+d+.05);}
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+a);g.gain.setValueAtTime(v,s+d*.55);g.gain.exponentialRampToValueAtTime(.0001,s+d);
   [[f1,5,1],[f2,9,.7]].forEach(([pts,q,m])=>{const b=c.createBiquadFilter(),bg=c.createGain();b.type='bandpass';b.Q.value=q;ramp(b.frequency,pts,1);bg.gain.value=m;o.connect(b);b.connect(bg);bg.connect(g);});
-  g.connect(AU.master);o.start(s);o.stop(s+d+.05);AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);}
+  g.connect(AU.fx);o.start(s);o.stop(s+d+.05);AU.sfxT=Math.max(AU.sfxT,performance.now()+(s+d-c.currentTime)*1000);}
 // v80: 흉내 낸 소리 대신 진짜 울음소리를 짧게 얹고, 가락은 잔잔한 음으로 들려줘요. 유주와 나머지 친구는 '랄라'
 const MU_CRY={cat:'야옹',tiger:'어흥',lion:'어흥',puppy:'멍멍',fox:'캥캥',pig:'꿀꿀',chick:'삐약',penguin:'꽥꽥',fish:'뽀글',octo:'뽀글',crab:'뽀글',shark:'첨벙',turtle:'뽀글',dolphin:'끼익',
   whale:'우우웅',elephant:'뿌우우',bear:'크앙',sheep:'메에',monkey:'우끼',rabbit:'깡충',deer:'사뿐',raccoon:'킁킁',panda:'냠냠',squirrel:'쪼르르'};
@@ -5838,13 +5954,13 @@ document.querySelectorAll('#title span').forEach((s,i)=>s.style.setProperty('--t
     <image href="chars/p_rock.webp" x="2" y="30" width="116" height="86"/>
     <g fill="#ffd65a"><path d="M96 30 l3 6 6 1 -4.5 4 1 6 -5.5-3 -5.5 3 1-6 -4.5-4 6-1z"/></g>`],
  };
- document.querySelectorAll('.card .art').forEach(el=>{const a=A[el.dataset.art];if(!a)return;el.style.setProperty('--bgc',a[0]);
+ document.querySelectorAll('.card .art').forEach(el=>{const a=A[el.dataset.art];if(!a||['puzzle','draw','bubble'].includes(el.dataset.art))return;el.style.setProperty('--bgc',a[0]);
    el.innerHTML=`<svg viewBox="0 0 120 100">${a[1]}</svg>`;});})();
 
 // 받은 3D 배경: 바다·들판 그림을 깔고, 바다엔 멀리 헤엄치는 물고기 떼만 남기기
 {const sc=$('scene'),schools=[...sc.querySelectorAll('.school')].map(g=>g.outerHTML).join('');
- sc.innerHTML=`<img class="bgimg" src="chars/bg_sea.webp" alt=""><img class="bgimg pkimg" src="chars/bg_sea_peek.webp" alt=""><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"><g fill="#2f8fc4" opacity=".16">${schools}</g></svg>`;
- $('sceneLand').innerHTML=landBgs().map((f,i)=>`<img class="bgimg${i?' pkimg':''}" src="chars/${f}.webp" alt="">`).join('');}
+ sc.innerHTML=`<img class="bgimg" src="chars/bg_sea.webp" alt=""><img class="bgimg pkimg" loading="lazy" src="chars/bg_sea_peek.webp" alt=""><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"><g fill="#2f8fc4" opacity=".16">${schools}</g></svg>`;
+ $('sceneLand').innerHTML=landBgs().map((f,i)=>`<img class="bgimg${i?' pkimg':''}" loading="lazy" src="chars/${f}.webp" alt="">`).join('');}
 // 첫 화면 놀이 아이콘 (받은 그림)
 [['puzzle','ic_puzzle'],['draw','ic_draw'],['bubble','ic_bubble']].forEach(([a,img])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);
   if(el)el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
@@ -5972,10 +6088,32 @@ function renderPhotos(){const L=$('phList');if(!L)return;L.innerHTML='';
   S.photos.forEach(p=>{const d=document.createElement('div');d.className='ph';d.innerHTML=`<img src="${p.src}" alt=""><button class="del" aria-label="지우기">×</button>`;
     d.querySelector('.del').onclick=()=>{if(confirm('이 사진을 지울까요?')){S.photos=S.photos.filter(q=>q.id!==p.id);savePhotos();renderPhotos();}};L.appendChild(d);});
   if(!STORE&&S.photos.length<8){const a=document.createElement('button');a.className='ph add';a.innerHTML='+<small>사진 넣기</small>';a.onclick=()=>$('photoIn').click();L.appendChild(a);}}
-function openParent(){const P=$('parent');P.classList.add('on');renderPhotos();
+let parentDemo=0;
+function openParent(){
+  const P=$('parent');parentDemo++;
+  if(!P.classList.contains('on')){
+    window.EgoEngine?.pauseForMenu?.();sayStop();P.classList.add('on');
+    P.querySelector('.pbox').scrollTop=0;
+  }
+  renderPhotos();
   const pn=$('pNew');if(pn)pn.hidden=!(swReg&&swReg.waiting);
   const ss=$('sndSeg');if(ss){ss.innerHTML='';[['0',T('off','끄기')],['1',T('on','켜기')]].forEach(([v,t])=>{const b=document.createElement('button');
     b.textContent=t;b.className=(soundOn()?'1':'0')===v?'sel':'';b.onclick=()=>{store.set('yj_sound',v);applySound();openParent();};ss.appendChild(b);});}
+  const pickSetting=(id,group,choices,current,change)=>{
+    const node=$(id);node.replaceChildren();node.parentElement.hidden=!group;
+    if(group)for(const [v,label] of choices){
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.classList.toggle('sel',current===v);b.setAttribute('aria-pressed',current===v);
+      b.onclick=()=>{change(v);openParent();};node.appendChild(b);
+    }
+  };
+  pickSetting('fxSeg',APP?.effects,APP?.effects?.levels,APP?.effects?.key,v=>{
+    APP.effects.set(v);const demo=parentDemo+1;
+    setTimeout(()=>{if(demo===parentDemo&&!document.hidden&&soundOn())sfx.drop();},70);
+  });
+  pickSetting('prankSeg',APP?.pranks,[[false,T('off','끄기')],[true,T('sometimes','가끔')]],APP?.pranks?.enabled,on=>{
+    APP.pranks.set(on);if(!on)window.EgoEngine?.finish?.();
+  });
   const ls=$('limitSeg');ls.innerHTML='';[0,15,20,30,45].map(n=>[n,n?T('min',n+'분',{n}):T('off','끄기')]).forEach(([m,t])=>{const b=document.createElement('button');
     b.textContent=t;b.className=limitMin()===m?'sel':'';b.onclick=()=>{store.set('yj_limit',m);openParent();};ls.appendChild(b);});
   const r=playRec();$('todayTime').textContent=`${Math.floor(r.s/60)}분`+(r.extra?` (${r.extra}분 더 줌)`:'');
@@ -5984,7 +6122,7 @@ function openParent(){const P=$('parent');P.classList.add('on');renderPhotos();
   const vs2=$('volSeg');vs2.innerHTML='';const cv=store.get('yj_bgmvol','.12');[['.05','아주 작게'],['.12','작게'],['.22','보통'],['.35','크게']].forEach(([v,t])=>{const b=document.createElement('button');
     b.textContent=t;b.className=cv===v?'sel':'';b.onclick=()=>{store.set('yj_bgmvol',v);bgmDuck();openParent();};vs2.appendChild(b);});
   const ds=$('dsndSeg');ds.innerHTML='';DRAWSND.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=drawSnd()===v?'sel':'';
-    b.onclick=()=>{store.set('yj_drawsnd',v);openParent();for(let k=0;k<14;k++)setTimeout(()=>{SCR.dist=999;SCR.lastB=0;drawSound(14,false,PH*(.2+k*.05),v);},k*(v==='scratch'?35:160));};ds.appendChild(b);});
+    b.onclick=()=>{store.set('yj_drawsnd',v);openParent();const demo=parentDemo;for(let k=0;k<14;k++)setTimeout(()=>{if(parentDemo!==demo||document.hidden)return;SCR.dist=999;SCR.lastB=0;drawSound(14,false,PH*(.2+k*.05),v);},k*(v==='scratch'?35:160));};ds.appendChild(b);});
   const vl=$('voiceList');vl.innerHTML='';const vs=localKoreanVoices();
   if(VSET.size){const b=document.createElement('button');b.textContent='▶ Google 녹음 목소리'+(VP.name?` (${VP.name})`:'');b.className=vOn()?'sel':'';
     b.onclick=()=>{store.set('yj_vmode','file');sayStop();SAY.last='';say('안녕! 반가워!');openParent();};vl.appendChild(b);}
@@ -6016,7 +6154,8 @@ function camTry(){camTestEnd();if(!camOK()){camMsg('이 기기(브라우저)에�
   camMount(f,()=>{f.remove();store.set('yj_cam','0');camSegDraw();camMsg('카메라를 열지 못했어요. 브라우저의 카메라 허락을 확인해 주세요');},
     ()=>{store.set('yj_cam','1');camSegDraw();camMsg('켜졌어요! 까꿍 단체 사진과 양치할 때 얼굴이 나와요');camTestT=setTimeout(camTestEnd,8000);},true);}   // 열린 뒤에 켜짐으로 저장해요
 longPress($('title'),3000,()=>{sfx.tap();adult(openParent);});
-$('parentClose').onclick=()=>{$('parent').classList.remove('on');if(MIC.job&&MIC.job.test)micQuiet();camTestEnd();};
+function closeParent(){parentDemo++;sayStop();$('parent').classList.remove('on');if(MIC.job&&MIC.job.test)micQuiet();camTestEnd();}
+$('parentX').onclick=$('parentClose').onclick=closeParent;
 if($('pSwap'))$('pSwap').onclick=()=>{if(swReg&&swReg.waiting)swReg.waiting.postMessage('go');};
 // 장난감 마을(index.html#town)로 가기. 부모님 설정에서 누르면, 마을이 세 번 내리 안 켜졌더라도 다시 해 보게 그 셈(yj_fail)을 지워요
 const goTown=()=>{if(goTown.on)return;goTown.on=true;setTimeout(()=>{goTown.on=false;},4000);sfx.tap();sayStop();bgmStop();Object.keys(BUS).forEach(busHush);location.replace('./#town');};
@@ -6249,7 +6388,7 @@ function puffAt(A,x,y,s,layer=A){const p=document.createElement('i');p.className
   p.style.cssText=`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px;--dx:${((Math.random()-.6)*8).toFixed(1)}vmin`;p.addEventListener('animationend',()=>p.remove());layer.appendChild(p);}
 // 놀이마다 따로 쓰는 소리 통로: 미리 예약해 둔 소리(칙칙폭폭·노래·물소리)도 나가면 바로 꺼요
 const BUS={};
-function busOut(k){if(BUS[k])return BUS[k];try{const c=audio();if(!c)return null;const o=c.createGain();o.connect(AU.master);return BUS[k]=o;}catch(e){return null;}}
+function busOut(k){if(BUS[k])return BUS[k];try{const c=audio();if(!c)return null;const o=c.createGain();o.connect(AU.fx);return BUS[k]=o;}catch(e){return null;}}
 function busHush(k){const o=BUS[k];BUS[k]=null;if(!o||!AU.ctx)return;try{const t=AU.ctx.currentTime;o.gain.cancelScheduledValues(t);o.gain.setValueAtTime(o.gain.value,t);o.gain.setTargetAtTime(0,t,.018);setTimeout(()=>{try{o.disconnect();}catch(e){}},140);}catch(e){}}
 // 이야기 단계 진행 그림: icons는 chars/ 그림 이름 또는 그림 주소. k번째가 지금 단계(k>=길이면 모두 끝)
 function stepBar(id,icons,k){const el=$(id);el.classList.add('steps');

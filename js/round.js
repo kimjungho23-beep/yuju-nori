@@ -101,7 +101,7 @@
     }
     const t = LOG.deck.pop(); save(); return t;
   }
-  const egoOn = () => window.__ego !== false && !!(window.EgoEngine && window.EgoEngine.on);
+  const egoOn = () => window.__ego !== false && window.APP?.pranks?.enabled !== false && !!(window.EgoEngine && window.EgoEngine.on);
   const bearOk = () => { try { return !!IMG_AR.zz_bear; } catch (e) { return false; } };
   const EGO_KINDS = new Set(['trBear', 'ckDeco', 'pkEgo']);
   const egoSeen = new Set();   // 시험 화면에서 실제로 장난이 나온 놀이 확인
@@ -126,6 +126,7 @@
     }
     if (s === 'peek' && isXmas()) return 'pkGuest';   // 12월 까꿍은 v74처럼 산타가 늘 숨어 있어요
     let token = drawToken();
+    if (token === 'ego' && window.APP?.pranks?.enabled === false) return null;
     if (token === 'none') {   // 보통 무대에 손님도 없는 판이면 '없음' 대신 깜짝을 꼭 하나 넣어요(맹탕 판 0%)
       if (!(r && r.needSur)) return null;
       token = one(['new', 'orig'].filter(t => (K[t] || []).length)) || 'new';

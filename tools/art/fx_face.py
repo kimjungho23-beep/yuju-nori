@@ -1,7 +1,7 @@
 # 눈 감은 조각·입 다문 조각 만들기: chars/fx_<id>.webp (1280x640, 왼쪽 절반=눈, 오른쪽 절반=입) + 확인판(지금 폴더의 fx_sheet*.jpg)
-# 친구 그림(chars/chars.js)과 자는 얼굴(chars/zz_<id>.webp)에서 달라진 곳만 뽑아요. chars/motion.js가 이 조각을 원래 그림 위에 얹어요.
+# 친구 그림(chars/<id>.webp)과 자는 얼굴(chars/zz_<id>.webp)에서 달라진 곳만 뽑아요. chars/motion.js가 이 조각을 원래 그림 위에 얹어요.
 # 쓰기: python tools/art/fx_face.py <저장소 폴더> [save]   (save를 안 붙이면 확인판만)   필요: pillow numpy scipy
-import sys, json, re, io, base64, numpy as np
+import sys, json, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 root = sys.argv[1]; save = len(sys.argv) > 2 and sys.argv[2] == 'save'
@@ -14,10 +14,9 @@ MAN = {  # 눈·입이 붙어서 잡히는 친구는 네모로 나눠요 [x0,y0,
  'chick': dict(eyes=[[168, 190, 292, 300]], mouth=[[294, 212, 388, 340]]),
  'tiger': dict(eyes=[]),
 }
-SRC = dict(re.findall(r"""["']?(\w+)["']?\s*:\s*["']data:image/\w+;base64,([^"']+)""", open(f'{root}/chars/chars.js', encoding='utf8').read()))
 info = {}; tiles = []
 for id in ids:
-    A = Image.open(io.BytesIO(base64.b64decode(SRC[id]))).convert('RGBA'); Z = Image.open(f'{root}/chars/zz_{id}.webp').convert('RGBA').resize(A.size)
+    A = Image.open(f'{root}/chars/{id}.webp').convert('RGBA'); Z = Image.open(f'{root}/chars/zz_{id}.webp').convert('RGBA').resize(A.size)
     a = np.asarray(A).astype(int); z = np.asarray(Z).astype(int)
     d = np.abs(a[..., :3] - z[..., :3]).max(axis=2)
     m = (d > 38) & (a[..., 3] > 200) & (z[..., 3] > 200)

@@ -27,7 +27,7 @@ parser.add_argument('--live', action='store_true')
 parser.add_argument('cases', nargs='*')
 args=parser.parse_args()
 cases=['inventory','clips','games','quick','fallback','offline']
-extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas','mix']
+extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas','mix','scratch','settings','small']
 if not set(args.cases)<=set(cases+extra):parser.error(', '.join(cases+extra))
 version=re.search(r"(?:const|window\.)\s*APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -406,6 +406,7 @@ def test_paint():
     pt0=spot()
     touch('Start',pt0)
     touch('Cancel')
+    wait('D.strokes.size===0',timeout=1200)
     assert e('D.undo.length===0&&D.strokes.size===0&&paintState().r===0')
     p.touchscreen.tap(*pt0)
     wait("D.undo.length===1&&paintState().r>.02")
@@ -434,6 +435,77 @@ def test_paint():
     wait("!!document.querySelector('.dmNext')")
     report('puff / undo / rotate / magic / return / next')
     go_home('drawBack')
+def test_scratch():
+    tap('#goDraw')
+    wait('!!D.sil')
+    previous=None
+    for name,cue in [('night','밤하늘'),('sand','모래'),('snow','눈밭'),('grove','낙엽')]:
+        tap('#pageBtn')
+        wait("document.querySelectorAll('#pagePick.on [data-paper]').length===4")
+        assert not e("$('cheer').classList.contains('on')||SAY.busy")
+        e('vmEvents.length=0')
+        p.locator('[data-paper="'+name+'"]').tap()
+        wait("D.scratch?.pts?.length>0&&vmEvents.some(r=>r[0]==='playing')")
+        assert e("cue=>SAY.u?.t.includes(cue)",cue),e("SAY.u?.t")
+        r=p.locator('#paper').bounding_box()
+        ch,x,y=e('[D.scratch.ch.id,D.scratch.cx/PW,D.scratch.cy/PH]')
+        assert ch!=previous
+        previous=ch
+        # 실제 터치로 긁어서 찾고, 끝나자마자 종이를 바꿔요.
+        for dy in [0,.12,-.12,.21,-.21]:
+            for dx in [0,.085,-.085,.165,-.165]:
+                p.touchscreen.tap(r['x']+r['width']*(x+dx),r['y']+r['height']*(y+dy))
+                if e('D.scratch.done'):break
+            if e('D.scratch.done'):break
+        wait("D.scratch.done&&$('cheer').classList.contains('on')")
+        assert not e("vmEvents.some(r=>r[0]==='error')")
+        print('scratch',name,ch,flush=True)
+    tap('#pageBtn')
+    p.locator('#pagePick .pickClose').tap()
+    sleep(750)
+    assert e("D.scratch.done&&!SAY.busy&&!document.querySelector('.scrBit,#pagePick.on,#cheer.on')")
+    go_home('drawBack')
+
+def test_settings():
+    x,y=pt('#title')
+    touch('Start',[x,y])
+    wait("$('parent').classList.contains('on')")
+    touch('End')
+    sleep(280)
+    assert e("APP.pranks.enabled&&$('pNew').offsetHeight===0&&!document.querySelector('.ego-bubble')")
+    for index,level in enumerate([.32,.6,1,.32]):
+        tap('#fxSeg button:nth-child('+str(index%3+1)+')')
+        wait('v=>Math.abs(AU.fx.gain.value-v)<.001',arg=level)
+        assert e('Math.abs(AU.master.gain.value-.9)<.001')
+    tap('#prankSeg button:first-child')
+    assert e("!APP.pranks.enabled&&!APP.pranks.canSay&&localStorage.getItem('yj_pranks')==='0'")
+    tap('#parentX')
+    assert e("!$('parent').classList.contains('on')")
+    p.reload(wait_until='domcontentloaded')
+    wait("typeof HO!=='undefined'&&!!window.RoundEngine")
+    assert e("!APP.pranks.enabled&&APP.effects.value===.32")
+    e('openParent()')
+    sleep(300)
+    tap('#prankSeg button:last-child')
+    assert e("APP.pranks.enabled&&APP.pranks.canSay")
+    tap('#parentX')
+    print('effect levels, parent settings persisted, greeting stopped, update hidden',flush=True)
+
+def test_small():
+    for width,height in [(320,568),(390,844),(844,390)]:
+        p.set_viewport_size({'width':width,'height':height})
+        sleep(450)
+        for name,back in [('Draw','drawBack'),('Bubble','bbBack'),('Peek','pkBack')]:
+            tap('#go'+name)
+            wait("S.screen!=='home'")
+            sleep(520)
+            issues=e("""()=>{const a=[...document.querySelectorAll('.screen.on .topbar button,#draw.on .dtop button,#draw.on #paper')].filter(el=>el.offsetWidth);
+            return a.flatMap(el=>{const r=el.getBoundingClientRect(),c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              return r.left < -1 || r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.top < -1 || !el.contains(c) ? [el.id||el.className]:[];});}""")
+            assert not issues,(width,name,issues)
+            go_home(back)
+        print('toolbar and paper',width,height,flush=True)
+
 def test_music():
     tap('#goMusic')
     wait("MU.step===0&&MU.keys.length===8")

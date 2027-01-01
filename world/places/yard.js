@@ -263,8 +263,8 @@ export default {
     down(p, q, t) { if (p.handT > W.t && t && t.isFriend) { q.dirt = 1.6; q.dc = MC; q.dirtOf = null; if (!(f0.t > W.t)) { f0.t = W.t + 4; t.say(['으악, 차가워!', '히히!'], { again: 9 }); S.play('mud', { x: q.x, v: .4 }); } } },
     // 목욕 뒤에 가끔만 진흙으로 돌아가요. 다른 친구가 이어서 뛰어들지 않게 함께 쉬어요.
     clean(p, f) {
-      if (W.ask || p.mudJokeUntil > W.t || !f.c.joy.includes('mud') || Math.abs(f.x - p.X(MUD.x)) > 1100 || !chance(f.id === 'pig' ? .25 : .125)) return;
-      const start = W.t, busy = () => W.ask || f.tchT > start || f.mode === 'held' || f.ptr || f.mode === 'sleep' || f.glass || p.mudS.list.length > 1;
+      if (window.APP?.pranks?.enabled === false || W.ask || p.mudJokeUntil > W.t || !f.c.joy.includes('mud') || Math.abs(f.x - p.X(MUD.x)) > 1100 || !chance(f.id === 'pig' ? .25 : .125)) return;
+      const start = W.t, busy = () => window.APP?.pranks?.enabled === false || W.ask || f.tchT > start || f.mode === 'held' || f.ptr || f.mode === 'sleep' || f.glass || p.mudS.list.length > 1;
       W.after(2.6, () => {
         if (busy() || p.mudJokeUntil > W.t) return;
         p.mudJokeUntil = W.t + 90;
@@ -275,7 +275,7 @@ export default {
           if (busy()) return;
           if (f.slot) { const d = f.x > p.X(MUD.x) ? -1 : 1; f.launch(d * 620, -1180, d * 2); }
           f.runMud = true;
-          W.after(f.flew ? 1.1 : .1, () => f.mode === 'free' && f.runMud && p.def.run(p, f), f);
+          W.after(f.flew ? 1.1 : .1, () => window.APP?.pranks?.enabled !== false && f.mode === 'free' && f.runMud && p.def.run(p, f), f);
         }, f);
       }, f);
     },

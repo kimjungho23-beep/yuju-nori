@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- 버전 이름. sw.js의 VERSION과 늘 같아야 해요. 둘을 한꺼번에 바꾸기: node tools/world/list.mjs v83 -->
-<script>window.APP_VERSION='v106';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
+<script>window.APP_VERSION='v107';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
 <style>
 /* 켜지는 동안 보이는 것(하늘과 통통 뛰는 토끼)만 여기에. 다른 파일이 하나도 안 와도 하얀 화면이 안 나오게 해요. 나머지 모양은 world/shell.css */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -38,7 +38,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 <!-- 이 화면이 부를 코드의 내용 해시. 저절로 채워져요: node tools/world/list.mjs
      주소마다 해시가 붙어서, 브라우저 어느 구석에 지난 코드가 남아 있어도 이 화면에는 이 화면과 짝인 코드만 붙어요 -->
 <script type="importmap" id="mods">{"imports":{
-"./js/app_mode.js":"./js/app_mode.js?h=7d924b721412",
+"./js/app_mode.js":"./js/app_mode.js?h=589df2a28150",
 "./voice/friends.js":"./voice/friends.js?h=3f2d948bd6b4",
 "./voice/list.js":"./voice/list.js?h=7796a9e47c01",
 "./world/ask.js":"./world/ask.js?h=50ada07f23ca",
@@ -51,11 +51,11 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 "./world/core/skin.js":"./world/core/skin.js?h=495c0f96b243",
 "./world/core/sky.js":"./world/core/sky.js?h=ca2e6dd37c5f",
 "./world/core/soft.js":"./world/core/soft.js?h=e8f7fe033011",
-"./world/core/sound.js":"./world/core/sound.js?h=770779d7d396",
-"./world/core/voice.js":"./world/core/voice.js?h=a45bbfb425df",
+"./world/core/sound.js":"./world/core/sound.js?h=c456fcb99a4b",
+"./world/core/voice.js":"./world/core/voice.js?h=eb24c9afc5f8",
 "./world/core/water.js":"./world/core/water.js?h=3a9c2a943a68",
 "./world/core/world.js":"./world/core/world.js?h=41cd7e8e0969",
-"./world/director.js":"./world/director.js?h=1f78f8088434",
+"./world/director.js":"./world/director.js?h=a1f20491d4d2",
 "./world/effects.js":"./world/effects.js?h=5008b01b09d7",
 "./world/foods.js":"./world/foods.js?h=d4172f5b27f5",
 "./world/items.js":"./world/items.js?h=283f9da7c2e3",
@@ -67,12 +67,12 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 "./world/places/index.js":"./world/places/index.js?h=fccf2ca78255",
 "./world/places/kit.js":"./world/places/kit.js?h=f15df3629094",
 "./world/places/room.js":"./world/places/room.js?h=6834b77796ab",
-"./world/places/yard.js":"./world/places/yard.js?h=96e03c69ddca",
+"./world/places/yard.js":"./world/places/yard.js?h=8c9062d3bb7e",
 "./world/plants.js":"./world/plants.js?h=f870d7b1efaa",
 "./world/powers_a.js":"./world/powers_a.js?h=5caa86616ad5",
 "./world/powers_b.js":"./world/powers_b.js?h=9efa8fbe802e",
-"./world/shell.css":"./world/shell.css?h=d4142112f004",
-"./world/shell.js":"./world/shell.js?h=ac17be532ff7",
+"./world/shell.css":"./world/shell.css?h=03a6364764f3",
+"./world/shell.js":"./world/shell.js?h=6dcffc47102c",
 "./world/sounds.js":"./world/sounds.js?h=19d18a568dc2",
 "./world/store.js":"./world/store.js?h=6ae655510153",
 "./world/toys.js":"./world/toys.js?h=9f6c10245920",
@@ -110,7 +110,14 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
   const spread=t=>{document.open();document.write(t);document.close();};
   const page=async()=>{const r=await fetch('classic.html',AbortSignal.timeout?{signal:AbortSignal.timeout(25000)}:{});if(!r.ok)throw Error(r.status);return r.text();};   // 서버가 대답을 안 끝내면 25초에 그만두고 다시 해 봐요
   const v81=async()=>{if(window.caches)for(const k of await caches.keys())if(/^yuju-v\d+$/.test(k)){const r=await caches.match('./',{cacheName:k}),t=r?await r.text():'';if(t&&!t.includes('window.YJ='))return t;}throw Error('남은 예전 화면 없음');};
-  const far=async()=>{await page();location.replace('classic.html');};
+  const far=async()=>{
+    const html=await page();
+    // 첫 방문에는 받아 둔 놀이터를 바로 열어요. 마을에서 돌아올 때는 화면과 소리를 완전히 닫고 이동해요.
+    if(location.hash!=='#town'&&window.__APP_MODE__!=='store'&&html.includes('id="goPuzzle"')){
+      try{history.replaceState(history.state,'','classic.html');spread(html);return;}catch(e){}
+    }
+    location.replace('classic.html');
+  };
   const near=async()=>{spread(await v81());const up=()=>{if(SW)SW.getRegistration().then(r=>r&&r.update()).catch(()=>{});};up();addEventListener('online',up);};
   const Y=window.YJ={on:true,shown:false,ok(){},fail(){},classic(quick){(quick?near().catch(far):far().catch(near)).catch(()=>setTimeout(()=>location.reload(),6000));}};
   addEventListener('pageshow',e=>{if(e.persisted)location.reload();});   // 브라우저가 떠났던 화면을 그대로 되살리면 멈춘 채라서 새로 켜요
@@ -154,6 +161,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
   const pin=p=>pins['./'+p]||p,add=(p,mod)=>{const s=document.createElement('script');s.async=false;if(mod){s.type='module';s.onerror=()=>Y.fail(p+'를 못 받음');}else s.onerror=()=>back(p);s.src=pin(p);document.body.appendChild(s);};
   const css=p=>{const l=document.createElement('link');l.rel='stylesheet';l.href=pin(p);Y.css=new Promise(r=>{l.onload=l.onerror=r;});document.head.appendChild(l);};
   const begin=()=>{let five=false;const hint=()=>{if(five&&net&&Y.on&&!Y.shown)say(true);};document.addEventListener('visibilitychange',vis);arm();setTimeout(()=>{five=true;hint();},5000);
+    const art=()=>{if(Y.on)for(const im of document.querySelectorAll('[data-town-img]'))im.src=im.dataset.townImg;};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',art,{once:true});else art();
     if(!window.WebGL2RenderingContext){Y.fail('WebGL2 없음');return;}
     saved().then(ok=>{net=!ok;hint();if(Y.on&&!Y.shown&&!document.hidden)mark(before+1,'켜다 멈춤');}).catch(()=>{}).then(clean).catch(()=>{})
       .then(()=>{if(!Y.on)return;css('world/shell.css');add('js/app_mode.js');add('voice/list.js');add('voice/friends.js');add('world/shell.js',true);});};
@@ -171,7 +180,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 
 <!-- 하루 놀이 시간이 다 된 뒤의 밤 -->
 <div id="night" hidden>
-  <div id="stars"></div><img id="moon" src="world/art/sky_moon.webp" alt="" onerror="this.remove()">
+  <div id="stars"></div><img id="moon" data-town-img="world/art/sky_moon.webp" alt="" onerror="this.remove()">
   <div id="more"><i></i><span>부모님: 여기를 3초 꾹 누르면 10분 더</span></div>
 </div>
 
@@ -179,7 +188,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
   <button id="home" type="button" aria-label="늘 하던 놀이터로 (3초 꾹 누르면 부모님 설정)" data-i18n-label="app.home"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><img src="train/img/tn_house2.webp" alt=""></button>
   <span id="ver"></span>
   <button id="note" type="button" aria-label="배경음악"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 46V15L50 9V41" fill="none" stroke="#8a6cf0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="17" cy="47" rx="9.5" ry="7.5" fill="#8a6cf0"/><ellipse cx="43" cy="42" rx="9.5" ry="7.5" fill="#8a6cf0"/><path class="no" d="M12 54L54 10" stroke="#ff5a6e" stroke-width="6.5" stroke-linecap="round"/></svg></button>
-  <div id="mic" hidden><i></i><img src="chars/st_cloud.webp" alt=""></div>
+  <div id="mic" hidden><i></i><img data-town-img="chars/st_cloud.webp" alt=""></div>
 </div>
 
 <div id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card">
@@ -192,6 +201,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
     <div class="row" id="mLikeRow" hidden><p><b data-i18n="parent.like">유주가 좋아한 것</b><small id="mLike"></small><small id="mRoom"></small><small>최근 일주일 동안 손이 닿아 있던 시간이에요. 이 태블릿 안에만 적어 둬요</small></p></div>
     <div class="row"><p><b data-i18n="parent.music">배경음악</b></p><div class="seg" id="mMusic"></div></div>
     <div class="row"><p><b data-i18n="parent.sound">전체 소리</b><small>효과음과 목소리까지 모두</small></p><div class="seg" id="mSound"></div></div>
+    <div class="row"><p><b data-i18n="parent.effects">효과음 크기</b><small>동물과 악기 소리도 함께 바뀌어요</small></p><div class="seg" id="mEffects"></div></div>
+    <div class="row"><p><b data-i18n="parent.pranks">친구의 자동 장난</b><small>끄면 친구들이 먼저 장난을 걸지 않아요</small></p><div class="seg" id="mPranks"></div></div>
     <div class="row noStore"><p><b>입으로 후~ 불기</b><small id="mMicMsg">마이크로 바람 소리 크기만 들어요. 녹음하거나 보내지 않아요</small></p><div class="side"><i class="bar" id="mBar" hidden></i><div class="seg" id="mMic"></div></div></div>
     <div class="row" id="mLow" hidden><p><b>화질을 낮춰 두었어요</b><small>화면이 자꾸 꺼져서 가볍게 그리고 있어요</small></p><button class="btn" id="mHigh" type="button">원래대로</button></div>
     <div class="row"><p><b>마을 처음부터</b><small>친구와 물건, 묻은 자국까지 모두 처음으로 돌아가요</small></p><button class="btn" id="mReset" type="button">처음부터 다시</button></div>

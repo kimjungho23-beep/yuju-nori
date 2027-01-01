@@ -37,6 +37,9 @@
       'parent.music': '배경음악',
       'parent.musicSize': '배경음악 크기',
       'parent.sound': '전체 소리',
+      'parent.effects': '효과음 크기',
+      'parent.pranks': '친구의 자동 장난',
+      'sometimes': '가끔',
       'parent.other': '다른 놀이 하러 가기',
       'parent.full': '저장할 자리가 꽉 찼어요. 태블릿의 저장 공간을 조금 비우면 다시 저장돼요',
       'parent.policy': '개인정보처리방침',
@@ -160,6 +163,54 @@
   if (store) { document.documentElement.classList.add('store'); const s = document.createElement('style'); s.textContent = CSS; document.head.append(s); }
   dress(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dress);
 
+  // 놀이터와 마을을 오가도 같은 설정을 쓰고, 같은 대사는 90초 동안 쉬어요.
+  // 브라우저 저장을 막은 기기에서는 지금 열린 화면에서만 기억해요.
+  let lastJoke = 0;
+  const pranks = {
+    enabled: true,
+    set(on) {
+      this.enabled = !!on;
+      try { localStorage.setItem('yj_pranks', on ? '1' : '0'); } catch {}
+    },
+    get canSay() {
+      const elapsed = Date.now() - lastJoke;
+      return this.enabled && (!lastJoke || elapsed < 0 || elapsed >= 90000);
+    },
+    said() {
+      lastJoke = Date.now();
+      try { sessionStorage.setItem('yj_last_joke', String(lastJoke)); } catch {}
+    }
+  };
+  try { pranks.enabled = localStorage.getItem('yj_pranks') !== '0'; } catch {}
+  try { lastJoke = Number(sessionStorage.getItem('yj_last_joke')) || 0; } catch {}
+  window.addEventListener('storage', e => {
+    if (e.key === 'yj_pranks' || e.key === null) pranks.enabled = e.newValue !== '0';
+  });
+
+  // 안내 목소리와 배경음악은 따로 두고 놀이 소리만 조절해요.
+  const effects = {
+    value: 1,
+    levels: [['.32', '아주 작게'], ['.6', '작게'], ['1', '보통']],
+    read(v) {
+      const level = this.levels.find(pair => pair[0] === v);
+      this.key = level ? v : '1'; this.value = Number(this.key);
+    },
+    set(v) {
+      this.read(v);
+      try { localStorage.setItem('yj_fxvol', this.key); } catch {}
+      window.dispatchEvent(new Event('yj-fx-volume'));
+    }
+  };
+  let fxValue;
+  try { fxValue = localStorage.getItem('yj_fxvol'); } catch {}
+  effects.read(fxValue);
+  window.addEventListener('storage', e => {
+    if (e.key === 'yj_fxvol' || e.key === null) {
+      effects.read(e.newValue);
+      window.dispatchEvent(new Event('yj-fx-volume'));
+    }
+  });
+
   window.isNativeApp = native;
-  window.APP = { store, bundled, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
+  window.APP = { store, bundled, pranks, effects, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
 })();

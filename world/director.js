@@ -324,6 +324,7 @@ export const Dir = {
     if (this.nap) { if (!this.sun1 && chance(dt)) { const f = W.friends.find(f => (f.mode === 'free' || f.mode === 'slot') && !f.ptr && !f.air && !f.bedT && W.t - (f.tchT || -9) > 4); if (f) f.sleep(); } return; }   // 밤에 깨워도 조금 있으면 다시 스르르
     const q = this.ld, p = q && q.f.ptr; if (q && (q.f.dead || q.f.held || q.f.slot || W.t > q.t || Math.abs(W.cam.x + W.vw / 2 - q.e + q.s * W.vw / 2) > 60 || p && (p.t > .5 || p.mode === 'drag' && (!p.rub || p.path > 90)))) { this.ld = null; if (p) this.free1(q.f); }   // 문지르거나 집거나 화면이 벌써 옮겨 갔으면 이끌기는 그만
     if (asking()) return; const busy = W.ptr.size > 0; this.stage(dt); this.clear(dt);
+    if (window.APP?.pranks?.enabled === false) return;
     // 손이 쉬는 틈에만 나서고, 작은 일과 먼저 말 걸기가 연달아 나오지 않게 해요.
     if (W.idle < 60 && !(sc && sc.t < 20)) this.smT -= dt;
     if (busy || W.idle < 1 || W.cam.to || W.focus) { this.idleT = rnd(18, 26); return; }

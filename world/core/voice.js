@@ -9,7 +9,8 @@ const PAIR = { '이': ['이', '가'], '은': ['은', '는'], '을': ['을', '를
 export const J = (w, j) => { const c = w.charCodeAt(w.length - 1) - 0xAC00, b = c >= 0 && c < 11172 && c % 28 > 0, P = PAIR[j]; return w + (P ? P[b && !(j === '으로' && c % 28 === 8) ? 0 : 1] : j); };
 
 // 톤이 센 말은 작게, 드물게: [크기, 온 마을에서 다시 말하기까지 초]. 나머지는 10초
-const CALM = { '으악, 차가워!': [.6, 45], '깜짝이야, 히히!': [.7, 25], '히히!': [.8, 12], '히히히, 간지러워!': [.62, 26], '히히, 장난이야!': [.66, 90] };
+const JOKE = '히히, 장난이야!';
+const CALM = { '으악, 차가워!': [.6, 45], '깜짝이야, 히히!': [.7, 25], '히히!': [.8, 12], '히히히, 간지러워!': [.62, 26], [JOKE]: [.66, 90] };
 export const V = {
   on: true, rate: 1, quiet: null, set: null, fset: null, dir: 'voice/g5/', fdir: 'voice/f1/', now: null, next: null, t: 0, lolT: 0, lastEnd: -99, hist: new Map(), miss: new Set(), caption: null,
   init() { const P = window.VOICE_PACK, F = window.FRIEND_PACK; if (P && P.h) { this.set = new Set(P.h.split(' ')); this.dir = `voice/${P.id}/`; } if (F && F.h) { this.fset = new Set(F.h.split(' ')); this.fdir = `voice/${F.id}/`; } },
@@ -26,8 +27,9 @@ export const V = {
   },
   // 친구가 직접 하는 말. 하나의 문장이나 여럿 중 하나. 없는 문장은 조용히 넘어가요
   fr(f, t, o = {}) {
-    if (!this.on || !S.ctx || !S.awake || document.hidden || !o.must && S.far && S.far(f.x)) return false; const L = (Array.isArray(t) ? t : [t]).filter(x => this.fhas(f.id, x) && (o.must || o.again === 0 || !(this.t - this.hist.get('*' + x) < (CALM[x] ? CALM[x][1] : 10)))); if (!L.length) return false;   // 다른 친구라도 같은 말은 10초 안에 되풀이하지 않아요
+    if (!this.on || !S.ctx || !S.awake || document.hidden || !o.must && S.far && S.far(f.x)) return false; const L = (Array.isArray(t) ? t : [t]).filter(x => (x !== JOKE || window.APP?.pranks?.canSay !== false) && this.fhas(f.id, x) && (o.must || o.again === 0 || !(this.t - this.hist.get('*' + x) < (CALM[x] ? CALM[x][1] : 10)))); if (!L.length) return false;   // 다른 친구라도 같은 말은 10초 안에 되풀이하지 않아요
     L.sort((a, b) => (this.hist.get(f.id + a) || -1e3) - (this.hist.get(f.id + b) || -1e3)); const s = L[0], ago = this.t - (this.hist.get(f.id + s) === undefined ? -1e3 : this.hist.get(f.id + s)); if (ago < (o.again === undefined ? 14 : o.again) && !o.must) return false; if (this.now) { if (o.must && this.now.f) this.cut(); else return false; }
+    if (s === JOKE) window.APP?.pranks?.said();
     this.hist.set(f.id + s, this.t); this.hist.set('*' + s, this.t); this.speak(this.furl(f.id, s), s, 0, { ...o, f }); return true;
   },
   speak(u, s, pri, o) {

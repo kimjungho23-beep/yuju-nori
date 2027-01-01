@@ -1225,8 +1225,20 @@ function reset(test) {
 
 // ---------- 5) 소리·목소리 (Web Audio 효과음 + 녹음 대사) ----------
 const snd = (() => {
-  let ac = null, out = null, noise = null, rumbleG = null, hornCur = null;
+  let ac = null, out = null, fx = null, noise = null, rumbleG = null, hornCur = null;
   const HORNV = 0.42;
+  function effectLevel() {
+    try {
+      const v = localStorage.getItem('yj_fxvol');
+      return v === '.32' || v === '.6' ? +v : 1;
+    } catch { return 1; }
+  }
+  // 마을에서 기차를 잠시 멈춘 채 부모님이 소리를 바꾼 경우에도 바로 따라가요.
+  addEventListener('storage', e => {
+    if (!fx || e.key !== null && e.key !== 'yj_fxvol') return;
+    const g = fx.gain, t = ac.currentTime; g.cancelScheduledValues(t);
+    if (ac.state === 'running') g.setTargetAtTime(effectLevel(), t, .015); else g.value = effectLevel();
+  });
   let muted = (() => { try { return localStorage.getItem('yj_sound') === '0'; } catch (e) { return false; } })();
   const CRYV = { bear: 1.06, cat: 1.22, chick: .75, cow: 1.12, crab: .85, deer: 1.24, dolphin: 1.22, duck: 1.06, elephant: 1.26, fish: 1.06, fox: 1.12, lion: .75, monkey: .79, octo: 1.33, panda: .42, penguin: 1.12, pig: 1.06, puppy: .88, rabbit: 1, raccoon: 1.18, shark: 1.33, sheep: .84, squirrel: .82, tiger: .94, turtle: 1.33, whale: 1.32 };
   // 기차 전용 잔잔한 배경음악(이미 캐시된 music/*.mp3 활용) + 날씨 환경음(world/sfx/rain.mp3, crickets.mp3)
@@ -1283,7 +1295,7 @@ const snd = (() => {
       ambStop(); ambKey = want;
       const s = ac.createBufferSource(), g = ac.createGain();
       s.buffer = ambBufs[want]; s.loop = true; g.gain.value = 0.0001;
-      s.connect(g); g.connect(out); s.start();
+      s.connect(g); g.connect(fx); s.start();
       s.onended = () => { try { g.disconnect(); } catch (e) {} };
       ambNode = s; ambG = g;
     }
@@ -1298,13 +1310,14 @@ const snd = (() => {
     comp.threshold.value = -9; comp.knee.value = 8; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.16;
     const end = ac.createGain(); end.gain.value = 0.86;
     out = ac.createGain(); out.gain.value = muted ? 0 : 0.9;
+    fx = ac.createGain(); fx.gain.value = effectLevel(); fx.connect(out);
     out.connect(comp); comp.connect(end); end.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(); src.buffer = noise; src.loop = true;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 270;   // 태블릿 스피커에서도 진동감이 들리게 270Hz까지 배음 확보
     rumbleG = ac.createGain(); rumbleG.gain.value = 0;
-    src.connect(lp); lp.connect(rumbleG); rumbleG.connect(out); src.start();
+    src.connect(lp); lp.connect(rumbleG); rumbleG.connect(fx); src.start();
     bgmStart();
   }
   function env(g, t, a, peak, dec) {
@@ -1315,7 +1328,7 @@ const snd = (() => {
     const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
     const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
     const g = ac.createGain(); env(g, t, 0.01, peak, dec);
-    s.connect(f); f.connect(g); g.connect(out);
+    s.connect(f); f.connect(g); g.connect(fx);
     s.onended = () => { try { f.disconnect(); g.disconnect(); } catch (e) {} };
     s.start(t, Math.random() * 0.5); s.stop(t + dec + 0.08);
   }
@@ -1323,7 +1336,7 @@ const snd = (() => {
     if (!ac || muted || document.hidden) return; const t = ac.currentTime + (off || 0);
     const o = ac.createOscillator(); o.type = type; o.frequency.value = freq;
     const g = ac.createGain(); env(g, t, 0.006, peak, dec);
-    o.connect(g); g.connect(out);
+    o.connect(g); g.connect(fx);
     o.onended = () => { try { g.disconnect(); } catch (e) {} };
     o.start(t); o.stop(t + dec + 0.05);
   }
@@ -1334,7 +1347,7 @@ const snd = (() => {
     const g = ac.createGain(); env(g, t, 0.02, peak, dec);
     let fl = null;
     if (lp) { fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); fl.connect(g); } else o.connect(g);
-    g.connect(out);
+    g.connect(fx);
     o.onended = () => { try { if (fl) fl.disconnect(); g.disconnect(); } catch (e) {} };
     o.start(t); o.stop(t + dec + 0.08);
   }
@@ -1356,7 +1369,7 @@ const snd = (() => {
       clearTimeout(waitT);
       if (!b || muted || document.hidden || now[id] !== my || performance.now() - t0 > 900) return;
       const g = my.g = ac.createGain(); g.gain.value = CRYV[id] || 1;
-      const s = my.s = ac.createBufferSource(); s.buffer = b; s.connect(g); g.connect(out); s.start();
+      const s = my.s = ac.createBufferSource(); s.buffer = b; s.connect(g); g.connect(fx); s.start();
       return new Promise(done => {
         let endT = 0;
         const fin = () => { clearTimeout(endT); try { g.disconnect(); } catch (e) {} done(); };
@@ -1392,7 +1405,7 @@ const snd = (() => {
       // 증기와 역 종의 높은 쇳소리만 살짝 누른다. 안내와 동물 울음은 원래 통로로 간다.
       const shelf = ac.createBiquadFilter();
       shelf.type = 'highshelf'; shelf.frequency.value = 3400; shelf.gain.value = -4;
-      trG = ac.createGain(); trG.connect(shelf); shelf.connect(out);
+      trG = ac.createGain(); trG.connect(shelf); shelf.connect(fx);
     }
     const t = ac.currentTime + off, s = ac.createBufferSource(), g = ac.createGain(), p = { s, g };
     s.buffer = b; g.gain.value = vol;
@@ -1475,7 +1488,7 @@ const snd = (() => {
       }
       const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 0.04);
       g.gain.setValueAtTime(0.28, t + 0.42); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 980; lp.connect(g); g.connect(out);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 980; lp.connect(g); g.connect(fx);
       const os = [];
       for (const f of [330, 415]) {
         const o = ac.createOscillator(); o.type = 'sawtooth';

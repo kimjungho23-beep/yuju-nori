@@ -110,7 +110,8 @@
   function talk(t, near, again) {
     const n = nowMs();
     if (t === LN.joke) {
-      if (n - lastJokeAt < CFG.jokeGap || SAY.busy) return;
+      if (n - lastJokeAt < CFG.jokeGap || SAY.busy || window.APP?.pranks?.canSay === false) return;
+      window.APP?.pranks?.said();
       lastJokeAt = n;
     }
     const who = safe(() => speaker(near)) || '', key = who + '|' + t;
@@ -379,7 +380,7 @@
   function allow(type, o) {
     o = o || {};
     const f = forced();
-    if (f === false || cur || overlayOpen() || document.hidden) return null;
+    if (f === false || window.APP?.pranks?.enabled === false || cur || overlayOpen() || document.hidden) return null;
     if (f !== true && nowMs() - lastEnd < CFG.gap) return null;
     const r = roundOf(screenNow());
     if (r.used) return null;
@@ -711,7 +712,7 @@
     return true;
   }
   function trTick() {   // 기차가 멈춰 있으면 옆 칸 친구들이 콩 부딪히고 키득
-    if (screenNow() !== 'train' || cur) return;
+    if (screenNow() !== 'train' || cur || window.APP?.pranks?.enabled === false) return;
     let gt = null, rds = [];
     try { gt = TR.gates[TR.si]; rds = (TR.cars || []).map(c => c.rd).filter(im => im && im.isConnected && visible(im)); } catch (e) { return; }
     if (!gt || !gt.reached || gt._ego || /^(board|arrive|fork)$/.test(gt.kind)) return;
@@ -836,11 +837,12 @@
   }
   // 앱을 열면 제일 좋아하는 친구(아직 없으면 아무 친구)가 먼저 달려 나와요 "유주야! 또 만났네!"
   // v76: 놀이를 마치고 놀이터로 돌아오면 두 번에 한 번 "유주야, 왔구나!"
-  let greeted = false, backN = 0, homeShownAt = 0, homeIdleAt = 3500, homeBusyUntil = 0, homePropUsed = false;
+  let greeted = false, greetedAt = -Infinity, backN = 0, homeShownAt = 0, homeIdleAt = 3500, homeBusyUntil = 0, homePropUsed = false;
   function greet(back) {
+    if (back && nowMs() - greetedAt < 90000) return false;  // 놀이를 잠깐씩 바꾸는 동안 같은 인사를 거듭하지 않아요
     if (screenNow() !== 'home' || overlayOpen() || cur) return false;
     const ch = favChar() || randChar(); if (!ch) return false;
-    greeted = true;
+    greeted = true; greetedAt = nowMs();
     const v = vmin(), z = v * 18, tall = innerHeight > innerWidth, x = innerWidth * (tall ? .59 : .51), y = innerHeight * (tall ? .565 : .55);   // 병원과 생일 사이 빈 모래밭: 놀이 카드를 하나도 가리지 않는 자리
     const b = actor(ch, { w: z, h: z }); place(b, x, y); b.style.pointerEvents = 'none';   // 오가는 동안에는 오른쪽 카드들 앞을 지나가니 누르기를 막지 않아요
     const off = innerWidth - x + z;
@@ -931,7 +933,7 @@
       const back = greeted && !!prev && prev !== 'home' && (backN++ % 2 === 0);   // 놀이에서 돌아올 때 1·3·5번째
       setTimeout(() => {
         if (screenNow() !== 'home' || (() => { try { return S.visit !== v; } catch (e) { return true; } })()) return;
-        if (isUnlocked() && (!greeted || back)) greet(greeted);
+        if (isUnlocked() && (!greeted || (back && window.APP?.pranks?.enabled !== false))) greet(greeted);
       }, 1500);
     }
   }
@@ -994,6 +996,7 @@
     on, voiceLines,
     cfg: CFG,
     state: () => ({ event: cur ? cur.type : null, lastType, fav: (favChar() || {}).id || null, rounds: JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(rounds).map(([k, r]) => [k, { n: r.n, dec: r.dec, used: r.used }])))) }),
+    pauseForMenu() { finishEv('clean'); clearActors(); },
     finish: () => finishEv('clean')
   };
 })();

@@ -62,10 +62,11 @@ function applyMusic() {
 // 단추 소리와 마이크 시험의 뽁: 마을이 멈춰 있을 때도 나야 해서 따로 내요
 let AC = null;
 function audio() { const C = window.AudioContext; if (!AC && C) AC = new C(); if (AC && AC.state !== 'running' && AC.state !== 'closed' && !document.hidden) AC.resume().catch(() => { }); return AC; }
+window.addEventListener('yj-fx-volume', () => S?.effectsVolume?.(window.APP.effects.value));
 let notes = 0;   // 소리 장치가 아직 안 깨어났을 때 두드린 소리가 쌓였다가 한꺼번에 나지 않게 여섯 개까지만
 function tone(f, f2, d, v, t = 0) {
   const c = soundOn() && audio(); if (!c || notes > 5) return; notes++; const s = c.currentTime + t, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f2, s + d * .8);
-  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .006); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(c.destination); o.onended = () => { notes--; try { g.disconnect(); } catch { } }; o.start(s); o.stop(s + d + .05);
+  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v * (window.APP?.effects?.value ?? 1), s + .006); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(c.destination); o.onended = () => { notes--; try { g.disconnect(); } catch { } }; o.start(s); o.stop(s + d + .05);
 }
 const tick = () => { tone(660, 990, .1, .18); tone(1320, 1320, .07, .06, .04); };
 
@@ -260,6 +261,15 @@ function draw() {
   seg('mLimit', LIMITS, String(limit()), v => set('yj_limit', v)); $('mToday').textContent = Math.floor(r.s / 60) + '분'; $('mExtra').textContent = r.extra ? `오늘은 ${r.extra}분 더 놀 수 있게 했어요` : '';
   seg('mMusic', LOUD, music ? bgm() : '0', v => { music = v !== '0'; if (music) set('yj_bgmvol', v); applyMusic(); music ? sample(+v) : sampleOff(); });
   seg('mSound', ONOFF, soundOn() ? '1' : '0', v => { set('yj_sound', v); call('sound', v === '1'); railSound(); if (v === '0') sampleOff(); });
+  if ($('mEffects')) {
+    const fx = window.APP?.effects;
+    $('mEffects').parentElement.hidden = !fx;
+    if (fx) seg('mEffects', fx.levels, fx.key, v => fx.set(v));
+  }
+  if ($('mPranks')) {
+    $('mPranks').parentElement.hidden = !window.APP?.pranks;
+    if (window.APP?.pranks) seg('mPranks', [['0', OFF], ['1', T('sometimes', '가끔')]], window.APP.pranks.enabled ? '1' : '0', v => window.APP.pranks.set(v === '1'));
+  }
   seg('mMic', ONOFF, get('yj_mic', '0'), v => { if (v === '1') micTry(); else { set('yj_mic', '0'); micEnd(MICTIP); } });
   $('mLow').hidden = quality() >= 1;
   const lg = call('log', 7), st = call('stat'), tm = s => s < 60 ? Math.round(s) + '초' : Math.round(s / 60) + '분'; $('mLikeRow').hidden = !(lg && lg.things.length > 2);
