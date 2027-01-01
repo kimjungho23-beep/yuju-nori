@@ -93,7 +93,8 @@ let handAt = 0, messy = false;   // handAt: 마지막으로 손이 닿거나 떨
 const hand = () => { const now = performance.now(), gap = now - handAt; handAt = Math.max(handAt, now); return gap; };
 function fastTap() {
   let p = null, firing = false, at = 0, fx = 0, fy = 0; const btn = e => e.target.closest && e.target.closest('#note,#menu button');
-  document.addEventListener('pointerdown', e => { messy = hand() < 350; const b = btn(e); p = b && !(e.button > 0) ? { b, id: e.pointerId, x: e.clientX, y: e.clientY, r: b.getBoundingClientRect() } : null; }, true);
+  // 방침 열기는 기본 클릭으로만 처리해요. 손을 뗄 때 미리 열면 같은 탭이 새 숫자판을 눌러요.
+  document.addEventListener('pointerdown', e => { messy = hand() < 350; const b = btn(e); p = b && !b.closest('#appPolicy') && !(e.button > 0) ? { b, id: e.pointerId, x: e.clientX, y: e.clientY, r: b.getBoundingClientRect() } : null; }, true);
   document.addEventListener('pointerup', e => {
     const t = p; if (!t || t.id !== e.pointerId) return; p = null; const T = 28, r = t.r;
     if (e.clientX < r.left - T || e.clientX > r.right + T || e.clientY < r.top - T || e.clientY > r.bottom + T || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 40 || !t.b.getClientRects().length) return;   // 그사이 메뉴가 닫혀 안 보이는 단추는 안 눌러요
@@ -265,6 +266,11 @@ function draw() {
     const fx = window.APP?.effects;
     $('mEffects').parentElement.hidden = !fx;
     if (fx) seg('mEffects', fx.levels, fx.key, v => fx.set(v));
+  }
+  const vibration = window.APP?.vibration;
+  if ($('mVibration') && vibration?.supported) {
+    $('mVibration').parentElement.hidden = false;
+    seg('mVibration', ONOFF, vibration.enabled ? '1' : '0', v => vibration.set(v === '1'));
   }
   if ($('mPranks')) {
     $('mPranks').parentElement.hidden = !window.APP?.pranks;

@@ -1673,6 +1673,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
   <div class="prow"><b>장난감 마을</b><button class="pb" id="goNew">장난감 마을 가기</button></div>
   <div class="prow"><b data-i18n="parent.sound">전체 소리</b><div class="seg" id="sndSeg"></div></div>
   <div class="prow"><b data-i18n="parent.effects">효과음 크기</b><div class="seg" id="fxSeg"></div></div>
+  <div class="prow" hidden><b data-i18n="parent.vibration">놀이 진동</b><div class="seg" id="vibrationSeg"></div></div>
   <div class="prow"><b data-i18n="parent.pranks">친구의 자동 장난</b><div class="seg" id="prankSeg"></div></div>
   <div class="prow"><b data-i18n="parent.limit">하루 놀이 시간</b><div class="seg" id="limitSeg"></div></div>
   <div class="prow"><b data-i18n="parent.today">오늘 논 시간</b><span id="todayTime"></span></div>
@@ -3319,7 +3320,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v110';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v111';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6281,6 +6282,7 @@ function openParent(){
     APP.effects.set(v);const demo=parentDemo+1;
     setTimeout(()=>{if(demo===parentDemo&&!document.hidden&&soundOn())sfx.drop();},70);
   });
+  pickSetting('vibrationSeg',APP?.vibration?.supported,[[false,T('off','끄기')],[true,T('on','켜기')]],APP?.vibration?.enabled,on=>APP.vibration.set(on));
   pickSetting('prankSeg',APP?.pranks,[[false,T('off','끄기')],[true,T('sometimes','가끔')]],APP?.pranks?.enabled,on=>{
     APP.pranks.set(on);if(!on)window.EgoEngine?.finish?.();
   });

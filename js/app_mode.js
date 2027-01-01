@@ -38,6 +38,7 @@
       'parent.musicSize': '배경음악 크기',
       'parent.sound': '전체 소리',
       'parent.effects': '효과음 크기',
+      'parent.vibration': '놀이 진동',
       'parent.pranks': '친구의 자동 장난',
       'sometimes': '가끔',
       'parent.other': '다른 놀이 하러 가기',
@@ -94,6 +95,31 @@
     for (const k of ['mediaDevices', 'getUserMedia', 'webkitGetUserMedia']) try { Object.defineProperty(navigator, k, { configurable: true, get: () => undefined }); } catch (e) { }
   }
 
+  // 놀이판에서 손을 뗄 때 한 번만. 기차는 자체 조작에 맞춰 따로 울려요.
+  let lastPulse = -Infinity;
+  const vibration = {
+    supported: typeof navigator.vibrate === 'function',
+    enabled: true,
+    set(on) {
+      this.enabled = on;
+      try { localStorage.setItem('yj_vibration', on ? '1' : '0'); } catch {}
+      if (on) this.pulse(45);
+    },
+    pulse(ms = 32) {
+      const now = performance.now();
+      if (!this.enabled || !this.supported || document.hidden || now - lastPulse < 160) return;
+      try { if (navigator.vibrate(ms)) lastPulse = now; } catch {}
+    }
+  };
+  try { vibration.enabled = localStorage.getItem('yj_vibration') !== '0'; } catch {}
+  window.addEventListener('storage', e => {
+    if (e.key === 'yj_vibration' || e.key === null) vibration.enabled = e.newValue !== '0';
+  });
+  if (vibration.supported) addEventListener('pointerup', e => {
+    if (e.isPrimary && e.isTrusted && e.target.closest?.('#world, .screen, #home') &&
+        !e.target.closest('#menu, #parent, #appGate')) vibration.pulse();
+  }, { capture: true, passive: true });
+
   // ================= 부모 확인 =================
   // 두 자리 수 덧셈. 세 번 틀리거나, 30초 동안 손이 안 닿거나, 화면이 가려지면 닫혀요. store가 아니면 묻지 않고 바로 지나가요
   let G = null;
@@ -144,7 +170,17 @@
 #appGate .agPad button:active{background:#c5dfff}
 #appGate [data-k=del]{font-size:20px}
 #appGate [data-k=ok]{background:#3f8cff;color:#fff;font-size:22px}
-#appGate .agX{position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;font-size:20px}`;
+#appGate .agX{position:absolute;top:12px;left:12px;width:48px;height:48px;border-radius:50%;font-size:20px}
+@media (orientation:landscape) and (max-height:460px), (orientation:landscape) and (max-width:800px){
+  #appGate .agBox{box-sizing:border-box;flex-wrap:nowrap;padding:3vh 3vw;gap:3vw}
+  #appGate .agQ{width:min(39vw,300px)}
+  #appGate h2{font-size:min(6vh,26px);margin:0}
+  #appGate p{margin:2vh 0;font-size:min(4.5vh,18px)}
+  #appGate output{padding:3vh 0;font-size:min(6vw,10vh,40px)}
+  #appGate .agPad{grid-template-columns:repeat(3,min(13vw,92px));gap:min(2vh,10px)}
+  #appGate .agPad button{height:min(19vh,76px);font-size:min(6vh,26px)}
+  #appGate .agPad [data-k=del],#appGate .agPad [data-k=ok]{font-size:min(3.6vw,5vh,20px);padding:0}
+}`;
   function link(row, btn, tag) {   // 부모 메뉴의 개인정보처리방침 줄. 주소가 정해지면 나와요
     const d = document.createElement('div'), b = document.createElement('button'), h = document.createElement('b'); d.className = row; d.id = 'appPolicy'; b.type = 'button'; b.className = btn; b.textContent = t('parent.open'); b.onclick = () => openLink(POLICY_URL);
     h.textContent = t('parent.policy'); if (tag) { const p = document.createElement(tag); p.append(h); d.append(p, b); } else d.append(h, b); return d;
@@ -343,5 +379,5 @@
   })();
 
   window.isNativeApp = native;
-  window.APP = { store, bundled, pranks, effects, offline, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
+  window.APP = { store, bundled, pranks, effects, offline, vibration, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
 })();

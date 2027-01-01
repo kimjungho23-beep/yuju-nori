@@ -2602,7 +2602,13 @@ function pointTo() {
   const end = () => el.remove(); an.onfinish = end; an.oncancel = end;
 }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* 안 되는 폰 */ } };
+const buzz = ms => {
+  try {
+    const feedback = HOST && window.parent.APP?.vibration;
+    if (feedback) return feedback.pulse(Math.min(55, ms * 3));
+    navigator.vibrate?.(ms);
+  } catch (e) { /* 안 되는 폰 */ }
+};
 
 function knobTo(p, anim) {
   knob.style.transition = anim ? 'transform .18s cubic-bezier(.3,1.4,.5,1)' : 'none';
