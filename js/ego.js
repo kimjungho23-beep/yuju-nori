@@ -72,7 +72,8 @@
     return r.width > 4 && r.height > 4 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
   }
   function overlayOpen() {
-    if (byId('home')?.classList.contains('w-arriving')) return true;
+    const home = byId('home');
+    if (home?.classList.contains('w-arriving') || home?.querySelector('.map-particle,.map-rainbow')) return true;
     return ['welcome', 'parent', 'album', 'sleep', 'reward'].some(id => {
       const e = byId(id); if (!e || e.hidden) return false;
       const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden';
@@ -844,16 +845,16 @@
     if (screenNow() !== 'home' || overlayOpen() || cur) return false;
     const ch = favChar() || randChar(); if (!ch) return false;
     greeted = true; greetedAt = nowMs();
-    const v = vmin(), z = v * 18, tall = innerHeight > innerWidth, x = innerWidth * (tall ? .59 : .51), y = innerHeight * (tall ? .565 : .55);   // 병원과 생일 사이 빈 모래밭: 놀이 카드를 하나도 가리지 않는 자리
-    const b = actor(ch, { w: z, h: z }); place(b, x, y); b.style.pointerEvents = 'none';   // 오가는 동안에는 오른쪽 카드들 앞을 지나가니 누르기를 막지 않아요
-    const off = innerWidth - x + z;
-    anim(b, [{ translate: `${off}px 0` }, { translate: `${off * .5}px -6%`, offset: .35 }, { translate: `${off * .25}px 0`, offset: .6 }, { translate: '0 -4%', offset: .85 }, { translate: '0 0' }], { duration: 950, easing: 'ease-out' });
+    // 부두 끝에서 올라와 인사해요. 역과 광장을 가리거나 다른 놀이 단추를 가로지르지 않아요.
+    const z = vmin() * 14, x = innerWidth * .412 - z / 2, y = innerHeight * .858;
+    const b = actor(ch, { w: z, h: z }); place(b, x, y); b.style.pointerEvents = 'none';
+    if (!still()) anim(b, [{ translate: '0 105%' }, { translate: '0 -7%', offset: .72 }, { translate: '0 0' }], { duration: 750, easing: 'ease-out' });
     homeBusyUntil = nowMs() + 6500;
     setTimeout(() => { if (!b.isConnected) return; b.style.pointerEvents = ''; jelly(b._img); talk(back ? pickOne([LN.back, LN.back2]) : LN.hello, b, true); live(b, b._img, false); }, 980);
     setTimeout(() => {
       if (!b.isConnected) return;
       living.delete(b); b.style.pointerEvents = 'none';
-      leaveAndRemove(b, [{ translate: '0 0' }, { translate: `${off}px 0` }], 800);
+      leaveAndRemove(b, [{ translate: '0 0' }, { translate: '0 110%' }], still() ? 1 : 550);
     }, 5600);
     return true;
   }

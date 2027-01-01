@@ -1,61 +1,96 @@
 /* 첫 장면은 하나의 큰 단추. 다시 방문하는 지도에는 붙지 않아요. */
 #welcome {
-  --unit: min(1vw, 1.72vh);
+  --unit: min(1vw, 1.64vh);
   position:fixed; inset:0; width:100%; height:100%; z-index:10000;
-  display:block; border:0; padding:0; isolation:isolate; overflow:hidden;
+  display:block; border:0; padding:0; isolation:isolate; overflow:visible;will-change:transform;
   background:transparent; touch-action:manipulation; cursor:pointer;
   font:400 calc(10 * var(--unit))/1 Jua,sans-serif;
 }
 #welcome:focus-visible {outline:6px solid white;outline-offset:-10px}
 #welcome * {position:absolute;display:block;pointer-events:none}
-#welcome .w-view {inset:0;overflow:hidden;background:linear-gradient(#4bbdfe,#bef4ff 39%,#edffd8 56%)}
+#welcome .w-view {inset:0;overflow:hidden;background:linear-gradient(#42b5fd,#a8ebff 31%,#e8fff7 49%,#75dbec 56%);transform:translateZ(0)}
 #welcome .w-brand {
-  width:5.35em; left:50%;top:3%;translate:-50% 0;
-  aspect-ratio:880/300;filter:drop-shadow(0 .035em 0 #418ccc) drop-shadow(0 .055em .045em #15559950);
+  width:5.55em;left:50%;top:-.55%;translate:-50% 0;aspect-ratio:1944/652;
+  transform:translateZ(0);filter:drop-shadow(0 .034em 0 #579ecb) drop-shadow(0 .049em .035em #0b649857)
 }
-#welcome .w-brand svg {width:100%;height:100%;overflow:visible}
-#welcome .w-brand svg * {position:static;display:revert}
+#welcome .w-name {width:100%}
 #welcome .w-star {width:9%;animation:w-bob 3.7s ease-in-out infinite}
 #welcome .w-star.one {top:22%;left:-6%;rotate:-19deg}
 #welcome .w-star.two {top:67%;right:-5%;rotate:16deg;animation-delay:-1.4s}
 #welcome .w-glint {background:white;width:4.7%;aspect-ratio:1;clip-path:polygon(50% 0,63% 35%,100% 50%,65% 64%,50% 100%,36% 64%,0 50%,35% 36%);animation:w-twinkle 2.7s ease-in-out infinite}
 #welcome .w-glint:first-of-type {left:7%;top:6%}
 #welcome .w-glint:last-of-type {right:4%;top:9%;animation-delay:-1.6s}
-#welcome .w-balloon {width:.82em;top:8%;left:10%;rotate:-9deg;animation:w-bob 5s ease-in-out infinite}
-#welcome .w-sun {width:1.08em;top:7%;right:9%;animation:w-bob 5.6s ease-in-out infinite}
-#welcome .w-loop {width:32em;left:0;height:2em;animation:w-pass linear infinite}
-#welcome .w-loop>span {width:16em;height:100%}
-#welcome .w-loop>span+span {left:16em}
-#welcome .w-clouds {bottom:68%;animation-duration:142s;opacity:.92}
-#welcome .w-hills {bottom:45%;animation-duration:65s}
-#welcome .w-field {inset:50% 0 0;background:linear-gradient(#b8e946,#82cb2b 31%,#d6ed4b 71%,#94d71e);box-shadow:0 -.09em .16em #b3e648}
-#welcome .w-village {bottom:48%;animation-duration:21s;animation-delay:-1.1s}
-#welcome .w-village img {filter:drop-shadow(.03em .035em .02em #5b772759)}
-#welcome .w-grass {bottom:0;animation-duration:6.5s}
-#welcome .w-grass i {width:.09em;height:.034em;border-radius:80% 5%;background:#81bc25;box-shadow:.045em -.024em 0 #9bd733}
-#welcome .w-grass i:nth-child(3n) {height:.067em;width:.075em;border-radius:50%;background:#fff8a8;box-shadow:.06em .05em 0 #fffef0,-.048em .04em 0 #fffef0}
-#welcome .w-track {top:60%;width:10em;height:6.25em;left:50%;translate:-50% -60%}
-#welcome .w-track canvas {width:16em;left:-3em;top:1.9625em}
-#welcome .w-train {inset:0;animation:w-ride 6s ease-in-out infinite}
-#welcome .w-car {aspect-ratio:1}
-#welcome .w-car::before {content:"";position:absolute;bottom:2%;width:90%;left:4%;height:24%;background:radial-gradient(ellipse,#512c24a6 5%,transparent 70%);rotate:9deg}
-#welcome .w-car:not(.w-loco)::after {content:"";position:absolute;top:79%;left:74%;height:3%;width:31%;rotate:6deg;background:linear-gradient(#ffdc58,#c47317);border-radius:.1em;z-index:-1}
-#welcome .w-body {inset:0;animation:w-chug .72s var(--phase) ease-in-out infinite;transform-origin:50% 92%}
+
+#welcome .w-balloon {width:.817em;top:6%;left:9%;rotate:-7deg;animation:w-bob 6.3s ease-in-out infinite}
+#welcome .w-sun {width:1em;top:5.9%;right:9%;animation:w-bob 6.2s ease-in-out infinite}
+#welcome .w-loop {width:32em;left:0;height:2.667em;animation:w-pass linear infinite}
+#welcome .w-loop>span {width:50.018%;height:100%;overflow:hidden}
+#welcome .w-loop>span+span {left:50%}
+#welcome .w-clouds {top:1%;height:1.89em;animation-duration:139s;opacity:.91}
+#welcome .w-peaks {bottom:40%;animation-duration:82s;animation-delay:-3s;opacity:.81}
+#welcome .w-peaks img,#welcome .w-village img {width:100%}
+#welcome .w-village {bottom:40%;width:26em;height:2.167em;animation-duration:23.6s;animation-delay:-.54s;opacity:.94}
+#welcome .w-village>span {clip-path:inset(0 0 6.65%)}
+#welcome .w-haze {inset:29% 0 37%;background:linear-gradient(transparent,#c0edf249 81%,#c9f3ff00)}
+#welcome .w-river {inset:57% 0 0;background:linear-gradient(#99eff9,#40d9f5 23%,#22c0ed 58%,#7ce6ef)}
+#welcome .w-shimmer {
+  top:56%;bottom:0;left:0;width:116%;
+  background:radial-gradient(ellipse .41em .022em at 21% 31%,#ffffeeb5,transparent),
+    radial-gradient(ellipse .18em .019em at 24% 39%,#ffffeef5,transparent),
+    radial-gradient(ellipse .34em .021em at 79% 86%,#a6faff,transparent);
+  background-size:1.81em 1.01em;animation:w-current 4s ease-in-out infinite alternate
+}
+@keyframes w-current {to{transform:translateX(-.66em);opacity:.36}}
+#welcome .w-sail {width:.81em;top:76%;left:19%;animation:w-sail 22s linear infinite}
+@keyframes w-sail {from{transform:translateX(-420%)}to{transform:translateX(1300%)}}
+#welcome.w-building .w-rail,#welcome.w-building .w-train {visibility:hidden}
+#welcome .w-rail {width:0;height:0;left:50%;top:calc(50.5% + 1.305em);transform:rotate(5.07253deg)}
+/* 모형에서 교각 간격은 4.68단위예요. 화면 전체를 다시 그리지 않고 동일한 교각 한 칸만 이동해요. */
+#welcome .w-bridge {
+  width:21.51824em;height:3.362225em;left:-9.41423em;top:-.45188em;
+  background:url('../chars/welcome_bridge.webp') center top/12.5% 100% repeat-x;
+  animation:w-span 1.53s linear infinite
+}
+@keyframes w-span {to{transform:translate3d(-12.5%,0,0)}}
+#welcome .w-train {width:8.46em;aspect-ratio:2.4;left:50%;top:50.86%;translate:-50% -50%;animation:w-ride 7.4s ease-in-out infinite alternate}
+#welcome .w-train::before {content:"";position:absolute;inset:auto 3% 6.5% 3%;height:16%;background:radial-gradient(ellipse,#67382d9c 22%,transparent 72%);rotate:5.07deg}
 #welcome .w-coach {width:100%}
-#welcome .w-hub {width:10%;aspect-ratio:1;translate:-50% -50%;scale:.83 1;animation:w-roll var(--turn) linear infinite}
-#welcome .w-hub::before {content:"";position:absolute;left:42%;top:0;width:16%;height:14%;background:#ffbc92;border-radius:50%;box-shadow:0 .086em #fcd1a7}
-#welcome .w-loco .w-hub::before {box-shadow:none}
+#welcome .w-passenger {transform-origin:50% 81%;animation:w-nod 6s var(--beat) ease-in-out infinite}
+#welcome .w-head {width:100%;height:100%}
+#welcome .w-blink {opacity:0;animation:w-blink 6s var(--beat) steps(1) infinite}
+@keyframes w-nod {
+  0%,100%{transform:rotate(-4deg) translateY(1%)}22%,58%{transform:rotate(1deg)}
+  41%{transform:rotate(2.8deg) translateY(-1.2%)}78%{transform:rotate(-.8deg)}
+}
+@keyframes w-blink {0%,4%,100%{opacity:0}1%{opacity:1}}
+#welcome .w-wheel {aspect-ratio:1;translate:-50% -50%}
+#welcome .w-spoke {width:100%;animation:w-roll var(--turn) linear infinite}
+#welcome .w-crank {width:16.37037%;height:0;transform-origin:0 0}
+#welcome .w-crank span {
+  width:100%;height:.069em;top:-.0345em;border-radius:4em;
+  background:linear-gradient(#ffffe4,#ffc533 68%,#dc7317 95%);
+  animation:w-piston var(--turn) linear infinite;
+}
+#welcome .w-crank i {
+  top:50%;translate:-50% -50%;width:.109em;aspect-ratio:1;border-radius:100%;
+  background:radial-gradient(circle at 38% 27%,#fffadf,#ffda51 52%,#ed9107 95%);
+  box-shadow:0 .012em .006em #9c422e80,0 0 0 .014em #ec9214
+}
+#welcome .w-crank i:nth-child(2){left:50%}
+#welcome .w-crank i:last-child{left:100%}
 @keyframes w-roll {to{transform:rotate(360deg)}}
-#welcome .w-loco i {left:61%;top:29%;background:#fffeee;border-radius:50%;width:12%;aspect-ratio:1;opacity:0;animation:w-steam 2.8s linear infinite}
-#welcome .w-loco i:nth-of-type(2) {animation-delay:-.7s}
-#welcome .w-loco i:nth-of-type(3) {animation-delay:-1.4s}
-#welcome .w-loco i:last-of-type {animation-delay:-2.1s}
-#welcome .w-front {bottom:-.21em;animation-duration:5.5s;animation-delay:-.1s}
-#welcome .w-front img {filter:blur(.009em)}
-@keyframes w-pass {to{transform:translateX(-50%)}}
-@keyframes w-ride {50%{transform:translate(.14em,.025em)}}
-@keyframes w-chug {50%{transform:rotate(-.7deg) translateY(-.85%)}}
-#welcome .w-action {left:50%;top:83%;translate:-50% -50%;animation:w-invite 3s ease-in-out infinite}
+@keyframes w-piston {
+  from{transform:rotate(0deg) translateY(.136em) rotate(0deg)}
+  to{transform:rotate(360deg) translateY(.136em) rotate(-360deg)}
+}
+#welcome .w-train>i {left:86.9%;top:30%;width:9%;aspect-ratio:1.54;background:url('../chars/welcome_cloud.webp') center/contain no-repeat;opacity:0;animation:w-steam 3.4s linear infinite}
+#welcome .w-train>i:nth-of-type(2) {animation-delay:-.85s}
+#welcome .w-train>i:nth-of-type(3) {animation-delay:-1.7s}
+#welcome .w-train>i:last-of-type {animation-delay:-2.55s}
+#welcome .w-front {bottom:-.025em;animation-duration:5.7s;animation-delay:-.62s;height:1.74em}
+@keyframes w-pass {to{transform:translate3d(-50%,0,0)}}
+@keyframes w-ride {from{transform:translate3d(-.124em,-.011em,0)}to{transform:translate3d(.12em,.01065em,0)}}
+#welcome .w-action {left:50%;top:86%;translate:-50% -50%;animation:w-invite 3s ease-in-out infinite}
 #welcome .w-go {
   position:relative; white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.34em;
   font:400 min(4.05vw,7.1vh)/1.08 Jua,sans-serif;letter-spacing:-.04em;padding:.34em .93em .32em;
@@ -69,33 +104,25 @@
 @keyframes w-invite {50%{transform:translateY(-.045em) scale(1.035)}}
 @keyframes w-bob {50%{transform:translateY(-7%) rotate(6deg)}}
 @keyframes w-twinkle {50%{transform:scale(.6) rotate(40deg);opacity:.58}}
-@keyframes w-steam {0%{transform:translateY(-10%) scale(.24);opacity:0}15%{opacity:.95}65%{opacity:.53}100%{transform:translate(-480%,-235%) scale(1.84);opacity:0}}
 
-/* 처음에 두 장면을 그려 둔 뒤, 구름을 경계로 첫 화면을 한 번만 밀어내요.
-   배경을 크게 확대하거나 겹치는 동안 투명하게 만들지 않아요. */
-#welcome {isolation:isolate;overflow:visible;will-change:transform}
-#welcome .w-view {background-color:#82d7fa;transform:translateZ(0)}
-#welcome .w-brand {transform:translateZ(0)}
-#welcome .w-mist {
-  top:0;bottom:0;left:-5%;width:10%;background:#f8fcff;
-  transform:translate3d(-140%,0,0);border-radius:48%;visibility:hidden
+@keyframes w-steam {
+  from{transform:translate(-50%,0) scale(.19);opacity:0}15%{opacity:.98}53%{opacity:.67}
+  to{transform:translate(-366%,-231%) scale(1.672);opacity:0}
 }
-#welcome .w-mist::before {
-  content:"";position:absolute;inset:-20% -26%;
-  background:radial-gradient(ellipse closest-side,#f8fcff 76%,#e2f6ff 98%,transparent 100%) center / 100% 24% repeat-y
-}
-#welcome .w-cloud-face {width:125%;left:-12.5%;top:50%;translate:0 -50%}
+
+/* 구름을 경계로 불투명한 첫 장면 전체를 딱 한 번만 밀어내요. */
+#welcome .w-mist {left:0;top:50%;height:107%;translate:-50% -50%;transform:translate3d(-140%,0,0);visibility:hidden}
 #welcome.w-leaving {animation:w-slide .93s .09s cubic-bezier(.45,.06,.3,1) both}
 #welcome.w-leaving .w-mist {visibility:visible;animation:w-mist .66s ease-out both}
 #welcome.w-leaving .w-action {animation:w-down .29s ease-in both}
 #home.w-arriving .map-cars {pointer-events:auto;animation:w-park 3.4s .24s cubic-bezier(.32,.35,.52,1) both}
 #home.w-arriving .map-cars i {pointer-events:none}
-@keyframes w-slide {from{transform:translate3d(0,0,0)}to{transform:translate3d(121%,0,0)}}
+@keyframes w-slide {from{transform:translate3d(0,0,0)}to{transform:translate3d(122%,0,0)}}
 @keyframes w-mist {0%{transform:translate3d(-140%,0,0)}29%,100%{transform:translate3d(0,0,0)}}
 @keyframes w-down {100%{transform:translateY(170%);opacity:0}}
 @keyframes w-park {from{transform:translate3d(-181%,0,0)}to{transform:translate3d(0,0,0)}}
 @media (max-aspect-ratio: 3/2) {
-  #welcome .w-brand {top:6%}
+  #welcome .w-brand {top:2.5%}
 }
 @media (prefers-reduced-motion:reduce) {
   #welcome,#welcome *,#home.w-arriving .map-cars {animation:none!important}

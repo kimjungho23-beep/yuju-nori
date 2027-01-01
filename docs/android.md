@@ -1,6 +1,8 @@
 # 유주네 마을 1.0 안드로이드 빌드
 
-Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 8`
+Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 9`
+
+빌드 9에서는 첫 화면의 기차가 아치교를 지나고, 기차에서 보인 건물들이 놀이 지도에 나타납니다. 휴대폰과 태블릿에 맞춰 지형을 따로 그렸습니다. 부두의 오리를 누르면 오리 가족이 두 건널목 중 하나를 지나 산책합니다. 풍차, 별 분수, 등대도 눌러 볼 수 있습니다.
 
 빌드 8에서는 지도의 해님, 구름, 열기구, 새, 나무, 눈사람이나 버섯, 꽃밭, 터널, 신호등, 선착장, 돛단배를 눌러 볼 수 있습니다. 다른 놀이로 이동하면 효과가 끝납니다.
 

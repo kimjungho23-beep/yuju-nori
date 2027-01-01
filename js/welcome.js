@@ -9,78 +9,74 @@
   const entry = document.createElement('button');
   entry.type = 'button';
   entry.id = 'welcome';
+  entry.classList.add('w-building');
   entry.setAttribute('aria-label', '놀이 지도 열기');
+  const bridge = new Image();
+  bridge.src = 'chars/welcome_bridge.webp';
   const img = (src, name) => `<img class="${name}" src="${src}.webp" alt="" draggable="false">`;
   const art = (src, name = src) => img('chars/' + src, name);
-  const train = (src, name) => img('train/img/' + src, name);
-  const logo = '유주네마을';
-  const letters = [...logo].map((ch, i) => {
-    const x = [79, 226, 375, 575, 747][i], y = [212, 183, 166, 180, 211][i];
-    const colors = [['#ff8974','#ff4747','#ce3535'],['#ffd444','#ff9b0a','#dc6815'],['#75ebaa','#17bf87','#139876'],['#6cdfff','#2399f9','#1b72cf'],['#ff9ecb','#fa569a','#d33679']][i];
-    return `<g transform="translate(${x} ${y}) rotate(${[-12,-6,0,5,12][i]})">
-      <linearGradient id="candy${i}" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient>
-      <text y="3" stroke="#fffdf1" stroke-width="23" fill="#fffdf1">${ch}</text>
-      <text y="5" stroke="${colors[2]}" stroke-width="4" fill="${colors[2]}">${ch}</text>
-      <text stroke="url(#candy${i})" stroke-width="2" fill="url(#candy${i})">${ch}</text>
-    </g>`;
-  }).join('');
-  // 1600 × 1000 그림 안의 좌표. 선로가 앞으로 휘면서 객차도 조금씩 커져요.
-  const railY = x => 534 + .095*x + .000041*x*x;
-  const em = n => (n / 160).toFixed(4) + 'em';
-  function car(name, x, size, phase) {
-    const engine = name === 'loco';
-    const pos = `left:${em(x-size/2)};top:${em(railY(x)-size*.937)};width:${em(size)};--phase:${phase}s;--turn:${size*.00126}s`;
-    const wheels = engine ? [[20.5,82.6],[39.1,87.3],[57.5,89.7]] : [[25.1,85.2],[54.4,89.6]];
-    const hubs = wheels.map(([a,b]) => `<span class="w-hub" style="left:${a}%;top:${b}%"></span>`).join('');
-    return `<span class="w-car w-${name}" style="${pos}"><span class="w-body">${art('welcome_'+name,'w-coach')}${hubs}</span>
-      ${engine ? '<i></i><i></i><i></i><i></i>' : ''}</span>`;
+  const winter = document.body.classList.contains('winter');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 3D 모형과 같은 직교 카메라로 차축을 투영해요. 열차의 어느 부분을 확대해도 바퀴는 축 위에 있어요.
+  const az = 24 * Math.PI/180, el = 11.5 * Math.PI/180;
+  const rail = Math.cos(az), tilt = Math.sin(az)*Math.sin(el), rise = Math.cos(el);
+  const carriage = [-4.99,-1.99,1.01].flatMap(x => [x-.823, x+.823]);
+  const engine = [4.597-1.105,4.597,4.597+1.105];
+  const project = (x,z) => {
+    const u = (x-.123)*rail - .982*Math.sin(az);
+    const v = (1.915-z)*rise + (x-.123)*tilt + .982*rail*Math.sin(el);
+    return `left:${50+100*u/13.5}%;top:${50+100*v/5.625}%;transform:matrix(${rail},${tilt},0,${rise},0,0)`;
+  };
+  function wheel(x, r) {
+    const period = 2*Math.PI*r * 1.53/4.68;
+    return `<span class="w-wheel" style="${project(x,r)};width:${100*1.445*r/13.5}%;--turn:${period}s">${art('welcome_wheel','w-spoke')}</span>`;
   }
-  // 똑같은 풍경 두 벌을 이어 붙이고 한 벌의 길이만큼 움직이면 경계에서 끊기지 않아요.
+  const wheels = carriage.map(x => wheel(x,.416)).join('') + engine.map(x => wheel(x,.504)).join('');
+  const coupling = `<span class="w-crank" style="${project(engine[0],.504)};--turn:${2*Math.PI*.504*1.53/4.68}s">
+    <span><i></i><i></i><i></i></span></span>`;
+  // 눈과 머리는 같은 좌표계. 고개를 기울여도 눈웃음이 제자리를 지켜요.
+  function friend(name,x,y,w,h,eyeX,eyeY,delay) {
+    const eyes = `left:${(eyeX-5.1-x)/w*100}%;top:${(eyeY-4.3-y)/h*100}%;width:${1020/w}%;height:${860/h}%`;
+    return `<span class="w-passenger" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--beat:${delay}s">
+      ${art('welcome_'+name,'w-head')}<img src="chars/welcome_blink_${name}.webp" class="w-blink" alt="" style="${eyes}">
+    </span>`;
+  }
+  const passengers = friend('bear',4.6,3,21.7,46,15.5,29.7,-1.2) +
+    friend('elephant',23.8,13.5,22.3,41.3,35,34.3,-4) +
+    friend('bunny',46.3,2.8,19.1,56.3,56.5,38.8,-2.7);
+  // 반복 구간의 두 끝을 맞춘 그림을 한 칸씩 지나가게 해요.
   const loop = (name, content) => `<span class="w-loop ${name}"><span>${content}</span><span>${content}</span></span>`;
-  const scenery = (src,x,width,y=0) => `<img src="${src}.webp" alt="" style="left:${em(x)};width:${em(width)};bottom:${em(y)}">`;
-  const houses = [
-    ['chars/tree',30,156],['train/img/tn_house1',148,182],['train/img/tn_house2',306,132],
-    ['world/art/fence',254,57,-6],['world/art/fence',308,57,-6],['chars/tree',411,98],
-    ['chars/tree',842,174],['chars/tr_station',946,274],['chars/tree',1190,142],
-    ['chars/tr_tunnel',1524,310],['chars/tree',1821,106],['chars/tree',1890,152],
-    ['train/img/tn_house2',2212,198],['chars/tree',2386,139]
-  ].map(a => scenery(...a)).join('');
-  const hills = `<svg viewBox="0 0 2560 320" width="100%" height="100%" preserveAspectRatio="none">
-    <defs><linearGradient id="w-meadow" x2="0" y2="1">
-      <stop stop-color="#cef969"/><stop offset=".32" stop-color="#97d93c"/><stop offset="1" stop-color="#559d31"/>
-    </linearGradient></defs>
-    <path fill="#80dccc" d="M0 148 Q175 -135 356 120 Q515 2 703 131 Q951 -106 1090 123 Q1240 -32 1370 136 Q1575 -91 1790 124 Q1960 -53 2140 143 Q2360 -143 2560 148 V320H0Z"/>
-    <path fill="#70cb89" d="M0 164 Q180 85 360 169 Q620 -59 930 183 Q1100 -14 1450 156 Q1722 54 1910 156 Q2130 -28 2400 185 Q2480 208 2560 164 V320H0Z"/>
-    <path fill="url(#w-meadow)" d="M0 191 Q280 24 650 173 Q880 32 1220 207 Q1500 42 1790 175 Q2070 12 2360 190 Q2460 254 2560 191 V320H0Z"/>
-    </svg>`;
-  const meadow = Array.from({length:46},(_,i) => {
-    const x = (i * 437) % 2500, y = 13 + (i * 83) % 200;
-    return `<i style="left:${em(x)};bottom:${em(y)};rotate:${i%3*12-14}deg"></i>`;
-  }).join('');
+  const clouds = [[2,15,20],[25,12,5],[54,11,28],[75,8,21],[90,10,3]]
+    .map(([x,w,y]) => `<img alt="" src="chars/welcome_cloud.webp" style="left:${x}%;width:${w}%;top:${y}%">`).join('');
+  const flowers = [[0,17,-32],[26,12,-26],[51,19,-31],[78,15,-23],[91,12,-39]]
+    .map(([x,w,y]) => `<img alt="" src="chars/welcome_blooms.webp" style="left:${x}%;width:${w}%;bottom:${y}%">`).join('');
   entry.innerHTML = `
-    <span class="w-view">
-      ${loop('w-clouds',scenery('world/art/cloud_wide',-5,270,52)+scenery('world/art/cloud_small',561,171,133)+scenery('world/art/cloud_wide',1410,248,76)+scenery('world/art/cloud_small',2006,186,26))}
+    <span class="w-view" aria-hidden="true">
+      ${loop('w-clouds',clouds)}
+      ${loop('w-peaks',art('welcome_peaks'))}
       ${img('world/art/sky_sun','w-sun')}
-      ${train('tn_balloon','w-balloon')}
-      ${loop('w-hills',hills)}
-      <span class="w-field"></span>
-      ${loop('w-village',houses)}
-      ${loop('w-grass',meadow)}
-      <span class="w-track">
-        <canvas width="2560" height="590"></canvas>
-        <span class="w-train">${car('bear',330,345,-.41)}${car('elephant',598,398,-.22)}${car('bunny',890,424,-.07)}${car('loco',1234,516,-.29)}</span>
+      ${art('welcome_balloon','w-balloon')}
+      <span class="w-river"></span>
+      ${loop('w-village',art(winter?'welcome_valleysnow':'welcome_valley'))}
+      <span class="w-haze"></span>
+      <span class="w-shimmer"></span>
+      ${art('ba_boat','w-sail')}
+      <span class="w-rail"><span class="w-bridge"></span></span>
+      <span class="w-train">
+        ${art('welcome_loco','w-coach')}
+        ${passengers}${wheels}${coupling}
+        <i></i><i></i><i></i><i></i>
       </span>
-      ${loop('w-front',scenery('chars/l_flowers',80,365,-120)+scenery('chars/l_flowers',940,220,-54)+scenery('chars/l_flowers',1740,410,-148)+scenery('chars/l_flowers',2095,233,-75))}
+      ${loop('w-front',flowers)}
     </span>
     <span class="w-brand">
-      <svg viewBox="-24 -12 880 300" aria-hidden="true">
-        <g font-family="Jua,sans-serif" font-size="184" text-anchor="middle" stroke-linejoin="round">${letters}</g>
-      </svg>
+      <img class="w-name" src="chars/welcome_name.webp" alt="유주네 마을" fetchpriority="high">
       ${img('world/art/fo_star','w-star one')}${img('world/art/fo_star','w-star two')}
       <i class="w-glint"></i><i class="w-glint"></i>
     </span>
     <span class="w-action"><span class="w-go"><i></i>놀러 가기</span></span>
-    <span class="w-mist">${img('world/art/cloud_face','w-cloud-face')}</span>`;
+    ${art('welcome_swish','w-mist')}`;
   // 스타일이 아직 오지 않은 짧은 순간에도 첫 탭을 받아 둬요.
   entry.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#91dfff;border:0;overflow:hidden';
   for (const child of entry.children) child.hidden = true;
@@ -90,40 +86,10 @@
   };
   css.onerror = () => { entry.textContent = '놀러 가기'; entry.style.fontSize = '8vmin'; };
   document.body.append(entry);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const track = entry.querySelector('canvas').getContext('2d');
-  // 프레임별 이동량 대신 시계로 침목 간격을 정해 60Hz와 120Hz에서 같은 속도로 달려요.
-  let lastFrame = -50, stopTrack = false;
-  function railway(now) {
-    if (stopTrack || !entry.isConnected) return;
-    if (!reduced) requestAnimationFrame(railway);
-    if (now-lastFrame < 15) return;
-    lastFrame = now;
-    const c = track;
-    c.setTransform(1,0,0,1,480,-314);
-    c.clearRect(-480,314,2560,590);
-    function band(offset, color, width) {
-      c.beginPath(); c.strokeStyle=color; c.lineWidth=width;
-      c.moveTo(-480,railY(-480)+offset);
-      c.quadraticCurveTo(800,railY(-480)+offset+1280*(.095-.000082*480),2080,railY(2080)+offset);
-      c.stroke();
-    }
-    band(-6,'#56702540',112);
-    band(-16,'#cd9448',111);
-    band(-19,'#ffda83',103);
-    const distance = reduced ? 0 : (now*.33)%80;
-    for (let x=-530-distance; x<2160; x+=80) {
-      c.save(); c.translate(x,railY(x)-21); c.transform(1,.095+.000082*x,-.56,1,0,0);
-      for(const [y,col] of [[-43,'#864526'],[-51,'#b96932'],[-54,'#eca65c']]) {
-        c.fillStyle=col;c.beginPath();c.roundRect(-21,y,43,101,6);c.fill();
-      }
-      c.restore();
-    }
-    for(const y of [-47,0]) {
-      band(y+6,'#764a3d',18); band(y+1,'#485568',16); band(y-4,'#adbbc9',11); band(y-7,'#f0fbff',4);
-    }
-  }
-  if (track) railway(0);
+  // 본체·친구·바퀴를 모두 디코딩한 뒤 한꺼번에 올려요. 느린 첫 방문에도 얼굴만 먼저 뜨지 않아요.
+  const decoded = img => img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+  const trainReady = Promise.all([bridge, ...entry.querySelectorAll('.w-coach,.w-head,.w-spoke,.w-mist')].map(decoded));
+  trainReady.then(() => entry.classList.remove('w-building'));
 
   let requested = false, ready = false;
   function enter() {
@@ -137,7 +103,6 @@
       window.APP?.vibration?.pulse();
     }
     if (!quick) home.classList.add('w-arriving');
-    setTimeout(() => { stopTrack = true; }, quick ? 0 : 870);
     setTimeout(() => {
       entry.remove();
       home.inert = false;
@@ -162,7 +127,12 @@
   document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('home').inert = true;
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
-    ready = true;
-    enter();
+    // 터치를 보관하고 지도 지형과 건물이 준비되면 바로 전환해요. 네트워크가 멈춰도 첫 화면에 갇히지 않아요.
+    const map = document.querySelectorAll('#home .map-board img,#home .homeic,#home .map-cars img');
+    const painted = Promise.all([trainReady,...Array.from(map, decoded)]);
+    Promise.race([painted, new Promise(resolve => setTimeout(resolve, 2200))]).then(() => {
+      ready = true;
+      enter();
+    });
   }, {once:true});
 })();

@@ -1,106 +1,58 @@
-// 건물과 이름은 실제 놀이 단추예요. 길과 나무는 그 뒤에만 그려요.
+// 지형, 철도, 건널목을 한 모형으로 그려 둬요. 놀이와 움직이는 소품은 그 위에 놓아요.
 (() => {
   const island = document.querySelector('#home .v73-island');
   const names = {
     sun:'해님과 무지개', cloud:'구름 간질이기', balloon:'열기구 띄우기', bird:'파랑새 부르기',
     grove:'나무 흔들기', friend:'숨은 친구 찾기', garden:'나비 부르기', tunnel:'터널에서 나오는 친구',
-    signal:'기차 신호 바꾸기', pier:'물고기 부르기', boat:'돛단배 띄우기'
+    signal:'기차 신호 바꾸기', pier:'물고기 부르기', boat:'돛단배 띄우기',
+    mill:'풍차 돌리기', fountain:'별 분수에서 물놀이', beacon:'등대 불 켜기', duck:'아기 오리와 길 따라 산책'
   };
   function art(src, x, y, w, cls='', play='') {
     const style = `class="map-prop ${cls}" style="left:${x}%;bottom:${100-y}%;--size:${w}"`;
     const file = `src="${src}.webp" alt="" draggable="false"`;
     if (!play) return `<img ${style} ${file}>`;
-    return `<button type="button" ${style} data-map="${play}" aria-label="${names[play]}"><img ${file}></button>`;
+    const rotor = play==='mill' ? '<img class="map-rotor" src="chars/island_rotor.webp" alt="">' : '';
+    return `<button type="button" ${style} data-map="${play}" aria-label="${names[play]}"><img ${file}>${rotor}</button>`;
   }
-  const tree = (x,y,w) => art('train/img/tn_snowtree',x,y,w,'icy','grove') + art('chars/tree',x,y,w,'warm','grove');
-  const fence = (x,y,count) => Array.from({length:count}, (_,i) => art('world/art/fence',x+i*2.5,y-.32*i,4.26)).join('');
-  const spots = (count, start, span, color) => Array.from({length:count},(_,i) => {
-    const x = (i*347+101)%1600, y = start+(i*61)%span;
-    return `<ellipse fill="${color}" cx="${x}" cy="${y}" rx="${4+i%6}" ry="${2+i%3}"/>`;
-  }).join('');
-  // 1600 × 1000 기준. 물거품과 모래사장은 같은 해안선을 따라가요.
-  const shore = 'M-30 717 Q100 654 279 682 T590 691 Q693 672 837 707 T1151 714 Q1280 690 1398 716 T1634 697';
-  const shoreShape = shore + ' V440 L-30 499 Z';
-  const path = 'M-20 598 Q173 499 316 569 C525 667 550 492 786 529 S1049 658 1214 610 Q1452 531 1630 601 M700 536 Q787 564 714 715';
-  const forestPath = 'M-20 378 Q160 398 265 321 T564 291 Q774 383 1006 276 Q1119 227 1337 351 T1630 283 M563 283 Q633 397 789 435 M1006 274 Q927 398 790 435';
-  // 여러 그림의 그림자를 지형에 한 번만 그려 전환할 때마다 다시 계산하지 않아요.
-  const trees = [[2,48,25],[7,46,14],[24,42,17],[27,43,10],[43,34,8],[57,35,9],[71,39,13.5],[74,41,9],[91,43,15],[98,39,23]];
-  const plants = [[2,66,17],[7.5,64,8],[25,63,7],[30,56,5],[37,65,7],[56,64,6],[66,56,7],[87,67,8],[96,64,13],[100,68,14]];
-  const shadows = [...trees,...plants,[30,47,8],[70,44,6],[96,46,18],[44,80,19],[39,81,10]].map(([x,y,w])=>
-    `<ellipse cx="${x*16}" cy="${y*10-3}" rx="${w*4.7}" ry="${w*.92}" fill="url(#map-ground-shadow)"/>`).join('');
-  const paws = [[186,398,34],[205,422,29],[236,418,44],[268,430,37],[296,413,51],[331,422,28],
-    [1202,379,-26],[1230,393,-22],[1259,387,-35],[1289,406,-7],[1316,397,-21],[1340,414,-12]];
-  const tracks = paws.map(([x,y,angle])=>`<g transform="translate(${x} ${y}) rotate(${angle})">
-    <ellipse rx="8" ry="5"/><ellipse cx="-7" cy="-7" rx="3" ry="2.5"/><circle cy="-9" r="3"/><ellipse cx="7" cy="-7" rx="3" ry="2.5"/>
-  </g>`).join('');
-  const hills = `<svg class="map-hills" viewBox="0 0 1600 540" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="map-hill" x2=".07" y2="1">
-        <stop stop-color="#c7fd70"/><stop offset=".74" stop-color="#72bd36"/>
-      </linearGradient>
-      <linearGradient id="map-hill-ice" x2=".07" y2="1">
-        <stop stop-color="#ffffff"/><stop offset=".64" stop-color="#c1d8ff"/><stop offset="1" stop-color="#a5bfeb"/>
-      </linearGradient>
-      <linearGradient id="map-hill-ice-front" x2="0" y2="1">
-        <stop stop-color="#fdfdff"/><stop offset=".8" stop-color="#e1eeff"/><stop offset="1" stop-color="#b6d3f6"/>
-      </linearGradient>
-    </defs>
-    <path fill="#84dace" d="M0 141 Q118 48 245 158 Q397 79 512 151 Q639 38 732 165 Q875 37 969 184 Q1109 63 1214 178 Q1337 43 1469 139 Q1542 72 1600 112 V420 H0Z"/>
-    <path class="map-hill" d="M0 222 Q110 31 275 227 Q375 86 495 237 Q621 140 728 219 Q869 68 1067 209 Q1227 128 1377 240 Q1518 18 1600 125 V400 H0Z"/>
-    <path class="map-hill" d="M0 267 Q240 71 425 251 Q635 103 914 296 Q1085 91 1373 252 Q1545 127 1600 219 V463 H0Z"/>
-    <path class="map-hill-front" d="M0 269 Q110 172 255 233 Q421 154 710 265 Q808 297 999 227 T1340 228 Q1480 151 1600 264 V540 H0Z"/>
-  </svg>`;
+  const winter = document.body.classList.contains('winter');
+  const prop = (key,x,y,w,kind='') => art('chars/island_'+key,x,y,w,'map-'+kind,kind);
+  const tree = (x,y,w) => prop(winter?'treesnow':'tree',x,y,w,'grove');
+  const garden = (x,y,w) => prop('bed',x,y,w,'garden');
+  const sea = island.querySelector('.v73-sea');
+  const ripples = [[22.5,86.1,21],[58.7,87.8,20],[41.2,81.7,14],[89.5,88.1,20],[33,83,9]];
+  sea.innerHTML = ripples.map(([x,y,w]) =>
+    `<i class="map-ripple" style="left:${x}%;top:${y}%;width:${w}vmin"></i>`).join('') +
+    '<svg class="map-glints" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path d="M530 901q64 7 101-1m-48 19h19 M1057 799q64 8 119-1m-48 18h18 M145 798q46 6 73-2m-32 17h13 M626 946q37 6 78 0m-22 16h27 M1222 856q51 6 77 0m-23 15h12 M371 963h52"/>' +
+    '</svg>';
   island.querySelector('.v73-land').innerHTML =
-    art('world/art/cloud_wide',12,23,20,'sky-cloud','cloud') + art('world/art/cloud_small',58,21,16,'sky-cloud','cloud') +
-    art('world/art/cloud_wide',89,28,25,'sky-cloud','cloud') + art('world/art/sky_sun',78,25,12,'map-sun','sun') + hills;
-  const ground = `<svg class="map-board" viewBox="0 0 1600 1000" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="map-turf" x2="0" y2="1">
-        <stop stop-color="#78c22e"/><stop offset=".26" stop-color="#bfeb54"/><stop offset=".71" stop-color="#a9de38"/><stop offset="1" stop-color="#fcda6d"/>
-      </linearGradient>
-      <linearGradient id="map-sand" x2="0" y2="1">
-        <stop stop-color="#fff7c5"/><stop offset="1" stop-color="#ffd77c"/>
-      </linearGradient>
-      <radialGradient id="map-ground-shadow"><stop stop-color="#334565" stop-opacity=".33"/><stop offset="1" stop-color="#284862" stop-opacity="0"/></radialGradient>
-      <linearGradient id="map-paving" x2=".19" y2="1"><stop stop-color="#fffae6"/><stop offset="1" stop-color="#ffe6a5"/></linearGradient>
-    </defs>
-    <g fill="none" stroke-linecap="round">
-      <path d="${forestPath}" class="map-trail" stroke-width="30"/>
-      <path d="${forestPath}" stroke="#ffffe6" opacity=".79" stroke-width="10" stroke-dasharray="9 32"/>
-    </g>
-    <path d="${shoreShape}" transform="translate(0 23)" fill="#89f9fb"/>
-    <path d="${shoreShape}" class="map-foam" fill="#f6fffa"/>
-    <path d="${shoreShape}" fill="url(#map-sand)"/>
-    <path d="M-10 486 Q296 472 584 456 L1610 425 V611 Q1503 562 1401 621 C1228 711 1133 631 998 660 Q854 685 774 644 T585 630 Q450 691 263 641 T-10 659Z" fill="url(#map-turf)" stroke="#ddfa90" stroke-width="6"/>
-    <path d="${path}" fill="none" stroke="#90bc2c" stroke-width="60"/>
-    <path d="${path}" fill="none" stroke="#fff6b6" stroke-width="53"/>
-    <path d="${path}" fill="none" stroke="#ffd479" stroke-width="39"/>
-    <path d="${path}" fill="none" stroke="url(#map-paving)" stroke-width="14" stroke-linecap="round" stroke-dasharray="13 34"/>
-    ${spots(51,494,153,'#fffad6')}${spots(32,649,34,'#ecac52')}
-    <g class="map-prints">${tracks}</g>
-    ${shadows}
-    <g fill="none" stroke="#c9fffb" stroke-width="4" opacity=".84">
-      <ellipse cx="710" cy="793" rx="106" ry="14"/><ellipse cx="427" cy="854" rx="127" ry="18"/>
-      <ellipse cx="943" cy="874" rx="122" ry="19"/>
-    </g>
-    <g class="map-glints" fill="none" stroke="#cefffe" stroke-width="4" stroke-linecap="round">
-      <path d="M513 788 q30 6 71 -1 M537 800 h15 M1090 770 q73 5 111 -2 M1160 782 l17 -1 M152 747 q20 4 55 0 M766 880 q16 6 44 0 M788 893 h10 M1191 835 h28"/>
-    </g>
-    ${spots(28,750,226,'#98fcff')}
-  </svg>`;
-  island.querySelector('.map-terrain').innerHTML = ground +
-    art('train/img/tn_balloon',22.8,15.5,8.9,'map-aerostat','balloon') + art('train/img/tn_bird1',69.9,11,5.6,'map-bird','bird') +
-    trees.map(a=>tree(...a)).join('') +
-    art('chars/xm_snowman',30,47,7.6,'icy','friend') + art('chars/l_mushroom',30,47,7.6,'warm','friend') +
-    fence(63,43,2)+art('chars/tr_signal_green',68,44,4.5,'map-signal','signal');
+    art('chars/welcome_cloud',8.3,17,20,'sky-cloud','cloud') +
+    art('chars/welcome_cloud',51,18,18,'sky-cloud','cloud') +
+    art('chars/welcome_cloud',91.2,16,18,'sky-cloud','cloud') +
+    art('world/art/sky_sun',79,12.5,11,'map-sun','sun') +
+    art('chars/welcome_balloon',22.1,14.3,8.2,'map-aerostat','balloon') +
+    art('train/img/tn_bird1',70.8,7.1,6.5,'map-bird','bird');
+  // 두 폭의 지형 모두 왼쪽 건널목 28.625%, 오른쪽 71.375%, 선로 45.25%, 부두 41.2%예요.
+  const board = winter ? 'boardsnow' : 'board';
+  const wide = winter ? 'boardwidesnow' : 'boardwide';
+  island.querySelector('.map-terrain').innerHTML =
+    `<picture class="map-board"><source media="(min-aspect-ratio:19/10)" srcset="chars/island_${wide}.webp">
+      <img src="chars/island_${board}.webp" alt="" fetchpriority="high"></picture>` +
+    tree(3.8,42.9,17) + tree(9.7,43.7,11.4) + tree(74.6,41.6,9.6) +
+    prop('windmill',41.5,28,9.9,'mill') +
+    art(winter?'chars/xm_snowman':'chars/l_mushroom',22.9,43,8.4,'map-friend','friend') +
+    art('chars/tr_signal_green',67.6,43.3,4.2,'map-signal','signal') +
+    prop(winter?'tunnelsnow':'tunnel',95.7,49.9,23.7,'tunnel');
   island.querySelector('.map-foreground').innerHTML =
-    art('world/art/snowtunnel',96,46,20,'icy','tunnel')+art('chars/tr_tunnel',96,46,20,'warm','tunnel')+
-    fence(3,59,3)+fence(22,58,3)+fence(84,56,3)+art('train/img/tn_palm',95,62,14)+
-    plants.map(([x,y,w],i)=>art(i%3?'chars/l_flowers':'chars/l_bush',x,y,w,'','garden')).join('')+
-    art('chars/island_pier',44.3,80.5,20.7,'map-pier','pier')+
-    art('chars/ba_boat',38.5,82,9.1,'map-boat','boat')+
-    art('chars/p_coral',1,102,22)+art('chars/p_weed',14,105,13)+art('chars/p_rock',69,105,15)+art('chars/p_weed',72,104,13)+
-    art('chars/p_coral',99,106,21)+art('chars/p_rock',90.3,93,18,'map-gift-rock');
+    prop('fountain',50,65.8,13.8,'fountain') +
+    prop('beacon',72.4,73,7.8,'beacon') +
+    garden(34.8,56.8,7.8) + garden(61.2,57.2,7.4) + garden(24.3,66.1,9.3) +
+    garden(94.6,66.5,10.3) + garden(4,67,10.9) +
+    prop('pier',41.2,83.7,19.3,'pier') +
+    art('chars/ba_boat',33,83.8,8.9,'map-boat','boat') +
+    prop('duck',41.2,70.4,6.9,'duck');
+  // 물결은 늘 배와 나무 부두보다 뒤에 머물러요.
+  island.querySelector('.map-board').after(sea);
   // 한 번에 한 곳만 크게 반응해요. 길을 떠나거나 다른 곳을 누르면 깔끔하게 정리해요.
   const home = island.closest('#home');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,8 +63,8 @@
     running.clear();
     home.querySelectorAll('.map-particle,.map-rainbow').forEach(el => el.remove());
   }
-  function move(el, frames, duration, delay=0, transient=false) {
-    const motion = el.animate(frames, {duration,delay,fill:'both',easing:'ease-in-out'});
+  function move(el, frames, duration, delay=0, transient=false, easing='ease-in-out') {
+    const motion = el.animate(frames, {duration,delay,fill:'both',easing});
     running.add(motion);
     motion.onfinish = () => {
       running.delete(motion);
@@ -138,7 +90,7 @@
     band.setAttribute('aria-hidden','true');
     band.innerHTML = ['#ff729e','#ffae43','#fff065','#6df2a0','#45cbff','#ab8aff'].map((color,i) =>
       `<path d="M${16+12*i} 220 C${16+12*i} ${-52+16*i} ${464-12*i} ${-52+16*i} ${464-12*i} 220" fill="none" stroke="${color}" stroke-width="13"/>`).join('');
-    island.querySelector('.map-hills').after(band);
+    island.querySelector('.map-board').after(band);
     move(band,[{opacity:0,scale:'.7 .2'},{opacity:1,scale:'1 1',offset:.24},{opacity:1,offset:.77},{opacity:0}],3700,0,true);
   }
   const jump = (dx,dy) => [
@@ -159,10 +111,55 @@
       ],1540,i*185);
     }
   }
+  // 산책할 때만 길을 따라갈 좌표를 구해요. 가로·세로가 달라져도 길은 같은 비율로 이어져요.
+  // 부두에서 출발해 왼쪽은 버섯집, 오른쪽은 화실을 찾아가요.
+  let right = false;
+  function parade(btn) {
+    const route = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const path = right
+      ? 'C704 638 758 660 800 662 S888 638 946 614 C1040 582 1094 556 1159 561'
+      : 'C548 609 523 569 441 561';
+    route.setAttribute('d','M659 704 C637 671 669 654 652 613 '+path+(right
+      ? ' C1140 524 1142 509 1142 456 C1142 402 1151 372 1137 354 C1257 380 1333 344 1363 300'
+      : ' C460 524 458 509 458 456 C458 402 449 372 463 354 C343 380 267 344 237 300'));
+    const length = route.getTotalLength(), duration = length * 8.9;
+    // 3.4초 입역 중에 눌러도 기차가 먼저 지나가고 오리들이 건너요.
+    const trip = [], facing = [];
+    for (let i=0;i<=80;i++) {
+      const t = i/80, p = route.getPointAtLength(length*t);
+      const ahead = route.getPointAtLength(Math.min(length,length*t+8));
+      const uphill = p.y - ahead.y > 5;
+      trip.push({transform:`translate3d(${p.x/16}vw,${p.y/10}vh,0)`,opacity:Math.min(1,t*40,(1-t)*13)});
+      facing.push({opacity:uphill ? 1 : 0});
+    }
+    for (let i=0;i<3;i++) {
+      const bird = document.createElement('span');
+      bird.className='map-particle map-parade';
+      bird.style.width = (i ? 4.7 : 6.9)+'vmin';
+      bird.innerHTML=`<span style="scale:${right?1:-1} 1"><img src="chars/island_walk.webp" alt=""><img src="chars/island_tail.webp" alt=""></span>`;
+      home.appendChild(bird);
+      const [side,back] = bird.querySelectorAll('img');
+      move(back, facing, duration, i*482, false, 'steps(1)');
+      move(side, facing.map(f=>({opacity:1-f.opacity})), duration, i*482, false, 'steps(1)');
+      move(bird, trip, duration, i*482, true, 'linear');
+    }
+    move(btn.firstElementChild,[{opacity:0},{opacity:0,offset:.94},{opacity:1}],duration+1000);
+    right=!right;
+  }
+  function splash(x,y) {
+    for (let i=-4;i<=4;i++) {
+      const drop = document.createElement('i');
+      drop.className='map-particle map-drop';
+      drop.style.left=x+'px';drop.style.top=y+'px';
+      home.appendChild(drop);
+      move(drop, jump(1.46*i,-10+Math.abs(i)*1.55),1270,102*Math.abs(i),true);
+    }
+    fly('world/art/fo_star',x,y,5.4,jump(0,-13),1500,0);
+  }
   let nextFriend = 0;
   island.querySelector('.map-signal').setAttribute('aria-pressed','false');
   const friends = ['train/img/p_bear','train/img/p_cat','train/img/p_fox','train/img/p_chick'];
-  const sounds = {sun:'pick',cloud:'bubble',balloon:'pick',bird:'peek',grove:'tap',friend:'giggle',garden:'pick',tunnel:'peek',signal:'drop',pier:'bubble',boat:'bubble'};
+  const sounds = {sun:'pick',cloud:'bubble',balloon:'pick',bird:'peek',grove:'tap',friend:'giggle',garden:'pick',tunnel:'peek',signal:'drop',pier:'bubble',boat:'bubble',mill:'pick',fountain:'bubble',beacon:'pick',duck:'pick'};
   island.addEventListener('click', e => {
     const btn = e.target.closest('button[data-map]');
     if (!btn || home.inert || !home.classList.contains('on') || sleeping) return;
@@ -182,6 +179,7 @@
       move(img,[{opacity:1},{opacity:.62},{opacity:1}],300);
       return;
     }
+    if (kind==='duck') return parade(btn);
     const bounce = [{scale:1},{scale:'1.12 .83'},{scale:'.94 1.12'},{scale:1}];
     move(img,bounce,480);
     switch(kind) {
@@ -210,6 +208,27 @@
             {opacity:0,scale:.5},{opacity:1,scale:1,offset:.18},
             {opacity:0,translate:`${i*1.6}vmin 12vmin`,rotate:'100deg'}
           ],1120+Math.abs(i)*126,Math.abs(i)*64);
+        break;
+      case 'mill':
+        move(btn.querySelector('.map-rotor'),[{rotate:'0deg'},{rotate:'720deg'}],2500);
+        flutter(x,y,'chars/st_butterfly',2);
+        break;
+      case 'fountain':
+        splash(x,y);
+        break;
+      case 'beacon':
+        move(btn,[{filter:'none'},{filter:'drop-shadow(0 0 1vmin #fff463) brightness(1.15)'},{filter:'none'}],1450);
+        for (const dir of [-1,1]) {
+          const ray=document.createElement('span');
+          ray.className='map-particle map-beam';
+          ray.style.cssText=`left:${x}px;top:${y-rect.height*.26}px;scale:${dir} 1`;
+          home.append(ray);
+          move(ray,[{opacity:0,rotate:'-32deg'},{opacity:1,rotate:'-12deg',offset:.43},{opacity:0,rotate:'6deg'}],1580,0,true);
+        }
+        for (let i=0;i<5;i++) fly('world/art/fo_star',x,y-rect.height*.26,3.5,[
+          {opacity:0,scale:.3},{opacity:1,scale:1,offset:.22},
+          {opacity:0,translate:`${(i-2)*6}vmin ${Math.abs(i-2)*3-10}vmin`,rotate:'90deg',scale:.7}
+        ],1200,i*166);
         break;
       case 'garden':
         flutter(x,y,'chars/st_butterfly');
