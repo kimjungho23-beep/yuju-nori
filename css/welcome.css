@@ -71,46 +71,33 @@
 @keyframes w-twinkle {50%{transform:scale(.6) rotate(40deg);opacity:.58}}
 @keyframes w-steam {0%{transform:translateY(-10%) scale(.24);opacity:0}15%{opacity:.95}65%{opacity:.53}100%{transform:translate(-480%,-235%) scale(1.84);opacity:0}}
 
-/* 기차가 오른쪽으로 달리면 아래의 구름이 들어왔다가 놀이 지도의 양옆으로 걷혀요. */
-#welcome .w-wipe {top:-15%;height:130%;width:58%;background:#fbfeff;visibility:hidden}
-#welcome .w-wipe i {border-radius:50%;background:radial-gradient(ellipse at 40% 49%,#fbfeff 55%,#e2f6ff 86%);width:59%;height:41%;right:-20%}
-#welcome .w-wipe i:first-child {top:-3%}
-#welcome .w-wipe i:nth-child(2) {top:19%;right:-28%}
-#welcome .w-wipe i:nth-child(3) {top:44%}
-#welcome .w-wipe i:last-child {top:66%;right:-31%}
-#welcome .w-left {left:0}
-#welcome .w-right {right:0;scale:-1 1}
-#welcome .w-hello {left:50%;top:50%;width:1.7em;aspect-ratio:467/344;translate:-50% -50%;opacity:0}
-#welcome .w-cloud-face {width:100%;filter:drop-shadow(0 .035em .06em #68b1e770)}
-#welcome .w-left-star {width:22%;left:-14%;top:2%;rotate:-18deg}
-#welcome .w-right-star {width:17%;right:-10%;top:66%;rotate:22deg}
-#welcome.w-leaving .w-hello {animation:w-smile .51s .4s ease-in-out both}
-@keyframes w-smile {0%,100%{opacity:0;transform:scale(.5)}35%,68%{opacity:1;transform:scale(1)}}
-#welcome.w-leaving .w-wipe {visibility:visible;animation:w-cloud 1.35s ease-in-out both}
-#welcome.w-leaving .w-view {animation:w-push .68s ease-in both}
-#welcome.w-leaving .w-train {animation:w-depart .78s ease-in both}
-#welcome.w-leaving .w-brand {animation:w-up .55s ease-in both}
-#welcome.w-leaving .w-action {animation:w-down .36s ease-in both}
-#home.w-arriving {transform-origin:49% 44%;animation:w-arrive 1.08s .71s cubic-bezier(.32,.49,.21,1) both}
-#home.w-arriving .map-cars {animation:w-park 1.04s .74s cubic-bezier(.32,.4,.28,1) both}
-#home.w-arriving .v73-mark b,#home.w-arriving #gift b {animation:w-label .44s 1.23s ease-out both}
-@keyframes w-depart {15%{transform:translate(2%,.5%)}100%{transform:translate(86%,28%) scale(1.24)}}
-@keyframes w-up {100%{transform:translateY(-140%)}}
-@keyframes w-down {100%{transform:translateY(170%);opacity:0}}
-@keyframes w-push {0%{transform:scale(1)}99%{opacity:1}100%{transform:scale(1.23);opacity:0}}
-@keyframes w-cloud {
-  0%,15% {transform:translateX(-135%)}
-  45%,52% {transform:translateX(0)}
-  100% {transform:translateX(-135%)}
+/* 처음에 두 장면을 그려 둔 뒤, 구름을 경계로 첫 화면을 한 번만 밀어내요.
+   배경을 크게 확대하거나 겹치는 동안 투명하게 만들지 않아요. */
+#welcome {isolation:isolate;overflow:visible;will-change:transform}
+#welcome .w-view {background-color:#82d7fa;transform:translateZ(0)}
+#welcome .w-brand {transform:translateZ(0)}
+#welcome .w-mist {
+  top:0;bottom:0;left:-5%;width:10%;background:#f8fcff;
+  transform:translate3d(-140%,0,0);border-radius:48%;visibility:hidden
 }
-@keyframes w-arrive {0%{transform:scale(1.84)}100%{transform:none}}
-@keyframes w-park {0%{transform:translateX(-137%)}86%{transform:translateX(1%)}100%{transform:none}}
-@keyframes w-label {0%{opacity:0;transform:translateY(20%) scale(.8)}75%{opacity:1;transform:scale(1.05)}100%{transform:none}}
+#welcome .w-mist::before {
+  content:"";position:absolute;inset:-20% -26%;
+  background:radial-gradient(ellipse closest-side,#f8fcff 76%,#e2f6ff 98%,transparent 100%) center / 100% 24% repeat-y
+}
+#welcome .w-cloud-face {width:125%;left:-12.5%;top:50%;translate:0 -50%}
+#welcome.w-leaving {animation:w-slide .93s .09s cubic-bezier(.45,.06,.3,1) both}
+#welcome.w-leaving .w-mist {visibility:visible;animation:w-mist .66s ease-out both}
+#welcome.w-leaving .w-action {animation:w-down .29s ease-in both}
+#home.w-arriving .map-cars {animation:w-park 1.2s .24s cubic-bezier(.26,.39,.25,1) both}
+@keyframes w-slide {from{transform:translate3d(0,0,0)}to{transform:translate3d(121%,0,0)}}
+@keyframes w-mist {0%{transform:translate3d(-140%,0,0)}29%,100%{transform:translate3d(0,0,0)}}
+@keyframes w-down {100%{transform:translateY(170%);opacity:0}}
+@keyframes w-park {0%{transform:translate3d(-181%,0,0)}86%{transform:translate3d(1%,0,0)}100%{transform:none}}
 @media (max-aspect-ratio: 3/2) {
   #welcome .w-brand {top:6%}
 }
 @media (prefers-reduced-motion:reduce) {
-  #welcome *,#home.w-arriving,#home.w-arriving * {animation:none!important}
+  #welcome,#welcome *,#home.w-arriving .map-cars {animation:none!important}
   #welcome.w-leaving {opacity:0;transition:opacity .15s}
-  #welcome.w-leaving .w-wipe {visibility:hidden}
+  #welcome.w-leaving .w-mist {visibility:hidden}
 }

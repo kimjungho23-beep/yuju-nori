@@ -1,6 +1,8 @@
 # 유주네 마을 1.0 안드로이드 빌드
 
-Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 5`
+Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 6`
+
+빌드 6에서는 첫 터치 후 기차가 마을역으로 들어올 때 지도를 고정해 두고 그 위의 시작 화면만 이동합니다. 다른 놀이의 배경은 지도를 열 때 미리 띄우지 않습니다.
 
 빌드 5에서는 첫 화면의 기차가 놀이 지도 가운데의 역에 도착합니다. 각 건물과 배를 누르면 놀이가 열립니다. 큰 화면에서 운영체제가 세로 창을 유지하면 가로 놀이판 위쪽에 회전 안내가 나타납니다.
 

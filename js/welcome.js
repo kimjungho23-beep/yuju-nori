@@ -19,6 +19,7 @@
     const colors = [['#ff8974','#ff4747','#ce3535'],['#ffd444','#ff9b0a','#dc6815'],['#75ebaa','#17bf87','#139876'],['#6cdfff','#2399f9','#1b72cf'],['#ff9ecb','#fa569a','#d33679']][i];
     return `<g transform="translate(${x} ${y}) rotate(${[-12,-6,0,5,12][i]})">
       <linearGradient id="candy${i}" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient>
+      <text y="3" stroke="#fffdf1" stroke-width="23" fill="#fffdf1">${ch}</text>
       <text y="5" stroke="${colors[2]}" stroke-width="4" fill="${colors[2]}">${ch}</text>
       <text stroke="url(#candy${i})" stroke-width="2" fill="url(#candy${i})">${ch}</text>
     </g>`;
@@ -56,7 +57,6 @@
     const x = (i * 437) % 2500, y = 13 + (i * 83) % 200;
     return `<i style="left:${em(x)};bottom:${em(y)};rotate:${i%3*12-14}deg"></i>`;
   }).join('');
-  const cloud = side => `<span class="w-wipe ${side}">${[0,1,2,3].map(() => '<i></i>').join('')}</span>`;
   entry.innerHTML = `
     <span class="w-view">
       ${loop('w-clouds',scenery('world/art/cloud_wide',-5,270,52)+scenery('world/art/cloud_small',561,171,133)+scenery('world/art/cloud_wide',1410,248,76)+scenery('world/art/cloud_small',2006,186,26))}
@@ -74,19 +74,13 @@
     </span>
     <span class="w-brand">
       <svg viewBox="-24 -12 880 300" aria-hidden="true">
-        <defs><filter id="w-border" x="-20%" y="-20%" width="140%" height="155%" color-interpolation-filters="sRGB">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="9" result="edge"/>
-          <feFlood flood-color="#fffdf1"/><feComposite in2="edge" operator="in" result="rim"/>
-          <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter></defs>
-        <g font-family="Jua,sans-serif" font-size="184" text-anchor="middle" stroke-linejoin="round" filter="url(#w-border)">${letters}</g>
+        <g font-family="Jua,sans-serif" font-size="184" text-anchor="middle" stroke-linejoin="round">${letters}</g>
       </svg>
       ${img('world/art/fo_star','w-star one')}${img('world/art/fo_star','w-star two')}
       <i class="w-glint"></i><i class="w-glint"></i>
     </span>
     <span class="w-action"><span class="w-go"><i></i>놀러 가기</span></span>
-    ${cloud('w-left')}${cloud('w-right')}
-    <span class="w-hello">${img('world/art/cloud_face','w-cloud-face')}${img('world/art/fo_star','w-left-star')}${img('world/art/fo_star','w-right-star')}</span>`;
+    <span class="w-mist">${img('world/art/cloud_face','w-cloud-face')}</span>`;
   // 스타일이 아직 오지 않은 짧은 순간에도 첫 탭을 받아 둬요.
   entry.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#91dfff;border:0;overflow:hidden';
   for (const child of entry.children) child.hidden = true;
@@ -99,9 +93,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const track = entry.querySelector('canvas').getContext('2d');
   // 프레임별 이동량 대신 시계로 침목 간격을 정해 60Hz와 120Hz에서 같은 속도로 달려요.
-  let lastFrame = -50;
+  let lastFrame = -50, stopTrack = false;
   function railway(now) {
-    if (!entry.isConnected) return;
+    if (stopTrack || !entry.isConnected) return;
     if (!reduced) requestAnimationFrame(railway);
     if (now-lastFrame < 15) return;
     lastFrame = now;
@@ -143,13 +137,14 @@
       window.APP?.vibration?.pulse();
     }
     home.classList.add('w-arriving');
+    setTimeout(() => { stopTrack = true; }, quick ? 0 : 870);
     setTimeout(() => {
       entry.remove();
       home.inert = false;
       home.classList.remove('w-arriving');
       document.removeEventListener('visibilitychange', enter);
       if (!sleeping) hiOnce();
-    }, quick ? 160 : 1800);
+    }, quick ? 160 : 1500);
   }
   entry.onclick = () => {
     if (requested) return;
