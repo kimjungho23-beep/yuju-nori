@@ -35,7 +35,7 @@ class Static(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if '..' in path or not re.fullmatch(r'/(?:(?:index|classic)\.html|manifest\.json|sw\.js|(?:chars|music|icons|voice|css|js|sfx|world|train)/[A-Za-z0-9_./-]+)?', path):
+        if '..' in path or not re.fullmatch(r'/(?:(?:index|classic)\.html|manifest\.json|sw\.js|(?:offline|chars|music|icons|voice|css|js|sfx|world|train)/[A-Za-z0-9_./-]+)?', path):
             self.send_error(404)
             return None
         return super().send_head()

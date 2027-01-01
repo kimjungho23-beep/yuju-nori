@@ -10,7 +10,7 @@
 //   2. 다 받고 하나하나 맞춰 본 뒤에야 새 버전이 설치돼요. 받다가 끊기면 쓰던 버전이 그대로 남고, 받은 것은 다음에 이어 써요.
 //   3. 새 버전은 기다렸다가 아무도 안 볼 때만 바뀌어요. 화면이 'go'를 보내야 넘어가요(index.html의 지킴이, world/shell.js의 swap, classic.html).
 //   4. 앱은 늘 저장본으로 열어요. 인터넷을 기다리지 않아요.
-const VERSION = 'v109';
+const VERSION = 'v110';
 importScripts('./world/files.js');   // self.YJ_FILES = { v: 버전, f: { '경로': '해시' } }
 
 const STORE = 'yuju-files-1', FONT = 'yuju-font-1', OLD = /^yuju-(v\d+|music-2)$/;   // OLD: v81까지 쓰던 저장소
@@ -30,7 +30,27 @@ async function hash(p, buf) {
 }
 const answer = (p, buf) => new Response(buf, { headers: { 'Content-Type': TYPE[p.split('.').pop().toLowerCase()] || 'application/octet-stream', 'Content-Length': String(buf.byteLength), 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' } });   // no-cache: 브라우저가 지난 버전 것을 기억해 쓰지 않고 늘 여기에 물어보게
 // 해시가 맞을 때만 저장
-async function keep(c, p, res) { if (!res || res.status !== 200) return false; const buf = await res.arrayBuffer(); if (await hash(p, buf) !== FILES[p]) return false; await c.put(keyOf(p), answer(p, buf)); return true; }
+async function keepBytes(c, p, buf) {
+  if (await hash(p, buf) !== FILES[p]) return false;
+  await c.put(keyOf(p), answer(p, buf)); return true;
+}
+async function keep(c, p, res) {
+  return !!res && res.status === 200 && keepBytes(c, p, await res.arrayBuffer());
+}
+// 작은 파일마다 연결을 기다리지 않게 묶어서 받아요. 묶음 원본은 브라우저나 앱에 남기지 않아요.
+// 묶음 내용과 파일별 해시를 모두 확인하고 원래 주소에 하나씩 저장하므로 다음 업데이트는 달라진 파일만 받으면 돼요.
+async function keepBatch(c, name, h, parts, paths) {
+  const r = await fetch(abs(name) + '?h=' + h, { cache:'no-store', priority:'low', ...till(45000) });
+  if (r.status !== 200) return false;
+  const data = await r.arrayBuffer();
+  if (await hash(name, data) !== h || data.byteLength !== parts.reduce((sum, [, n]) => sum + n, 0)) return false;
+  let at = 0;
+  for (const [i, n] of parts) {
+    if (!await keepBytes(c, paths[i], data.slice(at, at + n))) return false;
+    at += n;
+  }
+  return true;
+}
 
 // v81에서 처음 넘어올 때는 화면이 먼저 켜지게 비켜 줘요. 화면이 받는 새 파일(world/)이 1.5초 동안 늘지 않으면 받기 시작해요(늦어도 12초 뒤).
 // 화면이 받은 것은 옛 저장소에 들어 있어서, 다시 받지 않고 옮겨 와요
@@ -39,12 +59,28 @@ async function aside(olds) {
 }
 // 목록에 있는 것을 모두 갖추기: 이미 있는 것은 건너뛰고, 옛 저장소에 같은 내용이 있으면 옮기고, 없는 것만 받아요
 async function fill() {
-  const c = await caches.open(STORE), have = new Set((await c.keys()).map(r => r.url)), todo = Object.keys(FILES).filter(p => !have.has(keyOf(p)));
-  const olds = await Promise.all((await caches.keys()).filter(k => OLD.test(k)).map(k => caches.open(k))); if (olds.length && todo.length) await aside(olds);
+  const c = await caches.open(STORE), have = new Set((await c.keys()).map(r => r.url)), paths = Object.keys(FILES);
+  const missing = new Set(paths.filter(p => !have.has(keyOf(p))));
+  const olds = await Promise.all((await caches.keys()).filter(k => OLD.test(k)).map(k => caches.open(k))); if (olds.length && missing.size) await aside(olds);
   // 지난 버전이 받아 둔 녹음을 그대로 쓸 수 있으면 서버에 다시 요청하지 않아요.
   const saved = await caches.open('yuju-voice-g5');
   const recorded = new Set((await saved.keys()).map(r => r.url));
-  let i = 0, fail = null;
+  // 일부만 비었거나 전 버전 녹음이 있으면 해당 묶음을 건너뛰고 없는 파일만 받아요.
+  const batches = [];
+  if (!olds.length) for (const [name, h, parts] of self.YJ_FILES.b || []) {
+    if (!parts.every(([i]) => missing.has(paths[i]) && !recorded.has(abs(paths[i])))) continue;
+    for (const [i] of parts) missing.delete(paths[i]);
+    batches.push([name, h, parts]);
+  }
+  const todo = [...missing];
+  let i = 0, fail = null, next = 0;
+  const batch = async () => {
+    while (next < batches.length && !fail) {
+      const [name, h, parts] = batches[next++];
+      try { if (await keepBatch(c, name, h, parts, paths)) continue; } catch { /* 원본으로 다시 시도 */ }
+      for (const [id] of parts) todo.push(paths[id]);
+    }
+  };
   const run = async () => {
     while (i < todo.length && !fail) {
       const p = todo[i++]; let ok = false;
@@ -60,7 +96,10 @@ async function fill() {
   // 작은 그림과 녹음이 많아요. 느린 망과 데이터 절약 모드에서는 한꺼번에 받는 수를 줄여요.
   const net = self.navigator.connection;
   const lanes = net?.saveData || /2g|3g/.test(net?.effectiveType || '') ? 4 : 12;
-  await Promise.all(Array.from({ length: lanes }, run));
+  const together = Math.min(batches.length, lanes === 4 ? 1 : 3);
+  await Promise.all([...Array.from({length: lanes - together}, run), ...Array.from({length: together}, batch)]);
+  // 개별 파일이 먼저 끝난 다음 묶음이 실패한 경우도 원본으로 복구해요.
+  if (!fail && i < todo.length) await Promise.all(Array.from({length: lanes}, run));
   if (fail) throw Error('받지 못했거나 목록과 내용이 다름: ' + fail);
   const now = new Set((await c.keys()).map(r => r.url)); for (const p in FILES) if (!now.has(keyOf(p))) throw Error('저장되지 않음: ' + p);
 }

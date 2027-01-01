@@ -56,9 +56,36 @@ let was = { v: '', f: {} }; try { was = JSON.parse(fs.readFileSync(at(OUT), 'utf
 const all = LISTS.flatMap(walk), files = all.filter(p => !skip(p)).sort(), now = {}, size = {}; let sum = 0, code = '';
 for (const p of files) { const b = bytes(p); now[p] = hash(b); size[p] = b.length; sum += b.length; if (/^world\/.*\.(js|json|css)$|^index\.html$/.test(p)) code += b.toString('utf8') + '\n'; }
 
+// 처음 설치할 때만 쓰는 작은 파일 묶음. 크기와 순번은 이번 파일 목록(f)을 기준으로 해요.
+// 이름별로 자리를 정해 파일 하나를 고쳐도 다른 묶음이 줄줄이 달라지지 않아요.
+const bins = new Map(), batches = [];
+files.forEach((p, i) => {
+  const kind = p.startsWith('voice/g5/') ? 'voice' :
+    size[p] <= 32768 && p.endsWith('.webp') ? 'art' :
+    size[p] <= 32768 && /^(world\/)?sfx\/[^/]+\.mp3$/.test(p) ? 'fx' : '';
+  if (!kind) return;
+  const id = parseInt(hash(Buffer.from(p)).slice(0, 4), 16) % (kind === 'fx' ? 6 : 16);
+  const name = 'offline/' + kind + '-' + String(id).padStart(2, '0') + '.bin';
+  if (!bins.has(name)) bins.set(name, []);
+  bins.get(name).push([i, size[p]]);
+});
+if (!check) fs.mkdirSync(at('offline'), { recursive: true });
+let packed = 0;
+for (const name of [...bins.keys()].sort()) {
+  const parts = bins.get(name), data = Buffer.concat(parts.map(([i]) => bytes(files[i])));
+  const path = at(name);
+  if (!fs.existsSync(path) || !fs.readFileSync(path).equals(data)) {
+    if (check) warn('설치 묶음이 달라요 ' + name + ' → node tools/world/list.mjs');
+    else fs.writeFileSync(path, data);
+  }
+  packed += parts.length;
+  batches.push([name, hash(data), parts]);
+}
+say('  첫 설치용 묶음 ' + batches.length + '개 · 작은 파일 ' + packed + '개 · 처음 받을 파일 ' + (files.length - packed + batches.length) + '개');
+
 // 고쳐진 것 보여 주기
 const add = files.filter(p => !(p in was.f)), mod = files.filter(p => p in was.f && was.f[p] !== now[p]), del = Object.keys(was.f).filter(p => !(p in now)), get = [...add, ...mod].reduce((n, p) => n + size[p], 0);
-const same = !add.length && !mod.length && !del.length && was.v === v, few = L => L.slice(0, 8).join(', ') + (L.length > 8 ? ` … 모두 ${L.length}개` : '');
+const same = !add.length && !mod.length && !del.length && was.v === v && JSON.stringify(was.b) === JSON.stringify(batches), few = L => L.slice(0, 8).join(', ') + (L.length > 8 ? ` … 모두 ${L.length}개` : '');
 const by = {}; for (const p of files) { const k = p.includes('/') ? p.split('/')[0] : '맨 위'; (by[k] = by[k] || [0, 0])[0]++; by[k][1] += size[p]; }
 say(`${v} · 파일 ${files.length}개 · ${mb(sum)}`); say('  ' + Object.entries(by).map(([k, [n, b]]) => `${k} ${n}개 ${mb(b)}`).join(' · '));
 if (same) say('  지난 목록과 똑같아요'); else { if (was.v !== v) say(`  버전 ${was.v || '(없음)'} → ${v}`); if (add.length) say('  새로 생김: ' + few(add)); if (mod.length) say('  바뀜: ' + few(mod)); if (del.length) say('  없어짐: ' + few(del)); say(`  지난 버전에서 새로 받을 양: ${mb(get)}`); }
@@ -79,9 +106,9 @@ console.log('끝');`;
 { const r = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', '--input-type=module', '-e', TRY, ...files.filter(p => /^world\/.*\.(js|json)$/.test(p))], { cwd: ROOT, encoding: 'utf8' }), L = (r.stdout || '').split('\n').filter(Boolean); if (L.pop() !== '끝') warn('코드가 서로 맞는지 볼 수 없었어요. 노드 판을 확인해 주세요: ' + String(r.error || r.stderr || '').slice(0, 200)); else for (const t of L) warn('이대로 올리면 안 켜져요: ' + t); }
 
 // 목록에는 있는데 커밋에 안 담기면, 태블릿이 그 파일을 못 받아 새 버전이 통째로 설치되지 않아요
-const left = [...new Set(git('status', '--porcelain', '--no-renames', '--untracked-files=all', '--', ...LISTS, 'sw.js').map(l => l.slice(3)).filter(p => p in now || p === OUT || p === 'sw.js'))];
+const left = [...new Set(git('status', '--porcelain', '--no-renames', '--untracked-files=all', '--', ...LISTS, 'sw.js', 'offline').map(l => l.slice(3)).filter(p => p in now || p === OUT || p === 'sw.js' || bins.has(p)))];
 if (left.length) say(`  아직 커밋에 없는 것 ${left.length}개: ${few(left)}\n    → 이 목록과 함께 커밋해야 태블릿이 새 버전을 받을 수 있어요`);
 
 if (check) { if (!same) warn('목록이 지금 파일과 달라요 → node tools/world/list.mjs'); say(bad ? `고칠 것 ${bad}개` : '모두 맞아요'); process.exit(bad ? 1 : 0); }
-fs.writeFileSync(at(OUT), `// 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요\nself.YJ_FILES={"v":"${v}","f":{\n${files.map(p => JSON.stringify(p) + ':"' + now[p] + '"').join(',\n')}\n}};\n`);
+fs.writeFileSync(at(OUT), `// 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요\nself.YJ_FILES={"v":"${v}","f":{\n${files.map(p => JSON.stringify(p) + ':"' + now[p] + '"').join(',\n')}\n},"b":[\n${batches.map(pack => JSON.stringify(pack)).join(',\n')}\n]};\n`);
 say(`  ${OUT}를 만들었어요` + (bad ? ` (살펴볼 것 ${bad}개)` : ''));

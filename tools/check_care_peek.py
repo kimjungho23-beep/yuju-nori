@@ -35,7 +35,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if not re.fullmatch(r'/(?:index\.html|classic\.html|manifest\.json|sw\.js|(?:chars|js|css|music|icons|sfx|voice|world|train)/[A-Za-z0-9_./-]+)?',path) or '..' in path:
+        if not re.fullmatch(r'/(?:index\.html|classic\.html|manifest\.json|sw\.js|(?:offline|chars|js|css|music|icons|sfx|voice|world|train)/[A-Za-z0-9_./-]+)?',path) or '..' in path:
             self.send_error(404)
             return None
         return super().send_head()

@@ -43,7 +43,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             super().handle()
     def send_head(self):
         path=urlsplit(self.path).path
-        if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|sw\.js|manifest\.json|(?:chars|js|css|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?',path):
+        if '..' in path or not re.fullmatch(r'/(?:index\.html|classic\.html|sw\.js|manifest\.json|(?:offline|chars|js|css|music|icons|sfx|voice|world|train)/[a-zA-Z0-9_./-]+)?',path):
             self.send_error(404)
             return None
         # 브라우저가 앞의 긴 무음을 건너뛰도록 실제 서버처럼 MP3 구간 요청에 응답한다.
