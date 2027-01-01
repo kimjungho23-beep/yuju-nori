@@ -1,0 +1,77 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+def keySettings = new File(System.getenv('YJ_KEYSTORE_PROPERTIES') ?:
+        new File(System.getProperty('user.home'), '.yjstudio/yujutown/keystore.properties').path)
+def upload = new Properties()
+if (keySettings.isFile()) {
+    keySettings.withReader('UTF-8') { upload.load(it) }
+}
+def uploadKey = upload.storeFile ? new File(upload.storeFile) : null
+if (uploadKey && !uploadKey.isAbsolute()) {
+    uploadKey = new File(keySettings.absoluteFile.parentFile, upload.storeFile)
+}
+def canSign = uploadKey?.isFile() && upload.storePassword && upload.keyAlias && upload.keyPassword
+
+// 서명 설정이 없는 PC에서도 디버그 빌드와 동기화는 작동해야 해요.
+def checkSigning = tasks.register('checkUploadKey') {
+    doLast {
+        if (!canSign) throw new GradleException('Missing release upload key. See docs/android.md.')
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn(checkSigning) }
+
+android {
+    namespace = "com.yjstudio.yujutown"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = "com.yjstudio.yujutown"
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = 1
+        versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (canSign) {
+            release {
+                storeFile = uploadKey
+                storePassword = upload.storePassword
+                keyAlias = upload.keyAlias
+                keyPassword = upload.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (canSign) signingConfig = signingConfigs.release
+            minifyEnabled = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.webkit:webkit:${rootProject.ext.androidxWebkitVersion}"
+    implementation "androidx.activity:activity:${rootProject.ext.androidxActivityVersion}"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'

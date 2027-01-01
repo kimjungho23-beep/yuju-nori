@@ -1,0 +1,19 @@
+{
+  "appId": "com.yjstudio.yujutown",
+  "appName": "유주네 마을",
+  "webDir": "dist_store",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true
+    }
+  },
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "loggingBehavior": "debug"
+  }
+}

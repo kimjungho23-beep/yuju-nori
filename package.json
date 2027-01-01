@@ -1,0 +1,21 @@
+{
+  "name": "yujutown-android",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:store": "node tools/build_store.mjs --release",
+    "capacitor:sync:before": "node tools/android.mjs before-sync",
+    "android:sync": "node tools/android.mjs sync",
+    "android:debug": "node tools/android.mjs debug",
+    "android:release": "node tools/android.mjs release",
+    "android:all": "node tools/android.mjs all",
+    "android:check": "node tools/android.mjs check"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
