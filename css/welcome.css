@@ -84,36 +84,33 @@
 #welcome .w-cloud-face {width:100%;filter:drop-shadow(0 .035em .06em #68b1e770)}
 #welcome .w-left-star {width:22%;left:-14%;top:2%;rotate:-18deg}
 #welcome .w-right-star {width:17%;right:-10%;top:66%;rotate:22deg}
-#welcome.w-leaving .w-hello {animation:w-smile .5s .44s ease-in-out both}
+#welcome.w-leaving .w-hello {animation:w-smile .51s .4s ease-in-out both}
 @keyframes w-smile {0%,100%{opacity:0;transform:scale(.5)}35%,68%{opacity:1;transform:scale(1)}}
-#welcome.w-leaving .w-wipe {visibility:visible;animation:w-cloud 1.24s ease-in-out both}
+#welcome.w-leaving .w-wipe {visibility:visible;animation:w-cloud 1.35s ease-in-out both}
 #welcome.w-leaving .w-view {animation:w-push .68s ease-in both}
 #welcome.w-leaving .w-train {animation:w-depart .78s ease-in both}
 #welcome.w-leaving .w-brand {animation:w-up .55s ease-in both}
 #welcome.w-leaving .w-action {animation:w-down .36s ease-in both}
-#home.w-arriving .v73-mark {animation:w-arrive .56s .64s ease-out both}
+#home.w-arriving {transform-origin:49% 44%;animation:w-arrive 1.08s .71s cubic-bezier(.32,.49,.21,1) both}
+#home.w-arriving .map-cars {animation:w-park 1.04s .74s cubic-bezier(.32,.4,.28,1) both}
+#home.w-arriving .v73-mark b,#home.w-arriving #gift b {animation:w-label .44s 1.23s ease-out both}
 @keyframes w-depart {15%{transform:translate(2%,.5%)}100%{transform:translate(86%,28%) scale(1.24)}}
 @keyframes w-up {100%{transform:translateY(-140%)}}
 @keyframes w-down {100%{transform:translateY(170%);opacity:0}}
 @keyframes w-push {0%{transform:scale(1)}99%{opacity:1}100%{transform:scale(1.23);opacity:0}}
 @keyframes w-cloud {
-  0%,23% {transform:translateX(-135%)}
-  50%,54% {transform:translateX(0)}
+  0%,15% {transform:translateX(-135%)}
+  45%,52% {transform:translateX(0)}
   100% {transform:translateX(-135%)}
 }
-@keyframes w-arrive {0%{scale:.75}70%{scale:1.04}100%{scale:1}}
+@keyframes w-arrive {0%{transform:scale(1.84)}100%{transform:none}}
+@keyframes w-park {0%{transform:translateX(-137%)}86%{transform:translateX(1%)}100%{transform:none}}
+@keyframes w-label {0%{opacity:0;transform:translateY(20%) scale(.8)}75%{opacity:1;transform:scale(1.05)}100%{transform:none}}
 @media (max-aspect-ratio: 3/2) {
   #welcome .w-brand {top:6%}
 }
-@media (orientation:portrait) {
-  #welcome .w-brand {width:8.2em;top:20%}
-  #welcome .w-go {font-size:7.6vw}
-  #welcome .w-action {top:79%}
-  #welcome .w-balloon {width:1.3em;top:6%}
-  #welcome .w-sun {width:1.6em;top:8%}
-}
 @media (prefers-reduced-motion:reduce) {
-  #welcome *,#home.w-arriving .v73-mark {animation:none!important}
+  #welcome *,#home.w-arriving,#home.w-arriving * {animation:none!important}
   #welcome.w-leaving {opacity:0;transition:opacity .15s}
   #welcome.w-leaving .w-wipe {visibility:hidden}
 }

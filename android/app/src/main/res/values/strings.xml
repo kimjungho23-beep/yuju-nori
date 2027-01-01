@@ -3,6 +3,7 @@
     <string name="app_name">유주네 마을</string>
     <string name="title_activity_main">@string/app_name</string>
     <string name="back_again">한 번 더 누르면 마을을 나가요.</string>
+    <string name="turn_landscape">화면을 가로로 돌려 주세요</string>
     <string name="package_name" translatable="false">com.yjstudio.yujutown</string>
     <string name="custom_url_scheme" translatable="false">com.yjstudio.yujutown</string>
 </resources>

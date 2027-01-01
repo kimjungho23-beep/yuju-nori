@@ -1,0 +1,64 @@
+/* 지도의 가로·세로는 게임판 기준. 지형만 늘이고 건물과 나무 비율은 유지해요. */
+#home .map-terrain,#home .map-foreground,#home .map-board {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#home .map-prop {position:absolute;translate:-50% 0;width:calc(var(--size) * min(.68vw,1vh));filter:drop-shadow(.12vmin .45vmin .32vmin #3a593842)}
+body.winter .map-prop.warm,body:not(.winter) .map-prop.icy {display:none}
+#home .map-trail {stroke:#fae99b}
+body.winter #home .map-trail {stroke:#bed1ed}
+#home .map-boat {animation:map-rock 4s ease-in-out infinite}
+#home .map-aerostat {animation:map-drift 9s ease-in-out infinite alternate}
+#home .map-bird {animation:map-drift 4s ease-in-out infinite alternate-reverse}
+#home .map-foam {animation:map-surf 4.7s ease-in-out infinite}
+@keyframes map-surf {0%,100%{transform:translateY(8px)}50%{transform:translateY(19px)}}
+@keyframes map-drift {from{transform:translate(-14%,6%) rotate(-6deg)}to{transform:translate(12%,-15%) rotate(5deg)}}
+@keyframes map-rock {0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-5%) rotate(4deg)}}
+#home .v73-land {inset:0 0 46%;background:linear-gradient(#45b6fe,#b8effe 50%,#fefdc1)}
+#home .map-hills {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#home .map-hill,#home .map-hill-front {fill:url(#map-hill)}
+body.winter #home .map-hill {fill:url(#map-hill-ice)}
+body.winter #home .map-hill-front {fill:url(#map-hill-ice-front)}
+#home .sky-cloud {filter:none;animation:map-cloud 19s linear infinite alternate}
+#home .map-sun {animation:map-drift 7s ease-in-out infinite alternate}
+@keyframes map-cloud {from{transform:translateX(-17%)}to{transform:translateX(15%)}}
+#home .v73-sea {inset:57% -7% -7%;rotate:none;box-shadow:none;border:0;border-radius:0;background-size:100% auto;background-position:center 71%}
+#home .v73-rail {top:43.4%;height:5.2%;rotate:-2deg}
+#home .v73-mark .art,#home .map-cars {pointer-events:none}
+#home .card.v73-mark .art {position:absolute;inset:auto 50% 9% auto;translate:50% 0;height:auto;width:117%;aspect-ratio:816/706;overflow:visible}
+#home .card.v73-mark .art::before {inset:auto 6% 6%;height:18%;background:#3428163b}
+#home .card.v73-mark .art img.homeic {filter:drop-shadow(.13vmin .4vmin .25vmin #203c674d);animation:none}
+#home #goBubble .art,#home #goPuzzle .art {animation:map-rock 4.8s ease-in-out infinite}
+#home #goPuzzle .art {animation-delay:-2.2s}
+#home #goTown .art {width:104%}
+#home #goTrain {width:min(30vw,48vh);height:30vh;--y:42.5%}
+#home #goTrain .art {width:min(15vw,24vh);bottom:40%}
+#home #goTrain b {bottom:13%}
+#home #goTrain .art::before {display:none}
+#home .map-cars {position:absolute;left:50%;bottom:39%;width:99%;translate:-50% 0;aspect-ratio:3.2;rotate:-2deg;filter:drop-shadow(0 .4vmin .18vmin #7040355e)}
+#home .map-cars::before {content:"";position:absolute;background:#eb8b18;height:6%;width:74%;bottom:9%;left:8%;border-radius:1em}
+#home .map-cars img {position:absolute;bottom:-7%;width:27%;rotate:-9deg}
+#home .map-cars img:nth-child(1) {left:0}
+#home .map-cars img:nth-child(2) {left:20%}
+#home .map-cars img:nth-child(3) {left:40%}
+#home .map-cars img:nth-child(4) {width:35%;left:62%;rotate:-10deg}
+#home .map-cars i {position:absolute;left:83%;top:29%;width:5%;aspect-ratio:1;background:#fffef3;border-radius:50%;animation:map-puff 3s linear infinite}
+#home .map-cars i:nth-of-type(2){animation-delay:-1s}
+#home .map-cars i:nth-of-type(3){animation-delay:-2s}
+@keyframes map-puff {from{opacity:0;transform:scale(.1)}22%{opacity:.97}to{transform:translate(-180%,-290%) scale(1.5);opacity:0}}
+#home .card.v73-mark b,#home #gift b {font-size:clamp(14px,2.86vmin,31px);padding:.19em .7em .2em;border:.13em solid #fffef8;line-height:1.15;color:#61321b;background:linear-gradient(#fffef6,#ffecbc);box-shadow:0 .1em 0 #db9545,0 .22em .3em #512f2961}
+#home .card.v73-mark[data-zone="sea"] b {color:#13587c;background:linear-gradient(#fff,#d6fbff);box-shadow:0 .1em 0 #3caac5,0 .22em .3em #0d59866b}
+#home #gift b {background:linear-gradient(#fff7be,#ffcd5a)}
+#home #gift img {height:82%}
+#home #title {top:max(.8vh,env(safe-area-inset-top));font-size:min(4.4vw,7.4vh);letter-spacing:0;filter:drop-shadow(0 .5vmin 0 #3773be)}
+#home #title span {animation:none;rotate:-4deg}
+#home #title span:nth-child(3){rotate:0deg}
+#home #title span:nth-last-child(-n+2){rotate:5deg}
+#home .map-glints {animation:map-glow 3.7s ease-in-out infinite alternate}
+@keyframes map-glow {to{opacity:.18;transform:translateX(20px)}}
+.map-open {position:fixed;inset:0;display:grid;place-items:center;z-index:11000}
+.map-open::before {content:"";position:absolute;inset:0;background:linear-gradient(#8ad4ff,#dff5ff);animation:map-sky .4s both}
+.map-open img {position:relative;width:42vmin;filter:drop-shadow(0 .7vmin .7vmin #2b6ea344)}
+@keyframes map-sky {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  #home .map-glints {animation:none}
+  #home .map-prop,#home .map-cars i,#home .map-foam,#home #goBubble .art,#home #goPuzzle .art {animation:none}
+  #home .map-cars i {display:none}
+}

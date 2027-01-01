@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#7fd3f7">
 <title>유주네 마을</title>
+<link rel="stylesheet" href="css/turn.css">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -1458,18 +1459,11 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 #voiceCaption{position:fixed;z-index:5000;pointer-events:none;left:50%;top:max(3vmin,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(78vw,38em);padding:.42em 1em;color:#173d66;background:#fffbea;border:3px solid #fff;box-shadow:0 .13em .5em #183b6550;border-radius:1.4em;text-align:center;font-size:clamp(18px,3.4vmin,34px);line-height:1.3;word-break:keep-all}
 </style><style id="v73-island-styles">
 /* v73 island: only the home is rebuilt. Existing art and entry handlers remain. */
-#home{--forest:url('chars/bg_land.webp');--shore:#ffdf9a;--mark:min(15vw,21vh,190px);overflow:hidden;isolation:isolate;background:#a8e5fb}
-body.winter #home{--forest:url('chars/bg_land_winter.webp');--shore:#fff1da}
-#home .v73-island,#home .v73-land,#home .v73-beach,#home .v73-sea,#home .v73-rail{position:absolute;pointer-events:none}
+#home{--mark:min(15vw,21vh);overflow:hidden;isolation:isolate;background:#a8e5fb}
+#home .v73-island,#home .v73-land,#home .v73-sea,#home .v73-rail{position:absolute;pointer-events:none}
 #home .v73-island{inset:0}
-#home .v73-land{inset:0 0 30%;background:var(--forest) center/cover no-repeat}
-#home .v73-beach{inset:46% -8% -12%;background:linear-gradient(179deg,#fff6cf,var(--shore) 38%);border-top:1.4vmin solid #afdc7633;border-radius:49% 36% 0 0/32% 23% 0 0;rotate:-3deg;box-shadow:0 -1vmin #f9f2b982}
-#home .v73-sea{inset:69% -10% -10%;background:#77e6ff url('chars/bg_sea.webp') center 76%/100% auto;border-top:1.1vmin solid #effffc;box-shadow:0 -1vmin #fdfdca9b,inset 0 1vmin #d0ffe670;border-radius:41% 29% 0 0/38% 44% 0 0;rotate:5deg}
-#home .v73-rail{top:43%;width:100%;height:6%;background:url('chars/tr_rail.webp') repeat-x left center/auto 100%;rotate:-3deg;transform:scaleX(1.05)}
-#home .v73-dec{position:absolute;object-fit:contain;width:min(25vw,28vh);height:25vh;object-position:bottom;filter:drop-shadow(0 3px 4px #51341e28)}
-#home .v73-tunnel{right:-4%;bottom:54%;width:min(17vw,20vh);height:16vh;rotate:-3deg}
-#home .v73-station{left:29%;bottom:53%;width:min(20vw,21vh);height:19vh}
-#home .v73-coral{width:16vmin;left:-4%;bottom:0;height:20vmin;rotate:12deg}
+#home .v73-sea{background:#77e6ff url('chars/bg_sea.webp') center 76%/100% auto}
+#home .v73-rail{width:100%;background:url('chars/tr_rail.webp') repeat-x left center/auto 100%;transform:scaleX(1.05)}
 #home #title{position:absolute;top:max(13px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:5;width:max-content;font-size:clamp(32px,6.9vmin,70px);color:#ff8469;text-shadow:0 .065em 0 #fff,0 .11em 0 #bd6a46,0 .17em .15em #27496782;-webkit-text-stroke:.08em #fff6d6;paint-order:stroke fill;border-radius:1em;padding:0 .24em;animation:none}
 #home #ver{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));bottom:auto;right:auto;z-index:5;padding:4px 9px;background:#fffdf0df;border-radius:1em;color:#1f728d}
 #home .lane{width:100%;bottom:0;height:13vmin;z-index:2}
@@ -1501,23 +1495,8 @@ body:has(#home.on) :is(#bubbles,#xsnow){z-index:2;opacity:.72}
 body.trip #bbStars>:nth-child(3),body.trip #shStars>:nth-child(-n+2){display:none}   /* 기차 여행에서는 짧게 하니까 건너뛰는 그림은 숨겨요 */
 #goPeek{--x:16%;--y:27%}#goMusic{--x:35%;--y:21%}#goShadow{--x:63%;--y:21%}#goDraw{--x:84%;--y:27%}
 #goHosp{--x:79%;--y:58%}
-#home #goTrain{--x:49%;--y:47%;--mark:min(18vw,26vh,230px)}#home #goTown{--x:16%;--y:57%;--mark:min(20vw,28vh,250px)}   /* 마을은 가장 큰 놀이라 모래밭 왼쪽에 크게 */
+#home #goTrain{--x:49%;--y:47%;--mark:min(18vw,26vh)}#home #goTown{--x:16%;--y:57%;--mark:min(20vw,28vh)}   /* 마을은 가장 큰 놀이라 모래밭 왼쪽에 크게 */
 #goBubble{--x:27%;--y:82%}#goPuzzle{--x:59%;--y:83%}
-@media (orientation:portrait){
-  #home{--mark:min(29vw,14.8vh)}
-  #home .v73-land{inset:0 0 38%;background-position:center 64%}
-  #home .v73-beach{top:37%;rotate:-8deg}
-  #home .v73-sea{top:63%;rotate:7deg;background-size:auto 164%}
-  #home .v73-rail{top:42%;height:4%;rotate:-8deg}
-  #home .v73-station{left:38%;bottom:57%;width:24vw;height:15vw}
-  #home .v73-tunnel{bottom:59%;right:-7%;width:24vw;height:15vw}
-  #goPeek{--x:19%;--y:17%}#goMusic{--x:69%;--y:15%}#goShadow{--x:35%;--y:32.5%}#goDraw{--x:81%;--y:32%}
-  #goHosp{--x:66%;--y:60%}
-  #home #goTrain{--x:56%;--y:43%;--mark:min(33vw,17vh)}#home #goTown{--x:21%;--y:55%;--mark:min(37vw,19vh)}
-  #goBubble{--x:24%;--y:77%}#goPuzzle{--x:70%;--y:76%}
-  #home #gift{--x:85%;--y:91%;width:min(25vw,12vh);height:min(25vw,12vh)}
-  #home #islandShell{--x:47%;--y:88%}#home #islandStar{--x:9%;--y:87%}
-}
 @media(prefers-reduced-motion:reduce){#home #gift img{animation:none}}
 /* Leave original icon rendering on other games. Give the five opt-in bars real buttons. */
 .stars.steps.v73-steps{gap:clamp(1px,.75vmin,9px);max-width:calc(100vw - 128px)}
@@ -1546,8 +1525,10 @@ body:not(.bgwarm):has(:is(#home,#hosp).on) :is(#scene,#sceneLand){visibility:hid
 body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand)::after{animation-play-state:paused}
 </style>
 <link rel="stylesheet" href="css/ego.css">
+<link rel="stylesheet" href="css/island.css">
 </head>
 <body>
+<div class="turn-screen" role="status">화면을 가로로 돌려 주세요</div>
 <script src="js/welcome.js"></script>
 <script>/* 첫 그림을 그릴 때부터 계절을 맞춰 두 배경이 함께 내려오지 않게 해요. */
 {const m=new Date().getMonth();document.body.classList.toggle('winter',window.__winter??(m===11||m<2));}</script>
@@ -1564,23 +1545,23 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
   <div class="lane"><div class="swim"><img id="swimImg" alt=""></div></div>
   <span id="ver"></span>
   <h1 class="title" id="title"></h1>
-  <div class="v73-island">
-    <div class="v73-land"></div><div class="v73-beach"></div><div class="v73-sea"></div><div class="v73-rail"></div>
-    <img src="chars/tr_station.webp" class="v73-dec v73-station" alt="">
-    <img src="chars/tr_tunnel.webp" class="v73-dec v73-tunnel" alt="">
-    <img src="chars/p_coral.webp" class="v73-dec v73-coral" alt="">
+  <div class="v73-island" aria-hidden="true">
+    <div class="v73-land"></div><div class="v73-sea"></div>
+    <div class="map-terrain"></div>
+    <div class="v73-rail"></div>
+    <div class="map-foreground"></div>
   </div>
-  <nav aria-label="섬 놀이터 지도">
-      <button class="card v73-mark" id="goPuzzle" data-zone="sea" style="--c:#ffd65a"><span class="art" data-art="puzzle"></span><b>퍼즐</b></button>
-      <button class="card v73-mark" id="goDraw" data-zone="forest" style="--c:#ff9eb5"><span class="art" data-art="draw"></span><b>그림</b></button>
+  <nav aria-label="유주네 마을 놀이 지도">
+      <button class="card v73-mark" id="goPuzzle" data-zone="sea" style="--c:#ffd65a"><span class="art" data-art="puzzle"><img class="homeic" src="chars/island_puzzle.webp" alt=""></span><b>퍼즐</b></button>
+      <button class="card v73-mark" id="goDraw" data-zone="forest" style="--c:#ff9eb5"><span class="art" data-art="draw"><img class="homeic" src="chars/island_draw.webp" alt=""></span><b>그림</b></button>
       <button class="card" id="goDress" style="--c:#b8a6ff;display:none"><span class="art" data-art="dress"></span><b>옷입히기</b></button><!-- v49: 유주가 안 해서 숨김(코드는 남김) -->
-      <button class="card v73-mark" id="goHosp" data-zone="village" style="--c:#5fcfb4"><span class="art" data-art="hosp"></span><b>병원</b></button>
-      <button class="card v73-mark" id="goBubble" data-zone="sea" style="--c:#7ec8ff"><span class="art" data-art="bubble"></span><b>비눗방울</b></button>
-      <button class="card v73-mark" id="goPeek" data-zone="forest" style="--c:#5ccf95"><span class="art" data-art="peek"></span><b>까꿍</b></button>
-      <button class="card v73-mark" id="goMusic" data-zone="forest" style="--c:#b8a6ff"><span class="art" data-art="music"></span><b>악단</b></button>
-      <button class="card v73-mark" id="goShadow" data-zone="forest" style="--c:#7a8aa0"><span class="art" data-art="shadow"></span><b>그림자</b></button>
-      <button class="card v73-mark" id="goTrain" data-zone="village" style="--c:#ff8a5c"><span class="art" data-art="train"></span><b>기차</b></button>
-      <button class="card v73-mark" id="goTown" style="--c:#ffb35c"><span class="art"><img src="train/img/tn_house2.webp" alt="" class="homeic"></span><b>마을</b></button>
+      <button class="card v73-mark" id="goHosp" data-zone="village" style="--c:#5fcfb4"><span class="art" data-art="hosp"><img class="homeic" src="chars/island_hosp.webp" alt=""></span><b>병원</b></button>
+      <button class="card v73-mark" id="goBubble" data-zone="sea" style="--c:#7ec8ff"><span class="art" data-art="bubble"><img class="homeic" src="chars/island_bubble.webp" alt=""></span><b>비눗방울</b></button>
+      <button class="card v73-mark" id="goPeek" data-zone="forest" style="--c:#5ccf95"><span class="art" data-art="peek"><img class="homeic" src="chars/island_peek.webp" alt=""></span><b>까꿍</b></button>
+      <button class="card v73-mark" id="goMusic" data-zone="forest" style="--c:#b8a6ff"><span class="art" data-art="music"><img class="homeic" src="chars/island_music.webp" alt=""></span><b>악단</b></button>
+      <button class="card v73-mark" id="goShadow" data-zone="forest" style="--c:#7a8aa0"><span class="art" data-art="shadow"><img class="homeic" src="chars/island_shadow.webp" alt=""></span><b>그림자</b></button>
+      <button class="card v73-mark" id="goTrain" data-zone="village" style="--c:#ff8a5c"><span class="art" data-art="train"><img class="homeic" src="chars/island_train.webp" alt=""></span><span class="map-cars" aria-hidden="true"><img src="chars/welcome_bear.webp" alt=""><img src="chars/welcome_elephant.webp" alt=""><img src="chars/welcome_bunny.webp" alt=""><img src="chars/welcome_loco.webp" alt=""><i></i><i></i><i></i></span><b>기차</b></button>
+      <button class="card v73-mark" id="goTown" style="--c:#ffb35c"><span class="art" data-art="town"><img class="homeic" src="chars/island_town.webp" alt=""></span><b>마을</b></button>
   </nav>
   <button id="islandShell" class="v73-toy" aria-label="진주 조개"><img class="pearl" src="chars/p_pearl.webp" alt=""><img src="chars/p_shell.webp" alt=""></button>
   <button id="islandStar" class="v73-toy" aria-label="불가사리"><img src="chars/p_star.webp" alt=""></button>
@@ -3327,7 +3308,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v112';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v113';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6113,34 +6094,13 @@ syncMusic();
   </svg>`;})();
 
 // 첫 화면 제목: 글자마다 다른 색
-document.querySelectorAll('#title span').forEach((s,i)=>s.style.setProperty('--tc',['#ff7ba8','#ffb347','#ffd65a','#6fd39a','#5fb8f0','#a98cf5'][i%6]));
-
-// 첫 화면 카드 그림: 앱 안의 캐릭터를 그대로 써서 그림체 통일
-(function homeArt(){const A={
-  puzzle:['#fff4c9',`<path d="M64 20 H82 C80 9 98 9 96 20 H112 V62 H64 Z" fill="#ffd65a" transform="rotate(8 88 40)"/>
-    <path d="M14 28 H34 C32 16 52 16 50 28 H70 V48 C82 46 82 66 70 64 V90 H14 Z" fill="#bfe8ff" stroke="#fff" stroke-width="3"/>
-    <g transform="translate(13 34) scale(.095)">${charArt(CHARS[0])}</g>`],
-  draw:['#ffe6f0',`<rect x="14" y="12" width="70" height="72" rx="8" fill="#fff" stroke="#ffc9de" stroke-width="3" transform="rotate(-6 49 48)"/>
-    <g fill="none" stroke-width="7" stroke-linecap="round"><path d="M24 64 Q40 30 60 52 T84 44" stroke="#ff7ba8"/><path d="M24 74 Q42 44 62 64" stroke="#5fb8f0"/></g>
-    ${star(40,32,8,'#ffd65a')}<g transform="translate(70 30) scale(.62)">${ICONS.crayon.replace(/var\(--ic,#ff5a5f\)/g,'#a98cf5')}</g>`],
-  dress:['#efe9ff',`<g transform="translate(60 56) scale(.26) translate(-200 -170)"><g fill="${DI.h1.c}">${DI.h1.back}</g>${headSVG(true)}<g fill="${DI.h1.c}">${DI.h1.front}</g>${DI.h1.deco}${DI.a1.svg}</g>`],
-  bubble:['#e2f5ff',`<circle cx="60" cy="50" r="38" fill="rgba(190,235,255,.55)" stroke="#fff" stroke-width="3"/>
-    <g transform="translate(32 22) scale(.095)">${charArt(CHARS[3])}</g><path d="M38 30 Q44 22 54 20" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <g fill="rgba(255,255,255,.75)" stroke="#fff" stroke-width="2"><circle cx="102" cy="26" r="9"/><circle cx="16" cy="78" r="7"/><circle cx="104" cy="74" r="5"/></g>`],
-  peek:['#e3f8ea',`<g transform="translate(24 -12) scale(.13)">${charArt(CHARS[1])}</g>
-    <image href="chars/p_rock.webp" x="2" y="30" width="116" height="86"/>
-    <g fill="#ffd65a"><path d="M96 30 l3 6 6 1 -4.5 4 1 6 -5.5-3 -5.5 3 1-6 -4.5-4 6-1z"/></g>`],
- };
- document.querySelectorAll('.card .art').forEach(el=>{const a=A[el.dataset.art];if(!a||['puzzle','draw','bubble'].includes(el.dataset.art))return;el.style.setProperty('--bgc',a[0]);
-   el.innerHTML=`<svg viewBox="0 0 120 100">${a[1]}</svg>`;});})();
+document.querySelectorAll('#title span').forEach((s,i)=>s.style.setProperty('--tc',['#ff6658','#ffb325','#39d598','#50bdff','#ff68a5'][i%6]));
 
 // 받은 3D 배경: 바다·들판 그림을 깔고, 바다엔 멀리 헤엄치는 물고기 떼만 남기기
 {const sc=$('scene'),schools=[...sc.querySelectorAll('.school')].map(g=>g.outerHTML).join('');
  sc.innerHTML=`<img class="bgimg" src="chars/bg_sea.webp" alt=""><img class="bgimg pkimg" loading="lazy" src="chars/bg_sea_peek.webp" alt=""><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice"><g fill="#2f8fc4" opacity=".16">${schools}</g></svg>`;
  $('sceneLand').innerHTML=landBgs().map((f,i)=>`<img class="bgimg${i?' pkimg':''}" loading="lazy" src="chars/${f}.webp" alt="">`).join('');}
-// 첫 화면 놀이 아이콘 (받은 그림)
-[['puzzle','ic_puzzle'],['draw','ic_draw'],['bubble','ic_bubble']].forEach(([a,img])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);
-  if(el)el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
+
 
 
 // 칭찬 리본
@@ -6337,7 +6297,23 @@ function closeParent(){parentDemo++;sayStop();$('parent').classList.remove('on')
 $('parentX').onclick=$('parentClose').onclick=closeParent;
 if($('pSwap'))$('pSwap').onclick=()=>{if(swReg&&swReg.waiting)swReg.waiting.postMessage('go');};
 // 장난감 마을(index.html#town)로 가기. 부모님 설정에서 누르면, 마을이 세 번 내리 안 켜졌더라도 다시 해 보게 그 셈(yj_fail)을 지워요
-const goTown=()=>{if(goTown.on)return;goTown.on=true;setTimeout(()=>{goTown.on=false;},4000);sfx.tap();sayStop();bgmStop();Object.keys(BUS).forEach(busHush);location.replace('./#town');};
+// 지도에서 누른 집이 다음 화면의 마을과 같은 자리에 오도록 해요.
+const goTown=()=>{
+  if(goTown.on)return;
+  goTown.on=true;
+  sfx.tap();sayStop();bgmStop();Object.keys(BUS).forEach(busHush);
+  const open=()=>location.replace('./#town');
+  const img=$('goTown').querySelector('.homeic'), r=img.getBoundingClientRect();
+  if(!r.width||!img.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){open();return;}
+  const cover=document.createElement('div'),house=img.cloneNode();
+  cover.className='map-open';
+  cover.append(house);document.body.append(cover);
+  const size=house.getBoundingClientRect().width;
+  const x=r.left+r.width/2-innerWidth/2,y=r.top+r.height/2-innerHeight/2;
+  house.animate([{transform:`translate(${x}px,${y}px) scale(${r.width/size})`},{transform:'none'}],
+    {duration:445,easing:'cubic-bezier(.25,.64,.21,1)',fill:'both'});
+  setTimeout(open,460);
+};
 $('goTown').onclick=goTown;$('goNew').onclick=()=>{try{localStorage.removeItem('yj_fail');}catch(e){}goTown();};
 /* ================= 친구 꾸미기 (옷입히기 자리) ================= */
 // 친구 그림 안에서 머리 위(h)·눈(e)·목(n)·배(b)의 위치(가로, 세로, 폭)와 손(p) 자리. 그림 크기에 대한 비율(0~1)
@@ -8437,11 +8413,6 @@ function hoHint(){if(!HO.G||!HO_ASK[HO.stage])return;HO.last=Date.now();
 $('goHosp').onclick=()=>{sfx.tap();say('병원 놀이해요','intro');hoStart();};
 $('hoBack').onclick=()=>{sfx.tap();sayStop();HO.gen++;HO.leftAt=Date.now();HO.pts.clear();HO.ice=HO.wrap=null;HO.placed=false;HO.busy=true;hoCursor(null,false);busHush('hosp');$('hoArea').replaceChildren();show('home');};
 
-// 새 놀이 카드 그림
-// 첫 화면 카드 그림 (v43 코덱스): 악단·그림자·기차·과일·생일 + 병원(v49)
-[['music','ic_music','#f1ebff'],['shadow','ic_shadow','#eef2f7'],['train','ic_train','#ffe9df'],['hosp','ic_hospital','#e0f7ef']]
-  .forEach(([a,img,bg])=>{const el=document.querySelector(`.card .art[data-art="${a}"]`);if(!el)return;el.style.setProperty('--bgc',bg);
-    el.innerHTML=`<img src="chars/${img}.webp" alt="" class="homeic">`;});
 xmasSync();winterSync();
 /* v73: island playthings and optional navigation hooks. Original entry callbacks stay intact. */
 {
@@ -8465,7 +8436,7 @@ xmasSync();winterSync();
     const end=()=>{giftOn=false;fly&&fly.remove();box&&box.cancel();};
     sfx.pick();im.animate([{transform:'none'},{transform:'rotate(-11deg) scale(1.05)'},{transform:'rotate(11deg) scale(1.1)'},{transform:'rotate(-11deg) scale(1.12)'},{transform:'rotate(9deg) scale(1.15)'},{transform:'scale(1.32,.66)'}],{duration:400,easing:'ease-in-out'});
     setTimeout(()=>{if(!here()){end();return;}
-      const r=ctr(im),next=giftNext(),pic=next.querySelector('.art img,.art svg');   // 까꿍 카드는 svg 그림이에요
+      const r=ctr(im),next=giftNext(),pic=next.querySelector('.art .homeic');
       sfx.pop();sparkle();burst(r.x,r.y-r.h*.2,18,170);say('선물이야!');
       sceneRipple(r.x,r.y,r.w*1.7,'#fff3a8');box=im.animate([{transform:'scale(1.32,.66)',opacity:1},{transform:'scale(.94,1.4) translateY(-8%)',opacity:1,offset:.45},{transform:'scale(1.5)',opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'});
       if(pic){fly=document.createElement('div');fly.className='giftfly';fly.append(pic.cloneNode(true));document.body.append(fly);
@@ -8559,6 +8530,7 @@ function v73PuzzleTap(valid,advance,play){   // play: 다 맞춘 친구를 만�
 }
 </script>
 <script src="js/songs.js"></script>
+<script src="js/island.js"></script>
 <script src="js/ego.js"></script>
 <script src="js/round.js"></script>
 <script>

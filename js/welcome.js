@@ -149,7 +149,7 @@
       home.classList.remove('w-arriving');
       document.removeEventListener('visibilitychange', enter);
       if (!sleeping) hiOnce();
-    }, quick ? 160 : 1250);
+    }, quick ? 160 : 1800);
   }
   entry.onclick = () => {
     if (requested) return;

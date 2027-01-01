@@ -1,0 +1,20 @@
+/* 브라우저에 가로 창을 확보할 때까지 같은 놀이 화면을 뒤에 유지합니다. */
+.turn-screen {display:none}
+@media (orientation:portrait) {
+  .turn-screen {
+    position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;
+    background:linear-gradient(#71ceff,#daf7ff);color:#154f7a;text-align:center;touch-action:none;
+    font:700 min(5.3vw,30px)/1.4 Jua,system-ui,sans-serif;
+  }
+  .turn-screen::before {
+    content:"";display:block;width:38vmin;height:23vmin;border-radius:5vmin;
+    border:1.7vmin solid #2075a8;background:#a6ebff url('../chars/island_town.webp') center/contain no-repeat;
+    box-shadow:0 1vmin 0 #165383,0 2vmin 3vmin #1670a644;margin-bottom:11vmin;animation:turn-device 3s ease-in-out infinite
+  }
+  .turn-screen::after {
+    content:"↷";position:absolute;top:calc(50% - 39vmin);left:50%;transform:translateX(-50%);
+    font:700 16vmin/1 system-ui;color:#ff9427;-webkit-text-stroke:.8vmin #fff;paint-order:stroke fill
+  }
+  @keyframes turn-device {0%,18%{rotate:-90deg}55%,85%{rotate:0deg}100%{rotate:-90deg}}
+}
+@media (prefers-reduced-motion:reduce){.turn-screen::before{animation:none}}
