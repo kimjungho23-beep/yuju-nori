@@ -72,6 +72,7 @@
     return r.width > 4 && r.height > 4 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
   }
   function overlayOpen() {
+    if (byId('home')?.classList.contains('w-arriving')) return true;
     return ['welcome', 'parent', 'album', 'sleep', 'reward'].some(id => {
       const e = byId(id); if (!e || e.hidden) return false;
       const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden';

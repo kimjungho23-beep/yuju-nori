@@ -1,6 +1,8 @@
 # 유주네 마을 1.0 안드로이드 빌드
 
-Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 6`
+Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 7`
+
+빌드 7에서는 지도 위 기차가 3.4초 동안 역에 들어옵니다. 구름이 지나가면 기차가 도착하기 전에도 건물이나 기차를 누를 수 있습니다.
 
 빌드 6에서는 첫 터치 후 기차가 마을역으로 들어올 때 지도를 고정해 두고 그 위의 시작 화면만 이동합니다. 다른 놀이의 배경은 지도를 열 때 미리 띄우지 않습니다.
 

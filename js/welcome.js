@@ -136,15 +136,21 @@
       sfx.tap();
       window.APP?.vibration?.pulse();
     }
-    home.classList.add('w-arriving');
+    if (!quick) home.classList.add('w-arriving');
     setTimeout(() => { stopTrack = true; }, quick ? 0 : 870);
     setTimeout(() => {
       entry.remove();
       home.inert = false;
-      home.classList.remove('w-arriving');
       document.removeEventListener('visibilitychange', enter);
-      if (!sleeping) hiOnce();
-    }, quick ? 160 : 1500);
+      // 구름만 지나가면 놀이를 시작할 수 있어요. 기차는 뒤에서 천천히 멈춰요.
+      const ride = home.querySelector('.map-cars')?.getAnimations?.().find(a => a.animationName === 'w-park');
+      const finish = () => {
+        home.classList.remove('w-arriving');
+        if (!sleeping && home.classList.contains('on')) hiOnce();
+      };
+      if (ride) ride.finished.then(finish, finish);
+      else finish();
+    }, quick ? 160 : 1050);
   }
   entry.onclick = () => {
     if (requested) return;
