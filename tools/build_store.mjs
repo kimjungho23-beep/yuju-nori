@@ -38,11 +38,13 @@ for (const p of files) { fs.mkdirSync(path.dirname(to(p)), { recursive: true });
 fs.writeFileSync(to(modeFile), storeMode);
 
 // 머리에 모드 넣기. app_mode.js는 화면 코드보다 먼저 돌아야 해서 index.html에는 스크립트도 함께 넣어요(classic.html은 이미 불러요)
-const MODE = `<script>window.__APP_MODE__='store'</script>`, META = '<meta charset="utf-8">', TITLE = '<title>유주 놀이터</title>', LINK = '<link rel="manifest" href="manifest.json">';
+const MODE = `<script>window.__APP_MODE__='store'</script>`, META = '<meta charset="utf-8">', LINK = '<link rel="manifest" href="manifest.json">';
 for (const [f, add] of [['index.html', '<script src="js/app_mode.js"></script>'], ['classic.html', '']]) {
   let s = read(f);
   if (f === 'index.html') s = once(s, `./${modeFile}?h=${box.self.YJ_FILES.f[modeFile]}`, `./${modeFile}?h=${modeHash}`, f);
-  s = once(s, META, META + MODE + add, f); s = once(s, TITLE, `<title>${NAME}</title>`, f); if (!s.includes(LINK)) die(f + '에 manifest 줄이 없어요'); fs.writeFileSync(to(f), s);
+  s = once(s, META, META + MODE + add, f);
+  if (!s.includes(`<title>${NAME}</title>`)) die(f + ' 앱 이름이 달라요');
+  if (!s.includes(LINK)) die(f + '에 manifest 줄이 없어요'); fs.writeFileSync(to(f), s);
 }
 const man = JSON.parse(read('manifest.json')); man.name = man.short_name = NAME; fs.writeFileSync(to('manifest.json'), JSON.stringify(man, null, 2) + '\n');
 

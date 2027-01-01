@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#7fd3f7">
-<title>유주 놀이터</title>
+<title>유주네 마을</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -1548,6 +1548,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 <link rel="stylesheet" href="css/ego.css">
 </head>
 <body>
+<script src="js/welcome.js"></script>
 <script>/* 첫 그림을 그릴 때부터 계절을 맞춰 두 배경이 함께 내려오지 않게 해요. */
 {const m=new Date().getMonth();document.body.classList.toggle('winter',window.__winter??(m===11||m<2));}</script>
 <div id="voiceCaption" role="status" aria-live="polite" hidden></div>
@@ -2499,7 +2500,13 @@ let unlocked=false;
 // 켜려다 거절되면 배경음악이 그날 내내 안 나오던 것 → 누를 때도, 뗄 때도 깨우고, 켜져 있어야 하는데 멈춰 있으면 다시 틀어요
 function bgmKick(){if(!S.music||!soundOn()||!bgaOn||!BGA||!BGA.paused||bgmHushed()||document.hidden)return;
   bgaSync();bgaPlay(600);}
-function audioKick(){audio();wsfxWarm();if(!unlocked){unlocked=true;if(S.music&&soundOn())bgmStart();}else bgmKick();}
+function audioKick(){
+  audio();wsfxWarm();
+  if(!unlocked){
+    unlocked=true;
+    if(S.music&&soundOn()&&!$('sleep').classList.contains('on'))bgmStart();
+  }else bgmKick();
+}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,audioKick,true));
 /* 화면에 닿아 있는 손가락을 한곳에서 기억해요 (v86).
    놀이마다 손가락 기록이 따로 있어서, 화면이 바뀌거나 창이 숨거나 브라우저가 '손 뗌'을 안 알려 주면 기록이 남아 다음 손길이 먹통이 돼요.
@@ -2563,7 +2570,7 @@ function sceneRipple(x,y,size,color,flatten=1){
 }
 
 /* ================= 홈 ================= */
-$('title').innerHTML=[...T('app.title','유주 놀이터')].map((ch,i)=>ch===' '?' ':`<span style="animation-delay:${i*.15}s">${ch}</span>`).join('');
+$('title').innerHTML=[...T('app.title','유주네 마을')].map((ch,i)=>ch===' '?' ':`<span style="animation-delay:${i*.15}s">${ch}</span>`).join('');
 $('swimImg').src=CHARS[0].img||svgURL(CHARS[0].svg(false));
 FriendMotion.mount($('swimImg'),CHARS[0]);
 // 홈 숨은 재미(v65): 헤엄치는 친구를 톡 하면 폴짝 인사, 떠다니는 거품은 팡, 크리스마스엔 눈송이가 반짝. 하루 첫 만남엔 시간에 맞춰 인사해요
@@ -3320,7 +3327,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v111';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v112';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6300,7 +6307,7 @@ function openParent(){
     b.onclick=()=>{store.set('yj_vmode','file');sayStop();SAY.last='';say('안녕! 반가워!');openParent();};vl.appendChild(b);}
   if(!vs.length&&!VSET.size)vl.innerHTML='<div class="none">탭에 한국어 목소리가 없어요. 설정 → 일반 → 텍스트 음성 변환에서 받을 수 있어요.</div>';
   vs.forEach(v=>{const b=document.createElement('button');b.textContent='▶ '+v.name.replace(/\s*\(.*?\)\s*/g,' ').trim();b.className=!vOn()&&KO_VOICE&&KO_VOICE.name===v.name?'sel':'';
-    b.onclick=()=>{store.set('yj_voice',v.name);store.set('yj_vmode','tts');KO_VOICE=v;sayStop();SAY.last='';say('안녕! 나는 유주 놀이터 친구야. 같이 놀자!');openParent();};vl.appendChild(b);});
+    b.onclick=()=>{store.set('yj_voice',v.name);store.set('yj_vmode','tts');KO_VOICE=v;sayStop();SAY.last='';say('안녕! 나는 유주네 마을 친구야. 같이 놀자!');openParent();};vl.appendChild(b);});
   micSegDraw();camSegDraw();}
 // 부모 메뉴 마이크 줄: 켜기를 누르면 마이크 허락을 묻고, 열리면 막대로 소리 크기를 보여 줘요 (12초 시험)
 function micMsg(t){const m=$('micMsg');if(m)m.textContent=t;}
@@ -8554,5 +8561,9 @@ function v73PuzzleTap(valid,advance,play){   // play: 다 맞춘 친구를 만�
 <script src="js/songs.js"></script>
 <script src="js/ego.js"></script>
 <script src="js/round.js"></script>
+<script>
+// 첫 화면을 통과한 뒤 마을에서 지도로 돌아올 때는 다시 누르지 않아도 돼요.
+if(STORE && location.hash!=='#start' && !document.hidden && !sleeping) audioKick();
+</script>
 </body>
 </html>

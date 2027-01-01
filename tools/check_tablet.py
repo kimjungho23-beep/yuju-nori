@@ -51,6 +51,9 @@ def run(browser, mode):
         town=mode=='town'
         page.goto(BASE+('#town' if town else ''),wait_until='domcontentloaded',timeout=55000)
         wait("window.YJ?.shown" if town else "typeof HO!=='undefined'&&S.screen==='home'")
+        if not town and page.locator('#welcome').count():
+            tap('#welcome')
+            page.locator('#welcome').wait_for(state='detached')
         sleep(700)
         print(mode,ev(READ),flush=True)
         if mode=='tab':

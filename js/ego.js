@@ -72,7 +72,7 @@
     return r.width > 4 && r.height > 4 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
   }
   function overlayOpen() {
-    return ['parent', 'album', 'sleep', 'reward'].some(id => {
+    return ['welcome', 'parent', 'album', 'sleep', 'reward'].some(id => {
       const e = byId(id); if (!e || e.hidden) return false;
       const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden';
     });
@@ -124,7 +124,7 @@
   }
   function bubble(t, near) {
     if (bubbleEl) { bubbleEl.remove(); bubbleEl = null; }
-    const b = document.createElement('div'); b.className = 'ego-bubble'; b.textContent = t;
+    const b = document.createElement('div'); b.className = 'ego-bubble'; b.textContent = window.APP?.text(t) ?? t;
     document.body.appendChild(b); bubbleEl = b;
     const r = near && near.isConnected ? near.getBoundingClientRect()
       : { left: innerWidth / 2, top: innerHeight * .45, width: 0, height: 0, bottom: innerHeight * .45 };

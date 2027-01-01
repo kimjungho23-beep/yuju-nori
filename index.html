@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#7fd3f7">
-<title>유주 놀이터</title>
+<title>유주네 마을</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- 버전 이름. sw.js의 VERSION과 늘 같아야 해요. 둘을 한꺼번에 바꾸기: node tools/world/list.mjs v83 -->
-<script>window.APP_VERSION='v111';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
+<script>window.APP_VERSION='v112';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
 <style>
 /* 켜지는 동안 보이는 것(하늘과 통통 뛰는 토끼)만 여기에. 다른 파일이 하나도 안 와도 하얀 화면이 안 나오게 해요. 나머지 모양은 world/shell.css */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -32,7 +32,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 </style>
 </head>
 <body>
-<canvas id="world" aria-label="유주 놀이터 마을" data-i18n-label="app.town"></canvas>
+<canvas id="world" aria-label="유주네 마을" data-i18n-label="app.town"></canvas>
 <div id="load"><span><i></i><img src="chars/rabbit.webp" alt=""></span><b>처음 한 번만 놀이터를 받아 와요. 조금만 기다려 주세요</b></div>
 
 <!-- 이 화면이 부를 코드의 내용 해시. 저절로 채워져요: node tools/world/list.mjs
@@ -72,7 +72,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 "./world/powers_a.js":"./world/powers_a.js?h=5caa86616ad5",
 "./world/powers_b.js":"./world/powers_b.js?h=9efa8fbe802e",
 "./world/shell.css":"./world/shell.css?h=02adf65a30c5",
-"./world/shell.js":"./world/shell.js?h=7b551aa29cdb",
+"./world/shell.js":"./world/shell.js?h=f194ead83990",
 "./world/sounds.js":"./world/sounds.js?h=19d18a568dc2",
 "./world/store.js":"./world/store.js?h=6ae655510153",
 "./world/toys.js":"./world/toys.js?h=9f6c10245920",
@@ -93,7 +93,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
    - WebGL2가 없거나, 켜다 막히거나, 화면이 보인 채 12초 안에 첫 장면이 안 나오면 넘어가요. 다음에 켜면 다시 새 놀이터부터 해 봐요.
    - 같은 버전에서 세 번 내리 실패하면 예전 놀이터를 기본으로 하고, 하루에 한 번만 다시 해 봐요. 새 버전이 오거나, 예전 놀이터의 '새 놀이터로 돌아가기'를 누르면 풀려요.
    - 인터넷에서 받다가 늦어서 실패한 것이면, 태블릿에 다 저장될 때까지는 또 기다리게 하지 않고 곧바로 예전 놀이터를 열고, 다 저장된 뒤에 다시 해 봐요.
-   출시판(window.__APP_MODE__='store', js/app_mode.js)은 #town이 없어도 늘 장난감 마을부터 켜요.
+   첫 실행은 시작 그림에서 놀이 지도로, 지도의 마을 단추는 #town으로 가요.
    (전역 이름을 만들지 않게 통째로 감쌈: 아래 '펼치기'에서 예전 놀이터의 이름과 부딪치지 않게) */
 (()=>{
   const V=window.APP_VERSION,KEY='yj_fail',WAIT=12000;
@@ -114,7 +114,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
     const html=await page();
     // 첫 방문에는 받아 둔 놀이터를 바로 열어요. 마을에서 돌아올 때는 화면과 소리를 완전히 닫고 이동해요.
     if(location.hash!=='#town'&&window.__APP_MODE__!=='store'&&html.includes('id="goPuzzle"')){
-      try{history.replaceState(history.state,'','classic.html');spread(html);return;}catch(e){}
+      try{history.replaceState(history.state,'','classic.html#start');spread(html);return;}catch(e){}
     }
     location.replace('classic.html');
   };
@@ -125,6 +125,9 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
   // 주소는 classic.html인데 이 화면이 나왔다면 v81까지의 서비스워커가 아직 맡고 있는 것(무엇을 열든 index.html을 줌).
   // 그때는 진짜 classic.html의 글을 받아 이 자리에 펼쳐요
   if(/\/classic\.html$/.test(location.pathname)){Y.on=false;page().catch(v81).then(spread).catch(()=>setTimeout(()=>location.replace('./'),6000));return;}
+  if(window.__APP_MODE__==='store'&&location.hash!=='#town'){
+    Y.on=false;document.getElementById('load').hidden=true;location.replace('classic.html#start');return;
+  }
 
   // 새 버전이 다 받아져 기다리고 있으면, 토끼가 뛰고 있는 지금 바꿔요(마을이 보인 뒤에 바꾸면 놀던 것이 끊겨요).
   // 켜지는 도중에 버전이 바뀌면 처음부터 다시 열어요. 마을이 보인 뒤에 바뀌는 것은 shell.js가 맡아요

@@ -1,7 +1,7 @@
 {
-  "name": "유주 놀이터",
-  "short_name": "유주 놀이터",
-  "description": "퍼즐, 그림 그리기, 옷입히기 놀이",
+  "name": "유주네 마을",
+  "short_name": "유주네 마을",
+  "description": "마을 탐험, 기차 운전, 퍼즐, 그림 그리기와 동물 친구들",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

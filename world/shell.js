@@ -421,6 +421,8 @@ async function main() {
   if (!Y.on) return; game.onTrain = railOpen; try { if (game.W.R.onlost) game.W.R.onlost = null; } catch { }   // 그래픽을 잃었을 때 다시 켜는 일은 껍데기 한 곳에서만(기차를 타는 중에 갑자기 새로 켜지지 않게)
   if (held) call('pause', true); call('sound', soundOn()); applyMusic(); if (over()) dusk(true);
   await firstScene(cv, () => seen); await Promise.race([Y.css, wait(2500)]); await Y.turn; if (!Y.on || leaving) return; Y.ok(); $('hud').hidden = false; cover(false);
+  // 출시판은 처음에 지도에서 시작을 눌렀어요. 마을에 들어와도 소리와 시간이 바로 이어져요.
+  if (STORE && !night && !document.hidden) { use(); wake(); }
   setInterval(count, 10000); setInterval(ear, 500); watchSW(); setTimeout(warm, 8000); addEventListener('online', warm);
 }
 if (Y && Y.on) main().catch(e => { console.error(e); if (!Y.shown) Y.fail(e && e.message || e); });   // 켜다가 껍데기에서 오류가 나도 12초를 기다리지 않아요
