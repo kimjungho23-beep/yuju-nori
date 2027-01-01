@@ -5,7 +5,6 @@
 /* 지도의 가로·세로는 게임판 기준. 지형만 늘이고 건물과 나무 비율은 유지해요. */
 #home .map-terrain,#home .map-foreground,#home .map-board {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #home .map-prop {position:absolute;translate:-50% 0;width:calc(var(--size) * min(.68vw,1vh));}
-body.winter .map-prop.warm,body:not(.winter) .map-prop.icy {display:none}
 #home .map-trail {stroke:#fae99b}
 body.winter #home .map-trail {stroke:#bed1ed}
 #home .map-boat {animation:map-rock 4s ease-in-out infinite}
@@ -65,4 +64,33 @@ body.winter #home .map-hill-front {fill:url(#map-hill-ice-front)}
   #home .map-glints {animation:none}
   #home .map-prop,#home .map-cars i,#home .map-foam,#home #goBubble .art,#home #goPuzzle .art {animation:none}
   #home .map-cars i {display:none}
+}
+
+/* 풍경을 만질 수 있는 자리는 놀이 단추와 이름표보다 뒤에 있어요. */
+#home button.map-prop {pointer-events:auto;display:block;touch-action:manipulation;background:none;border:0;padding:0;line-height:0;border-radius:25%}
+body.winter #home button.map-prop.warm,body:not(.winter) #home button.map-prop.icy {display:none}
+#home button.map-prop img {display:block;width:100%;pointer-events:none;transform-origin:50% 90%}
+#home button.map-prop::before {content:"";position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:max(100%,44px);translate:-50% -50%}
+#home button.map-prop:active img {scale:.9}
+#home button.map-prop:focus-visible {outline:3px solid #ffda3f;outline-offset:2px}
+#home .map-prints {fill:#78a331;opacity:.46}
+body.winter #home .map-prints {fill:#8aa3cb;opacity:.58}
+#home .map-pier {rotate:1deg}
+#home .map-particle {position:absolute;pointer-events:none;translate:-50% -50%;z-index:2;object-fit:contain}
+#home .map-rainbow {position:absolute;pointer-events:none;left:29%;top:14%;width:42%;height:29%;transform-origin:50% 96%}
+#home .map-signal {transform-origin:50% 98%}
+#home #goBubble .art::after,#home #goTown .art::after {
+  content:"";position:absolute;pointer-events:none;left:67%;top:15%;width:7%;aspect-ratio:1;border-radius:50%;opacity:0;
+  background:#fff9ee;box-shadow:.48vmin .27vmin #fff9ee;animation:map-breeze 4.8s ease-out infinite;
+}
+#home #goBubble .art::after {left:69%;top:29%;width:11%;background:#8bfaff70;box-shadow:inset .34vmin .42vmin .08vmin #fff9;border:.24vmin solid #fff;animation-delay:1.7s}
+@keyframes map-breeze {0%{opacity:0;transform:scale(.45)}13%{opacity:.85}64%,100%{opacity:0;transform:translate(98%,-390%) scale(1.38)}}
+#home #goShadow .art::after,#home #gift::after {
+  content:"";position:absolute;top:7%;left:55%;width:11%;aspect-ratio:1;background:#fffec7;pointer-events:none;
+  clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);animation:map-gleam 5.7s 1s ease-in-out both infinite
+}
+#home #gift::after{left:15%;top:32%;width:17%;animation-delay:3.1s}
+@keyframes map-gleam {0%,24%,100%{opacity:0;transform:scale(.3)}12%{transform:scale(1.2) rotate(60deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  #home #goShadow .art::after,#home #gift::after,#home #goBubble .art::after,#home #goTown .art::after {content:none}
 }

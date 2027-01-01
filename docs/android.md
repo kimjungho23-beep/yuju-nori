@@ -1,6 +1,8 @@
 # 유주네 마을 1.0 안드로이드 빌드
 
-Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 7`
+Yuju's Town · YJ Studio · `com.yjstudio.yujutown` · `versionName 1.0.0` · `versionCode 8`
+
+빌드 8에서는 지도의 해님, 구름, 열기구, 새, 나무, 눈사람이나 버섯, 꽃밭, 터널, 신호등, 선착장, 돛단배를 눌러 볼 수 있습니다. 다른 놀이로 이동하면 효과가 끝납니다.
 
 빌드 7에서는 지도 위 기차가 3.4초 동안 역에 들어옵니다. 구름이 지나가면 기차가 도착하기 전에도 건물이나 기차를 누를 수 있습니다.
 

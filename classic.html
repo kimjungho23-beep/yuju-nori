@@ -1545,7 +1545,7 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
   <div class="lane"><div class="swim"><img id="swimImg" alt=""></div></div>
   <span id="ver"></span>
   <h1 class="title" id="title"></h1>
-  <div class="v73-island" aria-hidden="true">
+  <div class="v73-island">
     <div class="v73-land"></div><div class="v73-sea"></div>
     <div class="map-terrain"></div>
     <div class="v73-rail"></div>
@@ -2510,7 +2510,7 @@ window.addEventListener('pagehide',()=>ptrDrop());
    그래서 '누른 버튼'을 기억했다가, 뗀 곳이 그 버튼 근처(여유 28px)이고 크게 끌지 않았으면 직접 눌러줘요. */
 const tapB=new Map();let fastFiring=false,fastAt=0,fastX=0,fastY=0;   // tapB: 손가락마다 누른 버튼 (누르는 중에 다른 손이 화면에 닿아도 그대로 눌려요)
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');
-  document.body.classList.toggle('bgwarm',!!b&&b.id!=='welcome'&&S.screen==='home');   // 놀이로 넘어갈지 모르니 감춰 둔 배경을 미리 꺼내요
+  document.body.classList.toggle('bgwarm',!!b&&b.id!=='welcome'&&!b.dataset.map&&S.screen==='home');   // 놀이로 넘어갈지 모르니 감춰 둔 배경을 미리 꺼내요
   if(b&&!b.disabled&&(e.button===0||e.pointerType!=='mouse'))tapB.set(e.pointerId,{b,x:e.clientX,y:e.clientY,r:b.getBoundingClientRect()});else tapB.delete(e.pointerId);},true);
 document.addEventListener('pointerup',e=>{const t=tapB.get(e.pointerId);if(!t)return;tapB.delete(e.pointerId);
   if(!t.b.getClientRects().length)return;   // 그새 다른 손이 화면을 바꿨으면(버튼이 안 보이면) 누르지 않아요
@@ -3308,7 +3308,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v115';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v116';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
