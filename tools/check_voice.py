@@ -4,6 +4,7 @@ python tools/check_voice.py --live games quick offline
 python tools/check_voice.py fork_fast fork_normal
 python tools/check_voice.py mix             # 곡 전환·음성 시작 위치·기차 복귀·음소거
 python tools/check_voice.py guides visibility paint music shadow bubble birthday xmas
+python tools/check_voice.py cold   # 기본 설치만 하고 인터넷을 끈 상태에서 그림과 녹음 확인
 python tools/check_voice.py warm   # 로컬에서 연결 복구·전체 저장 후 실제 오프라인 28개
 python tools/check_voice.py device # 선택: 설치된 로컬 한국어가 있을 때만 무음 합성 시험
 실제 MP3는 음소거로 재생하고, 기기 대안은 device를 명시하지 않으면 모의 음성만 사용한다.
@@ -27,10 +28,14 @@ parser.add_argument('--live', action='store_true')
 parser.add_argument('cases', nargs='*')
 args=parser.parse_args()
 cases=['inventory','clips','games','quick','fallback','offline']
-extra=['fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas','mix','scratch','settings','small']
+extra=['cold','fork_fast','fork_normal','guides','visibility','device','warm','paint','music','shadow','bubble','birthday','xmas','mix','scratch','settings','small']
 if not set(args.cases)<=set(cases+extra):parser.error(', '.join(cases+extra))
 version=re.search(r"(?:const|window\.)\s*APP_VERSION='(v[0-9]+)'",Path('index.html').read_text(encoding='utf8'))[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
+    # 수천 개의 설치 파일을 시험할 때 같은 연결을 다시 써요.
+    protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True
+
     def log_message(self,*a):
         pass
     def handle(self):
@@ -74,13 +79,21 @@ else:
 vmInit="""window.actual=window.speechSynthesis;window.koLocalCount=()=>actual?.getVoices().filter(v=>v.localService===true&&v.lang.startsWith('ko')).length??0;
 koLocalCount();
 Object.defineProperty(window,'speechSynthesis',{configurable:true,value:undefined});
-window.vmEvents=[];let eventTimes=()=>Math.round(performance.now());
+window.vmEvents=[];window.vmResumes=[];let eventTimes=()=>Math.round(performance.now());
 const seenAudio=new WeakSet();
 const origPlay=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(...args){
  if(this.src.includes('/voice/g5/')||this.src.includes('/voice/f1/')){
   const h=()=>this.src.split('/').pop().split('.')[0];
-  const log=(evt)=>vmEvents.push([evt,h(),Math.round(this.currentTime*1000),Math.round(this.duration*1000)||0,eventTimes()]);
+  const log=(evt)=>{
+   const row=[evt,h(),Math.round(this.currentTime*1000),Math.round(this.duration*1000)||0,eventTimes()];
+   // Chrome이 앞의 무음을 건너뛰며 같은 위치에서 playing → waiting → playing을 알리기도 해요.
+   // 새 play() 요청이 없고 한 프레임 안에 같은 위치로 돌아온 경우만 따로 기록해요.
+   const a=vmEvents.at(-2),b=vmEvents.at(-1);
+   if(evt==='playing'&&a?.[0]==='playing'&&b?.[0]==='waiting'&&a[1]===row[1]&&b[1]===row[1]
+      &&a[2]===row[2]&&b[2]===row[2]&&row[4]-a[4]<=17){vmResumes.push(row);return;}
+   vmEvents.push(row);
+  };
   if(!seenAudio.has(this)){seenAudio.add(this);for(const evt of ['playing','ended','pause','error','waiting'])this.addEventListener(evt,()=>log(evt),true);}
   log('request');
  }
@@ -296,16 +309,40 @@ def audit_fallback():
     e("()=>{sayStop();HTMLMediaElement.prototype.play=realPlay;}")
     print('Korean local voices on device:', e('koLocalCount()'))
     print('MP3 network failure, no API, remote exclusion, mock local voice, rejected speech, AbortError passed')
+def check_storage(full=False):
+    e('openParent()')
+    wait("!$('offlineState').hidden && +$('offlineState').dataset.total===VSET.size+FSET.size")
+    count,total,line=e("()=>{const l=$('offlineState');return [+l.dataset.saved,+l.dataset.total,l.textContent]}")
+    print('parent storage',count,total,line,flush=True)
+    assert (count==total)==full and '인터넷 없이' in line
+    e('closeParent()')
+    return count
+
+def base_install():
+    wait("navigator.serviceWorker?.controller!=null",timeout=180000 if args.live else 60000)
+    pinned=e("""async()=> (await (await caches.open('yuju-files-1')).keys()).filter(r=>r.url.includes('/voice/g5/')).map(r=>r.url.split('/').pop().split('.')[0])""")
+    rows=json.loads(Path('tools/voice/lines.json').read_text('utf8'))
+    expect=set(priorities(rows))|{h(r['t']) for r in rows if r['tag'] in ('pz','intro','draw')}
+    assert expect<=set(pinned), sorted(expect-set(pinned))
+    assert check_storage()==len(pinned)
+    return pinned
+
+def test_cold():
+    base_install()
+    ctx.set_offline(True)
+    p.reload(wait_until='domcontentloaded')
+    wait("typeof HO!=='undefined'&&S.screen==='home'")
+    assert e('APP_VERSION')==version
+    test_scratch()
+
 def first_install():
-    wait("navigator.serviceWorker?.controller!=null",timeout=120000)
-    count=e("async()=> (await (await caches.open('yuju-files-1')).keys()).length")
-    # 녹음은 설치가 끝난 뒤 voiceWarm이 받아요. 이 시험은 미리 받기를 막으려고 onLine을 꺼 두었으니 여기서만 켜요
+    pinned=base_install()
+    # 기본 설치에 없는 나머지 녹음도 받도록 여기서만 연결을 켜요.
     e("()=>{Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>true});voiceWarm();}")
-    wait("!voiceWarming",timeout=100000)
+    wait("!voiceWarming",timeout=240000 if args.live else 140000)
     saved=e("async()=> (await (await caches.open('yuju-voice-g5')).keys()).map(r=>r.url.split('/').pop().split('.')[0])")
-    expect=priorities(json.loads(Path('tools/voice/lines.json').read_text('utf8')))
-    assert count>=331 and set(expect)<=set(saved),(count,len(saved),sorted(set(expect)-set(saved)))
-    print('first install',count,'voice',len(saved),flush=True)
+    assert set(e('Array.from(VSET)'))==set(saved+pinned) and set(saved).isdisjoint(pinned)
+    check_storage(full=True)
     ctx.set_offline(True)
     p.reload(wait_until='domcontentloaded')
     wait("typeof HO!=='undefined'&&S.screen==='home'")
@@ -354,7 +391,7 @@ def audit_warm():
     wait("!voiceWarming",timeout=140000)
     saved=e("async()=> (await (await caches.open('yuju-voice-g5')).keys()).map(r=>r.url.split('/').pop().split('.')[0])")
     required=e("Array.from(VSET)")
-    # 다시 편집한 녹음은 일반 파일 저장소에서 해시로 관리한다.
+    # 기본 녹음은 일반 파일 저장소에서 해시로 관리한다.
     pinned=e("""async()=> (await (await caches.open('yuju-files-1')).keys()).filter(r=>r.url.includes('/voice/g5/')).map(r=>r.url.split('/').pop().split('.')[0])""")
     assert set(required)<=set(saved+pinned),sorted(set(required)-set(saved+pinned))
     print('local reconnect cache',len(required),len(saved),flush=True)
@@ -850,7 +887,7 @@ def test_visibility():
     print('hidden/resume and stalled playback recovered')
 
 def main(browser,case):
-    open_ctx(browser,offline=case in ('offline','warm'),portrait=case=='quick')
+    open_ctx(browser,offline=case in ('offline','warm','cold'),portrait=case=='quick')
     print(version,case,'live' if args.live else 'local',flush=True)
     try:
         if case=='warm':audit_warm()
@@ -868,6 +905,7 @@ def main(browser,case):
             audit_cards()
             audit_queue()
         check_clean()
+        if e('window.vmResumes?.length'):print('same-frame resumes',e('vmResumes'),flush=True)
         print('PASS',case,flush=True)
     except Exception:
         print(case,errors,e("()=>[S.screen,FT.stage,CK.stage,TR.stage,MU.step,SH.mode,BB.step,SAY.busy,SAY.u?.t,SAY.q?.t,$('voiceCaption').textContent,vmEvents.slice(-10)]"))

@@ -827,6 +827,7 @@ body.land.winter #dress{background:linear-gradient(180deg,#e6f3ff,#f1f5fd 60%,#d
 .phead{position:sticky;top:0;z-index:2;display:grid;align-items:center;background:white;padding:10px 0 6px;border-bottom:1px solid #edf1f6}
 #parentX,.pbox h3{grid-area:1/1}
 #parentX{border:0;justify-self:end;z-index:1;display:grid;place-items:center;width:44px;height:44px;font:400 28px/1 system-ui,sans-serif;border-radius:50%;background:#eef4fb;color:#435977}
+#offlineState{background:#eef6ff;color:#345779;font-size:clamp(14px,2vmin,16px);font-weight:500;line-height:1.5;word-break:keep-all;padding:10px 14px;border-radius:14px}
 #parent .prow[hidden]{display:none}
 #parent :is(.seg button,.pb,.vlist button){min-height:44px}
 #parent .vlist{touch-action:pan-y}
@@ -1657,9 +1658,10 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 </section>
 <div id="reward"><div class="rays"></div><div class="rs" id="rewardStk"></div><b>스티커!</b></div>
 
-<!-- 부모님 설정: 첫 화면 제목을 2초 꾹 누르면 열림 -->
+<!-- 부모님 설정: 첫 화면 제목을 3초 꾹 누르면 열림 -->
 <div id="parent" role="dialog" aria-modal="true" aria-labelledby="parentTitle"><div class="pbox">
   <div class="phead"><h3 id="parentTitle" data-i18n="parent.title">부모님 설정</h3><button id="parentX" type="button" aria-label="닫기" data-i18n-label="parent.close">×</button></div>
+  <div id="offlineState" class="noStore" role="status" hidden></div>
   <div class="prow noStore" id="pNew" hidden><b>새 버전이 준비됐어요</b><button class="pb" id="pSwap">지금 바꾸기</button></div>
   <div class="prow"><b>장난감 마을</b><button class="pb" id="goNew">장난감 마을 가기</button></div>
   <div class="prow"><b data-i18n="parent.sound">전체 소리</b><div class="seg" id="sndSeg"></div></div>
@@ -2406,10 +2408,11 @@ async function voiceWarm(){
   if('serviceWorker' in navigator&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!hasSw)return;   // 첫 설치 SW 다운로드와 대역폭 경합 방지
   voiceWarming=true;
   try{
+    const installed=hasSw&&APP?.offline?await APP.offline.installedClips():new Set();
     const todo=[];
     for(const [p,set] of [[VP,VSET],[FP,FSET]]){if(!set.size)continue;
       const c=await caches.open('yuju-voice-'+p.id),have=new Set((await c.keys()).map(r=>r.url));
-      for(const h of set){const u=new URL(`voice/${p.id}/${h}.${p.ext||'mp3'}`,location.href).href;if(!have.has(u))todo.push([c,u]);}}
+      for(const h of set){const u=new URL(`voice/${p.id}/${h}.${p.ext||'mp3'}`,location.href).href;if(!have.has(u)&&!installed.has(u))todo.push([c,u]);}}
     let i=0;
     const run=async()=>{while(i<todo.length&&navigator.onLine&&!(swReg&&swReg.waiting)){
       const [c,u]=todo[i++];try{const r=await fetch(u,{priority:'low'});if(r.status===200){if(hasSw)await r.arrayBuffer();else await c.put(u,r);}}catch(e){return;}   // SW가 있으면 sw.js가 저장하므로 중복 c.put을 피해요
@@ -3306,7 +3309,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v107';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v108';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6094,6 +6097,7 @@ function openParent(){
   if(!P.classList.contains('on')){
     window.EgoEngine?.pauseForMenu?.();sayStop();P.classList.add('on');
     P.querySelector('.pbox').scrollTop=0;
+    APP?.offline?.watch($('offlineState'),APP_VERSION);
   }
   renderPhotos();
   const pn=$('pNew');if(pn)pn.hidden=!(swReg&&swReg.waiting);

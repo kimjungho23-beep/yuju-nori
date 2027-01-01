@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- 버전 이름. sw.js의 VERSION과 늘 같아야 해요. 둘을 한꺼번에 바꾸기: node tools/world/list.mjs v83 -->
-<script>window.APP_VERSION='v107';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
+<script>window.APP_VERSION='v108';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
 <style>
 /* 켜지는 동안 보이는 것(하늘과 통통 뛰는 토끼)만 여기에. 다른 파일이 하나도 안 와도 하얀 화면이 안 나오게 해요. 나머지 모양은 world/shell.css */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -38,7 +38,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 <!-- 이 화면이 부를 코드의 내용 해시. 저절로 채워져요: node tools/world/list.mjs
      주소마다 해시가 붙어서, 브라우저 어느 구석에 지난 코드가 남아 있어도 이 화면에는 이 화면과 짝인 코드만 붙어요 -->
 <script type="importmap" id="mods">{"imports":{
-"./js/app_mode.js":"./js/app_mode.js?h=589df2a28150",
+"./js/app_mode.js":"./js/app_mode.js?h=22ee3522c1c0",
 "./voice/friends.js":"./voice/friends.js?h=3f2d948bd6b4",
 "./voice/list.js":"./voice/list.js?h=7796a9e47c01",
 "./world/ask.js":"./world/ask.js?h=50ada07f23ca",
@@ -71,8 +71,8 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 "./world/plants.js":"./world/plants.js?h=f870d7b1efaa",
 "./world/powers_a.js":"./world/powers_a.js?h=5caa86616ad5",
 "./world/powers_b.js":"./world/powers_b.js?h=9efa8fbe802e",
-"./world/shell.css":"./world/shell.css?h=03a6364764f3",
-"./world/shell.js":"./world/shell.js?h=6dcffc47102c",
+"./world/shell.css":"./world/shell.css?h=02adf65a30c5",
+"./world/shell.js":"./world/shell.js?h=5257f9114fff",
 "./world/sounds.js":"./world/sounds.js?h=19d18a568dc2",
 "./world/store.js":"./world/store.js?h=6ae655510153",
 "./world/toys.js":"./world/toys.js?h=9f6c10245920",
@@ -194,6 +194,7 @@ body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-c
 <div id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card">
   <header><h2 id="mTitle" data-i18n="parent.title">부모님 설정</h2><small id="mVer"></small><button id="mX" type="button" aria-label="닫기" data-i18n-label="parent.close">✕</button></header>
   <div class="rows">
+    <div id="offlineState" class="noStore" role="status" hidden></div>
     <div class="row new" id="mNew" hidden><p><b>새 버전이 준비됐어요</b><small>화면을 껐다 켜면 저절로 바뀌어요</small></p><button class="btn go" id="mSwap" type="button">지금 바꾸기</button></div>
     <div class="row new warn" id="mFull" hidden><p><b>마을이 저장되지 않고 있어요</b><small data-i18n="parent.full">저장할 자리가 꽉 찼어요. 늘 하던 놀이터의 설정에서 퍼즐 사진을 몇 장 지우면 다시 저장돼요</small></p></div>
     <div class="row"><p><b data-i18n="parent.limit">하루 놀이 시간</b><small>다 되면 해가 지고 친구들이 잠들어요</small></p><div class="seg" id="mLimit"></div></div>

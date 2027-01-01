@@ -256,7 +256,7 @@ function seg(id, list, cur, pick) {
   $(id).replaceChildren(...list.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = v === cur ? 'on' : ''; b.setAttribute('aria-pressed', v === cur); b.onclick = () => { pick(v); tick(); draw(); }; return b; }));
 }
 function draw() {
-  const r = played(); $('mVer').textContent = VER; saved().then(ok => { if (ok) $('mVer').textContent = VER + ' · 인터넷이 없어도 놀 수 있어요'; }, () => { }); $('mNew').hidden = !(fresh || (reg && reg.waiting));
+  const r = played(); $('mVer').textContent = VER; $('mNew').hidden = !(fresh || (reg && reg.waiting));
   $('mLimit').parentNode.querySelector('small').textContent = T('parent.limitHint', '다 되면 해가 지고 친구들이 잠들어요') + (limit() ? T('parent.limitMore', '. 그때 별 화면 위쪽을 3초 누르고 「10분 더」를 톡 하면 더 놀 수 있어요') : '');
   seg('mLimit', LIMITS, String(limit()), v => set('yj_limit', v)); $('mToday').textContent = Math.floor(r.s / 60) + '분'; $('mExtra').textContent = r.extra ? `오늘은 ${r.extra}분 더 놀 수 있게 했어요` : '';
   seg('mMusic', LOUD, music ? bgm() : '0', v => { music = v !== '0'; if (music) set('yj_bgmvol', v); applyMusic(); music ? sample(+v) : sampleOff(); });
@@ -296,6 +296,7 @@ function stay() { clearTimeout(stayT); if (!$('menu').hidden) stayT = setTimeout
 function openMenu() {
   if (!$('menu').hidden || leaving) return; micClose(); $('mFull').hidden = call('save') !== false; hold('menu', true); railRest(true); handAt = performance.now() + 250; tick();   // 열린 뒤 0.6초 동안은 고르는 단추가 안 눌려요
   $('mMicMsg').textContent = get('yj_mic', '0') === '1' && (MIC.bad || MIC.perm === 'prompt' || MIC.perm === 'denied') ? '마이크 허락이 풀렸어요. 켜기를 한 번 더 눌러 주세요' : MICTIP; draw(); $('menu').hidden = false; stay();
+  APP?.offline?.watch($('offlineState'), VER);
 }
 function closeMenu() {
   if ($('menu').hidden) return; $('menu').hidden = true; stay(); micEnd(); sampleOff(); sure(false); if (redo) { reload(); return; } railRest(false); hold('menu', false);
@@ -383,7 +384,8 @@ const giveWay = () => document.hidden && reg && reg.waiting;   // 새 버전이 
 async function warm() {
   const P = [window.VOICE_PACK, window.FRIEND_PACK].filter(p => p && p.id && p.h); if (BUNDLED || warm.on || giveWay() || !P.length || !window.caches || !navigator.onLine || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return; warm.on = true; warm.off = false; const cut = warm.cut = new AbortController();
   try {
-    const todo = []; for (const p of P) { const have = new Set((await (await caches.open('yuju-voice-' + p.id)).keys()).map(r => r.url)); for (const n of p.h.trim().split(/\s+/)) { const u = new URL(`voice/${p.id}/${n}.${p.ext || 'mp3'}`, location.href).href; if (!have.has(u)) todo.push(u); } }
+    const installed = APP?.offline ? await APP.offline.installedClips() : new Set();
+    const todo = []; for (const p of P) { const have = new Set((await (await caches.open('yuju-voice-' + p.id)).keys()).map(r => r.url)); for (const n of p.h.trim().split(/\s+/)) { const u = new URL(`voice/${p.id}/${n}.${p.ext || 'mp3'}`, location.href).href; if (!have.has(u) && !installed.has(u)) todo.push(u); } }
     let i = 0, bad = 0; const run = async () => { while (i < todo.length && bad < 3 && navigator.onLine && !leaving && !warm.off && !giveWay()) { const r = await fetch(todo[i++], { priority: 'low', signal: cut.signal }).catch(() => null); if (!r || !r.ok || !await r.arrayBuffer().then(() => 1, () => 0)) bad++; } }; await Promise.all([run(), run(), run()]);
     if (!bad && i >= todo.length) for (const k of await caches.keys()) if (k.startsWith('yuju-voice-') && !P.some(p => k === 'yuju-voice-' + p.id)) await caches.delete(k);   // 새 목소리로 바뀌었으면 옛 목소리는 비워요
   } catch { } warm.on = false;

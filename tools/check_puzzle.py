@@ -27,11 +27,15 @@ if args.shots:
 
 
 class Site(SimpleHTTPRequestHandler):
+    # 수천 개의 설치 파일을 시험할 때 같은 연결을 다시 써요.
+    protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True
+
     def log_message(self, *args):
         pass
 
     def handle(self):
-        with contextlib.suppress(ConnectionResetError, BrokenPipeError):
+        with contextlib.suppress(ConnectionError):
             super().handle()
 
     def send_head(self):
@@ -147,8 +151,11 @@ def run(browser, base, case):
         wait("typeof S!=='undefined'&&S.screen==='home'&&typeof PZ!=='undefined'")
         print('BEGIN', case, ev('APP_VERSION'), flush=True)
         if offline:
-            wait('navigator.serviceWorker.controller', timeout=60000)
+            wait('navigator.serviceWorker.controller', timeout=180000 if args.live else 60000)
             assert ev("async()=> (await caches.keys()).includes('yuju-files-1')")
+            # 설치가 끝나자마자 연결을 끊어도 퍼즐 녹음이 모두 있어야 해요.
+            ctx.on('requestfailed', lambda r: errors.append([r.failure, r.url])
+                   if '/voice/' in r.url and r.failure != 'net::ERR_ABORTED' else None)
             ctx.set_offline(True)
             p.reload(wait_until='domcontentloaded')
             wait("S.screen==='home'")

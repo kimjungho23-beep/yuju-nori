@@ -211,6 +211,62 @@
     }
   });
 
+  // 기본 설치에 든 녹음과 나중에 받은 녹음을 합쳐요. 이전 버전에 같은 파일이 있어도 한 번만 세요.
+  const offline = (() => {
+    const files = 'yuju-files-1';
+    async function installedClips() {
+      if (bundled || !navigator.serviceWorker?.controller) return new Set();
+      const keys = await (await caches.open(files)).keys();
+      return new Set(keys.filter(r => r.url.includes('/voice/')).map(r => r.url.split('?')[0]));
+    }
+    let timer, seq = 0;
+    function watch(el, version) {
+      if (!el || bundled || !('serviceWorker' in navigator) || !('caches' in window)) return;
+      const id = ++seq;
+      clearTimeout(timer);
+      el.hidden = true;
+      const active = () => id === seq && el.isConnected && el.closest('#parent.on,#menu:not([hidden])');
+      const show = (line, saved = 0, total = 0) => {
+        if (!active()) return;
+        if (el.textContent !== line) el.textContent = line;
+        el.dataset.saved = saved; el.dataset.total = total; el.hidden = false;
+      };
+      async function poll() {
+        if (!active()) return;
+        try {
+          const sw = navigator.serviceWorker;
+          const mark = sw.controller && await caches.match('world/-ver', { cacheName: files });
+          if (mark && await mark.text() === version) {
+            const have = await installedClips();
+            let saved = 0, total = 0;
+            for (const p of [window.VOICE_PACK, window.FRIEND_PACK]) {
+              if (!p?.id || !p.h) continue;
+              const dir = 'voice/' + p.id + '/';
+              for (const r of await (await caches.open('yuju-voice-' + p.id)).keys()) have.add(r.url);
+              for (const h of p.h.trim().split(/\s+/)) {
+                total++;
+                if (have.has(new URL(dir + h + '.' + (p.ext || 'mp3'), location.href).href)) saved++;
+              }
+            }
+            if (total && saved === total) {
+              show('놀이와 목소리를 모두 저장했어요. 인터넷 없이 놀 수 있어요.', saved, total);
+              return;
+            }
+            show('기본 놀이는 인터넷 없이 할 수 있어요. 목소리\u00a0' + saved.toLocaleString('ko') + '\u00a0/\u00a0' + total.toLocaleString('ko') + '개\u00a0저장', saved, total);
+          } else {
+            const reg = await sw.getRegistration();
+            if (reg?.installing || reg?.active?.state === 'activating') show('놀이를 저장하고 있어요. 인터넷을 조금 더 연결해 주세요.');
+            else if (reg?.waiting || mark) show('새 버전으로 바꾼 뒤 저장 상태를 확인해 주세요.');
+            else if (reg || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) show('아직 저장되지 않았어요. 인터넷에 연결한 뒤 다시 열어 주세요.');
+          }
+        } catch { el.hidden = true; return; }
+        if (active()) timer = setTimeout(poll, 3000);
+      }
+      poll();
+    }
+    return { installedClips, watch };
+  })();
+
   window.isNativeApp = native;
-  window.APP = { store, bundled, pranks, effects, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
+  window.APP = { store, bundled, pranks, effects, offline, name: NAME, lang: LANG, dict: DICT, t, text, swap, gate, gateOpen, gateClose, openLink };
 })();

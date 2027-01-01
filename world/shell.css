@@ -67,6 +67,7 @@ body.dark #ver{opacity:.4}
 #menu h2{font-size:24px;font-weight:700}
 #menu header small{color:#8191a8;font-size:14px}
 #mX{margin-left:auto;align-self:center;width:46px;height:46px;border-radius:50%;background:#eff4f9;font-size:18px;color:#5b6d86}
+#offlineState{background:#eef6ff;color:#345779;font-size:clamp(14px,2vmin,16px);font-weight:500;line-height:1.5;word-break:keep-all;padding:10px 14px;border-radius:14px}
 #menu .rows{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 30px;flex:0 1 auto}
 #menu .row{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:60px;padding:9px 0;border-top:1px solid #edf1f6}
 #menu .row p{flex:1 1 200px;min-width:0}

@@ -7,13 +7,26 @@
 //
 // 돌릴 때마다 반만 저장된 코드, 이름이 안 맞는 import, 깃허브 페이지에 안 올라가는 파일 이름도 찾아 「!」로 알려 줘요. 「!」가 있으면 올리지 마세요
 //
-// 넣는 것과 빼는 것은 아래 LISTS와 skip에서 정해요. 녹음 목소리(voice/g5, voice/f1)는 양이 많아 빼고, 앱이 켜진 뒤 천천히 받아 둬요(world/shell.js의 warm).
+// 넣는 것과 빼는 것은 아래 LISTS와 skip에서 정해요. 처음 듣는 안내는 설치할 때 받고 나머지 녹음은 켜진 뒤 천천히 받아요.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync, spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), at = p => path.join(ROOT, p), OUT = 'world/files.js';
 const LISTS = ['index.html', 'classic.html', 'manifest.json', 'icons', 'voice/list.js', 'voice/friends.js', 'sfx', 'music', 'chars', 'js', 'css', 'train', 'world'];
-// 문장 번호를 유지한 채 다시 편집한 '옷'과 '목'은 기기에 저장된 예전 무음 파일보다 내용 해시가 우선해요.
-LISTS.push('voice/g5/31a4bdf6.mp3', 'voice/g5/ab520f04.mp3');
+// 음성 내려받기가 채 끝나기 전에 인터넷을 꺼도 첫 안내와 퍼즐·그림은 들려요.
+// 이름표와 문장 번호는 classic.html의 vHash와 같아요. 예전에 무음이던 '옷'과 '목'도 내용 해시로 확인해요.
+const coreTags = new Set(['lit', 'name', 'num', 'pz', 'intro', 'draw', 'mu']);
+const coreSpeech = new Set(['31a4bdf6', 'ab520f04']);
+for (const { t, tag } of JSON.parse(fs.readFileSync(at('tools/voice/lines.json'), 'utf8'))) {
+  if (!coreTags.has(tag) && !/배고파요! 맛있는|숨을게, 잘 봐!|진흙 웅덩이를 찾았어요!|물감 놀이를 해요!/.test(t)) continue;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0;
+  coreSpeech.add(h.toString(16).padStart(8, '0'));
+}
+for (const id of coreSpeech) {
+  const p = 'voice/g5/' + id + '.mp3';
+  if (!fs.existsSync(at(p))) throw Error('설치할 녹음이 없어요 ' + p);
+  LISTS.push(p);
+}
 const TEXT = /\.(html|js|mjs|css|json|svg|txt)$/;
 const git = (...a) => { try { return execFileSync('git', ['-c', 'core.quotepath=off', ...a], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).split('\n').filter(Boolean); } catch { return []; } };   // 읽기만 해요. 깃이 없으면 빈 목록
 const ignored = new Set(git('ls-files', '--others', '--ignored', '--exclude-standard', '--', ...LISTS));   // .gitignore에 걸린 것(예: chars/원본)은 올라가지 않으니 목록에서도 빼요

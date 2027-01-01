@@ -22,11 +22,15 @@ if not set(cases).issubset(choices):
 
 
 class Static(SimpleHTTPRequestHandler):
+    # 수천 개의 설치 파일을 시험할 때 같은 연결을 다시 써요.
+    protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True
+
     def log_message(self, *args):
         pass
 
     def handle(self):
-        with contextlib.suppress(ConnectionResetError, BrokenPipeError):
+        with contextlib.suppress(ConnectionError):
             super().handle()
 
     def send_head(self):

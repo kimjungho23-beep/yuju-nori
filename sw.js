@@ -10,7 +10,7 @@
 //   2. 다 받고 하나하나 맞춰 본 뒤에야 새 버전이 설치돼요. 받다가 끊기면 쓰던 버전이 그대로 남고, 받은 것은 다음에 이어 써요.
 //   3. 새 버전은 기다렸다가 아무도 안 볼 때만 바뀌어요. 화면이 'go'를 보내야 넘어가요(index.html의 지킴이, world/shell.js의 swap, classic.html).
 //   4. 앱은 늘 저장본으로 열어요. 인터넷을 기다리지 않아요.
-const VERSION = 'v107';
+const VERSION = 'v108';
 importScripts('./world/files.js');   // self.YJ_FILES = { v: 버전, f: { '경로': '해시' } }
 
 const STORE = 'yuju-files-1', FONT = 'yuju-font-1', OLD = /^yuju-(v\d+|music-2)$/;   // OLD: v81까지 쓰던 저장소
@@ -41,10 +41,14 @@ async function aside(olds) {
 async function fill() {
   const c = await caches.open(STORE), have = new Set((await c.keys()).map(r => r.url)), todo = Object.keys(FILES).filter(p => !have.has(keyOf(p)));
   const olds = await Promise.all((await caches.keys()).filter(k => OLD.test(k)).map(k => caches.open(k))); if (olds.length && todo.length) await aside(olds);
+  // 지난 버전이 받아 둔 녹음을 그대로 쓸 수 있으면 서버에 다시 요청하지 않아요.
+  const saved = await caches.open('yuju-voice-g5');
+  const recorded = new Set((await saved.keys()).map(r => r.url));
   let i = 0, fail = null;
   const run = async () => {
     while (i < todo.length && !fail) {
       const p = todo[i++]; let ok = false;
+      if (p.startsWith('voice/g5/') && recorded.has(abs(p))) ok = await keep(c, p, await saved.match(abs(p)));
       for (const o of olds) for (const u of [abs(p), keyOf(p)]) if (!ok) ok = await keep(c, p, await o.match(u, { ignoreVary: true }));
       for (let n = 0; !ok && n < 3 && !fail; n++) {
         if (n) await nap(700 * n);
@@ -53,7 +57,10 @@ async function fill() {
       if (!ok) fail = p;
     }
   };
-  await Promise.all(Array.from({ length: 6 }, run));
+  // 작은 그림과 녹음이 많아요. 느린 망과 데이터 절약 모드에서는 한꺼번에 받는 수를 줄여요.
+  const net = self.navigator.connection;
+  const lanes = net?.saveData || /2g|3g/.test(net?.effectiveType || '') ? 4 : 12;
+  await Promise.all(Array.from({ length: lanes }, run));
   if (fail) throw Error('받지 못했거나 목록과 내용이 다름: ' + fail);
   const now = new Set((await c.keys()).map(r => r.url)); for (const p in FILES) if (!now.has(keyOf(p))) throw Error('저장되지 않음: ' + p);
 }
@@ -117,7 +124,7 @@ async function pinned(p, h, req) {
   const u = abs(p) + '?h=' + h, hit = await (await caches.open(STORE)).match(u); if (hit) return part(req, hit);
   const res = await fetch(u, { cache: 'reload' }), buf = await res.arrayBuffer(); return res.status === 200 && await hash(p, buf) === h ? answer(p, buf) : Response.error();
 }
-// 녹음 목소리(voice/<목소리>/<번호>.mp3)는 양이 많아 목록에 없어요. 한 번 받으면 계속 저장본으로(번호가 문장마다 달라서 내용이 바뀌지 않아요). 30초 넘게 안 끝나면 그만둬요(받는 중에는 새 버전으로 못 바뀌어요)
+// 설치 목록에 없는 나머지 녹음 목소리(voice/<목소리>/<번호>.mp3). 한 번 받으면 계속 저장본으로(번호가 문장마다 달라서 내용이 바뀌지 않아요). 30초 넘게 안 끝나면 그만둬요(받는 중에는 새 버전으로 못 바뀌어요)
 async function voice(id, req, url) {
   const c = await caches.open('yuju-voice-' + id), hit = await c.match(url); if (hit) return part(req, hit);
   const res = await fetch(url, till(30000)); if (res.status === 200) { await c.put(url, res.clone()).catch(() => { }); return part(req, res); } return res;
