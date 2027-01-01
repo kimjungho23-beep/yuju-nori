@@ -211,6 +211,81 @@
     }
   });
 
+  // 안드로이드 홈 화면 앱을 다시 띄울 때 상태 표시줄 높이만큼 화면이 줄어드는 경우.
+  // https://issuetracker.google.com/issues/407420295 — viewport-fit을 두 프레임 뒤 복구해 여백을 다시 계산시켜요.
+  function fitAndroidApp() {
+    const installed = ['fullscreen', 'standalone'].some(m => matchMedia('(display-mode: ' + m + ')').matches);
+    const android = /Android/i.test(navigator.userAgent) || navigator.userAgentData?.platform === 'Android';
+    if (bundled || !android || !installed || self !== top) return;
+    const meta = document.querySelector('meta[name="viewport"]'), root = document.documentElement;
+    if (!meta || !meta.content.includes('viewport-fit=cover')) return;
+    const cover = meta.content, normal = cover.split(',').filter(p => !/^\s*viewport-fit\s*=/.test(p)).join(',');
+    const button = document.getElementById('fitScreen'), fingers = new Set();
+    let tries = 0, timer, restoreTimer, restore, blockUntil = 0, triedFull = false, fromHome = false, pending = false;
+    const gap = () => {
+      const h = screen.height - innerHeight, v = window.visualViewport;
+      if (Math.abs(screen.width - innerWidth) > Math.max(4, screen.width * .005) ||
+          (v && (Math.abs(v.scale - 1) > .03 || v.height < innerHeight - 120))) return 0;
+      return h >= 6 && h <= Math.min(144, screen.height * .2) ? h : 0;
+    };
+    function later(ms = 160) {
+      clearTimeout(timer);
+      if (!document.hidden && !restore) timer = setTimeout(check, Math.max(ms, blockUntil - performance.now()));
+    }
+    function check() {
+      if (document.hidden || restore) return;
+      if (fingers.size) { pending = true; return; }
+      pending = false;
+      if (!gap()) { tries = 0; if (button) button.hidden = true; return; }
+      if (tries >= 3) { if (button) button.hidden = false; return; }
+      tries++;
+      const done = restore = () => {
+        if (restore !== done) return;
+        clearTimeout(restoreTimer); meta.content = cover; restore = null;
+        blockUntil = performance.now() + (tries === 1 ? 350 : 850);
+        later();
+      };
+      meta.content = normal;
+      requestAnimationFrame(() => requestAnimationFrame(done));
+      restoreTimer = setTimeout(done, 230);
+    }
+    function resume() {
+      restore?.(); fingers.clear(); tries = 0; pending = false; fromHome = false;
+      later(200);
+    }
+    function full() {
+      if (!gap() || restore || fingers.size || document.hidden) return;
+      triedFull = true;
+      if (!document.fullscreenElement && root.requestFullscreen && document.fullscreenEnabled !== false) {
+        try { root.requestFullscreen({navigationUI:'hide'}).catch(() => {}); } catch {}
+      }
+      tries = 0; later(450);
+    }
+    if (button) button.addEventListener('click', full);
+    document.addEventListener('pointerdown', e => {
+      if (!fingers.size) fromHome = !!document.querySelector('#home.screen.on') && !e.target.closest('#parent');
+      fingers.add(e.pointerId);
+    }, true);
+    const release = e => {
+      fingers.delete(e.pointerId);
+      if (fingers.size) return;
+      if (e.type === 'pointerup' && fromHome && tries >= 2 && !triedFull) full();
+      fromHome = false;
+      if (pending) later(240);
+    };
+    // 예전 놀이터가 document의 pointerup에서 바로 버튼을 누르므로 먼저 손을 놓은 것으로 표시해요.
+    for (const k of ['pointerup', 'pointercancel']) window.addEventListener(k, release, true);
+    document.addEventListener('visibilitychange', resume);
+    addEventListener('pageshow', resume);
+    addEventListener('pagehide', () => { restore?.(); clearTimeout(timer); });
+    addEventListener('resize', () => later());
+    window.visualViewport?.addEventListener('resize', () => later());
+    screen.orientation?.addEventListener('change', () => { tries = 0; later(350); });
+    resume();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fitAndroidApp, {once:true});
+  else fitAndroidApp();
+
   // 기본 설치에 든 녹음과 나중에 받은 녹음을 합쳐요. 이전 버전에 같은 파일이 있어도 한 번만 세요.
   const offline = (() => {
     const files = 'yuju-files-1';

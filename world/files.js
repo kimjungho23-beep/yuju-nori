@@ -1,5 +1,5 @@
 // 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요
-self.YJ_FILES={"v":"v108","f":{
+self.YJ_FILES={"v":"v109","f":{
 "chars/acc_bag.webp":"22118c133b50",
 "chars/acc_balloon.webp":"46eb323c2766",
 "chars/acc_bow.webp":"4b09a4ebc09c",
@@ -319,7 +319,7 @@ self.YJ_FILES={"v":"v108","f":{
 "chars/zz_whale.webp":"22304f172339",
 "chars/zz_yuju.webp":"0c6263d0359b",
 "chars/zz_yuju_play.webp":"28331d9634e0",
-"classic.html":"4bd557701011",
+"classic.html":"9f36738fc939",
 "css/ego.css":"b7020dd7d7d9",
 "css/fonts/Jua-Regular.woff2":"01a56fdc1cda",
 "css/fonts/NoriHome.woff2":"2e4e68175809",
@@ -327,8 +327,8 @@ self.YJ_FILES={"v":"v108","f":{
 "icons/icon-192.png":"d8cf80a44318",
 "icons/icon-512.png":"a6c742f43904",
 "icons/icon-maskable-512.png":"f6654061b54c",
-"index.html":"76908d080ef9",
-"js/app_mode.js":"22ee3522c1c0",
+"index.html":"2d26a47f99bc",
+"js/app_mode.js":"94946c48bec1",
 "js/ego.js":"abd298e873dd",
 "js/round.js":"26cc78340e65",
 "js/scratch.js":"df6351285a68",
