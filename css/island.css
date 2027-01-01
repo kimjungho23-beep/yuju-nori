@@ -2,8 +2,8 @@
 #home.on {animation:none}
 #home .v73-island {transform:translateZ(0)}
 #home .v73-land,#home .v73-sea,#home .map-terrain,#home .map-foreground,#home .map-board,
-#home .map-board img,#home .map-glints {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#home .v73-land {background:linear-gradient(#4cbdfa,#b5efff 16%,#fffbd1 28%)}
+#home .map-board img,#home .map-sky {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#home .v73-land {background:linear-gradient(#3da2f2,#8fd4fb 12%,#d9f1fd 21%,#fff3dd 30%)}
 #home .v73-sea {overflow:hidden}
 #home .map-board img {object-fit:fill}
 #home .map-prop {position:absolute;translate:-50% 0;width:calc(var(--size)*min(.68vw,1vh))}
@@ -13,8 +13,16 @@
 #home .map-bird {animation:map-drift 4s ease-in-out infinite alternate-reverse}
 #home .map-sun {animation:map-drift 7s ease-in-out infinite alternate}
 #home .sky-cloud {animation:map-cloud 19s linear infinite alternate}
-#home .map-glints {stroke:#e5ffff;stroke-width:4;fill:none;stroke-linecap:round;animation:map-glow 3.7s ease-in-out infinite alternate}
-#home .map-ripple {position:absolute;height:3.6vh;border:.33vh solid #c5ffff;border-radius:50%;translate:-50% -50%;animation:map-tide 3.9s ease-out infinite}
+/* 해에서 번지는 볕과 언덕 너머 먼 산 */
+#home .map-sky {background:radial-gradient(circle at 22% 8%,#fffdf4f2 0,#fff6e4a6 6vw,#fff1e642 15vw,#fff1e600 27vw)}
+#home .map-peaks {position:absolute;left:0;width:100%;top:3.5%;height:min(17vw,24%);background:url('../chars/welcome_peaks.webp') 71% 0/auto 100%;opacity:.72}
+/* 물가로 밀려왔다 스러지는 거품 */
+#home .map-foam {position:absolute;left:0;top:69%;width:100%;height:14%;animation:map-lap 4.6s ease-in-out infinite}
+#home .map-foam img {width:100%;height:100%;display:block}
+@keyframes map-lap {0%{transform:translateY(7%);opacity:0}38%{opacity:.95}62%{transform:translateY(-7%);opacity:.9}100%{transform:translateY(-3%);opacity:0}}
+#home .map-glints {position:absolute;left:0;right:0;top:78%;bottom:0;animation:map-glow 3.7s ease-in-out infinite alternate;
+  background:radial-gradient(ellipse 2.6vw .24vh at 50% 50%,#fffffff0,#fff0),radial-gradient(ellipse 1.1vw .2vh at 64% 62%,#ffffffd9,#fff0),radial-gradient(ellipse 1.7vw .22vh at 20% 84%,#ffffffb3,#fff0);background-size:27vw 9.4vh}
+#home .map-ripple {position:absolute;height:3.6vh;border:.26vh solid #e6ffff;border-radius:50%;translate:-50% -50%;animation:map-tide 3.9s ease-out infinite}
 #home .map-ripple:nth-child(2n) {animation-delay:-1.8s}
 @keyframes map-tide {0%{scale:.64 .65;opacity:0}30%{opacity:.98}100%{scale:1.15 1.2;opacity:0}}
 @keyframes map-glow {to{opacity:.18;transform:translateX(20px)}}
@@ -24,7 +32,7 @@
 #home button.map-prop .map-rotor {position:absolute;width:139%;top:39.3%;left:50%;translate:-50% -50%;transform-origin:center;animation:map-spin 18s linear infinite}
 @keyframes map-spin {to{transform:rotate(360deg)}}
 #home .map-fountain::after,#home .map-mill::after,#home .map-grove::after,#home .map-garden::after,#home .map-beacon::after,#home .map-friend::after {
-  content:"";position:absolute;inset:auto 0 -1% 0;height:24%;background:radial-gradient(ellipse,#2034435c 3%,transparent 72%);z-index:-1
+  content:"";position:absolute;inset:auto 0 -1% 0;height:24%;background:radial-gradient(ellipse at 54% 50%,#1c2c5570 4%,transparent 70%);z-index:-1
 }
 #home .map-beacon::after,#home .map-mill::after {bottom:2%}
 #home .map-fountain::after {height:43%;bottom:7%}
@@ -33,14 +41,30 @@
 #home #gift img {height:73%;top:2%}
 #home .v73-mark .art,#home .map-cars {pointer-events:none}
 #home .card.v73-mark .art {position:absolute;inset:auto 50% 5% auto;translate:50% 0;height:auto;width:109%;aspect-ratio:816/706;overflow:visible}
-#home .card.v73-mark .art::before {inset:auto -3% -2%;height:24%;background:radial-gradient(ellipse,#392d3973 9%,transparent 70%);filter:none}
+/* 건물 모양 그대로 오른쪽 앞으로 눕는 그림자 (tools/world/polish_map.py). top은 건물 바닥선이에요. */
+#home .card.v73-mark .art::before {inset:var(--foot,92%) auto auto 0;width:134%;height:46.2%;border-radius:0;background:var(--cast) 0 0/100% 100% no-repeat;filter:none;z-index:-1}
+#home .card.v73-mark .art {isolation:isolate}
+#goPeek{--foot:84.4%;--cast:url('../chars/island_cast_peek.webp')}#goMusic{--foot:82.5%;--cast:url('../chars/island_cast_music.webp')}
+#goShadow{--foot:83.8%;--cast:url('../chars/island_cast_shadow.webp')}#goDraw{--foot:84.4%;--cast:url('../chars/island_cast_draw.webp')}
+#goHosp{--foot:81.2%;--cast:url('../chars/island_cast_hosp.webp')}#goTown{--foot:78.7%;--cast:url('../chars/island_cast_town.webp')}
+#goTrain{--foot:79.9%;--cast:url('../chars/island_cast_train.webp')}
+/* 배는 물에 잠긴 자리와 둥근 물결, 퍼즐은 작은 모래섬 위에 */
+#home #goBubble .art::before {z-index:0;inset:auto -3% 7% -3%;width:auto;height:24%;border-radius:50%;
+  background:radial-gradient(closest-side,#0b4f8f8f 30%,#0b4f8f3d 68%,#ffffff00 70%,#ffffffb8 79%,#ffffff00 88%)}
+#home #goPuzzle .art::before {z-index:-2;inset:auto auto -25% 50%;translate:-50% 0;width:152%;height:auto;aspect-ratio:907/444;border-radius:0;background:url('../chars/island_islet.webp') 0 0/100% 100% no-repeat}
+#home #goPuzzle .art::after {content:"";position:absolute;z-index:-1;left:6%;right:2%;bottom:1%;height:13%;border-radius:50%;background:radial-gradient(closest-side,#6b3f1c8c 20%,#6b3f1c00)}
+/* 놀이 입구가 먼저: 집은 크게, 이름표는 폰에서도 편히 읽히게 */
+#home {--mark:min(16.6vw,24.5vh)}
+#home #goPeek {--x:14.4%;--y:22.4%} #home #goMusic {--x:33.4%;--y:19%} #home #goShadow {--x:66.8%;--y:19%} #home #goDraw {--x:85.4%;--y:23%}
+#home #goHosp {--x:83%;--y:53.6%;--mark:min(18vw,26.5vh)} #home #goTown {--x:14.6%;--y:53.8%;--mark:min(20vw,28.5vh)}
+#home #goBubble {--x:21.4%;--y:80.2%;--mark:min(17.5vw,25.5vh)} #home #gift {--x:89.2%;--y:83%;width:min(15vw,19vh);height:min(15vw,19vh)}
+#home #goPuzzle.card.v73-mark b {top:103%} #home #goPuzzle {--x:59.4%;--y:80%;--mark:min(14.5vw,21.5vh)}
 #home .card.v73-mark .art img.homeic {filter:none;animation:none}
-#home .card.v73-mark b {top:87%;bottom:auto;translate:-50% 0}
-#home #goBubble .art,#home #goPuzzle .art {animation:map-rock 4.8s ease-in-out infinite}
-#home #goPuzzle .art {animation-delay:-2.2s}
+#home .card.v73-mark b {top:89%;bottom:auto;translate:-50% 0}
+#home #goBubble .art {animation:map-rock 4.8s ease-in-out infinite}
 #home #goTown .art {width:114%}
 #home #goTrain {width:min(14.2vw,22.5vh);height:31vh}
-#home #goTrain .art {width:min(15vw,24vh);bottom:41%}
+#home #goTrain .art {width:min(16.6vw,26.5vh);bottom:41%}
 #home #goTrain b {top:calc(50% + 10.8vh)}
 #home .map-cars {will-change:transform;position:absolute;left:50%;bottom:calc(5.7vh - min(1.36vw,2.18vh));width:min(30vw,48vh);translate:-50% 0;aspect-ratio:2.8;pointer-events:auto}
 #home .map-cars::before {content:"";position:absolute;background:radial-gradient(ellipse,#6c452dba,transparent 71%);height:17%;width:100%;bottom:3%}
@@ -49,11 +73,22 @@
 #home .map-cars i:nth-of-type(2){animation-delay:-1s}
 #home .map-cars i:nth-of-type(3){animation-delay:-2s}
 @keyframes map-puff {from{opacity:0;transform:scale(.1)}22%{opacity:.97}to{transform:translate(-180%,-290%) scale(1.5);opacity:0}}
-#home .card.v73-mark b,#home #gift b {font-size:clamp(14px,2.86vmin,31px);padding:.19em .7em .2em;border:.13em solid #fffef8;line-height:1.15;color:#61321b;background:linear-gradient(#fffef6,#ffecbc);box-shadow:0 .1em 0 #db9545,0 .22em .3em #512f2961}
-#home .card.v73-mark[data-zone="sea"] b {color:#13587c;background:linear-gradient(#fff,#d6fbff);box-shadow:0 .1em 0 #3caac5,0 .22em .3em #0d59866b}
-#home #gift b {background:linear-gradient(#fff7be,#ffcd5a)}
+#home .card.v73-mark b,#home #gift b {font-size:clamp(17px,3.35vmin,38px);letter-spacing:-.01em;padding:.22em .74em .18em;border:0;line-height:1.15;color:#4b3327;
+  background:linear-gradient(#fffffb,#fff4dc);box-shadow:inset 0 0 0 .07em #ffffff,0 .13em 0 var(--c,#e8b04a),0 .3em .5em #2a3a5c4d}
+#home .card.v73-mark[data-zone="sea"] b {color:#124d70;background:linear-gradient(#fff,#e2f8ff)}
+#home #gift b {background:linear-gradient(#fff3ad,#ffcb52);--c:#e08f2a}
 #home #gift img {height:82%}
 #home #title {top:max(-.42vh,env(safe-area-inset-top));font-size:min(4.4vw,7vh);letter-spacing:0;filter:drop-shadow(0 .4vmin 0 #388cbd)}
+#home #ver {opacity:.6;background:#fffdf0a8;font-size:clamp(11px,1.6vmin,14px)}
+#home .topbar .rbtn {scale:.88;transform-origin:100% 0;background:radial-gradient(circle at 36% 24%,#fff,#f1f5ff);box-shadow:inset 0 0 0 .3vmin #fff,0 .5vmin 0 #b9c9ec,0 1vmin 1.5vmin #1d3c6e4d}
+/* 거품이 놀이 그림을 가리지 않게 작고 맑게 */
+body:has(#home.on) #bubbles {opacity:.5}
+body:has(#home.on) #bubbles .bub {scale:.62}
+/* 불가사리와 조개는 물 위가 아니라 모래밭에 */
+#home #islandStar {--x:7.6%;--y:71.6%;width:max(48px,6.6vmin)}
+#home #islandShell {--x:47.9%;--y:73.6%;width:max(48px,7.2vmin)}
+#home :is(#islandStar,#islandShell)>img {filter:drop-shadow(.25vmin .5vmin .3vmin #5a3a1a59)}
+@media(max-height:560px) {#home #islandStar img {inset:15%;width:70%;height:70%} #home #islandShell>img:last-child {inset:14% 14% auto;width:72%;height:72%}}
 #home #title img {display:block;width:min(24vw,36vh);pointer-events:none}
 .map-open {position:fixed;inset:0;display:grid;place-items:center;z-index:11000}
 .map-open::before {content:"";position:absolute;inset:0;background:linear-gradient(#8ad4ff,#dff5ff);animation:map-sky .4s both}
@@ -61,7 +96,7 @@
 @keyframes map-sky {from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
   #home .map-glints {animation:none}
-  #home .map-prop,#home .map-cars i,#home .map-ripple,#home button.map-prop .map-rotor,#home #goBubble .art,#home #goPuzzle .art {animation:none}
+  #home .map-prop,#home .map-cars i,#home .map-ripple,#home button.map-prop .map-rotor,#home #goBubble .art {animation:none}
   #home .map-cars i {display:none}
 }
 
@@ -72,7 +107,7 @@
 #home button.map-prop:active img {scale:.9}
 #home button.map-prop:focus-visible {outline:3px solid #ffda3f;outline-offset:2px}
 #home .map-particle {position:absolute;pointer-events:none;translate:-50% -50%;z-index:2;object-fit:contain}
-#home .map-rainbow {position:absolute;pointer-events:none;left:29%;top:10%;width:42%;height:19%;transform-origin:50% 96%}
+#home .map-rainbow {position:absolute;pointer-events:none;left:29%;top:9.5%;width:42%;height:13.5%;transform-origin:50% 96%}
 #home .map-signal {transform-origin:50% 98%}
 #home .map-parade {left:0;top:0;translate:none;aspect-ratio:1}
 #home .map-parade>span {display:block;width:100%;height:100%;translate:-50% -92%;animation:map-waddle .265s ease-in-out alternate infinite}

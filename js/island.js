@@ -19,18 +19,19 @@
   const tree = (x,y,w) => prop(winter?'treesnow':'tree',x,y,w,'grove');
   const garden = (x,y,w) => prop('bed',x,y,w,'garden');
   const sea = island.querySelector('.v73-sea');
-  const ripples = [[22.5,86.1,21],[58.7,87.8,20],[41.2,81.7,14],[89.5,88.1,20],[33,83,9]];
+  const ripples = [[41.2,81.9,14],[89.5,88.1,20],[34.6,80,8]];
   sea.innerHTML = ripples.map(([x,y,w]) =>
     `<i class="map-ripple" style="left:${x}%;top:${y}%;width:${w}vmin"></i>`).join('') +
-    '<svg class="map-glints" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">' +
-    '<path d="M530 901q64 7 101-1m-48 19h19 M1057 799q64 8 119-1m-48 18h18 M145 798q46 6 73-2m-32 17h13 M626 946q37 6 78 0m-22 16h27 M1222 856q51 6 77 0m-23 15h12 M371 963h52"/>' +
-    '</svg>';
+    `<picture class="map-foam"><source media="(min-aspect-ratio:19/10)" srcset="chars/island_foamwide.webp"><img src="chars/island_foam.webp" alt=""></picture>
+    <span class="map-glints"></span>`;
   island.querySelector('.v73-land').innerHTML =
-    art('chars/welcome_cloud',8.3,17,20,'sky-cloud','cloud') +
-    art('chars/welcome_cloud',51,18,18,'sky-cloud','cloud') +
-    art('chars/welcome_cloud',91.2,16,18,'sky-cloud','cloud') +
-    art('world/art/sky_sun',79,12.5,11,'map-sun','sun') +
-    art('chars/welcome_balloon',22.1,14.3,8.2,'map-aerostat','balloon') +
+    '<span class="map-sky"></span><span class="map-peaks"></span>' +
+    art('world/art/cloud_wide',8.3,15.5,14.5,'sky-cloud','cloud') +
+    art('world/art/cloud_small',57.8,13.4,7,'sky-cloud','cloud') +
+    art('world/art/cloud_wide',90.2,14.6,13,'sky-cloud','cloud') +
+    // 그림들의 볕이 모두 왼쪽 위에서 들어서 해도 왼쪽에 떠요.
+    art('world/art/sky_sun',22.2,11.8,10.5,'map-sun','sun') +
+    art('chars/welcome_balloon',79.3,15,8.2,'map-aerostat','balloon') +
     art('train/img/tn_bird1',70.8,7.1,6.5,'map-bird','bird');
   // 두 폭의 지형 모두 왼쪽 건널목 28.625%, 오른쪽 71.375%, 선로 45.25%, 부두 41.2%예요.
   const board = winter ? 'boardsnow' : 'board';
@@ -38,18 +39,18 @@
   island.querySelector('.map-terrain').innerHTML =
     `<picture class="map-board"><source media="(min-aspect-ratio:19/10)" srcset="chars/island_${wide}.webp">
       <img src="chars/island_${board}.webp" alt="" fetchpriority="high"></picture>` +
-    tree(3.8,42.9,17) + tree(9.7,43.7,11.4) + tree(74.6,41.6,9.6) +
-    prop('windmill',41.5,28,9.9,'mill') +
-    art(winter?'chars/xm_snowman':'chars/l_mushroom',22.9,43,8.4,'map-friend','friend') +
-    art('chars/tr_signal_green',67.6,43.3,4.2,'map-signal','signal') +
+    tree(2.9,42.9,13) + tree(7.4,43.9,8.8) + tree(79.2,42.4,8) +
+    prop('windmill',42.9,26.6,7.2,'mill') +
+    art(winter?'chars/xm_snowman':'chars/l_mushroom',23.9,43.3,7,'map-friend','friend') +
+    art('chars/tr_signal_green',75.4,43.3,4,'map-signal','signal') +
     prop(winter?'tunnelsnow':'tunnel',95.7,49.9,23.7,'tunnel');
   island.querySelector('.map-foreground').innerHTML =
-    prop('fountain',50,65.8,13.8,'fountain') +
-    prop('beacon',72.4,73,7.8,'beacon') +
-    garden(34.8,56.8,7.8) + garden(61.2,57.2,7.4) + garden(24.3,66.1,9.3) +
-    garden(94.6,66.5,10.3) + garden(4,67,10.9) +
+    prop('fountain',50,65.2,12,'fountain') +
+    prop('beacon',71.2,73,7,'beacon') +
+    // 꽃밭은 놀이 집 옆을 비우고 빈 들판에만 작게
+    garden(36.2,56.6,6.4) + garden(62.4,57,6.4) + garden(97,68.5,7.4) + garden(2.6,69,7.4) +
     prop('pier',41.2,83.7,19.3,'pier') +
-    art('chars/ba_boat',33,83.8,8.9,'map-boat','boat') +
+    art('chars/ba_boat',34.6,80.6,6.6,'map-boat','boat') +
     prop('duck',41.2,70.4,6.9,'duck');
   // 물결은 늘 배와 나무 부두보다 뒤에 머물러요.
   island.querySelector('.map-board').after(sea);
@@ -188,7 +189,7 @@
         move(img,[{rotate:'0deg'},{rotate:'-17deg'},{rotate:'14deg'},{rotate:'0deg'}],790);
         break;
       case 'balloon':
-        move(btn,[{transform:'none'},{transform:'translate(80%,-20%) rotate(8deg)'},{transform:'translate(28%,12%) rotate(-6deg)'},{transform:'none'}],2400);
+        move(btn,[{transform:'none'},{transform:'translate(-70%,-16%) rotate(-8deg)'},{transform:'translate(-24%,10%) rotate(6deg)'},{transform:'none'}],2400);
         for(let i=0;i<5;i++)fly('world/art/fo_star',x+rect.width*i*.13,y+rect.height*.39,3.6,[
           {opacity:0,scale:.22},{opacity:1,scale:1,offset:.22},{opacity:0,translate:`${i%2?2:-2}vmin 7vmin`,rotate:'65deg',scale:.46}
         ],1000,i*162);
@@ -255,6 +256,23 @@
         break;
     }
   });
+  // 손을 쉬면 놀이 집이 하나씩 차례로 통 뛰어 '여기도 있어요' 하고 알려요. 늘 한 집만 움직여서 가벼워요.
+  const houses = ['goTown','goPeek','goMusic','goTrain','goShadow','goDraw','goHosp','goPuzzle','goBubble'].map(id => document.getElementById(id)).filter(Boolean);
+  houses.forEach((house,i) => house.style.setProperty('--pop', i*.05+'s'));
+  let turn = 0, touched = performance.now();
+  home.addEventListener('pointerdown', () => { touched = performance.now(); }, {passive:true});
+  setInterval(() => {
+    if (document.hidden || home.inert || reduced.matches || sleeping || !home.classList.contains('on') ||
+      home.classList.contains('w-arriving') || performance.now()-touched < 2600 || running.size) return;
+    const house = houses[turn++ % houses.length], body = house.querySelector('.homeic');
+    if (!body || !house.offsetWidth) return;
+    move(body,[{transform:'none'},{transform:'scale(1.05,.93)',offset:.18},{transform:'translateY(-7%) scale(.97,1.05)',offset:.45},
+      {transform:'scale(1.045,.95)',offset:.72},{transform:'none'}],860);
+    const at = house.getBoundingClientRect();
+    for (const [dx,dy,wait] of [[-.44,.2,120],[.42,.08,220],[.5,.52,330]])
+      fly('world/art/fo_star',at.left+at.width*(.5+dx),at.top+at.height*(dy+.1),2.9,[
+        {opacity:0,transform:'scale(.2) rotate(-30deg)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'translateY(-2.4vmin) scale(.5) rotate(50deg)'}],760,wait);
+  }, 3400);
   // 놀이 화면이 바뀌면 구름이나 물고기가 다른 놀이로 따라가지 않아요.
   new MutationObserver(() => { if (!home.classList.contains('on')) clear(); })
     .observe(home, {attributes:true,attributeFilter:['class']});
