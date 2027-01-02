@@ -93,6 +93,7 @@ def run(browser, base, case):
         p.set_viewport_size(dict(width=w,height=h))
         sleep(760)
         wait('!G||(G.W===innerWidth&&G.H===innerHeight)')
+        assert p.locator('.turn-screen').is_visible() == (w<h)
 
     def piece(expr='G.aim||G.P.find(p=>!p.locked&&!p.el.hidden)'):
         item = ev('''()=>{const p='''+expr+''';const b=ctr(p.el);
@@ -159,6 +160,9 @@ def run(browser, base, case):
             ctx.set_offline(True)
             p.reload(wait_until='domcontentloaded')
             wait("S.screen==='home'")
+            if p.locator('#welcome').count():
+                tap('#welcome')
+                p.locator('#welcome').wait_for(state='detached')
         sleep(400)
         if case == 'classic':
             enter(False)
@@ -185,6 +189,7 @@ def run(browser, base, case):
             rotate(390,844)
             touch('End')
             assert ev('G.hold===null&&G.draft.done.size===1')
+            rotate(844,390)  # 세로에서는 회전 안내, 다시 가로가 되었을 때 조각을 잡아요.
             b = piece()
             drag(b,[b['to'][0]+b['w']*.53,b['to'][1]])
             sleep(460)
@@ -223,6 +228,7 @@ def run(browser, base, case):
             rotate(390,844)
             assert state == ev('[G.draft.slots,G.aim.i,G.it.id]')
             shot('portrait')
+            rotate(844,390)
             finish()
             wait("document.querySelector('.pz-prize')")
             rotate(844,390)
@@ -242,6 +248,7 @@ def run(browser, base, case):
             home()
             ev("PZ.solved=14;pzLevel=()=>({n:9,style:'jigsaw'})")
             rotate(390,844)
+            rotate(844,390)
             enter(False)
             assert ev('G.P.length')==9
             # 세 판을 넘기면 같은 조각을 두 번 눌러서는 붙지 않고, 두 번 놓친 뒤에는 붙어요
@@ -254,12 +261,14 @@ def run(browser, base, case):
             sleep(460)
             assert ev('G.draft.done.size')==1
             state=ev('[G.it.id,G.draft.edges,[...G.draft.done]]')
-            for w,h in [(844,390),(800,1280),(1280,800)]:
+            for w,h in [(568,320),(800,1280),(1280,800)]:
                 rotate(w,h)
+                assert state==ev('[G.it.id,G.draft.edges,[...G.draft.done]]')
+                if w<h:
+                    continue
                 assert ev('''G.P.filter(p=>!p.locked).every(p=>{const r=p.el.getBoundingClientRect();
                     return r.left>=0&&r.top>70&&r.right<=innerWidth&&r.bottom<=innerHeight&&
                       document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===p.el})''')
-                assert state==ev('[G.it.id,G.draft.edges,[...G.draft.done]]')
             tap('#pzPair')
             wait('G&&G.draft.gift&&G.aim')
             sleep(460)
@@ -298,6 +307,7 @@ def run(browser, base, case):
             wait("stage.querySelectorAll('.pal2').length===3")
             sleep(1580)
             rotate(390,844)
+            rotate(844,390)
             for i in range(1,4):
                 for _ in range(8):   # 뛰어 들어오는 중이면 조금 기다렸다 다시 톡
                     if ev('i=>!!stage.children[i-1].dataset.t', i):

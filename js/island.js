@@ -26,9 +26,9 @@
     <span class="map-glints"></span>`;
   island.querySelector('.v73-land').innerHTML =
     '<span class="map-sky"></span><span class="map-peaks"></span>' +
-    art('world/art/cloud_wide',8.3,15.5,14.5,'sky-cloud','cloud') +
-    art('world/art/cloud_small',57.8,13.4,7,'sky-cloud','cloud') +
-    art('world/art/cloud_wide',90.2,14.6,13,'sky-cloud','cloud') +
+    art('world/art/cloud_wide',11.6,13.7,14.5,'sky-cloud','cloud') +
+    art('world/art/cloud_small',57,17,7,'sky-cloud','cloud') +
+    art('world/art/cloud_wide',85.6,11.3,11.8,'sky-cloud','cloud') +
     // 그림들의 볕이 모두 왼쪽 위에서 들어서 해도 왼쪽에 떠요.
     art('world/art/sky_sun',22.2,11.8,10.5,'map-sun','sun') +
     art('chars/welcome_balloon',79.3,15,8.2,'map-aerostat','balloon') +
@@ -39,10 +39,10 @@
   island.querySelector('.map-terrain').innerHTML =
     `<picture class="map-board"><source media="(min-aspect-ratio:19/10)" srcset="chars/island_${wide}.webp">
       <img src="chars/island_${board}.webp" alt="" fetchpriority="high"></picture>` +
-    tree(2.9,42.9,13) + tree(7.4,43.9,8.8) + tree(79.2,42.4,8) +
+    tree(2.9,42.9,13) + tree(7.9,43.9,8.8) + tree(79.2,42.4,8) +
     prop('windmill',42.9,26.6,7.2,'mill') +
     art(winter?'chars/xm_snowman':'chars/l_mushroom',23.9,43.3,7,'map-friend','friend') +
-    art('chars/tr_signal_green',75.4,43.3,4,'map-signal','signal') +
+    art('chars/tr_signal_green',74,43.3,4,'map-signal','signal') +
     prop(winter?'tunnelsnow':'tunnel',95.7,49.9,23.7,'tunnel');
   island.querySelector('.map-foreground').innerHTML =
     prop('fountain',50,65.2,12,'fountain') +
@@ -157,6 +157,27 @@
     }
     fly('world/art/fo_star',x,y,5.4,jump(0,-13),1500,0);
   }
+  // 빨간불엔 객차가 살짝 기울며 쉬고 초록불엔 다시 김을 내뿜어요.
+  // 입역 동작과 놀이로 들어가는 단추는 그대로 두고 그림만 움직여요.
+  const cars = home.querySelector('.map-cars');
+  function signal(stop) {
+    cars.classList.toggle('at-stop',stop);
+    if (reduced.matches) return;
+    move(cars.querySelector('img'),stop ? [
+      {transform:'none'}, {transform:'translateX(2.6%) skewX(4deg) scaleY(.95)',offset:.32},
+      {transform:'translateX(-.7%) skewX(-2deg)',offset:.7}, {transform:'none'}
+    ] : [
+      {transform:'none'}, {transform:'translateY(-6%) rotate(-2deg)',offset:.24},
+      {transform:'translateY(1%) scaleY(.97)',offset:.47}, {transform:'translateY(-3%)',offset:.68}, {transform:'none'}
+    ],stop?660:920);
+    if (!stop) {
+      const r=cars.getBoundingClientRect();
+      for (let i=0;i<3;i++) fly('world/art/cloud_small',r.left+r.width*.9,r.top+r.height*.25,5+i,[
+        {opacity:0,scale:.08}, {opacity:.96,scale:.7,offset:.25},
+        {opacity:0,scale:1.1,translate:`${-5-i*2}vmin -10vmin`}
+      ],1250,i*190);
+    }
+  }
   let nextFriend = 0;
   island.querySelector('.map-signal').setAttribute('aria-pressed','false');
   const friends = ['train/img/p_bear','train/img/p_cat','train/img/p_fox','train/img/p_chick'];
@@ -175,6 +196,7 @@
       const stop = btn.getAttribute('aria-pressed') !== 'true';
       btn.setAttribute('aria-pressed', String(stop));
       img.src = stop ? 'chars/tr_signal_red.webp' : 'chars/tr_signal_green.webp';
+      signal(stop);
     }
     if (reduced.matches) {
       move(img,[{opacity:1},{opacity:.62},{opacity:1}],300);

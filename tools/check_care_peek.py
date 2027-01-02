@@ -86,6 +86,13 @@ def run(browser,case):
     def shot(name):
         if args.shots:
             p.screenshot(path=args.shots/(case+'-'+name+'.jpg'),quality=85)
+    def landscape(width=1280,height=800):
+        nonlocal w,h
+        assert p.locator('.turn-screen').is_visible()
+        w,h=width,height
+        p.set_viewport_size({'width':w,'height':h})
+        sleep(680)
+        assert not p.locator('.turn-screen').is_visible()
     def back(selector):
         tap(selector)
         wait("S.screen==='home'")
@@ -186,6 +193,8 @@ def run(browser,case):
             p.reload(wait_until='domcontentloaded')
             wait("typeof HO!=='undefined'&&typeof PK!=='undefined'")
             ev('()=>{window.__ego=false;pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')   # 새로 켜면 순서도 다시 정해 줘요
+        if case=='portrait':
+            landscape(844,390)
         if p.locator('#welcome').count():
             tap('#welcome')
             p.locator('#welcome').wait_for(state='detached')
@@ -282,7 +291,8 @@ def run(browser,case):
             p.set_viewport_size({'width':w,'height':h})
             wait("HO.G.W===800&&HO.stage===HO.story.steps[0]&&!HO.busy")
             assert ev('[HO.who.id,HO.story.k]')==actor
-            sleep(570)
+            landscape()
+            assert ev('[HO.who.id,HO.story.k]')==actor
             back('#hoBack')
             tap('#goPeek')
             wait("PK.mode==='tap'&&!PK.busy")
@@ -300,10 +310,11 @@ def run(browser,case):
             tap('.pk-lure')
             wait("!PK.busy&&PK.secret?.slot!=null")
             old=ev('[PK.secret.who.id,PK.secret.slot]')
-            w,h=1280,800
+            w,h=800,1280
             p.set_viewport_size({'width':w,'height':h})
             sleep(700)
             assert ev('[PK.secret.who.id,PK.secret.slot]')==old
+            landscape()
             wait("PK.mode==='photo'")
             back('#pkBack')
             assert ev("!document.querySelector('.pk-lure,.ho-kit,.pk-runner,.pk-continue')")
@@ -380,7 +391,9 @@ def run(browser,case):
                     const r=el.getBoundingClientRect();
                     return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;
                 })""")
-                assert ev("""()=>{const c=ctr($('pkCam'));return !!document.elementFromPoint(c.x,c.y).closest('#pkCam')}""")
+                # 세로 화면에서는 회전 안내가 터치를 받고 가로로 돌아오면 카메라가 받아요.
+                target='.turn-screen' if w<h else '#pkCam'
+                assert ev("s=>{const c=ctr($('pkCam'));return !!document.elementFromPoint(c.x,c.y).closest(s)}",target)
                 print('photo',w,h,pt('#pkCam'))
                 shot('photo-'+str(w))
             tap('#pkCam')
@@ -409,6 +422,7 @@ def run(browser,case):
             p.set_viewport_size({'width':w,'height':h})
             wait("PK.mode==='photo'",timeout=1600)
             sleep(900)
+            landscape()
             tap('#pkCam')
             wait("PK.snap",timeout=500)
             back('#pkBack')

@@ -194,6 +194,11 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 
 @media (max-aspect-ratio:11/10){.bulbs{display:none}}   /* 세로로 세우면 자리가 없어 전구는 숨김 */
 @media (max-height:500px){.bulbs i:nth-child(3){display:none}}   /* 낮은 화면은 두 알씩 */
+@media (max-height:342px){
+  #lever{height:max(106px,44vh)}   /* 손잡이가 올라와도 승강장의 친구 발을 가리지 않게 */
+  #lever.hint{transform:scale(1.05)}
+}
+@media (max-width:535px){.bulbs i:nth-child(2){display:none}}
 
 @media (prefers-reduced-motion:reduce){
   .bulbs i{transition:none}

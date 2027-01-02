@@ -208,6 +208,12 @@ const CSS = `.akB{position:fixed;top:50%;width:104px;height:104px;margin-top:-52
 #akS{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:8px;padding:7px 16px;border-radius:40px;background:rgba(255,255,255,.86);box-shadow:0 3px 10px rgba(60,40,90,.18);pointer-events:none;transition:opacity .3s}
 #akS i{width:46px;height:46px;background:url(chars/ic_star.webp) center/contain no-repeat;filter:grayscale(1) brightness(.98) opacity(.5);transition:filter .3s}#akS i.on{filter:none}#akS i.pop{animation:akP .6s}@keyframes akP{0%{transform:scale(.4)}45%{transform:scale(1.55) rotate(18deg)}100%{transform:none}}
 #akS.all i{animation:akA .6s ease-in-out infinite}#akS.all i:nth-child(2){animation-delay:.1s}#akS.all i:nth-child(3){animation-delay:.2s}#akS.all i:nth-child(4){animation-delay:.3s}@keyframes akA{50%{transform:translateY(8px) scale(1.25) rotate(12deg)}}
+@media (orientation:landscape) and (max-height:560px){
+  .akB{--size:clamp(64px,18.5vmin,104px);width:var(--size);height:var(--size);margin-top:calc(var(--size)*-.5)}
+  .akB img{width:66%;height:66%}.akB svg{width:44%;height:58%;margin-top:-29%}
+  .akL svg{left:-23%}.akR svg{right:-23%}
+  #akS{gap:1.4vmin;padding:1.2vmin 2.8vmin}#akS i{width:8.2vmin;height:8.2vmin}
+}
 .akF{position:fixed;left:0;top:0;width:96px;height:96px;margin:-48px;z-index:31;background:url(chars/ic_star.webp) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,220,90,.95))}
 body.dark .akB,body.dark #akS,body.ride .akB,body.ride #akS{opacity:0;pointer-events:none}#akS.no{opacity:0}`;
 const ARW = d => `<svg viewBox="0 0 34 44"><path d="${d > 0 ? 'M8 6 L27 22 L8 38 Z' : 'M26 6 L7 22 L26 38 Z'}" fill="#ff7fac" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`;

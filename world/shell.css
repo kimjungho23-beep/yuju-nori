@@ -26,6 +26,18 @@ img{-webkit-user-drag:none;pointer-events:none}
 #mic img{width:80%;height:80%;object-fit:contain;transform:scale(calc(.82 + var(--lv,0)*.55));transition:transform .08s}
 #mic i{position:absolute;inset:-6%;border-radius:50%;border:5px solid #7ec8ff;opacity:calc(var(--lv,0)*1.3);transform:scale(calc(1 + var(--lv,0)*.3))}
 #mic.puff{animation:puff .45s}
+/* 낮은 가로 화면에서는 모서리를 조금 비워서 마을 소품에 손이 닿게 해요. */
+@media (orientation:landscape) and (max-height:560px){
+  #hud{--house:clamp(54px,16vmin,84px);--music:clamp(48px,14vmin,72px)}
+  #home,#note{padding:0}
+  #home{width:var(--house);height:var(--house)}
+  #home img{width:69%;height:64%}
+  #home svg{inset:-10%;width:120%;height:120%}
+  #note{width:var(--music);height:var(--music)}
+  #note svg{width:59%;height:59%}
+  #ver{top:calc(max(14px,env(safe-area-inset-top)) + var(--house) + 7px);width:var(--house);height:24px}
+  #mic{right:calc(max(16px,env(safe-area-inset-right)) + var(--music) + 10px);width:calc(var(--music)*.83);height:calc(var(--music)*.83)}
+}
 @keyframes puff{40%{transform:scale(1.28) rotate(-8deg)}}
 body.ride :is(#note,#ver,#mic){display:none}
 body.dark :is(#note,#mic){display:none}

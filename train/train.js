@@ -183,12 +183,15 @@ function stationBlock(kind, going) {
   for (let i = b; i < b + 50; i++) segs[i].stn = true;
   for (let i = b + 4; i <= b + 48; i++) segs[i].plat = true;
   put(b + 46, 'station', 2750, { v: kind });
-  if (going) { palSps = trip.pals.map((who, k) => actor(b + (k ? 40 : 37), 'friend', k ? 1080 : 1440, { who, hop: true, ph: k ? 0 : 1.3, s: k ? 1.15 : 1 })); return b; }
+  // 앞쪽 친구까지 창틀과 레버 안쪽에 서도록 플랫폼을 두 칸 물려요.
+  // 실제 서 있는 자리를 옮겨서 손가락, 흰 고리, 타는 동작이 같이 따라가요.
+  const near = b + 39, far = b + 43;
+  if (going) { palSps = trip.pals.map((who, k) => actor(k ? far : near, 'friend', k ? 1040 : 1450, { who, hop: true, ph: k ? 0 : 1.3, s: k ? 1.32 : 1.1 })); return b; }
   clearSide(b + 31, b + 36, 2400);                     // 내린 친구가 설 자리
   const [big, bs, small, ss] = FRIENDS[kind];
-  put(b + 40, big, 1100, { onPlat: true, hop: true, ph: 0, s: bs });
-  if (trip.pals.includes(small) || (HOST && small === 'egg') || rnd() < 0.6) actor(b + 37, 'friend', 1420, { who: pick(['tiger', 'giraffe', 'penguin', 'raccoon', 'puppy'].filter(p => !trip.pals.includes(p))), hop: true, ph: 1.3 });   // 마중 친구도 그때그때 다르게
-  else put(b + 37, small, 1420, { onPlat: true, hop: true, ph: 1.3, s: ss });
+  put(far, big, 1040, { onPlat: true, hop: true, ph: 0, s: bs });
+  if (trip.pals.includes(small) || (HOST && small === 'egg') || rnd() < 0.6) actor(near, 'friend', 1450, { who: pick(['tiger', 'giraffe', 'penguin', 'raccoon', 'puppy'].filter(p => !trip.pals.includes(p))), hop: true, ph: 1.3 });   // 마중 친구도 그때그때 다르게
+  else put(near, small, 1450, { onPlat: true, hop: true, ph: 1.3, s: ss });
   return b;
 }
 // 굽이굽이 오르내리는 길 n구간 (30~55구간마다 굽이·언덕이 바뀜). 언덕은 가장 가파른 곳도 100m에 6m쯤만 오름
@@ -1929,7 +1932,7 @@ function leaveFork() {
 
 // 도착: 탄 친구를 톡 해서 내려 주면(5초 동안 안 누르면 저절로) 「다른 길로」「처음부터」가 나옴. 고르는 것은 아이가 (저절로 넘어가지 않음)
 const askEl = document.getElementById('ask'), playEl = document.getElementById('ask-play'), fadeEl = document.getElementById('fade');
-const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0, at: 0, offBy: 0, doneAt: 0, glad: '', heart: null };
+const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0, offBy: 0, doneAt: 0, glad: '', heart: null };
 function arriveStation(k) {
   remember();
   ask.kind = k; ask.wait = true; ask.t = 0; ask.nag = 0; cheer = true; cheerOff = Infinity;
@@ -1950,7 +1953,7 @@ function askTick(dt) {
       if (HOST === 'party') { partyDone(); return; }
       const play = PLAY[ask.kind]; if (play) { playEl.hidden = false; playEl.querySelector('img').src = '../chars/' + play + '.webp'; }
       document.getElementById('ask-home').hidden = !!play;
-      ask.open = true; ask.at = clock; askEl.hidden = false; say('look_' + ask.kind, play ? 'play' : 'again_ask');
+      ask.open = true; askEl.hidden = false; say('look_' + ask.kind, play ? 'play' : 'again_ask');
     }
     if (ask.heart && ask.heart.box) { const [x, y] = mid(ask.heart); ask.heart = null; burstFx(x, y, 14, HEART, { k: 'heart', r: 12, g: -60, up: 90, d: 1.3 }); }
   } else if (ask.open) {
@@ -1989,9 +1992,10 @@ function pickAgain(other) {
   };
   setTimeout(() => { if (turn === job) job(); }, 380);
 }
-// 누르는 순간 바로 받음: 손가락이 조금 미끄러지거나 다른 손이 화면에 닿아 있어도 눌림. 단추가 뜨자마자(0.7초)는 두드리던 손이 우연히 누르지 않게 쉼
+// 마지막 친구가 내린 뒤 최소 0.9초는 이미 기다렸어요(palOff → doneAt).
+// 보이는 순간부터 새로 누른 손과 키보드만 받아요. 앞서 누르던 손을 떼며 생긴 click은 건너뛰어요.
 for (const [id, go] of [['ask-play', pickPlay], ['ask-other', () => pickAgain(true)], ['ask-home', () => pickAgain(false)]]) for (const n of ['pointerdown', 'click'])
-  document.getElementById(id).addEventListener(n, e => { e.preventDefault(); if (n === 'click' && e.detail) return; if (clock - ask.at > 0.7) go(); });   // 손길 뒤에 따라오는 click은 건너뜀 (쉬는 동안 누른 손이 떼면서 눌리지 않게). 자판으로 누른 click만 받음
+  document.getElementById(id).addEventListener(n, e => { e.preventDefault(); if (n === 'click' && e.detail) return; go(); });
 
 // ---------- 7) 사건·날씨·친구 ----------
 // 말이 겹치지 않게: 하던 말이 끝나면 하고, ttl초 안에 틈이 없으면 그냥 넘김

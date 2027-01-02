@@ -99,7 +99,9 @@ def shadow_test():
     page.locator('#goShadow').tap();sleep(720)
     x,y=shadow(0);press('touchStart',pt(x,y));sleep(200)
     assert page.locator('.sh-lens').count()==1
+    assert ev("document.querySelector('.sh-lens img').clientWidth>SH.items[0].z")
     press('touchCancel');sleep(90)
+    assert page.locator('.sh-lens').count()==0
     assert ev('SH.exploring===null&&SH.sought===null&&SH.done===0')
     page.touchscreen.tap(*shadow(0));sleep(160);page.touchscreen.tap(*animal(1));sleep(510)
     assert ev('SH.sought===SH.items[0]&&SH.done===0')
@@ -209,6 +211,7 @@ def bubble_test(width=1280,height=800):
 def resize(w,h):
     page.set_viewport_size({'width':w,'height':h})
     sleep(720)
+    assert page.locator('.turn-screen').is_visible()==(w<h)
 
 def on_screen(sel):
     x,y=xy(sel)
@@ -229,8 +232,11 @@ def rotate_test():
     resize(390,844)
     x,y=on_screen('#bbGiant')
     assert ev('BB.gt===1')
-    drag(x,y,x-120,y)
+    resize(844,390)
+    x,y=on_screen('#bbGiant')
+    drag(x,y,x-230,y)
     wait("BB.step===4");sleep(550)
+    resize(390,844)
     assert on_screen('#bbArea .pal2.host')[0]<390*.4
     resize(844,390)
     assert on_screen('#bbArea .pal2.host')[0]<844*.4
@@ -240,6 +246,8 @@ def rotate_test():
     page.touchscreen.tap(*shadow(1));sleep(110)
     assert ev('SH.done===1&&SH.sought===SH.items[1]')
     resize(390,844)
+    assert ev('SH.done===1&&SH.sought===SH.items[1]')
+    resize(844,390)
     assert ev('SH.done===1&&SH.sought===SH.items[1]')
     page.touchscreen.tap(*animal(1));sleep(830)
     assert ev('SH.done===2')
@@ -274,11 +282,14 @@ def offline_test():
 try:
     print('App',ev("APP_VERSION"))
     if 'home' in cases:
-        home_smoke(800,1280)
+        home_smoke(568,320)
         home_smoke(1280,800)
     if 'shadow' in cases:shadow_test()
     if 'bubble' in cases:bubble_test()
-    if 'portrait' in cases:bubble_test(800,1280)
+    if 'portrait' in cases:
+        resize(800,1280)
+        resize(844,390)
+        bubble_test(844,390)
     if 'rotate' in cases:rotate_test()
     if 'offline' in cases:offline_test()
 finally:
