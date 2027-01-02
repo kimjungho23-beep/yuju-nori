@@ -8156,8 +8156,8 @@ function hoStep(i){const k=HO.story.steps[i],G=HO.G;Object.assign(HO,{si:i,stage
   else if(k==='band'){['band3','band2','band'].forEach((b,j)=>{const el=T(b,(j-1)*.25,j===1?.29:.23);el.style.transform=`rotate(${[-10,4,8][j]}deg)`;/* 나란히 펼쳐서 골라요 (v60) */hoDrag(el,()=>hoPt(HO.spots[HO.band]||'b'),hoBandHit);});hoDrag(T('roll'),()=>hoPt(HO.spots[HO.band]||'b'),hoRollHit);}   // 붕대도 함께
   else if(k==='cream')hoPickable(T('cream'));
   else if(k==='tissue')hoPickable(T('tbox'));
-  else if(k==='rubB')hoDeco(T('bag'));   // 도구가 없는 단계엔 카트에 의사 가방만
-  else if(k==='blow'){hoDeco(T('bag'));const g=HO.gen;micListen({rep:650,blow:()=>{if(HO.gen===g&&HO.stage==='blow'&&!HO.busy)hoBlow();}});}}
+  // 손으로 하는 단계(문지르기·호~)엔 카트를 비워 둬요: 가방이 있으면 그걸 누르라는 줄 알아요. 호~는 손가락이 아픈 자리를 한 번 짚어 줘요
+  else if(k==='blow'){const g=HO.gen;setTimeout(()=>{if(HO.gen===g&&HO.stage==='blow'&&!HO.busy&&!HO.blow&&S.screen==='hosp')hoPoint();},1100);micListen({rep:650,blow:()=>{if(HO.gen===g&&HO.stage==='blow'&&!HO.busy)hoBlow();}});}}
 // 대야 할 곳에 반짝이는 동그라미
 function hoRings(pts){const A=$('hoArea');A.querySelectorAll('.hotarget').forEach(r=>r.remove());if(!pts||!HO.G)return;
   pts.forEach((p,i)=>{const q=hoPt(p),z=HO.G.fz*(Array.isArray(p)?HO.sz:.2),r=document.createElement('i');r.className='hotarget';r.dataset.i=i;r.style.cssText=`left:${q.x}px;top:${q.y}px;width:${z}px;height:${z}px`;A.appendChild(r);});}
@@ -8398,12 +8398,13 @@ function hoHelp(){if(HO.placed)hoBeat(false);else if(HO.ice)hoIcePress();else if
 // 도구는 안 보고 우는 친구나 벽만 톡톡 하는 아이: 계속 만지고 있으니 위의 손 힌트가 안 나와요 → 세 번째 톡에 도구 쓰는 법을 보여 주고, 두 번 봐도 그러면 도구가 스스로 가요
 function hoLost(){const now=Date.now();if(HO.busy||HO.placed||HO.ice||HO.wrap||!HO_ASK[HO.stage]||++HO.miss<3||now-HO.missT<4500||[...document.querySelectorAll('#hoArea .hotool')].some(t=>t._drag))return;
   HO.miss=0;HO.missT=HO.noT=now;if(HO.nag++<2)hoHint();else hoHelp();}
+function hoPoint(){const G=HO.G,a=$('hoArea').getBoundingClientRect(),p=hoPt(HO.spots[0]||'b'),x=p.x+a.left,y=p.y+a.top;ghostHand(x+G.fz*.2,y+G.fz*.15,x,y,null);}
 function hoHint(){if(!HO.G||!HO_ASK[HO.stage])return;HO.last=Date.now();
   const k=HO.stage,G=HO.G,a=$('hoArea').getBoundingClientRect(),C=p=>({x:p.x+a.left,y:p.y+a.top});
   if(HO_RUB[k]){const p=C(hoPt(hoSpot())),cur=HO_RUB[k].cur,t=document.querySelector('#hoArea .hotool.pickup:not(.off)');
     if(cur&&!HO.held&&t){const c=ctr(t);ghostHand(c.x,c.y,c.x,c.y,null);}   // 먼저 연고(휴지)를 톡
     else{ghostHand(p.x-G.fz*.1,p.y,p.x+G.fz*.1,p.y+G.fz*.03,null);if(HO.held&&HO_RUBSAY[k]){say(HO_RUBSAY[k]);return;}}}
-  else if(k==='blow'){const p=C(hoPt(HO.spots[0]||'b'));ghostHand(p.x+G.fz*.2,p.y+G.fz*.15,p.x,p.y,null);}
+  else if(k==='blow')hoPoint();
   else if(HO.placed){const p=C(hoPt(HO.hear));ghostHand(p.x+G.fz*.12,p.y+G.fz*.12,p.x,p.y,null);say(HO_BEAT1[k]);return;}
   else if(HO.ice){const c=ctr(HO.ice.el);ghostHand(c.x+c.w*.35,c.y+c.h*.5,c.x,c.y,null);}
   else if(HO.wrap){const p=C(hoPt(HO.wrap.p));ghostHand(p.x-G.fz*.13,p.y,p.x+G.fz*.13,p.y,null);say(HO_WRAPSAY);return;}

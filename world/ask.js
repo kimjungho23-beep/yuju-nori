@@ -42,7 +42,8 @@ const STEPS = [
   },
   { // ---- 욕실: 욕조에 퐁당 쓱쓱(~6) → 드라이어로 보송보송(~9) → 치카치카(~12) → 컵에 물 받아 가글가글 퉤(~15) ----
     // 드라이어·칫솔·컵은 톡하면 스스로 날아가서 해 주고, 들고 직접 해도 돼요. a.sub 지금 하는 것(0 씻기, 1 말리기, 2 이 닦기, 3 가글), a.hold 다음 것을 기다리는 때
-    need: () => 15, gap: .30, spots: a => ({ star: [880, 772], yuju: a.n >= 9 ? [1160, 768] : [1070, 720] }),   // 구경 친구는 부엌에서 먼저 기다려요(좁은 데 셋이 뭉치지 않게)
+    need: () => 15, gap: .30, spots: a => ({ star: [880, 772], yuju: a.n >= 9 ? [655, 772] : [1070, 720] }),   // 이를 닦을 때부터 유주는 세면대 왼쪽(오른쪽은 선반의 칫솔과 컵을 가려요)
+      // 구경 친구는 부엌에서 먼저 기다려요(좁은 데 셋이 뭉치지 않게)
     sub: n => n < 6 ? 0 : n < 9 ? 1 : n < 12 ? 2 : 3, tool: a => { const p = W.P.bath; return [null, p.dryer, p.brush, p.cup][a.sub] || null; },
     pic: a => a.sub > 0 ? ['', 'chars/ba_dryer.webp', 'tbrush', 'cup'][a.sub] : a.star.slot === W.P.bath.tub ? 'soap' : 'chars/ba_tub.webp',
     lines(a) { return [['어머나, 진흙투성이가 됐어요! 목욕하러 가요!', '쓱쓱 문질러서 닦아 줘요!'], ['바람이 쌩쌩 불어요!'], ['칫솔을 톡 눌러요! 치카치카', '이에 뭐가 묻었어요! 쓱쓱 문질러서 닦아 줘요'], ['이제 물로 가글가글! 컵을 톡 눌러요']][this.sub(a.n)]; },
@@ -50,7 +51,7 @@ const STEPS = [
     early(a) { a.sub = -1; a.hold = 0; if (a.kn[1] >= 6) return; if (!W.seen(W.P.bath.X(420), 420)) { Dir.t.fill(118, 5); if (W.P.bath.faucet.on) W.P.bath.faucet.turn(false); } if (a.star.mud < .16) Dir.t.grime(a.star, 40); },
     at(a, x, y, t) {
       const p = W.P.bath, w = p.water; if (t === a.star) return true; if (a.sub < 1) return x > w.x0 - 40 && x < w.x1 + 40 && y > w.mouth - 60 && y < 725 && !(t && t.isFriend);
-      const T = this.tool(a); if (t === T) return true; if (t && t.isFriend) return false; return Math.hypot(x - T.x, y - T.y + T.h * .5) < 105 || a.sub > 1 && Math.abs(x - p.X(938)) < 125 && y > 330 && y < 710;
+      const T = this.tool(a); if (t === T || !T.held && Math.hypot(x - T.x, y - T.y + T.h * .5) < 105) return true; if (t && t.isFriend) return false; return a.sub > 1 && Math.abs(x - p.X(938)) < 125 && y > 330 && y < 710;
     },
     act(a, by) {
       const f = a.star, p = W.P.bath, w = p.water; if (a.hold > W.t) return false; if (a.sub === 1) return this.dry(a, by); if (a.sub > 1) return f.slot !== p.sinkSlot ? this.sit(a) : a.sub === 2 ? this.brush(a, by) : this.sip(a);
@@ -62,7 +63,7 @@ const STEPS = [
       const f = a.star, p = W.P.bath, was = a.pn; a.sub = s; a.miss = a.tryN = 0; a.wind = a.blowT = a.sipT = a.pour = 0; if (s > 1) p.askF = f; if (s === 3 && re) p.cup.wa = a.n > 12 ? 1 : 0; if (s < 1) return;
       if (!re) { a.pn = 0; a.auto = false; a.tp = 0; a.tA = was ? 5 : 17; S.play('ding', { x: f.x, v: .45, p: .9 + s * .12 }); FX.stars(f.s.cx, topOf(f), 7); FX.hearts(f.s.cx, topOf(f), 4); }
       if (s === 1) { a.hold = a.jump = W.t + (re ? .6 : 2.7); if (!re) this.out(a); else this.soak(f); a.later(re ? .5 : 2.9, () => { if (a.sub === 1) f.sneeze(); }); }
-      else if (s === 2) { a.hold = W.t + (re ? .5 : 1.2); const y = a.yuju; if (y && !y.held && !y.glass && !re) a.move(y, p.X(1160), 768); a.later(re ? .5 : 1.2, () => { if (a.sub === 2 && f.slot !== p.sinkSlot) this.sit(a); }); if (!re) a.later(2.2, () => { if (a.sub === 2) a.tell(this.lines(a), 1); }); }
+      else if (s === 2) { a.hold = W.t + (re ? .5 : 1.2); const y = a.yuju; if (y && !y.held && !y.glass && !re) a.move(y, p.X(655), 772); a.later(re ? .5 : 1.2, () => { if (a.sub === 2 && f.slot !== p.sinkSlot) this.sit(a); }); if (!re) a.later(2.2, () => { if (a.sub === 2) a.tell(this.lines(a), 1); }); }
       else { a.hold = W.t + (re ? .5 : .4); if (!re) { f.laugh(true); a.tell(this.lines(a), 1); } }
     },
     soak(f) { for (let i = 0; i < 16; i++) f.skin.put('wet', rnd(.08, .92), rnd(.05, .95), .2, .7); },
@@ -89,7 +90,7 @@ const STEPS = [
     },
     // 컵: 물 받기 → 가글가글 → 한 번 더 하고 퉤
     sip(a) {
-      const f = a.star, p = W.P.bath, C = p.cup, x = p.X(938); if (C.held || a.pour > W.t) return false; let g = 0;
+      const f = a.star, p = W.P.bath, C = p.cup, x = p.X(938); if (C.held || a.pour > W.t) return false; if (C.hp && !C.hp.ask) C.hp = null; let g = 0;
       return C.help({ ask: 1, ok: () => a.on && a.sub === 3 && a.star === f && f.slot === p.sinkSlot && !(a.pour > W.t), dur: () => a.n < 13 ? .9 : .8, max: 3, at: u => a.n < 13 ? { x, y: 588, rot: 0 } : this.lip(f, C, u),
         work: (dt, u) => { if (a.n < 13) { p.def.tapOn(p, .3); C.wa = Math.min(1, Math.max(C.wa, u / .8)); } else { if (!g) { g = 1; if (C.wa < .3) C.wa = 1; S.play('glug', { x, v: .7 }); } this.drink(a, dt); } }, each: () => { g = 0; this.sipped(a); } });
     },

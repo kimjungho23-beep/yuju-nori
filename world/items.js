@@ -131,7 +131,10 @@ export class Towel extends Tool {
 // 칫솔: 솔(왼쪽 끝)이 이에 닿으면 치카치카. 다른 곳을 문지르면 간질간질
 export class Brush extends Tool {
   constructor(o) { super({ art: 'tbrush', w: 158, h: 52, tipx: -58, tipy: -8, snd: 'clink', ...o }); }
-  hit(x, y) { const c = Math.cos(this.rot), s = Math.sin(this.rot), dx = x - this.x, dy = y - this.y + this.h / 2, u = dx * c + dy * s, v = dy * c - dx * s; return Math.abs(u) < this.w / 2 + 14 && Math.abs(v) < this.h / 2 + 22 ? W.ask && W.ask.uses(this) && bare(x, y) ? 140 : 6 : false; }
+  // 가글할 차례에 컵 곁에 있으면 칫솔 자리도 컵이 받아요(겹친 칫솔이 먼저 잡혀 가글이 막히지 않게)
+  under() { const a = W.ask, c = this.cup; return !!(c && a && !this.held && a.uses(c) && Math.hypot(c.x - this.x, c.y - this.y) < 130); }
+  hit(x, y) { return this.under() ? false : this.box(x, y); }
+  box(x, y) { const c = Math.cos(this.rot), s = Math.sin(this.rot), dx = x - this.x, dy = y - this.y + this.h / 2, u = dx * c + dy * s, v = dy * c - dx * s; return Math.abs(u) < this.w / 2 + 14 && Math.abs(v) < this.h / 2 + 22 ? W.ask && W.ask.uses(this) && bare(x, y) ? 140 : 6 : false; }
   use(p, dt) { const f = W.friends.find(f => f.teeth && Math.hypot(f.s.cx - this.x, f.s.cy - f.h * .15 - this.y) < f.h * .75); if (f) f.look = p; super.use(p, dt); }
   apply(f, u, v, l, p, dt, x, y) { if (l < .5) return; if (f.teeth && this.rubTeeth(f, u, v, l, { x, y })) return; S.keep('teeth', 'scrub', clamp(l / 20, .1, .4), 1.5, x); f.skin.wipe('paint', u, v, .06, Math.min(.4, l * .02)); f.rubA += l; if (f.rubA > 420) { f.rubA = 0; f.tickle(); } }
 }

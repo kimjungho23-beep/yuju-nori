@@ -147,8 +147,8 @@ export default {
     // 컵과 칫솔
     const cx = X(SX + 186), cy = 444; W.top({ x0: cx - 56, x1: cx + 56, y: cy, z: 640, tol: 26 }); (p.shelves || (p.shelves = [])).push([SX + 134, SX + 238, cy]); p.cup = W.add(new Item({ art: 'cup', x: cx, y: cy, lane: 700, z: 641, w: 72, h: 78, snd: 'clink' })); p.cup.place = p; p.cup.backT = 5; p.brush = W.add(new Brush({ x: cx, y: cy - 26, hook: { x: cx, y: cy - 26, rot: 1.35, z: 640 }, rubTeeth: p.scrubTeeth }));
     // 컵이 자리를 비우면 꽂혀 있던 칫솔은 선반에 누워요. wa 컵에 담긴 물(0~1)
-    const C = p.cup, TP = Tool.prototype, H = p.brush.hook; C.wa = 0; C.help = TP.help; C.tick = dt => { if (!TP.helping.call(C, dt)) TP.homing.call(C, dt); const off = C.held || Math.abs(C.x - cx) > 30 || Math.abs(C.y - cy) > 30; H.rot = off ? 0 : 1.35; H.y = off ? cy : cy - 26; };
-    C.hit = (x, y) => Item.prototype.hit.call(C, x, y) && !(W.ask && W.ask.uses(p.brush)) && (W.ask && W.ask.uses(C) && bare(x, y) ? 140 : true);   // 가글할 차례에는 꽂힌 칫솔 말고 컵이, 이를 닦을 차례에는 칫솔이 먼저
+    const C = p.brush.cup = p.cup, TP = Tool.prototype, H = p.brush.hook; C.wa = 0; C.help = TP.help; C.tick = dt => { if (!TP.helping.call(C, dt)) TP.homing.call(C, dt); const off = C.held || Math.abs(C.x - cx) > 30 || Math.abs(C.y - cy) > 30; H.rot = off ? 0 : 1.35; H.y = off ? cy : cy - 26; };
+    C.hit = (x, y) => (Item.prototype.hit.call(C, x, y) || p.brush.under() && !!p.brush.box(x, y)) && !(W.ask && W.ask.uses(p.brush)) && (W.ask && W.ask.uses(C) && bare(x, y) ? 140 : true);   // 가글할 차례에는 꽂힌 칫솔 말고 컵이, 이를 닦을 차례에는 칫솔이 먼저
     C.draw = R => { Item.prototype.draw.call(C, R); if (C.wa > .03) { const c = Math.cos(C.rot), s = Math.sin(C.rot), h = C.h * C.k * (.29 + .05 * C.wa), w = C.w * (2 - C.k) * (.58 + .16 * C.wa), Y = C.y - C.h * C.k / 2; FX.icon(K.ball, C.x + s * h, Y - c * h, w, [.52, .82, 1], .95, C.rot, false, .24); FX.icon(K.ring, C.x + s * h, Y - c * h, w * .8, [1, 1, 1], .5, C.rot, false, .2); } };
   },
   // ---- 세면대에 무엇이든 ---- 넣으면 물이 졸졸 나와 찰랑찰랑 씻기고, 눈덩이는 스르르 녹고, 솜사탕은 사르르 사라지고, 음식과 입욕제는 물을 물들여요. 넷째를 넣으면 첫째가 퐁 튀어나와요
