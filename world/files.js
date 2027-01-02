@@ -1,5 +1,5 @@
 // 저절로 만들어지는 파일이에요. 손으로 고치지 말고 node tools/world/list.mjs 를 돌려요
-self.YJ_FILES={"v":"v125","f":{
+self.YJ_FILES={"v":"v126","f":{
 "chars/acc_bag.webp":"22118c133b50",
 "chars/acc_balloon.webp":"46eb323c2766",
 "chars/acc_bow.webp":"4b09a4ebc09c",
@@ -374,7 +374,7 @@ self.YJ_FILES={"v":"v125","f":{
 "chars/zz_whale.webp":"22304f172339",
 "chars/zz_yuju.webp":"0c6263d0359b",
 "chars/zz_yuju_play.webp":"28331d9634e0",
-"classic.html":"6d14f06028de",
+"classic.html":"c5d78dc2721f",
 "css/ego.css":"b7020dd7d7d9",
 "css/fonts/Jua-Regular.woff2":"01a56fdc1cda",
 "css/fonts/NoriHome.woff2":"2e4e68175809",
@@ -385,7 +385,7 @@ self.YJ_FILES={"v":"v125","f":{
 "icons/icon-192.png":"d8cf80a44318",
 "icons/icon-512.png":"a6c742f43904",
 "icons/icon-maskable-512.png":"f6654061b54c",
-"index.html":"d2f363d5eff5",
+"index.html":"b5b1db9f3717",
 "js/app_mode.js":"3e82a8c39044",
 "js/ego.js":"96a2041c00cd",
 "js/island.js":"a71f11c8ba2a",

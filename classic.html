@@ -3410,7 +3410,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v125';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v126';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -3446,13 +3446,12 @@ if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(l
 let rz,lastLand=innerWidth>=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
   if(S.screen==='draw')fitPaper();
   if(S.screen==='peek'&&PK.mode==='photo')pkPhotoLayout();
+  // 회전 안내 중에 새로 시작한 판만 가로로 다시 놓아요. 찾은 친구와 걷어 낸 모래는 그대로 둬요.
+  if(S.screen==='peek'&&PK.step<3&&PK.needsLandscape&&innerWidth>innerHeight)pkRound();
   if(S.screen==='game')pzResize();
   if(S.screen==='bubble'){const t=$('bbTub'),y=t?parseFloat(t.style.top):NaN,{ty}=bbLayTub();if(BB.step===0&&BB.wand&&y>=0)bbWandAt(BB.wand.x,BB.wand.y+ty-y);}   // 높이만 조금 바뀌어도 통과 채는 바닥에 맞춰요
   const land=innerWidth>=innerHeight;if(land===lastLand)return;lastLand=land;
-  if(S.screen==='peek'){
-    if(PK.mode==='hide'){if(PK.secret?.revealed)pkPhoto();else pkMyTurn(true);}
-    else if((PK.mode==='tap'&&!PK.found.length)||(!PK.busy&&PK.step<3))pkRound();
-  }
+  if(S.screen==='peek'&&PK.mode==='hide'){if(PK.secret?.revealed)pkPhoto();else pkMyTurn(true);}
   if(S.screen==='shadow')shLayout();
   if(S.screen==='bubble')bbLayout();},300);});
 
@@ -5194,6 +5193,7 @@ function pkStart(){show('peek');PKV.v=null;PKV.a=PKV.tilt=0;addEventListener('de
 function pkBegin(){PK.ord=roundHook('pkBegin')||[0,1,2];const o=S.party&&{hide:[0],dig:[1],night:[2]}[S.party.play];if(o)PK.ord=o;PK.step=PK.ord[0];try{const n=v73Navigation.pkStars[1],b=['숨바꼭질','모래와 낙엽','손전등'];n.splice(0,n.length,...PK.ord.map(k=>b[k]),'단체 사진');}catch(e){}}
 function pkNext(){const o=PK.ord||[0,1,2],i=o.indexOf(PK.step);if(i>=0&&i<o.length-1){PK.step=o[i+1];pkRound();}else pkMyTurn();}
 function pkRound(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;document.querySelector('.ego-bubble')?.remove();   // 앞 단계 친구의 말풍선은 비켜 줘요
+  PK.needsLandscape=innerWidth<=innerHeight;
   if(PK.step===1){pkDig();return;}if(PK.step===2){pkNight();return;}
   PK.gen++;const A=$('pkArea');A.innerHTML='';PK.busy=true;PK.mode='tap';PK.skip=null;PK.again=PK.hints=0;pkH.clear();
   const n=PK.story===0?3:4;

@@ -93,6 +93,13 @@ def run(browser,case):
         p.set_viewport_size({'width':w,'height':h})
         sleep(680)
         assert not p.locator('.turn-screen').is_visible()
+    def keep_peek(state):
+        before=ev(state)
+        p.set_viewport_size({'width':h,'height':w})
+        sleep(600)
+        landscape(w,h)
+        after=ev(state)
+        assert after==before,(before,after)
     def back(selector):
         tap(selector)
         wait("S.screen==='home'")
@@ -209,6 +216,8 @@ def run(browser,case):
             shot('seek')
             target = ev('PK.layout.target')
             assert ev('new Set(PK.layout.obj).size===3')
+            if case=='portrait':
+                keep_peek('[PK.gen,PK.layout.target,PK.layout.at]')
             for name in ev('PK.layout.obj.filter(s=>s!==PK.layout.target)'):
                 sel='.spot[data-hide="'+name+'"]'
                 x,y=pt(sel)
@@ -233,8 +242,24 @@ def run(browser,case):
                 wait("PK.busy&&PK.found.length===1")
             sleep(1200)
             shot('found')
+            if case=='portrait':
+                # 회전 안내가 떠 있는 동안 다음 놀이로 넘어가는 경우도 가로 크기로 다시 배치해요.
+                p.set_viewport_size({'width':h,'height':w})
+                wait("PK.mode==='dig'&&PK.busy")
+                landscape(w,h)
             wait("PK.mode==='dig'&&!PK.busy")
             x,y=pt('#pkArea .pkbury.pal2')
+            if case=='portrait':
+                assert ev("PK.dig.cv.clientWidth===$('pkArea').clientWidth")
+                # 친구와 멀리 떨어진 모래 한 곳을 지우고 돌아와도 같은 곳이 비어 있어요.
+                u=.9 if x<w/2 else .1
+                pixel="""()=>{const d=PK.dig,r=d.cv.getBoundingClientRect();
+                    return d.x.getImageData((innerWidth*%s-r.left)*d.k,(innerHeight*.91-r.top)*d.k,1,1).data[3]}""" % u
+                assert ev(pixel)>80
+                p.touchscreen.tap(w*u,h*.91)
+                assert ev(pixel)<=80  # pkLeft와 같은 기준. 한 번 톡 누르면 모래가 살짝 남아요.
+                keep_peek('[PK.gen,PK.dig.fr,('+pixel+')()]')
+                x,y=pt('#pkArea .pkbury.pal2')
             for dy in (-28,26,0):
                 if ev('PK.busy'):
                     break
@@ -244,6 +269,8 @@ def run(browser,case):
             for x,y in ev("()=>{const a=$('pkArea').getBoundingClientRect(),n=PK.nt;return n.pals.map(p=>[p.x+a.left+n.R*.36,p.y+a.top+n.R*.36])}"):
                 p.touchscreen.tap(min(w-5,x),min(h-5,y))
                 sleep(280)
+                if case=='portrait' and ev('PK.found.length===1'):
+                    keep_peek('[PK.gen,PK.nt.pals.map(q=>[q.ch.id,q.ok,q.x,q.y])]')
             wait("PK.mode==='hide'&&!PK.busy")
             sleep(630)
             shot('myturn')
