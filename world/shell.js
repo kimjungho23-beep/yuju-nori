@@ -12,7 +12,7 @@
 //                 musicVol(크기) 배경음악 크기(예전과 같은 .05 .12 .22 .35). 없으면 Music.setVol로 맞춤
 //   boot의 덤     q 화질(1 또는 .7) · night 이미 시간이 다 된 채 켜졌는지 · first() 첫 장면을 그린 뒤 부르면 토끼 화면을 바로 걷음
 
-const Y = window.YJ, VER = window.APP_VERSION, $ = id => document.getElementById(id);
+const Y = window.YJ, VER = window.APP_VERSION, SHOWN = 'v' + window.APP_RELEASE, $ = id => document.getElementById(id);
 // 출시판(js/app_mode.js)일 때만 달라지는 것: 화면 글(T), 부모 확인(adult), 앱 안에 파일이 다 들어 있음(BUNDLED). 개인용에서는 T가 원래 글을 그대로 주고 adult가 바로 지나가요
 const APP = window.APP || null, STORE = !!(APP && APP.store), BUNDLED = !!(APP && APP.bundled), T = (k, d, v) => STORE ? APP.t(k, v) : d;
 const adult = fn => STORE ? APP.gate(fn, { open() { micClose(); hold('gate', true); railRest(true); }, close() { hold('gate', false); if ($('menu').hidden) railRest(false); } }) : fn();
@@ -257,7 +257,7 @@ function seg(id, list, cur, pick) {
   $(id).replaceChildren(...list.map(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = v === cur ? 'on' : ''; b.setAttribute('aria-pressed', v === cur); b.onclick = () => { pick(v); tick(); draw(); }; return b; }));
 }
 function draw() {
-  const r = played(); $('mVer').textContent = VER; $('mNew').hidden = !(fresh || (reg && reg.waiting));
+  const r = played(); $('mVer').textContent = SHOWN; $('mNew').hidden = !(fresh || (reg && reg.waiting));
   $('mLimit').parentNode.querySelector('small').textContent = T('parent.limitHint', '다 되면 해가 지고 친구들이 잠들어요') + (limit() ? T('parent.limitMore', '. 그때 별 화면 위쪽을 3초 누르고 「10분 더」를 톡 하면 더 놀 수 있어요') : '');
   seg('mLimit', LIMITS, String(limit()), v => set('yj_limit', v)); $('mToday').textContent = Math.floor(r.s / 60) + '분'; $('mExtra').textContent = r.extra ? `오늘은 ${r.extra}분 더 놀 수 있게 했어요` : '';
   seg('mMusic', LOUD, music ? bgm() : '0', v => { music = v !== '0'; if (music) set('yj_bgmvol', v); applyMusic(); music ? sample(+v) : sampleOff(); });
@@ -411,7 +411,7 @@ async function firstScene(cv, seen) {
 async function main() {
   Y.up = true; spare();
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
-  const cv = $('world'); let seen = false; $('ver').innerHTML = '<b></b>'; $('ver').firstChild.textContent = VER; watchTouch(); fastTap(); watchPage(); watchGL(cv); menu(); micPerm();
+  const cv = $('world'); let seen = false; $('ver').innerHTML = '<b></b>'; $('ver').firstChild.textContent = SHOWN; watchTouch(); fastTap(); watchPage(); watchGL(cv); menu(); micPerm();
   press($('home'), 3000, () => adult(openMenu), { solo: true, tap() { tick(); if (rail.f) railClose({ done: false }); else if (night) hush(innerWidth * .8, innerHeight * .2); else leave(); } }); press($('ver'), 3000, () => adult(openMenu), { solo: true, ring: $('home') }); plusInit();
   $('note').onclick = () => { music = !readMusic(); applyMusic(); tick(); }; $('night').addEventListener('pointerdown', e => { if (e.isPrimary && e.target.closest('#more,#plus')) return; plus(false); hush(e.clientX, e.clientY); });
   try {

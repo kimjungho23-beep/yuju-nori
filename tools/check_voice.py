@@ -117,6 +117,9 @@ def open_ctx(browser,offline=False,portrait=False):
     p.goto(base,wait_until='domcontentloaded',timeout=50000)
     wait("typeof APP_VERSION!=='undefined' && typeof HO!=='undefined' && S.screen==='home'")
     assert e('APP_VERSION')==version
+    if p.locator('#welcome').count():   # 처음 켤 때의 환영 화면을 넘겨요
+        p.touchscreen.tap(400 if portrait else 640,640 if portrait else 400)
+        p.locator('#welcome').wait_for(state='detached')
     # 까꿍 놀이는 열 때마다 순서가 바뀌어요(js/round.js). 시험은 늘 같은 순서로 돌려요
     e('()=>{pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')
 def pt(selector):

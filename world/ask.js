@@ -16,7 +16,7 @@ import { Cam } from './cam.js';
 import { TALES, AGAIN, kinds } from './ask_more.js';
 
 const ROOMS = ['yard', 'bath', 'kit', 'bed'], HOURS = [10, 12.5, 15, 17.3], WIN = [10, 11, 0, 1, 2].includes(new Date().getMonth()), PICS = [WIN ? 'chars/xm_snowman.webp' : 'chars/tree.webp', 'chars/ba_tub.webp', 'world/art/fo_cake.webp', 'chars/ba_bed.webp'];
-const P1 = { x: 0, y: 0 }, GLOW = [1, .88, .42], MUDX = 1330, FOODS = ['cake', 'cookie', 'goguma', 'corn', 'rice', 'tteok', 'cheese', 'melon', 'star', 'cone'];
+const P1 = { x: 0, y: 0 }, GLOW = [1, .88, .42], FOC = [1, .50, .02], MUDX = 1330, FOODS = ['cake', 'cookie', 'goguma', 'corn', 'rice', 'tteok', 'cheese', 'melon', 'star', 'cone'];
 const PRAISE = ['잘했어요!', '최고예요!', '와, 멋져요!', '참 잘했어요!'], still = f => f.mode === 'free' && !f.slot && !f.held && !f.ptr && !f.air && !f.glass;
 const wide = f => clamp(f.w * .5, 60, 150), topOf = f => { const t = f.s.at(.5, .02, P1); return t.y; };
 // 친구를 그 자리에 바로 세우기(안 보일 때만 써요)
@@ -177,7 +177,7 @@ class Bub extends Thing {
   draw() { }
   // 만질 곳을 감싸는 빛. 욕조·침대·웅덩이처럼 큰 것은 친구들 뒤에 그려서 얼굴을 물들이지 않아요
   halo(R) {
-    const t = W.t, g = this.lx; if (this.gl > .02 && g) { const b = .5 + .5 * Math.sin(t * 4.2), q = g.q || 1, a = this.gl; const F = g.f ? .5 : 1, big = g.r > 200; FX.icon(K.glow, g.x, g.y, g.r * (3 + .25 * b), GLOW, (.55 + .30 * b) * a * (big ? .62 : 1) * F, 0, true, q); for (let i = 0; i < (big ? 2 : 1); i++) { const c = (t * .9 + i * .5) % 1; FX.icon(K.ring, g.x, g.y, g.r * (1.9 + .8 * c), big ? [1, .72, .12] : [1, .80, .20], (big ? .9 : 1.1) * (1 - c) * a * (g.f ? .7 : 1), 0, false, q); } for (let i = 0; i < 3; i++) { const e = t * 1.1 + i * 2.1, z = Math.sin(t * 3 + i * 1.7) * .5 + .5; FX.icon(K.spark, g.x + Math.cos(e) * g.r * 1.05, g.y + Math.sin(e) * g.r * q, 30 * z, [1, .96, .7], z * a, 0, true); } }
+    const t = W.t, g = this.lx; if (this.gl > .02 && g) { const b = .5 + .5 * Math.sin(t * 4.2), q = g.q || 1, a = this.gl; const F = g.f ? .5 : 1, big = g.r > 200; FX.icon(K.glow, g.x, g.y, g.r * (3 + .25 * b), GLOW, (.55 + .30 * b) * a * (big ? .62 : 1) * F, 0, true, q); { const o = g.r * (2.12 + .14 * b); FX.icon(K.ring, g.x, g.y, o * 1.1, FOC, a, 0, false, q); FX.icon(K.ring, g.x, g.y, o, [1, 1, 1], a, 0, false, q); } for (let i = 0; i < (big ? 2 : 1); i++) { const c = (t * .9 + i * .5) % 1; FX.icon(K.ring, g.x, g.y, g.r * (1.9 + .8 * c), FOC, (big ? .9 : 1.1) * (1 - c) * a * (g.f ? .7 : 1), 0, false, q); } for (let i = 0; i < 3; i++) { const e = t * 1.1 + i * 2.1, z = Math.sin(t * 3 + i * 1.7) * .5 + .5; FX.icon(K.spark, g.x + Math.cos(e) * g.r * 1.05, g.y + Math.sin(e) * g.r * q, 30 * z, [1, .96, .7], z * a, 0, true); } }
   }
   over(R) {
     const t = W.t, g = this.lx; if (g && g.r <= 200) this.halo(R);

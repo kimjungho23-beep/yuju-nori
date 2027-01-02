@@ -67,6 +67,9 @@ const page = fs.readFileSync(at('index.html'), 'utf8'), map = '{"imports":{\n' +
 if (!MODS.test(page)) warn('index.html에 <script type="importmap" id="mods">가 없어요'); if (want !== page) check ? warn('index.html 안의 코드 해시가 지금 코드와 달라요 → node tools/world/list.mjs') : fs.writeFileSync(at('index.html'), want);
 for (const p of ['index.html', 'classic.html', 'manifest.json', 'voice/list.js', 'voice/friends.js', 'train/index.html', 'world/main.js', 'world/shell.js', 'world/shell.css']) if (!fs.existsSync(at(p))) warn('꼭 있어야 할 파일이 없어요: ' + p);
 const v = inSW(); for (const f of ['index.html', 'classic.html']) if (inPage(f) !== v) warn(`버전이 서로 달라요: sw.js ${v}, ${f} ${inPage(f)} → node tools/world/list.mjs ${v}`);
+// 화면에 보여 주는 출시 번호(1.0.1처럼)는 위의 안쪽 번호와 따로예요. 네 곳이 같아야 해요. 큰 업데이트 X.0.0 · 기능 추가 1.X.0 · 작은 수정 1.0.X
+const shown = [['index.html', /APP_RELEASE='([^']+)'/], ['classic.html', /APP_RELEASE='([^']+)'/], ['package.json', /"version": "([^"]+)"/], ['android/app/build.gradle', /versionName = "([^"]+)"/]].map(([f, re]) => [f, find(f, re)]);
+for (const [f, n] of shown) if (n !== shown[0][1] || !/^\d+\.\d+\.\d+$/.test(n)) warn(`출시 번호가 서로 달라요: index.html ${shown[0][1]}, ${f} ${n}`);
 
 let was = { v: '', f: {} }; try { was = JSON.parse(fs.readFileSync(at(OUT), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')); } catch { }
 const all = LISTS.flatMap(walk), files = all.filter(p => !skip(p)).sort(), now = {}, size = {}; let sum = 0, code = '';

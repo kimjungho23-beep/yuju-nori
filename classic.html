@@ -1620,6 +1620,63 @@ body:has(:is(#home,#hosp).on) :is(#scene,#sceneLand) *,body:has(:is(#home,#hosp)
 </style>
 <link rel="stylesheet" href="css/ego.css">
 <link rel="stylesheet" href="css/island.css">
+<style id="focus-styles">
+/* 1.0.1 지금 누를 것 한눈에 보이기: 모든 놀이가 같은 모양을 써요.
+   흰 테두리 + 주황·노랑 빛 + 커졌다 작아지는 움직임, 그 뒤 배경은 살짝 어둡게.
+   빛(filter)은 그대로 두고 크기만 움직여요. 빛까지 움직이면 태블릿이 매 장면 다시 그리느라 느려져요 */
+:root{--foc:drop-shadow(.45vmin 0 0 #fff) drop-shadow(-.45vmin 0 0 #fff) drop-shadow(0 .45vmin 0 #fff) drop-shadow(0 -.45vmin 0 #fff) drop-shadow(0 0 .7vmin #ff7a00) drop-shadow(0 0 1.7vmin #ffc400);
+  --foc-s:drop-shadow(.35vmin 0 0 #fff) drop-shadow(-.35vmin 0 0 #fff) drop-shadow(0 .35vmin 0 #fff) drop-shadow(0 -.35vmin 0 #fff) drop-shadow(0 0 .7vmin #ff9d1a)}
+@keyframes focPop{0%,62%,100%{scale:1}16%{scale:1.13}30%{scale:.97}44%{scale:1.05}}
+@keyframes focPopT{0%,62%,100%{transform:none}16%{transform:scale(1.16)}30%{transform:scale(.97)}44%{transform:scale(1.06)}}
+/* 악단: 칠 막대만 환하고 나머지 막대와 무대는 한 톤 낮춰요 */
+.mroom::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 80% at 50% 62%,rgba(16,20,66,.5),rgba(16,20,66,.68));opacity:0;transition:opacity .45s}
+#music.foc .mroom::after{opacity:1}
+#music.foc:has(.key.next) .key:not(.next) .bar{filter:saturate(.5) brightness(.72)}
+#music.foc:has(.key.next) .key:not(.next,.hit) img{filter:brightness(.8) saturate(.85)}
+#music.foc .mframe{filter:brightness(.72)}
+.key.next{z-index:4;transform-origin:50% 100%;animation:focKey 1.05s ease-in-out infinite}
+@keyframes focKey{0%,100%{scale:1}45%{scale:1.1 1.07}70%{scale:.985 1}}
+#music .key.next .bar.pic{animation:none;filter:brightness(1.08) var(--foc)}
+.key.next img{filter:var(--foc-s)}
+.key.next::before{top:-9vmin;width:11vmin;height:11vmin;margin-left:-5.5vmin;filter:var(--foc-s)}
+/* 까꿍: 숨은 곳들, 숨겨 줄 친구, 손전등 */
+#pkFar::after{content:'';position:absolute;inset:0;background:rgba(8,30,72,.42);opacity:0;transition:opacity .5s}
+#peek.foc #pkFar::after{opacity:1}
+#peek.foc .spot[data-hide]:not(.found){animation:popin .5s backwards,focPop 1.9s ease-in-out infinite}
+#peek.foc .spot[data-hide]:not(.found) .obj{filter:var(--foc-s)}
+#peek .spot[data-hide].ready .obj{filter:var(--foc)}
+.pk-lure{animation:focPop 1.4s ease-in-out infinite;filter:var(--foc)}
+.pktorch{filter:var(--foc)}
+.pktorch.rest,.pkcam.glow{animation:focPop 1.3s ease-in-out infinite}
+.pkdark{background:radial-gradient(ellipse var(--r) var(--ry,var(--r)) at var(--x,-999px) var(--y,-999px),rgba(255,246,200,.2) 0,rgba(255,246,200,.07) 62%,rgba(255,226,120,.75) 78%,rgba(255,206,70,.55) 82%,rgba(8,12,44,.6) 91%,rgba(8,12,44,.88) 100%)}
+/* 그림자: 끌어 갈 친구들. 하나를 고르면 그 친구와 그림자들만 환해요 */
+.shf:not(.hold){filter:var(--foc-s)}
+.shf:not(.hold,.sel,.back){animation:shBreath 2.6s ease-in-out infinite,focPop 2s ease-in-out infinite}
+.shf:nth-child(2n):not(.hold){animation-delay:-.9s,.35s}
+.shf:is(.sel,.hold){filter:var(--foc)}
+.shf.sel{animation:focPop 1.3s ease-in-out infinite}
+#shArea:has(.shf:is(.sel,.hold)) .shf:not(.sel,.hold){filter:brightness(.72) saturate(.75);animation:none}
+.shd:not(.lit):is(.sought,.glint,.hint){filter:var(--sil,brightness(1)) var(--foc)}
+#shArea:has(.shf.sel) .shd:not(.lit,.sought,.glint,.hint){filter:var(--sil,brightness(1)) drop-shadow(0 0 .45vmin #fff) drop-shadow(0 0 1.1vmin #ffb300)}
+.shwand.rest{animation:focPop 1.4s ease-in-out infinite;filter:var(--foc)}
+/* 퍼즐: 맞출 조각이 남아 있는 동안 바다를 가라앉히고, 집을 수 있는 조각마다 빛을 둘러요. 지금 맞출 조각과 들어갈 자리는 더 진하게 */
+#stage::before{content:'';position:absolute;inset:0;background:rgba(8,34,84,.46);opacity:0;transition:opacity .5s;pointer-events:none}
+#stage:has(.piece:not(.locked))::before{opacity:1}
+#stage .piece:not(.locked){filter:drop-shadow(0 0 .5vmin #fff) drop-shadow(0 0 1.3vmin #ffb300)}
+#stage .piece:is(.picked,.near){filter:var(--foc)}
+#stage .piece.picked:not(.hold,.locked,.near,.back){animation:focPopT 1.5s ease-in-out infinite;z-index:5}
+.pz-lit{filter:var(--foc)}
+.pz-card{box-shadow:0 0 0 .7vmin #ff9d1a,0 0 3vmin .9vmin rgba(255,206,70,.85),0 1.2vmin 1.6vmin rgba(60,40,10,.3);animation:focPop 2s ease-in-out infinite}
+.pz-card.gift{animation-delay:1s}
+/* 비눗방울 채, 병원 도구, 과일 가게와 생일상에서 지금 쓸 것 */
+.bbwand{filter:var(--foc)}
+.bbwand.rest,.hotool.glow,.fbasin.glow,.fpal.glow{animation:focPop 1.3s ease-in-out infinite}
+:is(.hotool,.pkcam,.fpal).glow img,:is(.fbasin,.fbask).glow>img.bk{filter:var(--foc)}
+.cktray .ti.glow{box-shadow:0 0 0 .5vmin #fff,0 0 0 1.1vmin #ff9d1a,0 0 3vmin 1.3vmin rgba(255,206,70,.95)}
+@media (prefers-reduced-motion:reduce){
+  .key.next,#peek.foc .spot[data-hide]:not(.found),.pk-lure,.pktorch.rest,.pkcam.glow,.shf,.shwand.rest,#stage .piece.picked,.pz-card,.bbwand.rest,:is(.hotool,.fbasin,.fpal).glow{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div class="turn-screen" role="status">화면을 가로로 돌려 주세요</div>
@@ -3410,8 +3467,9 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v126';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
-$('ver').textContent=APP_VERSION;
+const APP_RELEASE='1.0.1';   // 화면에 보여 주는 출시 번호. index.html, package.json, android/app/build.gradle과 같아야 해요
+const APP_VERSION='v127';   // 저장본을 바꿔 끼울 때만 쓰는 안쪽 번호. 화면에는 보여 주지 않아요. index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+$('ver').textContent='v'+APP_RELEASE;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
   let hadCtrl=!!navigator.serviceWorker.controller;
@@ -5081,7 +5139,7 @@ function pkMyTurn(resize=false){document.body.classList.toggle('land',pkInLand()
   const mx=x=>plan.flip?1-x:x,AT=[[.36,.46],[.6,.74],[.86,.5]].map(([x,s])=>[mx(x),s]);
   const live=()=>PK.gen===g&&S.screen==='peek'&&PK.mode==='hide';
   const later=(ms,fn)=>setTimeout(()=>{if(live())fn();},ms);
-  PK.mode='hide';PK.grab=PK.skip=null;pkH.clear();PK.busy=false;PK.t0=Date.now();PK.step=3;A.replaceChildren();pkScene();pkLook(0,true);
+  PK.mode='hide';PK.grab=PK.skip=null;pkH.clear();PK.busy=false;pkFoc(plan.slot===null);PK.t0=Date.now();PK.step=3;A.replaceChildren();pkScene();pkLook(0,true);
   stepBar('pkStars',[...(PK.ord||[0,1,2]).map(k=>charSrc(PK.cast[k])),charSrc(plan.who),'pk_camera'],(PK.ord||[0,1,2]).length);
   const houses=[],ch=plan.who;
   const camera=document.createElement('img');camera.className='pk-continue';camera.src='chars/pk_camera.webp';camera.alt='사진 찍으러 가기';
@@ -5134,7 +5192,7 @@ function pkMyTurn(resize=false){document.body.classList.toggle('land',pkInLand()
   });
   function hide(i,restore=false){
     if(!live()||PK.busy)return;
-    const s=houses[i];plan.slot=i;PK.busy=true;PK.grab=null;
+    const s=houses[i];plan.slot=i;PK.busy=true;pkFoc(false);PK.grab=null;
     houses.forEach(o=>o.classList.remove('ready'));
     function landed(){
       if(!live())return;
@@ -5192,7 +5250,9 @@ function pkStart(){show('peek');PKV.v=null;PKV.a=PKV.tilt=0;addEventListener('de
 // v77: 판 감독이 숨바꼭질·모래·손전등 순서를 정해요(단체 사진은 늘 마지막). 없으면 v76 순서 그대로
 function pkBegin(){PK.ord=roundHook('pkBegin')||[0,1,2];const o=S.party&&{hide:[0],dig:[1],night:[2]}[S.party.play];if(o)PK.ord=o;PK.step=PK.ord[0];try{const n=v73Navigation.pkStars[1],b=['숨바꼭질','모래와 낙엽','손전등'];n.splice(0,n.length,...PK.ord.map(k=>b[k]),'단체 사진');}catch(e){}}
 function pkNext(){const o=PK.ord||[0,1,2],i=o.indexOf(PK.step);if(i>=0&&i<o.length-1){PK.step=o[i+1];pkRound();}else pkMyTurn();}
-function pkRound(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;document.querySelector('.ego-bubble')?.remove();   // 앞 단계 친구의 말풍선은 비켜 줘요
+// 지금 찾을 곳(또는 숨겨 줄 친구)이 있을 때만 환하게 알려 줘요
+const pkFoc=on=>$('peek').classList.toggle('foc',on);
+function pkRound(){clearTimeout(PK.hintT);pkFoc(false);if(S.screen!=='peek')return;document.querySelector('.ego-bubble')?.remove();   // 앞 단계 친구의 말풍선은 비켜 줘요
   PK.needsLandscape=innerWidth<=innerHeight;
   if(PK.step===1){pkDig();return;}if(PK.step===2){pkNight();return;}
   PK.gen++;const A=$('pkArea');A.innerHTML='';PK.busy=true;PK.mode='tap';PK.skip=null;PK.again=PK.hints=0;pkH.clear();
@@ -5213,7 +5273,7 @@ function pkRound(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;document.q
   setTimeout(()=>pkHideSeq(0,g),wait);}
 // 친구가 화면 바로 앞에 쑥 나타나서 "잘 봐!" 하고, 콩콩 멀어지며 달려가 물건 뒤로 쏙
 async function pkHideSeq(k,g){const ok=()=>PK.gen===g&&S.screen==='peek',wait=ms=>new Promise(r=>setTimeout(r,ms));if(!ok())return;const A=$('pkArea');
-  if(k>=PK.chs.length){PK.busy=false;PK.t0=Date.now();say(PK.chs.length>1?'친구들이 어디 숨었을까요?':'어디 숨었을까요?','auto',()=>PK.gen===g&&!PK.found.length);pkHintLater();if(PK.chs.length>1)roundHook('pkHidden',g);return;}
+  if(k>=PK.chs.length){PK.busy=false;pkFoc(true);PK.t0=Date.now();say(PK.chs.length>1?'친구들이 어디 숨었을까요?':'어디 숨었을까요?','auto',()=>PK.gen===g&&!PK.found.length);pkHintLater();if(PK.chs.length>1)roundHook('pkHidden',g);return;}
   const ch=PK.chs[k],s=A.children[PK.ans[k]],hider=s&&s.querySelector('.hider');if(!hider){PK.busy=false;return;}
   const G=pkGeo(),run=pkHello(pkPal(charSrc(ch),G.W/2,G.H*1.03,Math.min(G.H*.64,G.W*.42)));
   run.animate([{transform:'translateY(105%)'},{transform:'translateY(-7%) scale(.97,1.05)',offset:.55},{transform:'scale(1.05,.94)',offset:.8},{transform:'none'}],{duration:520,easing:'ease-out'});
@@ -5233,7 +5293,7 @@ async function pkAgain(s,i,g){
   if(hard){p=await pkInto(run,p,A.children[via],ok);if(!p)return;await wait(260);if(!ok())return;}
   p=await pkInto(run,p,T,ok);pkOff(run);if(!p)return;
   h.style.visibility='';PK.ans=[to];PK.found=[];PK.misses=PK.hints=0;if(PK.layout)PK.layout.target=PK.layout.obj[to];
-  PK.busy=false;PK.t0=Date.now();say(hard?'꼭꼭 숨었네!':'어디 숨었을까요?','auto',()=>ok()&&!PK.found.length);pkHintLater();if(hard)roundHook('pkHidden',g);
+  PK.busy=false;pkFoc(true);PK.t0=Date.now();say(hard?'꼭꼭 숨었네!':'어디 숨었을까요?','auto',()=>ok()&&!PK.found.length);pkHintLater();if(hard)roundHook('pkHidden',g);
 }
 // 가만히 있거나 한참 못 찾으면 숨은 곳을 살짝 알려 주고, 그래도 안 되면 저절로 까꿍
 function pkHintLater(){clearTimeout(PK.hintT);const g=PK.gen;PK.hintT=setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek'||PK.busy||PK.mode!=='tap')return;
@@ -5246,10 +5306,10 @@ function pkTap(s,i,auto){if(PK.busy||PK.found.includes(i))return;const k=PK.ans.
   if(k>=0){PK.found.push(i);const ch=PK.chs[k];clearTimeout(PK.hintT);s.classList.remove('peekHint');s.classList.add('found');sfx.peek();
     const visit=S.visit,hider=s.querySelector('img.hider');if(!hider._ok){hider._ok=true;pkHello(hider);}
     if(!auto&&PK.step===0&&PK.chs.length===1&&PK.again<2){   // 아직 숨을 차례가 남았으면 울지 않고 바로 다시 숨어요
-      PK.busy=true;PK.again++;say('찾았다!');const c=ctr(s);setTimeout(()=>{if(S.visit===visit)burst(c.x,c.y-c.h*.5,14,c.w*.6);},200);pkAgain(s,i,PK.gen);return;}
+      PK.busy=true;pkFoc(false);PK.again++;say('찾았다!');const c=ctr(s);setTimeout(()=>{if(S.visit===visit)burst(c.x,c.y-c.h*.5,14,c.w*.6);},200);pkAgain(s,i,PK.gen);return;}
     const r=s.getBoundingClientRect();setTimeout(()=>{if(S.visit===visit)burst(r.left+r.width/2,r.top,14,r.width*.7);},250);
     if(PK.found.length<PK.ans.length){say(`까꿍! ${eul(ch.name)} 찾았어요! 한 친구가 더 있어요`,'step',null,{cry:ch.id});pkHintLater();return;}
-    PK.busy=true;pkNoMore();say(`까꿍! ${eul(ch.name)} 찾았어요!`,'step',null,{cry:ch.id});cheer(PK.chs.length>1?'친구들을 다 찾았어요!':`${eul(ch.name)} 찾았어요!`);
+    PK.busy=true;pkFoc(false);pkNoMore();say(`까꿍! ${eul(ch.name)} 찾았어요!`,'step',null,{cry:ch.id});cheer(PK.chs.length>1?'친구들을 다 찾았어요!':`${eul(ch.name)} 찾았어요!`);
     const g=PK.gen,sur=PK.step===PK.surAt&&pkGuest(g);setTimeout(()=>{if(PK.gen===g&&S.visit===visit)pkCome(hider,ch,{x:sur?1-sur:.5});},480);   // 화면 앞까지 달려 나와요 (깜짝 손님이 올 자리는 비워 두고)
     pkAfter(g,sur?7000:2600,sur?11000:7000,pkNext,sur?5000:1500);return;}
   if(egoHook('pkMiss',s,i)===true)return;
@@ -5265,7 +5325,7 @@ function pkGuest(g){const A=$('pkArea'),spots=[...A.querySelectorAll('.spot')].m
     if(xm){jingle(.1);say('호호호! 메리 크리스마스! 산타 할아버지도 숨어 있었지롱!');}else{sfx.giggle();say('어? 까꿍! 나도 여기 숨어 있었지롱!');}},3300);
   return x;}
 $('goPeek').onclick=()=>{sfx.tap();say('까꿍 놀이해요','intro');pkStart();};
-function pkStop(){sayStop();PK.gen++;PK.grab=PK.secret=PK.skip=null;pkH.clear();PK.mode='tap';clearTimeout(PK.hintT);['pkFar','pkArea','pkNear'].forEach(i=>$(i).replaceChildren());PKV.key='';removeEventListener('deviceorientation',pkTilt);}
+function pkStop(){sayStop();pkFoc(false);PK.gen++;PK.grab=PK.secret=PK.skip=null;pkH.clear();PK.mode='tap';clearTimeout(PK.hintT);['pkFar','pkArea','pkNear'].forEach(i=>$(i).replaceChildren());PKV.key='';removeEventListener('deviceorientation',pkTilt);}
 $('pkBack').onclick=()=>{sfx.tap();pkStop();show('home');};
 // 2단계: 모래(숲속은 낙엽) 속에 숨은 친구를 쓱쓱 문질러서 찾아요. 조개·별 같은 것도 같이 묻혀 있어요
 let PK_LEAF=null,PK_SANDIM=null;
@@ -5310,8 +5370,10 @@ async function pkDig(){clearTimeout(PK.hintT);if(S.screen!=='peek')return;const 
   setTimeout(()=>{if(PK.gen!==g||S.screen!=='peek')return;noise({f:inLand?2600:1500,d:.5,v:.1,q:.7});},1170);
   up.then(()=>{if(PK.gen!==g||S.screen!=='peek')return;pkOff(hi);f.style.visibility='';   // 모래가 다 덮인 뒤에 묻어야 친구가 미리 비치지 않아요
     extra.forEach(e=>e.el.style.visibility='');
-    PK.dig={cv,x,k,cw,chh,R:cw*.062,dist:0,chk:0,snd:0,inLand,ch,f,fr:{x:W*slots[0]-z/2,y:fy-cy0,z},extra,cy0,t0:Date.now()};PK.busy=false;
-    say(inLand?'이번엔 낙엽 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!':'이번엔 모래 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!');pkDigHint(g);},()=>{});}
+    PK.dig={cv,x,k,cw,chh,R:cw*.062,dist:0,chk:0,snd:0,inLand,ch,f,fr:{x:W*slots[0]-z/2,y:fy-cy0,z},extra,cy0,t0:Date.now()};PK.busy=false;pkFoc(true);
+    say(inLand?'이번엔 낙엽 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!':'이번엔 모래 속에 숨었어요! 쓱쓱 문질러서 찾아 줘요!');pkDigHint(g);
+    setTimeout(()=>{const D=PK.dig;if(PK.gen!==g||S.screen!=='peek'||PK.busy||!D||D.chk)return;const r=D.cv.getBoundingClientRect();ghostHand(r.left+r.width*.3,r.top+r.height*.5,r.left+r.width*.7,r.top+r.height*.5,null);},500);   // 어디를 어떻게 하는지 처음부터 손으로 보여 줘요
+  },()=>{});}
 // 덮개가 얼마나 남았는지 (0~1): 화면 좌표 네모 안쪽만 봐요
 function pkLeft(D,rx,ry,rz){const m=rz*.18,x0=Math.max(0,Math.round((rx+m)*D.k)),y0=Math.max(0,Math.round((ry+m)*D.k)),w=Math.min(D.cw-x0,Math.round((rz-m*2)*D.k)),h=Math.min(D.chh-y0,Math.round((rz-m*2)*D.k));
   if(w<2||h<2)return 1;const d=D.x.getImageData(x0,y0,w,h).data;let c=0,n=0;for(let i=3;i<d.length;i+=20){n++;if(d[i]>80)c++;}return c/Math.max(1,n);}
@@ -5329,7 +5391,7 @@ function pkDigCheck(){const D=PK.dig;if(!D||PK.busy||PK.mode!=='dig')return;
   D.extra.forEach(o=>{if(o.got||pkLeft(D,o.x,o.y-D.cy0,o.z)>.4)return;o.got=true;sparkle();const c=ctr(o.el);burst(c.x,c.y,10,c.w*.8);o.el.animate([{transform:'none'},{transform:'translateY(-22%) scale(1.15)'},{transform:'none'}],{duration:500});});
   if(pkLeft(D,D.fr.x,D.fr.y,D.fr.z)>.45)return;
   pkDigFound(D);}
-function pkDigFound(D){
+function pkDigFound(D){pkFoc(false);
   PK.busy=true;clearTimeout(PK.hintT);pkHush();const g=PK.gen,ch=D.ch,f=D.f;D.cv.style.opacity=0;D.cv.style.pointerEvents='none';f.style.zIndex=9;pkHello(f);sfx.peek();
   f.classList.remove('jump');void f.offsetWidth;f.classList.add('jump');const c=ctr(f);setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')burst(c.x,c.y-c.h*.3,14,c.w*.8);},250);
   setTimeout(()=>{if(PK.gen===g&&S.screen==='peek')pkCome(f,ch);},620);
@@ -5420,7 +5482,7 @@ function pkPhotoLayout(){
     Object.assign(pc.style,{left:(W-pw)/2+'px',top:(H*.55-ph/2)+'px',width:pw+'px',height:ph+'px'});
   }
 }
-function pkPhoto(){if(S.screen!=='peek')return;document.querySelector('.ego-bubble')?.remove();clearTimeout(PK.hintT);const g=++PK.gen,A=$('pkArea'),W=A.clientWidth,H=A.clientHeight;A.innerHTML='';
+function pkPhoto(){if(S.screen!=='peek')return;pkFoc(false);document.querySelector('.ego-bubble')?.remove();clearTimeout(PK.hintT);const g=++PK.gen,A=$('pkArea'),W=A.clientWidth,H=A.clientHeight;A.innerHTML='';
   PK.mode='photo';PK.grab=PK.skip=null;PK.hints=0;pkH.clear();PK.busy=false;PK.t0=Date.now();PK.snap=false;PK.step=3;pkProg();document.body.classList.toggle('land',pkInLand());pkScene();pkLook(0,true);
   const list=PK.cast.filter(Boolean),me=camOn();PK.me=null;
   const G=pkGeo(),run=[];
@@ -6077,7 +6139,7 @@ function muChoose(sg){
       if(MU.song===sg){MU.pos=0;say('처음부터 다시 쳐요!');}else{MU.song=sg;MU.pos=0;say(`${sg.name} 같이 쳐요! 반짝이는 친구를 눌러요`);}muSongs();muMark();window.MuAct?.start(sg);}
 function noteImg(){return `<img src="chars/note_${pick(['pink','blue','yellow','purple'])}.webp" alt="">`;}
 // 다음에 누를 친구에게 별. 따라 하기는 먼저 귀로 떠올려 보게 2.5초 기다렸다가(한 번 틀리면 바로) 띄우고, 한 번 띄우면 그 가락이 끝날 때까지 바로바로
-function muMark(){clearTimeout(MU.markT);muBulbs();const sg=MU.song,late=!!sg&&sg.echo!==undefined&&!MU.help,g=MU.gen;
+function muMark(){clearTimeout(MU.markT);muBulbs();const sg=MU.song,late=!!sg&&sg.echo!==undefined&&!MU.help,g=MU.gen;$('music').classList.toggle('foc',!!sg);
   MU.keys.forEach((k,i)=>k.classList.toggle('next',!!sg&&!late&&sg.seq[MU.pos]===i));
   if(late)MU.markT=setTimeout(()=>{if(MU.gen===g&&S.screen==='music'&&MU.song===sg){MU.help=true;muMark();}},2500);}
 // 막대 손맛: 치면 쑥 눌렸다 튀어 오르며 부르르 떨리고, 양옆 친구도 덩달아 들썩여요

@@ -939,8 +939,9 @@ function drawImgSprite(s, sp, def, o, k) {
     if (wpx > 28) hits.push(sp);
   }
   if (sp.ring) {
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(4, wpx * 0.035);
-    ctx.beginPath(); ctx.arc(sx, sy - (h * 0.5 + up) * k, Math.max(wpx, h * k) * (0.56 + 0.05 * Math.sin(clock * 5)), 0, 6.2832); ctx.stroke();
+    const rw = Math.max(5, wpx * 0.045);   // 지금 누를 친구: 흰 테두리 + 주황
+    ctx.beginPath(); ctx.arc(sx, sy - (h * 0.5 + up) * k, Math.max(wpx, h * k) * (0.58 + 0.06 * Math.sin(clock * 5)), 0, 6.2832);
+    ctx.strokeStyle = '#ff8a00'; ctx.lineWidth = rw * 2.2; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = rw; ctx.stroke();
   }
 }
 
@@ -1823,8 +1824,8 @@ function fWish(f, t) {
   const im = IMG[THEME[kind]]; if (im && im.ok) { const h = Math.min(132, 128 * im.ar), wd = h / im.ar; g.drawImage(im.big, -wd / 2, -h / 2, wd, h); }
   g.restore();
   if (!fork.pick) {                       // 깜빡 고리는 풍선 하나에만
-    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 8;
-    g.beginPath(); g.ellipse(WX0, WY0, WR + 17 + 7 * Math.sin(t * 4), WR * 0.9 + 17 + 7 * Math.sin(t * 4), 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(WX0, WY0, WR + 17 + 7 * Math.sin(t * 4), WR * 0.9 + 17 + 7 * Math.sin(t * 4), 0, 0, Math.PI * 2);
+    g.strokeStyle = '#ff8a00'; g.lineWidth = 18; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 9; g.stroke();
   }
 }
 // 친구나 풍선을 톡: 친구가 폴짝 울고, 가고 싶은 역이 한 번 크게 통 튐
@@ -2257,7 +2258,8 @@ function drawMud() {
   }
   if (!first || !e.wait || e.helped) return;
   const x = first.x * W, y = first.y * VH, still = clock - Math.max(e.rubAt || 0, e.stopAt || 0);
-  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, y, first.r * (1.08 + 0.05 * Math.sin(clock * 5)), 0, 6.2832); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, first.r * (1.1 + 0.07 * Math.sin(clock * 5)), 0, 6.2832);
+  ctx.strokeStyle = '#ff8a00'; ctx.lineWidth = 17; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.stroke();   // 지금 닦을 곳: 흰 테두리 + 주황
   if (still > 4) {                                       // 가만히 있으면 손이 나와 쓱쓱 문지르는 시늉
     const z = m0() * 0.17, a = Math.min(1, (still - 4) * 3), t = clock * 4.2;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x + Math.sin(t) * first.r * 0.62 - z * 0.41, y + Math.sin(t * 2) * first.r * 0.1 - z * 0.08); ctx.scale(z / 100, z / 100);

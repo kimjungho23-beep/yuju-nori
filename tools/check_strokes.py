@@ -21,6 +21,9 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda err:errors.append(str(err)))
     p.goto(url,wait_until='domcontentloaded',timeout=60000)
     wait("typeof HO!=='undefined'&&S.screen==='home'")
+    if p.locator('#welcome').count():   # 처음 켤 때의 환영 화면을 넘겨요
+        p.touchscreen.tap(640,400)
+        p.locator('#welcome').wait_for(state='detached')
     p.locator('#goDraw').tap()
     wait('!!D.sil')
     e("async()=>{await setPage(ALLCH.find(c=>c.id==='cat'));sayStop()}")
