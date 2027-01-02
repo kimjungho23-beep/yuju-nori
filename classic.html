@@ -3410,7 +3410,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v124';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v125';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -6664,7 +6664,11 @@ function stepBar(id,icons,k){const el=$(id);el.classList.add('steps');
 // 화면을 돌리면(가로↔세로) 지금 판을 새 크기로 다시 놓기
 let ngRT=0,ngWH=[innerWidth,innerHeight];
 const ngMark=()=>{ngWH=[innerWidth,innerHeight];};
-addEventListener('resize',()=>{clearTimeout(ngRT);ngRT=setTimeout(()=>{const [w,h]=ngWH;if((innerWidth>=innerHeight)===(w>=h))return;ngMark();
+addEventListener('resize',()=>{clearTimeout(ngRT);ngRT=setTimeout(()=>{
+  // 회전 안내 뒤에서 진찰을 다시 시작하거나 바구니와 장식을 비우지 않아요.
+  // 안내 중 새 판을 만들었다면 그때 기록한 세로 크기를 보고 가로로 돌아와 다시 배치해요.
+  if(innerWidth<=innerHeight&&['fruit','cake','hosp'].includes(S.screen))return;
+  const [w,h]=ngWH;if((innerWidth>innerHeight)===(w>h))return;ngMark();
   if(S.screen==='train'){if(TR.stage!=='done')trRound();}else if(S.screen==='fruit')ftRound();else if(S.screen==='cake')ckRound();else if(S.screen==='hosp')hoRound(true);},300);});
 
 /* ================= 유주가 기관사: 정류장 → 짐 → 길에서 두 사건 → 갈림길 → 기차역 ================= */
@@ -7226,7 +7230,7 @@ const ftGo=()=>{FT.last=Date.now();FT.nudge=0;};   // 아이가 한 걸음 나�
 const ftDust=k=>k>=1?'':`saturate(${(.45+.55*k).toFixed(2)}) contrast(${(.6+.4*k).toFixed(2)}) brightness(${(.97+.03*k).toFixed(2)})`;   // 먼지 묻어 뿌연 과일 → 문지를수록 또렷하게
 // 진행 그림: 과일 따기 · 대야에 씻기 · 친구에게 나눠 주기 · 다 같이 냠냠
 const ftProg=()=>stepBar('frStars',[FT.target.img,'fr_basin',FT.pals[0]?charSrc(FT.pals[0]):'st_heart','st_rainbow'],{pick:0,wash:1,scrub:1,clean:1,share:2,party:3}[FT.stage]||0);
-function ftStart(r=0){show('fruit');ngMark();FT.round=r;FT.k0=Math.floor(Math.random()*FRUITS.length);ftRound();}
+function ftStart(r=0){show('fruit');FT.round=r;FT.k0=Math.floor(Math.random()*FRUITS.length);ftRound();}
 function ftGeo(){const A=$('frArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;let tw,th,tx,ty,bw,bh,bx,by,ez,ex,ey;
   if(land){th=Math.min(H*.86,W*.5/IMG_AR.tree);tw=th*IMG_AR.tree;tx=W*.07;ty=H-th-H*.02;
     bw=Math.min(W*.27,H*.42);bh=bw/IMG_AR.basket;bx=W*.55;by=H-bh-H*.1;ez=Math.min(W*.2,H*.32);ex=Math.min(W-ez-W*.02,bx+bw*.85);ey=H-ez-H*.06;}
@@ -7239,7 +7243,7 @@ function ftGeo(){const A=$('frArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;
     return[cx-z/2,H-z-(land?H*.11:H*.04)-(i%2?z*.06:0),z];};   // 가로: 꽃밭 뒤 풀밭에 서요
   const fz=Math.max(tw*.16,Math.min(44,tw*.185));
   return{W,H,land,tw,th,tx,ty,bw,bh,bx,by,ez,ex,ey,fz,wz,wh,wx,wy,pal};}
-function ftRound(){if(S.screen!=='fruit')return;const g=++FT.gen,A=$('frArea');A.innerHTML='';const G=ftGeo();
+function ftRound(){if(S.screen!=='fruit')return;ngMark();const g=++FT.gen,A=$('frArea');A.innerHTML='';const G=ftGeo();
   Object.assign(FT,{G,fr:[],got:0,inB:0,busy:false,last:Date.now(),stage:'pick',act:false,pe:[],wf:[],nIn:0,inW:0,scrub:0,given:0,rub:0,nudge:0,far:false,sur:surp('ftSquirrel'),surDone:false});FT.ptr.clear();document.body.classList.add('land');
   // 순서: 한 가지 과일 나무(다섯 개) → "빨간 사과 두 개" 찾기 → 다른 과일 나무 → …
   FT.mode=roundHook('ftMode',FT.round)||(FT.round%2===0?'free':'mission');let list;
@@ -7633,7 +7637,7 @@ const XM_EAT=['xm_cookie','xm_cane','fr_strawberry','fr_orange'],XM_HANG=['xm_be
 // 생일 축하 노래 가락 (옛날부터 내려오는 곡): [음, 박자]
 const HB=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
   [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,2.5]];
-function ckStart(r=0,keep){show('cake');ngMark();CK.round=r;ckRound(keep?ckBack(keep):undefined);}
+function ckStart(r=0,keep){show('cake');CK.round=r;ckRound(keep?ckBack(keep):undefined);}
 // 꾸미다 나갔다 온 케이크(트리): 같은 친구, 같은 케이크에 붙여 둔 장식까지 그대로
 const ckBack=K=>(g,cs)=>{const k=cs.indexOf(K.who);if(k<0||K.xm!==CK.xm){ckRound();return;}
   const old=K.items;ckChoose(g,K.who,$('ckArea').querySelectorAll('.ckpick')[k],K.i);
@@ -7765,7 +7769,7 @@ function ckServe(w,f,L){if(CK.stage!=='eat'||!f||CK.sl[w]===2)return;L=L||ckLift
     L.remove();CK.fly--;ckReact(f,img);ckEatDone(g);})();});}
 function ckCrumb(x,y,w){if(CK_CALM.matches)return;const A=$('ckArea'),a=A.getBoundingClientRect();for(let i=0;i<5;i++){const e=document.createElement('i'),z=w*(.02+Math.random()*.025),dx=(Math.random()-.5)*w*.6;e.className='ckcr';e.style.cssText=`left:${x-a.left}px;top:${y-a.top}px;width:${z}px;height:${z}px${i%3?'':';background:#fff6ea'}`;A.appendChild(e);
     e.animate([{transform:'none'},{transform:`translate(${dx*.6}px,${-w*.12}px)`,offset:.3},{transform:`translate(${dx}px,${w*.32}px)`,opacity:0}],{duration:480+Math.random()*160,easing:'ease-out'}).finished.catch(()=>{}).then(()=>e.remove());}}
-function ckRound(jump){ckHush();micQuiet();if(S.screen!=='cake')return;const g=++CK.gen,A=$('ckArea');A.innerHTML='';A.classList.remove('dark');CK.xm=ckTree();ckWarm();const G=ckGeo();ckStage(A,G);
+function ckRound(jump){ckHush();micQuiet();if(S.screen!=='cake')return;ngMark();const g=++CK.gen,A=$('ckArea');A.innerHTML='';A.classList.remove('dark');CK.xm=ckTree();ckWarm();const G=ckGeo();ckStage(A,G);
   Object.assign(CK,{G,stage:'pick',n:0,decorated:0,lit:0,cands:[],fly:0,hintAt:0,nudge:S.party&&FT.nudge>=2?2:0,last:Date.now(),nc:CK.xm?1:(roundHook('ckCandles',CK.round)||[2,3,4][CK.round%3]),sur:surp('ckOrig'),surDone:false,sp:[],sl:Array(8).fill(0),cv:null,flv:0});document.body.classList.add('land');
   // 누구 생일일까요? 세 친구 중에서 골라요
   const cs=S.party&&S.party.pals.length>=3?S.party.pals.slice(0,3):shuffle(friendPool(CK.round%2===1,5,true).filter(c=>c!==CK.who)).slice(0,3),z=Math.min(G.W*.24,G.H*.38);ckProg();
@@ -8187,7 +8191,7 @@ const HO={round:0,gen:0,story:null,si:0,stage:'load',who:null,G:null,last:0,pts:
   ice:null,wrap:null,smile:false,self:false,hintN:0,hintAt:0,helped:false,miss:0,nag:0,missT:0,leftAt:0,rpT:0,note:0,fr:null,stripFin:null};
 
 // 치료하다 집에 갔다가 금방(2분 안) 돌아오면 같은 친구가 그대로 기다려요
-function hoStart(){show('hosp');ngMark();HO.hintN=0;hoRound(!!HO.who&&!!HO.story&&HO.stage!=='well'&&Date.now()-HO.leftAt<120000);}
+function hoStart(){show('hosp');HO.hintN=0;hoRound(!!HO.who&&!!HO.story&&HO.stage!=='well'&&Date.now()-HO.leftAt<120000);}
 function hoGeo(){const A=$('hoArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;
   const AR=IMG_AR.ho_bed,bw=land?Math.min(W*.5,H*.5*AR):Math.min(W*.86,H*.238*AR),bh=bw/AR,bx=(land?W*.42:W*.5)-bw/2,by=H-bh-H*.035;
   const top=Math.max(90,H*.12),seat=by+bh*.42,fz=Math.min(bw*.74,(seat-top)/.97),fx=bx+bw/2-fz/2,fy=seat-fz*.97;   // 친구는 침대 매트 위에 앉아요
@@ -8236,7 +8240,7 @@ const hoPt=(k,live=false)=>{const G=HO.G,a=Array.isArray(k)?k:hoAn(HO.who)[k];
   if(live){const r=$('hoF').getBoundingClientRect(),b=$('hoArea').getBoundingClientRect();return{x:r.left-b.left+a[0]*r.width,y:r.top-b.top+a[1]*r.height};}
   return{x:G.fx+a[0]*G.fz,y:G.fy+a[1]*G.fz};};
 const hoProg=()=>{const st=HO.story;if(st)stepBar('hoStars',[...st.steps.map(k=>HO_ICON[k]),'ho_badge'],HO.stage==='well'?st.steps.length:HO.si);};
-function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;const g=++HO.gen,A=$('hoArea'),G=hoGeo();hoCursor(null,false);
+function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;ngMark();const g=++HO.gen,A=$('hoArea'),G=hoGeo();hoCursor(null,false);
   if(!keep||!HO.who){
     if(!HO.queue?.length){HO.queue=shuffle(HO_STORY.slice());if(HO.queue[0]===HO.story)HO.queue.push(HO.queue.shift());}
     const st=HO.queue.shift(),land=!!st.land||Math.floor(HO.round/HO_STORY.length)%2===1;HO.story=st;

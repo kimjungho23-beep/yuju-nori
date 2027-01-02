@@ -48,6 +48,17 @@ def run(browser, url, size, shots):
         wait("S.screen==='home'")
         pause(320)
 
+    def turn_and_return(state):
+        before = ev(state)
+        p.set_viewport_size({'width': h, 'height': w})
+        p.locator('.turn-screen').wait_for(state='visible')
+        pause(520)
+        p.set_viewport_size({'width': w, 'height': h})
+        p.locator('.turn-screen').wait_for(state='hidden')
+        pause(520)
+        after = ev(state)
+        assert before == after, (before, after)
+
     def fruit():
         wait("S.screen==='fruit'&&S.party.pals.length===3")
         pause(850)
@@ -69,6 +80,10 @@ def run(browser, url, size, shots):
                 pause(170)
                 p.touchscreen.tap(x,y)
             wait("n=>document.querySelectorAll('.ftQuota .got').length===n", arg=i+1)
+            if i==0:
+                turn_and_return("""[FT.stage,FT.askText,FT.got,FT.inB,
+                    document.querySelectorAll('#fbask .pile').length,
+                    document.querySelectorAll('.ftQuota .got').length]""")
             if i==1:
                 shot('fruit-two')
         wait("FT.stage==='wash'&&FT.act")
@@ -107,6 +122,9 @@ def run(browser, url, size, shots):
         for i in range(ev('CK.need')):
             tap('#ckTray .ti:nth-child(%d)' % (i % 4 + 1))
             pause(330)
+            if i==1:
+                wait('CK.decorated===2')
+                turn_and_return('[CK.stage,CK.who.id,CK.decorated,ckAll().map(e=>[e._img,e._p])]')
         wait("CK.stage==='candle' && document.querySelector('#ckTray .glow')")
         pause(520)
         visible('#ckTray .ti', 5)
@@ -159,6 +177,8 @@ def run(browser, url, size, shots):
         frame.wait_for_function('__train.state().v>0')
         frame.evaluate("__train.jump(__train.state().stops.find(s=>s.kind==='station').seg-4,600)")
         frame.wait_for_function("document.querySelector('.pal.off')")
+        # 아직 친구가 내리기 전부터 이번 역의 그림을 준비해야 해요.
+        assert frame.locator('#ask-play img').get_attribute('src')=='../chars/ic_cake.webp'
         pause(600)
         for _ in range(2):
             r = frame.locator('.pal.off').first.bounding_box()
@@ -167,6 +187,7 @@ def run(browser, url, size, shots):
             pause(430)
         frame.wait_for_function("__train.state().ask")
         assert frame.evaluate("__train.pals.every(t=>t.st==='off')")
+        assert frame.locator('#ask-play img').evaluate('i=>i.complete&&i.naturalWidth>0&&i.offsetWidth>0')
         # 나타나는 중에 눌러도 한 번이면 돼요. 자동 대기하는 locator.tap 대신 바로 눌러요.
         pause(160)
         r = frame.locator('#ask-play').bounding_box()

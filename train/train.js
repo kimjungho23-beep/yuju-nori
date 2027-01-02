@@ -132,6 +132,18 @@ let quick = !!FROM;                                    // 놀이를 하고 다�
 // 역마다 기다리는 놀이의 그림: 앱이 정해 준 것만(모르는 이름은 무시), 없으면 「다른 길로」「처음부터」
 const PLAY_ART = { party: 'ic_cake', bubble: 'ic_bubble', tree: 'ic_xmas', wand: 'sh_wand', hide: 'p_shell', dig: 'pk_leaf1', night: 'pk_torch' }, PLAY = {};
 for (const p of (ASKED.get('go') || '').split(',')) { const [k, id] = p.split('.'); if (KINDS.includes(k) && Object.hasOwn(PLAY_ART, id)) PLAY[k] = PLAY_ART[id]; }
+// 갈림길에서 목적지가 바뀌면 도착 전에 그 역의 놀이 그림 한 장만 미리 준비해요.
+const playEl = document.getElementById('ask-play'), playPic = playEl.querySelector('img');
+playPic.addEventListener('load', () => playEl.classList.remove('waiting-art'));
+function preparePlay(kind) {
+  const art = PLAY[kind];
+  if (!art) return;
+  const src = '../chars/' + art + '.webp';
+  if (playPic.getAttribute('src') === src && (playPic.naturalWidth || !playPic.complete)) return;
+  playEl.classList.add('waiting-art');
+  playPic.src = src;
+  playPic.decode?.().catch(() => {});   // 길을 바꿔 앞의 그림 읽기가 취소돼도 괜찮아요.
+}
 const picOf = who => Object.hasOwn(TOWN, who) ? 'p_' + who : who;
 const WX = ['sunny', 'rain', 'snow', 'night', 'rainbow'];
 
@@ -377,6 +389,7 @@ function buildAfter(fi, choice) {
     road(0, 30, 0, 0, 0);
     const st = stationBlock(kind);
     stops.push({ seg: st + STOP_SEG, kind: 'station', st: kind });
+    preparePlay(kind);
     zoneNow = kind;
     road(0, 40, 0, 0, 0);
     wander(150);
@@ -1931,7 +1944,7 @@ function leaveFork() {
 }
 
 // 도착: 탄 친구를 톡 해서 내려 주면(5초 동안 안 누르면 저절로) 「다른 길로」「처음부터」가 나옴. 고르는 것은 아이가 (저절로 넘어가지 않음)
-const askEl = document.getElementById('ask'), playEl = document.getElementById('ask-play'), fadeEl = document.getElementById('fade');
+const askEl = document.getElementById('ask'), fadeEl = document.getElementById('fade');
 const ask = { open: false, wait: false, kind: 'sea', t: 0, nag: 0, tok: 0, offBy: 0, doneAt: 0, glad: '', heart: null };
 function arriveStation(k) {
   remember();
@@ -1951,7 +1964,8 @@ function askTick(dt) {
     else if (clock > ask.doneAt) {
       ask.wait = false; ask.t = 0;
       if (HOST === 'party') { partyDone(); return; }
-      const play = PLAY[ask.kind]; if (play) { playEl.hidden = false; playEl.querySelector('img').src = '../chars/' + play + '.webp'; }
+      const play = PLAY[ask.kind];
+      playEl.hidden = !play;
       document.getElementById('ask-home').hidden = !!play;
       ask.open = true; askEl.hidden = false; say('look_' + ask.kind, play ? 'play' : 'again_ask');
     }

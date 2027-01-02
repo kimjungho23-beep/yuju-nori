@@ -162,6 +162,8 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 #ask #ask-play{width:min(40vh,300px);height:min(40vh,300px)}
 #ask button[hidden]{display:none}
 #ask-play img{width:68%;height:68%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(90,50,0,.3))}
+#ask-play.waiting-art img{display:none}
+#ask-play.waiting-art::before{content:"";width:68%;height:68%;background:#fff;clip-path:polygon(23% 10%,90% 50%,23% 90%)}
 @keyframes askCall{50%{transform:scale(1.06)}}
 #ask-other{background:linear-gradient(#8fe06a,#3f9e2f)}
 #ask-home{background:linear-gradient(#ffb35c,#e0702a)}

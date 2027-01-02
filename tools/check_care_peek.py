@@ -281,18 +281,41 @@ def run(browser,case):
             back('#pkBack')
             assert ev("!PK.grab&&!document.querySelector('#pkArea *,.pk-runner')")
         if case=='skip':
-            # 아무것도 안 해도 첫 단계가 시작돼요. 금방 다시 들어오거나 화면을 돌려도 같은 친구와 같은 이야기
+            # 금방 다시 들어와도 같은 친구와 같은 이야기예요.
+            ev("HO.queue=['nose','cold'].map(k=>HO_STORY.find(s=>s.k===k))")
             hospital()
             actor=ev('[HO.who.id,HO.story.k]')
             back('#hoBack')
             hospital()
             assert ev('[HO.who.id,HO.story.k]')==actor
+            # 코를 닦은 다음 돌렸다 와도 다시 닦을 필요 없이 체온계를 쓸 수 있어요.
+            tap('.hotarget')
+            wait("HO.stage==='thermo'&&!HO.busy")
+            progress=ev('[HO.gen,HO.who.id,HO.si,HO.stage]')
             w,h=800,1280
             p.set_viewport_size({'width':w,'height':h})
-            wait("HO.G.W===800&&HO.stage===HO.story.steps[0]&&!HO.busy")
-            assert ev('[HO.who.id,HO.story.k]')==actor
+            sleep(650)
             landscape()
-            assert ev('[HO.who.id,HO.story.k]')==actor
+            assert ev('[HO.gen,HO.who.id,HO.si,HO.stage]')==progress
+            tap('.hotool[data-k="thermo"]')
+            wait("HO.stage==='ice'&&!HO.busy")
+            tap('.hotool[data-k="icepack"]')
+            wait('HO.ice&&!HO.busy')
+            for _ in range(3):
+                tap('#hoF')
+                sleep(420)
+            wait("HO.stage==='well'")
+            # 회전 안내 중 다음 친구가 오면, 가로로 돌아왔을 때 새 친구를 가로 배치로 만나요.
+            w,h=800,1280
+            p.set_viewport_size({'width':w,'height':h})
+            wait("HO.story.k==='cold'&&HO.round===1&&HO.stage==='steth'&&!HO.busy")
+            patient=ev('HO.who.id')
+            landscape()
+            wait("HO.G.land&&HO.G.W===innerWidth&&HO.stage==='steth'&&!HO.busy")
+            assert ev('HO.who.id')==patient
+            tap('.hotool[data-k="steth"]')
+            wait('HO.placed')
+            print('Hospital rotation kept the examination and laid out the next patient')
             back('#hoBack')
             tap('#goPeek')
             wait("PK.mode==='tap'&&!PK.busy")
