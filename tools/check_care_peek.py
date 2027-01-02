@@ -93,8 +93,10 @@ def run(browser,case):
         assert ev("!SAY.busy&&(!VA||VA.paused)"),'voice continued at home'
     def hospital():
         tap('#goHosp')
-        wait("HO.stage===HO.story.steps[0]&&!HO.busy")
-        sleep(500)
+        wait("S.screen==='hosp'&&HO.story&&HO.stage===HO.story.steps[0]&&!HO.busy")
+        wait("!$('hoView').getAnimations().length")
+        if w>h:
+            assert ev("$('hoView').getBoundingClientRect().width>HO.G.wide.fz*1.5")
         shot('start')
     def care(kind):
         # 얼음주머니는 감기, 붕대는 꽈당 이야기의 셋째 단계에서 써요. 이야기를 정해 두고 그 단계로 바로 가요
@@ -165,6 +167,9 @@ def run(browser,case):
             p.reload(wait_until='domcontentloaded')
             wait("typeof HO!=='undefined'&&typeof PK!=='undefined'")
             ev('()=>{window.__ego=false;pkBegin=()=>{PK.ord=[0,1,2];PK.step=0;}}')   # 새로 켜면 순서도 다시 정해 줘요
+        if p.locator('#welcome').count():
+            tap('#welcome')
+            p.locator('#welcome').wait_for(state='detached')
         if case in ('care','portrait','offline'):
             care('icepack')
             care('roll')
@@ -291,7 +296,11 @@ def run(browser,case):
                 for stage in ev("HO.story.steps"):
                     wait("s=>HO.stage===s&&!HO.busy",arg=stage)
                     print(story,stage,flush=True)
-                    sleep(360)
+                    wait("!$('hoView').getAnimations().length")
+                    assert ev("""[...document.querySelectorAll('#hoF .hotarget')].every(el=>{
+                        const r=el.getBoundingClientRect();
+                        return r.left>0&&r.top>0&&r.right<innerWidth&&r.bottom<innerHeight;
+                    })""")
                     if stage in ('steth','stethB'):
                         tap('.hotool[data-k="steth"]')
                         wait('HO.placed')
@@ -329,6 +338,7 @@ def run(browser,case):
                             sleep(770)
                 wait("HO.stage==='well'")
                 sleep(850)
+                assert ev("Math.abs($('hoView').getBoundingClientRect().width-HO.G.wide.fz)<1")
                 shot(story+'-well')
                 back('#hoBack')
             print('All original stories:',stories,flush=True)

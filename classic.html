@@ -1268,6 +1268,13 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 /* ===== 병원 놀이 (v49) ===== */
 #hosp{background:#dff4ec url(chars/bg_hosp.webp) center/cover no-repeat}
 #hoArea{touch-action:none}
+#hoView,#hoBed{position:absolute;transform-origin:0 0;pointer-events:none}
+#hoView{z-index:4}
+#hoBed{z-index:3}
+#hoBed .hobed,#hoView .hof{inset:0;width:100%;height:100%}
+#hoView .hof{pointer-events:auto}
+#hoBed .hosh{left:-3%;top:83%;width:106%;height:24%}
+#hoView .hosh{left:7%;top:88%;width:86%;height:15%}
 /* 얼음주머니를 꾹 누르면 튀는 눈꽃, 이마에 남는 얼음주머니 */
 .hoflake{position:absolute;z-index:9;pointer-events:none;color:#fbffff;filter:drop-shadow(0 0 .7vmin #16bfee);translate:-50% -50%;font-size:5vmin;line-height:1;font-weight:400}
 .hof .ice{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 1vmin .8vmin rgba(0,70,60,.22))}
@@ -1298,7 +1305,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .hotool.taken{transition:opacity .3s;opacity:0}
 .hotool.wait{pointer-events:none;transition:opacity .25s;opacity:.3;animation:none}   /* 붕대를 감는 동안 쉬는 반창고 */
 /* 도구를 대야 할 곳: 반짝이는 동그라미 (가까이 가져가면 노랗게) */
-.hotarget{position:absolute;z-index:7;pointer-events:none;border-radius:50%;border:.8vmin dashed #fff;background:rgba(255,255,255,.16);transform:translate(-50%,-50%);
+.hotarget{position:absolute;z-index:7;pointer-events:none;border-radius:50%;border:.8vmin dashed #fff;transform:translate(-50%,-50%);
   box-shadow:0 0 0 .6vmin rgba(255,90,150,.7),0 0 2.4vmin rgba(255,255,255,.9),inset 0 0 1.6vmin rgba(255,255,255,.7);animation:hoRing 1.1s ease-in-out infinite}
 @keyframes hoRing{50%{transform:translate(-50%,-50%) scale(1.18)}}
 .hotarget.hot{border-color:#fff3a0;border-style:solid;box-shadow:0 0 0 .9vmin rgba(255,200,50,.75),0 0 3.2vmin #fff6a8;animation-duration:.5s}
@@ -1320,6 +1327,16 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .hotear{position:absolute;z-index:6;pointer-events:none;border-radius:4% 52% 52% 52%;background:radial-gradient(circle at 62% 66%,#fff,#a8e2ff 45%,#54b8f2)}
 .hof{transform-origin:50% 97%}
 #hoStars.steps{gap:1vmin;padding:.8vmin 1.6vmin;border-radius:99vmin;background:rgba(255,255,255,.62);box-shadow:inset 0 .3vmin .5vmin rgba(255,255,255,.9),0 .5vmin 1.2vmin rgba(20,100,80,.18)}
+@media (orientation:landscape){
+  #hoArea.examining + .topbar #hoStars{translate:min(22vw,50vw - 27vmin - max(88px,14vmin)) 0;background:rgba(255,255,255,.88)}
+  /* 전신으로 돌아올 때 다 나은 친구의 웃는 얼굴을 가리지 않아요. */
+  body:has(#hosp.on) #cheer{top:auto;bottom:1vh;width:min(60vw,100vh,620px);transition:none;visibility:hidden}
+  body:has(#hosp.on) #cheer.on{visibility:visible;animation:hoRibbon 2.3s ease both}
+}
+@keyframes hoRibbon{0%,100%{opacity:0}18%,86%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  #hoStars.steps{transition:translate .46s cubic-bezier(.33,0,.18,1),background .3s}
+}
 #hoStars.steps img{width:8.6vmin;height:7.4vmin;max-width:none;padding:.9vmin;box-sizing:border-box;border-radius:50%;opacity:.5;filter:grayscale(.55)}
 #hoStars.steps img.on{opacity:1;filter:none}
 #hoStars.steps img.now{transform:none;background:#fff;box-shadow:0 0 0 .5vmin #ffd65a,0 .6vmin 1vmin rgba(160,110,0,.25);animation:hoNow 1.5s ease-in-out infinite}
@@ -3311,7 +3328,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v121';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v122';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -8016,7 +8033,7 @@ const HO_AN={
  yuju_play:{f:[.5,.2],o:[.5,.31],m:[.5,.345],c:[.5,.47],b:[.5,.56],s:[[.44,.79],[.665,.565]],d:[.5,.54]},   // s = 꽈당 상처 자리(무릎·팔: 몸이 가늘어 따로 정해요), d = 메달 자리
  shark:{f:[.39,.24],o:[.4,.46],m:[.385,.575],c:[.46,.8],b:[.48,.84]},penguin:{f:[.45,.22],o:[.47,.47],m:[.46,.53],c:[.5,.68],b:[.425,.77]},
  whale:{f:[.4,.38],o:[.34,.55],m:[.35,.63],c:[.35,.75],b:[.4,.85]},octo:{f:[.48,.18],o:[.46,.45],m:[.44,.5],c:[.5,.62],b:[.5,.7]},
- turtle:{f:[.38,.22],o:[.38,.43],m:[.37,.5],c:[.45,.62],b:[.5,.7]},crab:{f:[.52,.33],o:[.53,.5],m:[.53,.58],c:[.5,.72],b:[.5,.78]},
+ turtle:{f:[.38,.22],o:[.38,.43],m:[.37,.5],c:[.45,.62],b:[.5,.7]},crab:{f:[.52,.36],o:[.53,.5],m:[.53,.57],c:[.5,.67],b:[.53,.71]},
  fish:{f:[.35,.3],o:[.33,.55],m:[.33,.62],c:[.5,.7],b:[.55,.75]},dolphin:{f:[.38,.3],o:[.37,.5],m:[.37,.58],c:[.4,.72],b:[.45,.8]},
  rabbit:{f:[.53,.38],o:[.55,.53],m:[.55,.58],c:[.5,.73],b:[.5,.83]},deer:{f:[.57,.34],o:[.62,.5],m:[.62,.57],c:[.45,.7],b:[.52,.75]},
  raccoon:{f:[.45,.25],o:[.47,.44],m:[.48,.51],c:[.47,.68],b:[.47,.77]},tiger:{f:[.52,.2],o:[.55,.36],m:[.55,.46],c:[.5,.68],b:[.5,.75]},
@@ -8062,8 +8079,49 @@ function hoGeo(){const A=$('hoArea'),W=A.clientWidth,H=A.clientHeight,land=W>=H;
   const AR=IMG_AR.ho_bed,bw=land?Math.min(W*.5,H*.5*AR):Math.min(W*.86,H*.238*AR),bh=bw/AR,bx=(land?W*.42:W*.5)-bw/2,by=H-bh-H*.035;
   const top=Math.max(90,H*.12),seat=by+bh*.42,fz=Math.min(bw*.74,(seat-top)/.97),fx=bx+bw/2-fz/2,fy=seat-fz*.97;   // 친구는 침대 매트 위에 앉아요
   const CA=IMG_AR.ho_cart||1,cw=land?Math.min(W*.22,H*.44*CA):Math.min(W*.3,H*.2*CA),chh=cw/CA,cx=land?W*.82:W*.8,cy=H-chh-H*.03;   // 진료 카트
-  return{W,H,land,bw,bh,bx,by,fz,fx,fy,cw,ch:chh,cx:cx-cw/2,cy,tx:land?cx:W*.5,ty:land?cy+chh*HO_CART_TOP:Math.min(H*.38,fy-H*.044)};}
-const hoPt=k=>{const G=HO.G,a=Array.isArray(k)?k:hoAn(HO.who)[k];return{x:G.fx+a[0]*G.fz,y:G.fy+a[1]*G.fz};};   // 친구 그림 안 자리 → 화면 자리
+  const wide={bw,bh,bx,by,fz,fx,fy},unit=land?Math.max(fz,Math.min(H*.56,W*.34)):fz;   // 도구는 카트에 맞추고, 친구만 가까이 봐요
+  return{W,H,land,wide,unit,...wide,cw,ch:chh,cx:cx-cw/2,cy,tx:land?cx:W*.5,ty:land?cy+chh*HO_CART_TOP:Math.min(H*.38,fy-H*.044)};}
+// 진찰할 곳을 크게 잡되 눈과 아픈 자리 둘 다 보이게. 같은 부위를 돌보는 동안에는 구도를 바꾸지 않아요.
+function hoCloseUp(k){
+  const {W,H,land,wide}=HO.G;
+  if(!land||k==='load'||k==='well')return wide;
+  const an=hoAn(HO.who),girl=hoKey(HO.who)==='yuju_play',face=['tissue','thermo','ice','med'].includes(k);
+  let fz,fy;
+  if(face){
+    fz=Math.min(H*(girl?1.65:1.3),W*(girl?.94:.65));
+    fy=H*.49-(an.f[1]+an.m[1])*.5*fz;
+  }else{
+    const ys=k==='steth'?[an.c[1]]:HO.spots.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);
+    const eyes=an.o[1]-.05;
+    fz=Math.min(H*(girl?1.46:1.13),W*(girl?.94:.65),H*.65/(hi-eyes));
+    fy=Math.max(H*.16-eyes*fz,Math.min(H*.68-(lo+hi)*.5*fz,H*.81-hi*fz));
+  }
+  const cx=W*.37,fx=cx-fz/2,bw=Math.min(W*.65,wide.bw*fz/wide.fz),bh=bw/IMG_AR.ho_bed;
+  return{fx,fy,fz,bw,bh,bx:cx-bw/2,by:fy+fz*.97-bh*.42};
+}
+function hoFocus(k){
+  const G=HO.G,view=hoCloseUp(k),move=k!=='load'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(k!=='load'&&G.fx===view.fx&&G.fy===view.fy&&G.fz===view.fz)return;
+  // 도착할 크기로 먼저 배치하고 이전 자리에서부터 움직여요. 숨 쉬기·폴짝 뛰기는 안쪽 요소가 맡아요.
+  const area=move&&$('hoArea').getBoundingClientRect();
+  const place=(el,x,y,w,h)=>{
+    const old=move&&el.getBoundingClientRect();
+    if(move)el.getAnimations().forEach(a=>a.cancel());
+    Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    if(!old)return;
+    const dx=old.left-area.left-x,dy=old.top-area.top-y;
+    el.animate([{transform:`translate(${dx}px,${dy}px) scale(${old.width/w})`},{transform:'none'}],
+      {duration:460,easing:'cubic-bezier(.33,0,.18,1)'});
+  };
+  $('hoArea').classList.toggle('examining',view!==G.wide);
+  Object.assign(G,view);
+  place($('hoBed'),G.bx,G.by,G.bw,G.bh);
+  place($('hoView'),G.fx,G.fy,G.fz,G.fz);
+}
+// 도구가 날아갈 때는 도착할 자리, 손으로 끌 때는 확대 도중에도 지금 보이는 자리로 판정해요.
+const hoPt=(k,live=false)=>{const G=HO.G,a=Array.isArray(k)?k:hoAn(HO.who)[k];
+  if(live){const r=$('hoF').getBoundingClientRect(),b=$('hoArea').getBoundingClientRect();return{x:r.left-b.left+a[0]*r.width,y:r.top-b.top+a[1]*r.height};}
+  return{x:G.fx+a[0]*G.fz,y:G.fy+a[1]*G.fz};};
 const hoProg=()=>{const st=HO.story;if(st)stepBar('hoStars',[...st.steps.map(k=>HO_ICON[k]),'ho_badge'],HO.stage==='well'?st.steps.length:HO.si);};
 function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;const g=++HO.gen,A=$('hoArea'),G=hoGeo();hoCursor(null,false);
   if(!keep||!HO.who){
@@ -8073,19 +8131,19 @@ function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;const g=++HO.gen,A
   const ch=HO.who,st=HO.story;
   HO.pts.clear();loadImg(ch.img||charSrc(ch)).catch(()=>{});   // 다 나은 얼굴을 미리 받아 둬요
   Object.assign(HO,{G,si:0,stage:'load',last:Date.now(),spots:[],by0:[],by:[],clean:[],sz:.2,body:null,hear:'c',beat:0,blow:0,spoon:0,band:0,busy:true,placed:false,held:false,ice:null,wrap:null,stripFin:null,smile:false,self:false,sur:surp(),surDone:false});
-  A.innerHTML='';const sh=(x,y,w,h,on)=>{const i=document.createElement('i');i.className='hosh'+(on?' on':'');Object.assign(i.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px',height:h+'px'});A.appendChild(i);return i;};
-  sh(G.bx+G.bw/2,G.by+G.bh*.95,G.bw*1.06,G.bh*.24);
-  if(G.land){sh(G.cx+G.cw/2,G.cy+G.ch*.97,G.cw*1.1,G.ch*.15);const cart=document.createElement('img');cart.className='hobed';cart.src='chars/ho_cart.webp';cart.alt='';Object.assign(cart.style,{left:G.cx+'px',top:G.cy+'px',width:G.cw+'px',height:G.ch+'px'});A.appendChild(cart);}
+  A.innerHTML='<div id="hoBed"><i class="hosh"></i><img class="hobed" src="chars/ho_bed.webp" alt=""></div><div id="hoView"><i class="hosh on"></i><div class="hof" id="hoF"></div></div>';
+  if(G.land){const shadow=document.createElement('i');shadow.className='hosh';Object.assign(shadow.style,{left:G.cx-G.cw*.05+'px',top:G.cy+G.ch*.895+'px',width:G.cw*1.1+'px',height:G.ch*.15+'px'});A.appendChild(shadow);
+    const cart=document.createElement('img');cart.className='hobed';cart.src='chars/ho_cart.webp';cart.alt='';Object.assign(cart.style,{left:G.cx+'px',top:G.cy+'px',width:G.cw+'px',height:G.ch+'px'});A.appendChild(cart);}
   else{const tray=document.createElement('div');tray.className='ho-tray';Object.assign(tray.style,{width:G.W*.78+'px',left:G.tx+'px',top:G.ty+'px'});A.appendChild(tray);}
-  const bed=document.createElement('img');bed.className='hobed';bed.src='chars/ho_bed.webp';bed.alt='';Object.assign(bed.style,{left:G.bx+'px',top:G.by+'px',width:G.bw+'px',height:G.bh+'px'});A.appendChild(bed);
-  const seat=sh(G.bx+G.bw/2,G.fy+G.fz*.955,G.fz*.86,G.fz*.15,true),beam=document.createElement('i');beam.className='hobeam';if(G.land)A.appendChild(beam);
-  const f=document.createElement('div');f.className='hof'+(st.fever?' fever':'');f.id='hoF';Object.assign(f.style,{left:G.fx+'px',top:G.fy+'px',width:G.fz+'px',height:G.fz+'px'});
-  f.innerHTML=`<img class="who" src="${hoCry(ch)}" alt=""><canvas></canvas>`;const im=f.querySelector('img.who');im.onerror=()=>{im.onerror=null;im.src=ch.img||charSrc(ch);};A.appendChild(f);
+  const seat=A.querySelector('.hosh.on'),beam=document.createElement('i');beam.className='hobeam';if(G.land)A.appendChild(beam);
+  hoFocus('load');
+  const f=$('hoF');if(st.fever)f.classList.add('fever');
+  f.innerHTML=`<img class="who" src="${hoCry(ch)}" alt=""><canvas></canvas>`;const im=f.querySelector('img.who');im.onerror=()=>{im.onerror=null;im.src=ch.img||charSrc(ch);};
   // 숨 쉬는 몸(v97). 새 친구는 왼쪽에서 폴짝폴짝 뛰어와 침대에 앉아요 (꽈당 이야기는 위에서 쿵)
   f.animate([{scale:'1 1'},{scale:'1.012 .984'},{scale:'1 1'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'});
   if(!keep&&st.k!=='fall'){hoTrot(f,-(G.fx+G.fz),0,720);seat.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:900});}
   hoSob(g);
-  const cv=f.querySelector('canvas'),N=Math.round(Math.min(480,G.fz));cv.width=cv.height=N;HO.cv=cv;HO.cx=cv.getContext('2d',{willReadFrequently:true});HO.N=N;
+  const cv=f.querySelector('canvas'),N=Math.round(Math.min(480,G.H*1.3));cv.width=cv.height=N;HO.cv=cv;HO.cx=cv.getContext('2d',{willReadFrequently:true});HO.N=N;
   hoProg();
   hoMarks(g).then(()=>{if(HO.gen!==g)return;
     inBus('hosp',()=>{
@@ -8104,7 +8162,8 @@ async function hoMarks(g){const st=HO.story,N=HO.N,x=HO.cx,an=hoAn(HO.who);x.cle
     if(mk)mx.drawImage(mk,-w/2,-h/2,w,h);else{mx.fillStyle=st.k==='nose'?'rgba(150,220,240,.85)':'#e86a7a';mx.beginPath();mx.ellipse(0,0,w/2,h/2,0,0,6.283);mx.fill();}mx.restore();};
   if(st.k==='fall'){const own=hoSpots(fr,an);HO.spots=an.s||own;HO.sz=an.s?.12:.2;HO.spots.forEach(p=>{const r=(Math.random()-.5)*1.2;put(p,N*HO.sz,r);put(p,N*HO.sz,r);});}   // 두 번 그려 진하게
   else if(st.k==='tummy'){HO.spots=[[an.b[0]-.07,an.b[1]-.02],[an.b[0]+.07,an.b[1]+.03]];HO.spots.forEach((p,i)=>put(p,N*.15,i?.8:-.5));}
-  else{HO.spots=[an.o];const w=N*.055,h=w/(mk?mk.naturalWidth/mk.naturalHeight:.7);[[-.022,0],[.026,.012]].forEach(([dx,dy])=>put([an.o[0]+dx,an.o[1]+.012+dy+h/2/N],w,0));}
+  else{const w=N*(an.s?.038:.055),h=w/(mk?mk.naturalWidth/mk.naturalHeight:.7),y=an.o[1]+.012+h/2/N;
+    HO.spots=[[an.o[0],y+.006]];[-1,1].forEach(d=>put([an.o[0]+d*.44*w/N,y+(d+1)*.006],w,0));}
   if(st.k!=='nose'&&fr){x.drawImage(fr,0,0,N,N);x.globalCompositeOperation='source-in';x.drawImage(m,0,0);x.globalCompositeOperation='source-over';}   // 몸 밖으로 삐져나온 곳은 지워요
   else x.drawImage(m,0,0);
   HO.init=Math.max(1,hoCount());HO.by0=HO.by;}
@@ -8114,7 +8173,10 @@ function hoSpots(fr,an){const n=100;if(!fr)return[[an.b[0]-.1,an.b[1]],[an.b[0]+
   const A=(x,y)=>{x=Math.round(x*n);y=Math.round(y*n);return x<0||y<0||x>=n||y>=n?0:d[(y*n+x)*4+3];},r=.055,ok=[];HO.body=A;   // body(x,y): 그 자리에 몸이 있나 (붕대·메달 자리에도 써요)
   for(let y=Math.max(.5,an.m[1]+.13);y<=.9;y+=.03)for(let x=.12;x<=.88;x+=.03)if(A(x,y)>220&&A(x-r,y)>220&&A(x+r,y)>220&&A(x,y-r)>220&&A(x,y+r)>220)ok.push([x,y]);
   if(ok.length<2)return[[an.b[0]-.1,an.b[1]],[an.b[0]+.1,an.b[1]+.05]];
-  const a=pick(ok),far=ok.filter(p=>Math.hypot(p[0]-a[0],p[1]-a[1])>.24);return[a,pick(far.length?far:ok)];}
+  const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),a=pick(ok),far=ok.filter(p=>dist(a,p)>.25);
+  if(far.length)return[a,pick(far)];
+  // 첫 자리가 몸 한가운데면 양 끝을 다시 골라 두 상처가 포개지지 않게 해요.
+  const end=p=>ok.reduce((u,v)=>dist(p,u)>dist(p,v)?u:v),b=end(a);return[b,end(b)];}
 // 남은 자국 세기: 전체와 아픈 자리마다(둘레 .11, 겹치면 가까운 자리로). 그림 읽기는 한 번만 해요
 function hoCount(){const N=HO.N,d=HO.cx.getImageData(0,0,N,N).data,P=HO.spots.map(p=>[p[0]*N,p[1]*N]),by=P.map(()=>0);let c=0;
   for(let i=3;i<d.length;i+=16)if(d[i]>60){c++;const q=(i-3)/4,x=q%N,y=(q/N)|0;let b=-1,m=N*N*.0121;P.forEach((p,j)=>{const w=(x-p[0])**2+(y-p[1])**2;if(w<m){m=w;b=j;}});if(b>=0)by[b]++;}
@@ -8143,24 +8205,28 @@ function hoRoom(X,Y){const G=HO.G,s=Math.max(G.W/1600,G.H/1001),ox=(G.W-1600*s)/
   else if(k==='puff'){noise({f:2400,f2:1200,d:.15,v:.12,q:.5});burst(px+r.left,py-ry*s*.6+r.top,6,70);}else if(k==='cup')[0,.07,.13].forEach((q,i)=>bell(1900+i*330,q,.05,.12));else{tone({f:190,f2:120,d:.12,v:.24,type:'triangle'});tone({f:240,f2:150,t:.34,d:.1,v:.18,type:'triangle'});}
   return true;}
 // 작은 칭찬: 폴짝 + 하트
-function hoHop(){const f=$('hoF');if(!f)return;const c=ctr(f);heartBurst(c.x,c.y-c.h*.3);f.animate([{transform:'none'},{transform:'translateY(-6%) scale(1.03)',offset:.45},{transform:'none'}],{duration:480,easing:'ease-out'});}
+function hoHop(){const f=$('hoF');if(!f)return;const c=ctr(f);heartBurst(c.x,Math.max(HO.G.H*.32,c.y-c.h*.3));f.animate([{transform:'none'},{transform:'translateY(-6%) scale(1.03)',offset:.45},{transform:'none'}],{duration:480,easing:'ease-out'});}
 function hoWhimper(t=0){tone({f:720,f2:540,t,d:.32,v:.07,type:'triangle'});tone({f:660,f2:480,t:t+.38,d:.42,v:.07,type:'triangle'});}
 function hoGurgle(v=.13,n=6){for(let i=0;i<n;i++)tone({f:160+Math.random()*200,f2:260+Math.random()*320,t:i*.07,d:.08,v,type:'triangle'});}
 function hoStep(i){const k=HO.story.steps[i],G=HO.G;Object.assign(HO,{si:i,stage:k,busy:false,placed:false,held:false,ice:null,wrap:null,self:false,clean:[],hear:k==='stethB'?pick(HO.spots)||'b':'c',hintN:Math.min(HO.hintN,1),helped:false,miss:0,nag:0,missT:Date.now(),last:Date.now()});HO.pts.clear();hoProg();hoCursor(null,false);
+  hoFocus(k);
   hoRings({ice:['f'],thermo:['f'],med:['m'],band:[HO.spots[0]||'b'],blow:HO.spots,cream:HO.spots,tissue:HO.spots,rubB:HO.spots}[k]);
-  const T=(key,dx=0,lift=0)=>{const t=HO_TOOL[key],h=G.fz*t.k/(IMG_AR[t.img]||1);return hoTool(key,G.tx+dx*G.fz,G.ty-h*.46-lift*G.fz);};   // 카트 위에 올려 둬요
-  if(k==='steth'||k==='stethB')hoDrag(T('steth'),()=>hoPt(HO.hear),hoStethHit,true);   // 동그라미 없이 소리로 찾아요
-  else if(k==='ice')hoDrag(T('icepack'),()=>{const p=hoPt('f');return{x:p.x,y:Math.max(G.fy+G.fz*.04,p.y-G.fz*.085)};},hoIceHit);
-  else if(k==='thermo')hoDrag(T('thermo'),()=>{const p=hoPt('f');return{x:p.x+G.fz*.04,y:p.y-G.fz*.02};},hoThermoHit);
-  else if(k==='med'){hoDeco(T('syrup',.09));hoDrag(T('spoon',-.09),()=>hoPt('m'),hoSpoonHit);}
-  else if(k==='band'){['band3','band2','band'].forEach((b,j)=>{const el=T(b,(j-1)*.25,j===1?.29:.23);el.style.transform=`rotate(${[-10,4,8][j]}deg)`;/* 나란히 펼쳐서 골라요 (v60) */hoDrag(el,()=>hoPt(HO.spots[HO.band]||'b'),hoBandHit);});hoDrag(T('roll'),()=>hoPt(HO.spots[HO.band]||'b'),hoRollHit);}   // 붕대도 함께
+  const T=(key,dx=0,lift=0)=>{const t=HO_TOOL[key],h=G.unit*t.k/(IMG_AR[t.img]||1);return hoTool(key,G.tx+dx*G.unit,G.ty-h*.46-lift*G.unit);};   // 카트 위에 올려 둬요
+  if(k==='steth'||k==='stethB')hoDrag(T('steth'),live=>hoPt(HO.hear,live),hoStethHit,true);   // 동그라미 없이 소리로 찾아요
+  else if(k==='ice')hoDrag(T('icepack'),live=>{const p=hoPt('f',live);return{x:p.x,y:p.y-G.unit*.085};},hoIceHit);
+  else if(k==='thermo')hoDrag(T('thermo'),live=>hoPt('f',live),hoThermoHit);
+  else if(k==='med'){hoDeco(T('syrup',.09));hoDrag(T('spoon',-.09),live=>hoPt('m',live),hoSpoonHit);}
+  else if(k==='band'){const spot=live=>hoPt(HO.spots[HO.band]||'b',live);['band3','band2','band'].forEach((b,j)=>{const el=T(b,(j-1)*.25,j===1?.29:.23);el.style.transform=`rotate(${[-10,4,8][j]}deg)`;/* 나란히 펼쳐서 골라요 (v60) */hoDrag(el,spot,hoBandHit);});hoDrag(T('roll'),spot,hoRollHit);}   // 붕대도 함께
   else if(k==='cream')hoPickable(T('cream'));
   else if(k==='tissue')hoPickable(T('tbox'));
   // 손으로 하는 단계(문지르기·호~)엔 카트를 비워 둬요: 가방이 있으면 그걸 누르라는 줄 알아요. 호~는 손가락이 아픈 자리를 한 번 짚어 줘요
   else if(k==='blow'){const g=HO.gen;setTimeout(()=>{if(HO.gen===g&&HO.stage==='blow'&&!HO.busy&&!HO.blow&&S.screen==='hosp')hoPoint();},1100);micListen({rep:650,blow:()=>{if(HO.gen===g&&HO.stage==='blow'&&!HO.busy)hoBlow();}});}}
 // 대야 할 곳에 반짝이는 동그라미
 function hoRings(pts){const A=$('hoArea');A.querySelectorAll('.hotarget').forEach(r=>r.remove());if(!pts||!HO.G)return;
-  pts.forEach((p,i)=>{const q=hoPt(p),z=HO.G.fz*(Array.isArray(p)?HO.sz:.2),r=document.createElement('i');r.className='hotarget';r.dataset.i=i;r.style.cssText=`left:${q.x}px;top:${q.y}px;width:${z}px;height:${z}px`;A.appendChild(r);});}
+  const G=HO.G,an=hoAn(HO.who);
+  pts.forEach((p,i)=>{const a=Array.isArray(p)?p:an[p],r=document.createElement('i');
+    const z=G.fz*(HO.story.k==='fall'?HO.sz:an.s?.115:HO.stage==='rubB'?.145:.16);
+    r.className='hotarget';r.dataset.i=i;r.style.cssText=`left:${a[0]*100}%;top:${a[1]*100}%;width:${z}px;height:${z}px`;$('hoF').appendChild(r);});}
 // 문지르는 도구(연고·휴지): 톡 누르면 손에 들려서 아픈 곳으로 날아가요. 손가락을 떼도 계속 들고 있어요
 function hoPickable(el){el.classList.add('pickup');const p={lp:null,go:true};
   dragTap(el,{can:()=>!HO.busy&&S.screen==='hosp'&&!!HO_RUB[HO.stage],down:()=>{HO.last=Date.now();},tap:()=>hoPick(el,true),
@@ -8174,7 +8240,7 @@ function hoPick(el,fly){if(HO.held){if(fly){sfx.tap();if(Date.now()-HO.noT>1500)
   if(!fly)return;const a=$('hoArea').getBoundingClientRect(),p=hoPt(hoSpot());void s.offsetWidth;
   s.style.transition='transform .55s ease-in-out';hoCursorAt(p.x+a.left,p.y+a.top);setTimeout(()=>{s.style.transition='';},600);
   HO.noT=Date.now();say(HO_RUBSAY[HO.stage]);}
-function hoTool(key,x,y){const t=HO_TOOL[key],w=HO.G.fz*t.k,h=w/(IMG_AR[t.img]||1),el=document.createElement('div');el.className='hotool glow';el.dataset.k=key;
+function hoTool(key,x,y){const t=HO_TOOL[key],w=HO.G.unit*t.k,h=w/(IMG_AR[t.img]||1),el=document.createElement('div');el.className='hotool glow';el.dataset.k=key;
   Object.assign(el.style,{left:(x-w/2)+'px',top:(y-h/2)+'px',width:w+'px',height:h+'px'});el.innerHTML=`<img src="chars/${t.img}.webp" alt=""${t.rot?` style="transform:rotate(${t.rot}deg)"`:''}>`;
   el._home=[x-w/2,y-h/2];$('hoArea').appendChild(el);return el;}
 // 꾸밈 도구(약병·연고·휴지 상자): 누르면 무엇을 할지 말해 줘요
@@ -8197,11 +8263,12 @@ function hoDrag(el,tgt,hit,seek){let ox=0,oy=0,a,hot;const can=()=>!HO.busy&&!HO
       el.classList.remove('fly','glow');el.style.left=left+'px';el.style.top=top+'px';
       ox=d.sx-a.left-left;oy=d.sy-a.top-top;el.style.zIndex=12;if(seek)hoListen(el,tgt,hit);   // 처음 누른 곳에서부터 재야 휙 끌어도 도구가 손끝에 붙어 와요
     },
-    move:e=>{if(!el._drag)return;HO.last=Date.now();const x=e.clientX-a.left-ox,y=e.clientY-a.top-oy;el.style.left=x+'px';el.style.top=y+'px';
-      const t=tgt(),near=Math.hypot(x+hot.x-t.x,y+hot.y-t.y)<HO.G.fz*.28;
+    move:e=>{if(!el._drag)return;HO.last=Date.now();const x=e.clientX-a.left-ox,y=e.clientY-a.top-oy,t=tgt(true);
+      el.style.left=x+'px';el.style.top=y+'px';
+      const near=Math.hypot(x+hot.x-t.x,y+hot.y-t.y)<HO.G.unit*.31;
       $('hoArea').querySelectorAll('.hotarget').forEach(r=>r.classList.toggle('hot',near));},
-    drop:()=>{if(!el._drag)return;el._drag=false;if(!can()){HO.noT=Date.now();hoHome(el);return;}const k=hoHot(el),p={x:parseFloat(el.style.left)+k.x,y:parseFloat(el.style.top)+k.y},t=tgt(),G=HO.G;
-      if(Math.hypot(p.x-t.x,p.y-t.y)<G.fz*(seek?.2:.28)){hoFly(el,t,hit);return;}
+    drop:()=>{if(!el._drag)return;el._drag=false;if(!can()){HO.noT=Date.now();hoHome(el);return;}const k=hoHot(el),p={x:parseFloat(el.style.left)+k.x,y:parseFloat(el.style.top)+k.y},t=tgt(true),G=HO.G;
+      if(Math.hypot(p.x-t.x,p.y-t.y)<G.unit*(seek?.24:.31)){hoFly(el,tgt(),hit);return;}
       if(seek&&p.x>G.fx&&p.x<G.fx+G.fz&&p.y>G.fy&&p.y<G.fy+G.fz){hoTickle();hoRings([HO.hear]);HO.noT=Date.now();}   // 엉뚱한 데 대면 간질간질 킥킥, 이제 자리를 알려 줘요
       hoHome(el);},
     lost:()=>{if(!el._drag)return;el._drag=false;hoHome(el);}});}
@@ -8209,7 +8276,7 @@ function hoTickle(){const f=$('hoF');sfx.giggle();f.animate([{transform:'none'},
 // 소리 찾기: 청진기를 끌고 다니는 동안 0.45초마다 콩닥(배는 꾸르륵) 소리가 나요. 아픈 자리에 가까울수록 소리도 글자도 커지고, 딱 맞는 자리에 잠깐 머물면 찰싹 붙어요
 function hoListen(el,tgt,hit){const g=HO.gen,st=HO.stage,me=el._ear=(el._ear||0)+1;let near=0,n=0;   // me: 놓았다 바로 다시 잡으면 앞의 콩닥은 그만
   const tick=()=>{if(el._ear!==me||HO.gen!==g||S.screen!=='hosp'||HO.stage!==st||HO.busy||!el._drag)return;
-    const k=hoHot(el),t=tgt(),x=parseFloat(el.style.left)+k.x,y=parseFloat(el.style.top)+k.y,q=1-Math.hypot(x-t.x,y-t.y)/(HO.G.fz*.85);
+    const k=hoHot(el),t=tgt(true),x=parseFloat(el.style.left)+k.x,y=parseFloat(el.style.top)+k.y,q=1-Math.hypot(x-t.x,y-t.y)/HO.G.unit;
     if(q>0){const v=.05+.5*q*q;if(st==='stethB')hoGurgle(.03+.15*q*q,4);else heartBeat(v,0,.13,busOut('hosp'));
       hoBeatWord(st==='stethB'?'꾸르륵':n++%2?'♥':'콩닥',x+HO.G.fz*.03,y-HO.G.fz*.12,1.8+(st==='stethB'?3.2:5)*q*q);}
     if(q>.8){if(++near>=3){el._drag=false;hoFly(el,t,hit);return;}}else near=0;
@@ -8233,10 +8300,10 @@ function hoBeat(first){const k=HO.stage,now=Date.now();if(!HO.placed||now-HO.bea
   if(first){say(HO_BEAT1[k]);return;}
   if(HO.beat===2&&HO.sur&&!HO.surDone){HO.surDone=true;HO.beatT=now+900;sfx.giggle();   // 깜짝: 청진기가 차가워서 키득키득
     f.animate([{transform:'none'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:700});
-    const fr=f.getBoundingClientRect();popWord(A,fr.right-r.left-fr.width*.06,fr.top-r.top+fr.height*.06,'히히',6.4,'#e0408a');say('히히! 간지러워요! 청진기가 차가워요!');return;}
+    const fr=f.getBoundingClientRect();popWord(A,Math.min(fr.right-r.left-fr.width*.06,r.width*.64),Math.max(fr.top-r.top+fr.height*.06,r.height*.25),'히히',6.4,'#e0408a');say('히히! 간지러워요! 청진기가 차가워요!');return;}
   if(HO.beat>=3){HO.placed=false;HO.busy=true;const g=HO.gen,go=()=>{if(HO.gen===g&&S.screen==='hosp')hoNext();};if(egoHook('hoSteth',go)!==true)setTimeout(go,700);}}
 // 체온계: 이마에 대면 빨간 막대가 차오르고 삐빅
-function hoThermoHit(el){const g=HO.gen,A=$('hoArea'),fz=HO.G.fz,m=document.createElement('div');m.className='hometer';hoRings(null);
+function hoThermoHit(el){const g=HO.gen,A=$('hoArea'),fz=HO.G.unit,m=document.createElement('div');m.className='hometer';hoRings(null);
   const w=fz*.34,h=fz*.075;Object.assign(m.style,{left:(parseFloat(el.style.left)+el.offsetWidth*.3)+'px',top:(parseFloat(el.style.top)-h*1.6)+'px',width:w+'px',height:h+'px'});
   m.innerHTML='<i></i>';A.appendChild(m);inBus('hosp',()=>tone({f:400,f2:900,d:1.2,v:.05}));
   setTimeout(()=>{if(HO.gen===g)m.firstChild.style.width='92%';},60);
@@ -8253,8 +8320,8 @@ function hoSpoonHit(el){const g=HO.gen,f=$('hoF'),im=el.querySelector('img');HO.
       setTimeout(()=>{if(HO.gen!==g)return;im.src='chars/ho_spoon.webp';tone({f:700,f2:400,d:.15,v:.1,type:'triangle'});HO.busy=false;},560);},900);return;}
   say('꿀꺽! 약을 다 먹었어요!');hoRings(null);f.classList.remove('fever');sparkle();hoSmile();setTimeout(()=>{if(HO.gen===g)hoNext();},1500);}
 // 반창고: 톡 누르면 아픈 자리로 날아가 착!
-function hoBandHit(el){const g=HO.gen,f=$('hoF'),G=HO.G,p=HO.spots[HO.band]||hoAn(HO.who).b,w=G.fz*HO.sz,h=w/IMG_AR.ho_band,b=document.createElement('img');
-  b.className='band';b.src=el.querySelector('img').src;Object.assign(b.style,{left:(p[0]*G.fz-w/2)+'px',top:(p[1]*G.fz-h/2)+'px',width:w+'px',height:h+'px',rotate:`${((Math.random()-.5)*50).toFixed(0)}deg`});
+function hoBandHit(el){const g=HO.gen,f=$('hoF'),p=HO.spots[HO.band]||hoAn(HO.who).b,w=HO.sz*100,h=w/IMG_AR.ho_band,b=document.createElement('img');
+  b.className='band';b.src=el.querySelector('img').src;Object.assign(b.style,{left:(p[0]*100-w/2)+'%',top:(p[1]*100-h/2)+'%',width:w+'%',height:h+'%',rotate:`${((Math.random()-.5)*50).toFixed(0)}deg`});
   f.appendChild(b);el.remove();sfx.snap(HO.band+2);HO.band++;const c=ctr(b);burst(c.x,c.y,10,c.w);
   if(HO.band<Math.max(1,HO.spots.length)){say('짠!');HO.busy=false;hoRings([HO.spots[HO.band]]);return;}
   hoRings(null);hoSmile();
@@ -8284,8 +8351,8 @@ function hoStrip(p,l,r,dy,rot,side){const N=HO.N,x=HO.cx,g=HO.gen,h=HO.sz*.42*N,
   HO.stripFin=()=>{if(!end&&HO.gen===g)draw(1);end=true;HO.stripFin=null;};
   const step=()=>{if(end||HO.gen!==g||S.screen!=='hosp')return;const t=(performance.now()-t0)/200;if(t>=1){HO.stripFin();return;}draw(t);requestAnimationFrame(step);};step();}
 // 얼음주머니: 이마에 얹고 꾹꾹(누르고 있거나 문질러도) 누를 때마다 빨간 열기가 1/3씩 내려가요. 다 식으면 이마에 그대로 얹어 둬요
-function hoIceHit(el){const G=HO.G,A=$('hoArea'),p=hoPt('f'),w=G.fz*.3,h=G.fz*.07,m=document.createElement('div');HO.busy=false;el.style.pointerEvents='none';hoRings(null);
-  m.className='hometer cool';Object.assign(m.style,{left:(p.x+G.fz*.2)+'px',top:Math.max(100,p.y-G.fz*.2)+'px',width:w+'px',height:h+'px'});m.innerHTML='<i style="width:92%;background:linear-gradient(90deg,#ffd166,#ff8a5c,#ff4d6d)"></i>';A.appendChild(m);
+function hoIceHit(el){const G=HO.G,A=$('hoArea'),p=hoPt('f'),w=G.unit*.3,h=G.unit*.07,m=document.createElement('div');HO.busy=false;el.style.pointerEvents='none';hoRings(null);
+  m.className='hometer cool';Object.assign(m.style,{left:(p.x+G.unit*.2)+'px',top:(p.y-G.unit*.14)+'px',width:w+'px',height:h+'px'});m.innerHTML='<i style="width:92%;background:linear-gradient(90deg,#ffd166,#ff8a5c,#ff4d6d)"></i>';A.appendChild(m);
   HO.ice={el,m,n:0,t:0};hoTickle();say(HO_ASK.ice);}
 function hoIcePress(){const c=HO.ice,now=Date.now();if(!c||now-c.t<340)return;c.t=HO.last=now;c.n++;const el=c.el,A=$('hoArea'),G=HO.G,f=$('hoF'),x=parseFloat(el.style.left)+el.offsetWidth/2,y=parseFloat(el.style.top)+el.offsetHeight/2;
   el.animate([{transform:'none'},{transform:'scale(1.14,.78)',offset:.4},{transform:'none'}],{duration:340,easing:'ease-out'});f.animate([{transform:'none'},{transform:'scale(1.02,.975)'},{transform:'none'}],{duration:340});
@@ -8295,14 +8362,15 @@ function hoIcePress(){const c=HO.ice,now=Date.now();if(!c||now-c.t<340)return;c.
   bell(mtof(PENT[c.n*2]),0,.12,.5);noise({f:3400,f2:2200,d:.12,v:.05,q:1});
   if(c.n<3)return;
   const g=HO.gen,fin=HO.si===HO.story.steps.length-1;HO.ice=null;HO.busy=true;f.classList.remove('fever');sparkle();
-  const o=document.createElement('img');o.className='ice';o.src='chars/ho_icepack.webp';o.alt='';Object.assign(o.style,{left:(parseFloat(el.style.left)-G.fx)+'px',top:(parseFloat(el.style.top)-G.fy)+'px',width:el.offsetWidth+'px',height:el.offsetHeight+'px'});
+  const o=document.createElement('img'),pct=v=>(100*v/G.fz)+'%';o.className='ice';o.src='chars/ho_icepack.webp';o.alt='';
+  Object.assign(o.style,{left:pct(parseFloat(el.style.left)-G.fx),top:pct(parseFloat(el.style.top)-G.fy),width:pct(el.offsetWidth),height:pct(el.offsetHeight)});
   setTimeout(()=>{if(HO.gen!==g)return;f.appendChild(o);el.remove();c.m.style.transition='opacity .4s';c.m.style.opacity=0;setTimeout(()=>c.m.remove(),450);if(fin)hoSmile();},380);
   setTimeout(()=>{if(HO.gen===g)hoNext();},fin?1500:900);}
 // 마지막 치료가 끝나면 '다 나았어요'를 기다리지 않고 바로 웃는 얼굴로 (두 그림의 윤곽이 같아 우는 그림만 스르륵 지우면 돼요)
 function hoSmile(){const f=$('hoF'),im=f&&f.querySelector('img.who'),ch=HO.who;if(!im||HO.smile)return;HO.smile=true;
   const old=im.cloneNode();old.setAttribute('aria-hidden','true');im.after(old);im.onerror=null;im.src=ch.img||charSrc(ch);old.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).finished.then(()=>old.remove());hoHop();}
 // 호~ 불기: 아픈 자리로 바람이 솔솔
-function hoBlow(){const now=Date.now();if(now-HO.blowT<600)return;HO.blowT=now;HO.last=now;HO.blow++;const A=$('hoArea'),fz=HO.G.fz;
+function hoBlow(){const now=Date.now();if(now-HO.blowT<600)return;HO.blowT=now;HO.last=now;HO.blow++;const A=$('hoArea'),fz=HO.G.unit*1.25;
   noise({f:900,f2:380,d:.65,v:.15,q:.45});
   HO.spots.forEach(s=>{const p=hoPt(s);for(let i=0;i<4;i++){const z=fz*(.07+Math.random()*.06),q=document.createElement('i');q.className='hopuff';
     const sx=p.x+fz*(.22+Math.random()*.1),sy=p.y+fz*(.12+Math.random()*.12);
@@ -8313,7 +8381,7 @@ function hoBlow(){const now=Date.now();if(now-HO.blowT<600)return;HO.blowT=now;H
 // 문지르기(연고·약손·휴지): 손가락을 따라 도구가 움직이고, 아픈 자국이 지워져요
 function hoCursor(e,on){if(!on){const s=$('hoCur');s.style.display='none';s.style.transition='';return;}hoCursorAt(e.clientX,e.clientY);}
 function hoCursorAt(x,y){const s=$('hoCur'),cfg=HO_RUB[HO.stage];if(!cfg||!cfg.cur||!HO.G){s.style.display='none';return;}
-  const z=HO.G.fz*(cfg.cur==='ho_tissue'?.26:.22),ar=IMG_AR[cfg.cur]||1;if(s.dataset.k!==cfg.cur){s.dataset.k=cfg.cur;s.src=`chars/${cfg.cur}.webp`;}
+  const z=HO.G.unit*(cfg.cur==='ho_tissue'?.36:.31),ar=IMG_AR[cfg.cur]||1;if(s.dataset.k!==cfg.cur){s.dataset.k=cfg.cur;s.src=`chars/${cfg.cur}.webp`;}
   Object.assign(s.style,{display:'block',width:z+'px',height:(z/ar)+'px',transform:`translate(${x-z*(cfg.cur==='ho_cream'?.72:.5)}px,${y-z/ar*(cfg.cur==='ho_cream'?.12:.5)}px)`});}
 function hoRub(e,p){const k=HO.stage,cfg=HO_RUB[k];if(!cfg||HO.busy)return;const r=HO.cv.getBoundingClientRect(),N=HO.N,s=N/r.width,px=(e.clientX-r.left)*s,py=(e.clientY-r.top)*s,R=N*cfg.R,x=HO.cx;
   if(px<-R||py<-R||px>N+R||py>N+R){p.lp=null;return;}
@@ -8329,13 +8397,13 @@ function hoRub(e,p){const k=HO.stage,cfg=HO_RUB[k];if(!cfg||HO.busy)return;const
   if(now-HO.chk>300){HO.chk=now;hoCheck();}}
 // 문지르지 않고 톡 하면: 가까운 덜 나은 자리로 도구가 가서 한 번 크게 발라 줘요 (톡만 하는 아이도 몇 번이면 끝까지)
 function hoDab(e){const k=HO.stage,N=HO.N,r=HO.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,a=HO.spots.filter((p,i)=>!HO.clean[i]).sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y))[0];
-  if(!a||HO.busy)return;const o=[[0,0],[-.05,-.02],[.05,.02],[-.02,.04],[.03,-.04]][HO.note++%5],c=HO.cx;const tx=a[0]+o[0],ty=a[1]+o[1]+(k==='tissue'?.05:0);
+  if(!a||HO.busy)return;const o=[[0,0],[-.05,-.02],[.05,.02],[-.02,.04],[.03,-.04]][HO.note++%5],c=HO.cx;const tx=a[0]+o[0],ty=a[1]+o[1];
   c.globalCompositeOperation='destination-out';c.beginPath();c.arc(tx*N,ty*N,N*HO_RUB[k].R,0,6.283);c.fill();c.globalCompositeOperation='source-over';
   const X=r.left+tx*r.width,Y=r.top+ty*r.height;hoCursorAt(X,Y);sceneRipple(X,Y,r.width*.2,'#fff');if(k==='rubB')heartBurst(X,Y);bell(mtof(PENT[HO.note%5]),0,.09,.4);}
 // 오래 가만히 있으면 저절로 쓱쓱 (아이가 만지면 바로 멈춰요)
 function hoSelfRub(){const g=HO.gen,st=HO.stage,t0=Date.now(),p={lp:null,go:true};if(HO.self)return;HO.self=true;const t=document.querySelector('#hoArea .hotool.pickup:not(.off)');let i=0;if(t&&!HO.held)hoPick(t,true);
   const step=()=>{if(HO.gen!==g)return;if(S.screen!=='hosp'||HO.stage!==st||HO.busy||lastTouch>t0||i>120){HO.self=false;return;}
-    const s=hoSpot(),r=HO.cv.getBoundingClientRect(),a=Array.isArray(s)?s:hoAn(HO.who).b,q=i++;const e={clientX:r.left+(a[0]+Math.sin(q*.5)*.09)*r.width,clientY:r.top+(a[1]+(st==='tissue'?.04:0)+Math.sin(q*.13)*.07)*r.height};
+    const s=hoSpot(),r=HO.cv.getBoundingClientRect(),a=Array.isArray(s)?s:hoAn(HO.who).b,q=i++;const e={clientX:r.left+(a[0]+Math.sin(q*.5)*.09)*r.width,clientY:r.top+(a[1]+Math.sin(q*.13)*.07)*r.height};
     hoCursorAt(e.clientX,e.clientY);hoRub(e,p);setTimeout(step,32);};setTimeout(step,t?700:60);}
 function hoCheck(){if(!HO_RUB[HO.stage]||HO.busy)return;const left=hoCount()/HO.init;
   // 상처마다 따로: 다 바른 자리는 동그라미를 지우고 별이 반짝 (아직 남은 자리만 빛나게)
@@ -8350,7 +8418,7 @@ function hoNext(){const st=HO.story,k=st.steps[HO.si],nx=st.steps[HO.si+1],g=HO.
   [...document.querySelectorAll('#hoArea .hotool')].forEach(t=>{t.classList.add('off');setTimeout(()=>t.remove(),450);});
   if(!nx){hoWell();return;}
   hoHop();say(k==='ice'||nx==='ice'?HO_ASK[nx]:`${HO_DONE[k]} ${HO_ASK[nx]}`);setTimeout(()=>{if(HO.gen===g)hoStep(HO.si+1);},650);}
-function hoWell(){const g=HO.gen,ch=HO.who,f=$('hoF'),G=HO.G;HO.stage='well';hoProg();hoCursor(null,false);hoRings(null);
+function hoWell(){const g=HO.gen,ch=HO.who,f=$('hoF'),G=HO.G;HO.stage='well';hoProg();hoCursor(null,false);hoRings(null);hoFocus('well');
   f.classList.remove('fever');f.classList.add('recovered');const im=f.querySelector('img.who');im.onerror=null;if(!HO.smile)im.src=ch.img||charSrc(ch);HO.smile=true;
   FriendMotion.mount(im,ch);FriendMotion.act(im,'cheer');
   f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');
@@ -8365,7 +8433,7 @@ function hoBadgeAt(){const an=hoAn(HO.who),c=an.d||an.c,A=HO.body;if(HO.story.k!
   for(let y=an.m[1]+.15;y<=.92;y+=.02)for(let x=.14;x<=.86;x+=.02){if(A(x,y)<200||A(x-.04,y)<200||A(x+.04,y)<200||HO.spots.some(s=>Math.hypot(s[0]-x,(s[1]-y)*.85)<.2))continue;const d=Math.hypot(x-c[0],y-c[1]);if(d<bd){bd=d;best=[x,y];}}
   return best||c;}
 const hoA=$('hoArea');
-const hoNear=e=>{const G=HO.G,a=hoA.getBoundingClientRect(),x=e.clientX-a.left-G.fx,y=e.clientY-a.top-G.fy;return x>-G.fz*.08&&y>-G.fz*.08&&x<G.fz*1.08&&y<G.fz*1.08;};
+const hoNear=e=>{const r=$('hoView').getBoundingClientRect(),pad=HO.G.unit*.08;return e.clientX>r.left-pad&&e.clientX<r.right+pad&&e.clientY>r.top-pad&&e.clientY<r.bottom+pad;};
 // 문지르는 손가락 하나가 움직였을 때: 도구는 정말 움직이는 손가락만 따라가요 (다른 손을 대고 있어도 괜찮아요)
 function hoRubBy(e,p){const now=Date.now(),near=hoNear(e);if(p.go&&(near||HO.held))HO.goAt=now;else if(!near||now-HO.goAt<350)return;
   if(!HO.held){const t=document.querySelector('#hoArea .hotool.pickup:not(.off)');if(t)hoPick(t,false);else HO.held=true;}   // 바로 문질러도 도구를 집어요
@@ -8386,7 +8454,7 @@ hoA.addEventListener('pointerdown',e=>{if(S.screen!=='hosp'||!HO.G||e.target.clo
 hoA.addEventListener('pointermove',e=>{if(S.screen!=='hosp'||!e.buttons||!HO.G||e.target.closest('.hotool'))return;const p=shFinger(HO.pts,e);
   if(HO_RUB[HO.stage]&&!HO.busy){if(p.go)hoRubBy(e,p);return;}
   if(!HO.ice&&!HO.wrap)return;if(p.x==null||!hoNear(e)){p.x=e.clientX;p.y=e.clientY;return;}
-  p.w=(p.w||0)+Math.hypot(e.clientX-p.x,e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(p.go&&p.w>HO.G.fz*.22){p.w=0;if(HO.ice)hoIcePress();else hoWrapGo();}});
+  p.w=(p.w||0)+Math.hypot(e.clientX-p.x,e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(p.go&&p.w>HO.G.unit*.22){p.w=0;if(HO.ice)hoIcePress();else hoWrapGo();}});
 const hoUp=e=>{const p=HO.pts.get(e.pointerId);if(!p)return;HO.pts.delete(e.pointerId);if(!HO_RUB[HO.stage]||HO.busy||document.hidden)return;if(e.type==='pointerup'&&!p.go&&hoNear(e))hoDab(e);hoCheck();};   // 손가락을 떼도 도구는 그 자리에 들고 있어요
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>hoA.addEventListener(t,hoUp));
 // 가만히 있으면 손가락으로 알려 줘요. 두 번 알려 줘도 가만히 있으면 저절로 도와줘요 (아무도 안 만진 지 200초가 넘으면 힌트만)
@@ -8398,7 +8466,7 @@ function hoHelp(){if(HO.placed)hoBeat(false);else if(HO.ice)hoIcePress();else if
 // 도구는 안 보고 우는 친구나 벽만 톡톡 하는 아이: 계속 만지고 있으니 위의 손 힌트가 안 나와요 → 세 번째 톡에 도구 쓰는 법을 보여 주고, 두 번 봐도 그러면 도구가 스스로 가요
 function hoLost(){const now=Date.now();if(HO.busy||HO.placed||HO.ice||HO.wrap||!HO_ASK[HO.stage]||++HO.miss<3||now-HO.missT<4500||[...document.querySelectorAll('#hoArea .hotool')].some(t=>t._drag))return;
   HO.miss=0;HO.missT=HO.noT=now;if(HO.nag++<2)hoHint();else hoHelp();}
-function hoPoint(){const G=HO.G,a=$('hoArea').getBoundingClientRect(),p=hoPt(HO.spots[0]||'b'),x=p.x+a.left,y=p.y+a.top;ghostHand(x+G.fz*.2,y+G.fz*.15,x,y,null);}
+function hoPoint(){const G=HO.G,a=$('hoArea').getBoundingClientRect(),p=hoPt(HO.spots[0]||'b'),x=p.x+a.left,y=p.y+a.top;ghostHand(x+G.unit*.2,Math.min(y+G.unit*.15,a.bottom-G.H*.13),x,y,null);}
 function hoHint(){if(!HO.G||!HO_ASK[HO.stage])return;HO.last=Date.now();
   const k=HO.stage,G=HO.G,a=$('hoArea').getBoundingClientRect(),C=p=>({x:p.x+a.left,y:p.y+a.top});
   if(HO_RUB[k]){const p=C(hoPt(hoSpot())),cur=HO_RUB[k].cur,t=document.querySelector('#hoArea .hotool.pickup:not(.off)');
