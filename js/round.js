@@ -142,8 +142,8 @@
   function chooseStage(game) {
     const f = force('stage'); if (f !== undefined) return STAGES.includes(f) ? f : 'normal';
     const odds = isDec() ? CFG.stageOddsDec : CFG.stageOdds;
-    const field = game === 'party' && !!safe(() => winter()), no = k => field && (k === 'rain' || k === 'wind');   // 겨울 파티는 눈밭이라 비와 단풍 바람은 안 뽑아요 (넷만 남으니 바로 앞 무대만 빼요)
-    const ex = new Set((hist(game).stages || []).slice(field ? -1 : -2)); if (LOG.lastStage) ex.add(LOG.lastStage); ex.delete('normal');
+    const few = (game === 'party' && !!safe(() => winter())) || (game === 'peek' && !safe(() => pkInLand())), no = k => few && (k === 'rain' || k === 'wind');   // 눈밭인 겨울 파티와 바닷속 까꿍에선 비구름과 단풍 바람을 안 뽑아요 (넷만 남으니 바로 앞 무대만 빼요)
+    const ex = new Set((hist(game).stages || []).slice(few ? -1 : -2)); if (LOG.lastStage) ex.add(LOG.lastStage); ex.delete('normal');
     // 최근 무대를 빼도 보통 무대 몫은 처음 정한 비율(약 15~18%) 그대로: 남은 무대 무게에 맞춰 보통 무게를 다시 정해요
     const tot = Object.values(odds).reduce((a, w) => a + Math.max(0, w), 0) || 1, pN = Math.max(0, odds.normal || 0) / tot;
     const pool = Object.entries(odds).filter(([k, w]) => w > 0 && k !== 'normal' && !ex.has(k) && !no(k));
@@ -166,6 +166,7 @@
   // 무대 그림: chars/rd_*.webp (v78 그림 — 구름·초승달과 별·눈송이·바람 줄기·무지개, 얼굴 없음)
   // 새 구름 그림엔 빗방울이 없어서, 비 무대에선 구름을 조금 어둡게 하고 그 밑에 물방울 그림(fx_drop)을 똑똑 떨어뜨려요
   const rr = (a, b, d = 1) => (a + Math.random() * (b - a)).toFixed(d);
+  const windArt = () => R && R.game === 'bubble' && safe(() => winter()) ? ['rd_snow'] : ['pk_leaf1', 'pk_leaf2', 'pk_leaf3', 'fx_leaf'];   // 바람에 날리는 것: 겨울 비눗방울은 눈밭이라 눈송이 (까꿍 땅은 낙엽 더미 파기와 이어져 겨울에도 낙엽)
   function stageHTML(st) {
     const h = [];
     if (st === 'rain') {
@@ -186,7 +187,7 @@
       }
     } else if (st === 'wind') {
       h.push('<img class="rd-blow" src="chars/rd_wind.webp" alt="">');
-      const lv = ['pk_leaf1', 'pk_leaf2', 'pk_leaf3', 'fx_leaf'];
+      const lv = windArt();
       for (let i = 0; i < 10; i++) h.push(`<img class="rd-leaf" src="chars/${lv[i % lv.length]}.webp" alt="" style="top:${(6 + Math.random() * 78).toFixed(1)}%;animation-duration:${(5 + Math.random() * 4).toFixed(1)}s;animation-delay:-${(Math.random() * 9).toFixed(1)}s">`);
       for (let i = 0; i < 5; i++) h.push(`<i class="rd-gust" style="top:${(10 + Math.random() * 70).toFixed(1)}%;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(1)}s;animation-delay:-${(Math.random() * 3).toFixed(1)}s"></i>`);
     } else if (st === 'rainbow') {
@@ -218,7 +219,8 @@
       return;
     }
     const e = stageEl(); clearTimeout(stageOffT);
-    if (e.dataset.st !== st) { e.dataset.st = st; e.className = 'rd-' + st; e.innerHTML = stageHTML(st); void e.offsetWidth; }
+    const key = st === 'wind' ? st + windArt()[0] : st;   // 같은 바람이라도 날리는 것이 다르면 새로 그려요
+    if (e.dataset.st !== key) { e.dataset.st = key; e.className = 'rd-' + st; e.innerHTML = stageHTML(st); void e.offsetWidth; }
     e.classList.add('on');
   }
 
@@ -661,10 +663,10 @@
       anim(el, [{ scale: '1', rotate: '0deg' }, { scale: '.94 1.14', rotate: '-9deg', offset: .25 }, { scale: '1.08 .94', rotate: '8deg', offset: .5 }, { scale: '1.02', rotate: '-4deg', offset: .75 }, { scale: '1', rotate: '0deg' }], { duration: 900, easing: 'ease-in-out' });
       safe(() => sparkle()); ding(rint(3, 5));
       twinkles(c.x, c.y, 10, c.w * .8);
-    } else if (kind === 'blow') {   // 움찔 뒤로 → 후! + 나뭇잎 2~3장 더
+    } else if (kind === 'blow') {   // 움찔 뒤로 → 후! + 나뭇잎(눈밭에선 눈송이) 2~3장 더
       anim(el, [{ translate: '0 0', scale: '1' }, { translate: '-2.4vmin 0', scale: '.9 1.06', offset: .28 }, { translate: '1.4vmin 0', scale: '1.14 .92', offset: .58 }, { translate: '0 0', scale: '1' }], { duration: 700, easing: 'ease-out' });
       sfxSafe('whoosh');
-      const lv = ['pk_leaf1', 'pk_leaf2', 'pk_leaf3', 'fx_leaf'], st = byId('rdStage');
+      const lv = windArt(), st = byId('rdStage');
       for (let i = 0, n = rint(2, 3); i < n && st; i++) {
         const lf = new Image(); lf.className = 'rd-leafx'; lf.alt = ''; lf.draggable = false; lf.src = `chars/${one(lv)}.webp`;
         lf.style.left = (c.r.right - c.w * .12) + 'px'; lf.style.top = (c.y + rnd(-.15, .25) * c.h) + 'px';

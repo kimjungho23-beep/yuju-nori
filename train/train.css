@@ -133,6 +133,11 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 .pal.in{transform:none;opacity:1;pointer-events:auto}
 .pal i{display:block;width:100%;height:100%;background:center/contain no-repeat;transform-origin:50% 100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28));transition:filter 2s}
 .pal.run i{animation:palrun .55s ease-in-out infinite alternate}
+.pal[data-mood=oh] i{animation:paloh .5s ease-out}
+.pal[data-mood=yay] i{animation:palyay .4s ease-in-out infinite alternate}
+.pal[data-mood=zz] i{animation:palzz 3s ease-in-out infinite}   /* 꾸벅꾸벅, 둘이 서로 쪽으로 */
+#pal{--nod:1}#pal2{--nod:-1}
+.pal[data-mood=zz]::before{content:'z';position:absolute;z-index:1;right:4%;top:0;font-weight:900;line-height:1;font-size:calc(var(--d)*.2);color:#fff;text-shadow:0 2px 0 #5f86c9,0 0 6px #5f86c9;opacity:0;animation:palz 3s ease-out infinite;pointer-events:none}
 .pal.hop i{animation:palhop .6s ease-out}
 /* 도착: 톡 해서 내려 줄 친구 하나에 하얀 고리 */
 .pal.off::after{content:'';position:absolute;inset:-5%;border-radius:50%;border:7px solid #fff;box-shadow:0 0 0 7px #ff8a00,0 0 26px 14px rgba(255,214,60,.9),inset 0 0 0 3px rgba(255,138,0,.55);pointer-events:none;animation:palring 1.1s ease-in-out infinite}
@@ -141,6 +146,10 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 @keyframes palask{0%,100%{transform:none}50%{transform:translateY(-6%)}}
 #app.night .pal i{filter:brightness(.78)}
 @keyframes palrun{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-3%)}}
+@keyframes paloh{0%{transform:none}30%{transform:translateY(-9%) scale(.95,1.08)}65%{transform:scale(1.05,.95)}100%{transform:none}}
+@keyframes palyay{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-6%)}}
+@keyframes palzz{0%,100%{transform:rotate(calc(var(--nod)*3deg))}60%{transform:rotate(calc(var(--nod)*11deg)) translateY(5%)}72%{transform:rotate(calc(var(--nod)*2deg))}}
+@keyframes palz{0%,15%{opacity:0;transform:translate(-30%,40%) scale(.5)}40%{opacity:1}85%,100%{opacity:0;transform:translate(45%,-80%) scale(1.25)}}
 @keyframes palhop{0%,100%{transform:none}35%{transform:translateY(-26%) scale(1.05,.97)}70%{transform:scale(1.06,.93)}}
 
 /* 갈림길 화면 (운전석 판 위쪽을 덮음) */
@@ -206,7 +215,7 @@ button{font:inherit;border:0;cursor:pointer;touch-action:none}
 
 @media (prefers-reduced-motion:reduce){
   .bulbs i{transition:none}
-  #lever.hint .arrow,#lever.hint .knob i,#lever.show .knob i,#lever.show .hand,#light.blink,#horn.hint,.pal.run i,.pal.hop i,.pal.off i,.pal.off::after{animation:none}
+  #lever.hint .arrow,#lever.hint .knob i,#lever.show .knob i,#lever.show .hand,#light.blink,#horn.hint,.pal.run i,.pal[data-mood] i,.pal[data-mood]::before,.pal.hop i,.pal.off i,.pal.off::after{animation:none}
   #horn.hint{box-shadow:0 0 0 5px #fff,0 0 0 12px #ff8a00}
   .pal{transition:none}
   #fork,#fork.bye,#ask button{animation:none}
