@@ -131,6 +131,23 @@ def run(browser,case):
                 wait("HO.stage==='thermo'")
             back('#hoBack')
         print('Room taps through the transparent part of the patient passed')
+    def sharp_marks():
+        # 확대한 상처가 뿌옇지 않게 그림판이 보이는 크기와 비슷해야 해요.
+        ev("""()=>{HO.who=GIRL_PLAY;HO.story=HO_STORY.find(s=>s.k==='fall');HO.stage='load';HO.leftAt=Date.now()}""")
+        hospital()
+        wait('HO.init>1')
+        n,shown=ev('[HO.N,HO.cv.getBoundingClientRect().width]')
+        assert n>=shown*.9,(n,shown)
+        # 톡만 해도 두 상처가 다 낫고 다음 단계로 가요.
+        for _ in range(16):
+            if ev("HO.stage!=='cream'"):
+                break
+            if ev('!HO.busy'):
+                tap('#hoArea .hotarget' if p.locator('#hoArea .hotarget').count() else '.hotool')
+            sleep(500)
+        wait("HO.stage!=='cream'&&!HO.busy")
+        back('#hoBack')
+        print('Sharp marks passed',n,round(shown))
     def care(kind):
         # 얼음주머니는 감기, 붕대는 꽈당 이야기의 셋째 단계에서 써요. 이야기를 정해 두고 그 단계로 바로 가요
         story='cold' if kind=='icepack' else 'fall'
@@ -210,6 +227,7 @@ def run(browser,case):
             care('roll')
         if case=='care':
             room_taps()
+            sharp_marks()
         if case in ('peek','portrait','offline'):
             tap('#goPeek')
             wait("PK.mode==='tap'&&!PK.busy")

@@ -3467,8 +3467,8 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_RELEASE='1.0.1';   // 화면에 보여 주는 출시 번호. index.html, package.json, android/app/build.gradle과 같아야 해요
-const APP_VERSION='v127';   // 저장본을 바꿔 끼울 때만 쓰는 안쪽 번호. 화면에는 보여 주지 않아요. index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_RELEASE='1.0.2';   // 화면에 보여 주는 출시 번호. index.html, package.json, android/app/build.gradle과 같아야 해요
+const APP_VERSION='v128';   // 저장본을 바꿔 끼울 때만 쓰는 안쪽 번호. 화면에는 보여 주지 않아요. index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent='v'+APP_RELEASE;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -8322,7 +8322,7 @@ function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;ngMark();const g=+
   f.animate([{scale:'1 1'},{scale:'1.012 .984'},{scale:'1 1'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'});
   if(!keep&&st.k!=='fall'){hoTrot(f,-(G.fx+G.fz),0,720);seat.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:900});}
   hoSob(g);
-  const cv=f.querySelector('canvas'),N=Math.round(Math.min(640,G.H*1.3));cv.width=cv.height=N;HO.cv=cv;HO.cx=cv.getContext('2d',{willReadFrequently:true});HO.N=N;
+  const cv=f.querySelector('canvas'),N=Math.round(Math.min(960,G.H*1.3));cv.width=cv.height=N;HO.cv=cv;HO.cx=cv.getContext('2d',{willReadFrequently:true});HO.N=N;
   hoProg();
   hoMarks(g).then(()=>{if(HO.gen!==g)return;
     inBus('hosp',()=>{
@@ -8362,10 +8362,11 @@ function hoSpots(A,an){const r=.055,ok=[];
 // 남은 자국 세기: 전체와 아픈 자리마다(둘레 .11, 겹치면 가까운 자리로). 그림 읽기는 한 번만 해요
 function hoCount(){
   if(!HO.spots.length){HO.by=[];return 0;}
-  // 큰 화면에서도 자국이 있는 높이만 읽어요. 폭 .2인 상처를 돌려도 중심에서 위아래 .15 안에 들어와요.
-  const N=HO.N,ys=HO.spots.map(p=>p[1]),top=Math.max(0,Math.floor((Math.min(...ys)-.15)*N)),bottom=Math.min(N,Math.ceil((Math.max(...ys)+.15)*N));
-  const d=HO.cx.getImageData(0,top,N,bottom-top).data,P=HO.spots.map(p=>[p[0]*N,p[1]*N-top]),by=P.map(()=>0);let c=0;
-  for(let i=3;i<d.length;i+=16)if(d[i]>60){c++;const q=(i-3)/4,x=q%N,y=(q/N)|0;let b=-1,m=N*N*.0121;P.forEach((p,j)=>{const w=(x-p[0])**2+(y-p[1])**2;if(w<m){m=w;b=j;}});if(b>=0)by[b]++;}
+  // 큰 화면에서도 자국이 있는 네모만 읽어요. 폭 .2인 상처를 돌려도 중심에서 사방 .15 안에 들어와요.
+  const N=HO.N,lim=i=>{const a=HO.spots.map(p=>p[i]);return[Math.max(0,Math.floor((Math.min(...a)-.15)*N)),Math.min(N,Math.ceil((Math.max(...a)+.15)*N))];},[left,right]=lim(0),[top,bottom]=lim(1),W=right-left,H=bottom-top;
+  // 그림판이 커져도 세는 점의 수는 비슷하게: 640이면 두 칸, 960이면 세 칸마다
+  const d=HO.cx.getImageData(left,top,W,H).data,P=HO.spots.map(p=>[p[0]*N-left,p[1]*N-top]),by=P.map(()=>0),s=Math.ceil(N/320);let c=0;
+  for(let y=0;y<H;y+=s)for(let x=0;x<W;x+=s)if(d[(y*W+x)*4+3]>60){c++;let b=-1,m=N*N*.0121;P.forEach((p,j)=>{const w=(x-p[0])**2+(y-p[1])**2;if(w<m){m=w;b=j;}});if(b>=0)by[b]++;}
   HO.by=by;return c;}
 // 아직 덜 나은 첫 자리 (문지르기 단계)
 const hoSpot=()=>HO.spots.find((p,i)=>!HO.clean[i])||HO.spots[0]||'b';
