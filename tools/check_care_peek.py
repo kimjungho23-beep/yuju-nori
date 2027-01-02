@@ -98,6 +98,25 @@ def run(browser,case):
         if w>h:
             assert ev("$('hoView').getBoundingClientRect().width>HO.G.wide.fz*1.5")
         shot('start')
+    def room_taps():
+        # 토끼 그림의 투명한 여백에 해님과 휴지 상자가 보여요.
+        for story in ('cold','nose'):
+            ev("""k=>{HO.who=LAND.find(c=>c.id==='rabbit');HO.story=HO_STORY.find(s=>s.k===k);
+                      HO.stage='load';HO.leftAt=Date.now()}""",story)
+            hospital()
+            for key in ('sun','puff'):
+                x,y=ev("""key=>{const [,u,v]=HO_ROOM.find(o=>o[0]===key),s=Math.max(innerWidth/1600,innerHeight/1001);
+                      return [innerWidth/2+(u-800)*s,innerHeight/2+(v-500.5)*s]}""",key)
+                assert ev("([x,y])=>!!document.elementFromPoint(x,y).closest('#hoF')",[x,y])
+                p.touchscreen.tap(x,y)
+                wait("!!document.querySelector('#hoArea .hopop')",timeout=1500)
+                wait("!document.querySelector('#hoArea .hopop')")
+                assert ev("!HO.held&&!HO.busy&&!HO.placed&&HO.si===0&&!$('hoF').classList.contains('shiver')")
+            if story=='nose':
+                tap('.hotarget')
+                wait("HO.stage==='thermo'")
+            back('#hoBack')
+        print('Room taps through the transparent part of the patient passed')
     def care(kind):
         # 얼음주머니는 감기, 붕대는 꽈당 이야기의 셋째 단계에서 써요. 이야기를 정해 두고 그 단계로 바로 가요
         story='cold' if kind=='icepack' else 'fall'
@@ -173,6 +192,8 @@ def run(browser,case):
         if case in ('care','portrait','offline'):
             care('icepack')
             care('roll')
+        if case=='care':
+            room_taps()
         if case in ('peek','portrait','offline'):
             tap('#goPeek')
             wait("PK.mode==='tap'&&!PK.busy")

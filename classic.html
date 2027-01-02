@@ -1328,7 +1328,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .hof{transform-origin:50% 97%}
 #hoStars.steps{gap:1vmin;padding:.8vmin 1.6vmin;border-radius:99vmin;background:rgba(255,255,255,.62);box-shadow:inset 0 .3vmin .5vmin rgba(255,255,255,.9),0 .5vmin 1.2vmin rgba(20,100,80,.18)}
 @media (orientation:landscape){
-  #hoArea.examining + .topbar #hoStars{translate:min(22vw,50vw - 27vmin - max(88px,14vmin)) 0;background:rgba(255,255,255,.88)}
+  #hoArea.examining + .topbar #hoStars{translate:min(24vw,50vw - 50% - max(88px,14vmin)) 0;background:rgba(255,255,255,.88)}
   /* 전신으로 돌아올 때 다 나은 친구의 웃는 얼굴을 가리지 않아요. */
   body:has(#hosp.on) #cheer{top:auto;bottom:1vh;width:min(60vw,100vh,620px);transition:none;visibility:hidden}
   body:has(#hosp.on) #cheer.on{visibility:visible;animation:hoRibbon 2.3s ease both}
@@ -3328,7 +3328,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v122';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v123';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -8129,7 +8129,7 @@ function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;const g=++HO.gen,A
     const st=HO.queue.shift(),land=!!st.land||Math.floor(HO.round/HO_STORY.length)%2===1;HO.story=st;
     HO.who=pick(friendPool(land,4,true).filter(c=>c!==HO.who&&(c.img||c===GIRL_PLAY)))||HO.who||CHARS[0];}
   const ch=HO.who,st=HO.story;
-  HO.pts.clear();loadImg(ch.img||charSrc(ch)).catch(()=>{});   // 다 나은 얼굴을 미리 받아 둬요
+  HO.pts.clear();
   Object.assign(HO,{G,si:0,stage:'load',last:Date.now(),spots:[],by0:[],by:[],clean:[],sz:.2,body:null,hear:'c',beat:0,blow:0,spoon:0,band:0,busy:true,placed:false,held:false,ice:null,wrap:null,stripFin:null,smile:false,self:false,sur:surp(),surDone:false});
   A.innerHTML='<div id="hoBed"><i class="hosh"></i><img class="hobed" src="chars/ho_bed.webp" alt=""></div><div id="hoView"><i class="hosh on"></i><div class="hof" id="hoF"></div></div>';
   if(G.land){const shadow=document.createElement('i');shadow.className='hosh';Object.assign(shadow.style,{left:G.cx-G.cw*.05+'px',top:G.cy+G.ch*.895+'px',width:G.cw*1.1+'px',height:G.ch*.15+'px'});A.appendChild(shadow);
@@ -8143,7 +8143,7 @@ function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;const g=++HO.gen,A
   f.animate([{scale:'1 1'},{scale:'1.012 .984'},{scale:'1 1'}],{duration:2600,iterations:Infinity,easing:'ease-in-out'});
   if(!keep&&st.k!=='fall'){hoTrot(f,-(G.fx+G.fz),0,720);seat.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:900});}
   hoSob(g);
-  const cv=f.querySelector('canvas'),N=Math.round(Math.min(480,G.H*1.3));cv.width=cv.height=N;HO.cv=cv;HO.cx=cv.getContext('2d',{willReadFrequently:true});HO.N=N;
+  const cv=f.querySelector('canvas'),N=Math.round(Math.min(640,G.H*1.3));cv.width=cv.height=N;HO.cv=cv;HO.cx=cv.getContext('2d',{willReadFrequently:true});HO.N=N;
   hoProg();
   hoMarks(g).then(()=>{if(HO.gen!==g)return;
     inBus('hosp',()=>{
@@ -8154,23 +8154,26 @@ function hoRound(keep){micQuiet();if(S.screen!=='hosp')return;const g=++HO.gen,A
     say(st.intro(ch.name));setTimeout(()=>{if(HO.gen!==g)return;f.classList.remove('drop','shiver');hoStep(0);},900);});}
 // 아픈 곳 그림: 꽈당 = 긁힌 자국 둘(몸 위에만), 배 아픔 = 꾸르륵 소용돌이, 콧물 = 코 아래 콧물 방울
 async function hoMarks(g){const st=HO.story,N=HO.N,x=HO.cx,an=hoAn(HO.who);x.clearRect(0,0,N,N);HO.cv.style.transition='none';HO.cv.style.opacity=1;HO.init=1;
-  const need={fall:'ho_scrape',tummy:'ho_swirl',nose:'ho_drip'}[st.k];if(!need)return;
-  let fr=null,mk=null;try{fr=await loadImg(HO.who.img||charSrc(HO.who));}catch(e){}try{mk=await loadImg(`chars/${need}.webp`);}catch(e){}
-  if(HO.gen!==g)return;HO.fr=fr;
+  const need={fall:'ho_scrape',tummy:'ho_swirl',nose:'ho_drip'}[st.k];
+  const [fr,mk]=await Promise.all([loadImg(HO.who.img||charSrc(HO.who)).catch(()=>null),need?loadImg(`chars/${need}.webp`).catch(()=>null):null]);
+  if(HO.gen!==g)return;HO.fr=fr;HO.body=fr&&hoBodyMap(fr);if(!need)return;
   const m=document.createElement('canvas');m.width=m.height=N;const mx=m.getContext('2d');
   const put=(p,w,rot)=>{const h=w/(mk?mk.naturalWidth/mk.naturalHeight:1);mx.save();mx.translate(p[0]*N,p[1]*N);mx.rotate(rot);
     if(mk)mx.drawImage(mk,-w/2,-h/2,w,h);else{mx.fillStyle=st.k==='nose'?'rgba(150,220,240,.85)':'#e86a7a';mx.beginPath();mx.ellipse(0,0,w/2,h/2,0,0,6.283);mx.fill();}mx.restore();};
-  if(st.k==='fall'){const own=hoSpots(fr,an);HO.spots=an.s||own;HO.sz=an.s?.12:.2;HO.spots.forEach(p=>{const r=(Math.random()-.5)*1.2;put(p,N*HO.sz,r);put(p,N*HO.sz,r);});}   // 두 번 그려 진하게
+  if(st.k==='fall'){HO.spots=an.s||hoSpots(HO.body,an);HO.sz=an.s?.12:.2;HO.spots.forEach(p=>{const r=(Math.random()-.5)*1.2;put(p,N*HO.sz,r);put(p,N*HO.sz,r);});}   // 두 번 그려 진하게
   else if(st.k==='tummy'){HO.spots=[[an.b[0]-.07,an.b[1]-.02],[an.b[0]+.07,an.b[1]+.03]];HO.spots.forEach((p,i)=>put(p,N*.15,i?.8:-.5));}
   else{const w=N*(an.s?.038:.055),h=w/(mk?mk.naturalWidth/mk.naturalHeight:.7),y=an.o[1]+.012+h/2/N;
     HO.spots=[[an.o[0],y+.006]];[-1,1].forEach(d=>put([an.o[0]+d*.44*w/N,y+(d+1)*.006],w,0));}
   if(st.k!=='nose'&&fr){x.drawImage(fr,0,0,N,N);x.globalCompositeOperation='source-in';x.drawImage(m,0,0);x.globalCompositeOperation='source-over';}   // 몸 밖으로 삐져나온 곳은 지워요
   else x.drawImage(m,0,0);
   HO.init=Math.max(1,hoCount());HO.by0=HO.by;}
-// 긁힌 자국 자리: 얼굴 아래 몸 위에서 꽉 찬 곳 둘(서로 떨어지게)
-function hoSpots(fr,an){const n=100;if(!fr)return[[an.b[0]-.1,an.b[1]],[an.b[0]+.1,an.b[1]+.05]];
+// 친구의 윤곽은 한 번만 읽고 터치·상처·붕대·메달에 함께 써요.
+function hoBodyMap(fr){const n=100;
   const c=document.createElement('canvas');c.width=c.height=n;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(fr,0,0,n,n);const d=cx.getImageData(0,0,n,n).data;
-  const A=(x,y)=>{x=Math.round(x*n);y=Math.round(y*n);return x<0||y<0||x>=n||y>=n?0:d[(y*n+x)*4+3];},r=.055,ok=[];HO.body=A;   // body(x,y): 그 자리에 몸이 있나 (붕대·메달 자리에도 써요)
+  return (x,y)=>{x=Math.floor(x*n);y=Math.floor(y*n);return x<0||y<0||x>=n||y>=n?0:d[(y*n+x)*4+3];};}
+// 긁힌 자국 자리: 얼굴 아래 몸 위에서 꽉 찬 곳 둘(서로 떨어지게)
+function hoSpots(A,an){const r=.055,ok=[];
+  if(!A)return[[an.b[0]-.1,an.b[1]],[an.b[0]+.1,an.b[1]+.05]];
   for(let y=Math.max(.5,an.m[1]+.13);y<=.9;y+=.03)for(let x=.12;x<=.88;x+=.03)if(A(x,y)>220&&A(x-r,y)>220&&A(x+r,y)>220&&A(x,y-r)>220&&A(x,y+r)>220)ok.push([x,y]);
   if(ok.length<2)return[[an.b[0]-.1,an.b[1]],[an.b[0]+.1,an.b[1]+.05]];
   const dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),a=pick(ok),far=ok.filter(p=>dist(a,p)>.25);
@@ -8178,7 +8181,11 @@ function hoSpots(fr,an){const n=100;if(!fr)return[[an.b[0]-.1,an.b[1]],[an.b[0]+
   // 첫 자리가 몸 한가운데면 양 끝을 다시 골라 두 상처가 포개지지 않게 해요.
   const end=p=>ok.reduce((u,v)=>dist(p,u)>dist(p,v)?u:v),b=end(a);return[b,end(b)];}
 // 남은 자국 세기: 전체와 아픈 자리마다(둘레 .11, 겹치면 가까운 자리로). 그림 읽기는 한 번만 해요
-function hoCount(){const N=HO.N,d=HO.cx.getImageData(0,0,N,N).data,P=HO.spots.map(p=>[p[0]*N,p[1]*N]),by=P.map(()=>0);let c=0;
+function hoCount(){
+  if(!HO.spots.length){HO.by=[];return 0;}
+  // 큰 화면에서도 자국이 있는 높이만 읽어요. 폭 .2인 상처를 돌려도 중심에서 위아래 .15 안에 들어와요.
+  const N=HO.N,ys=HO.spots.map(p=>p[1]),top=Math.max(0,Math.floor((Math.min(...ys)-.15)*N)),bottom=Math.min(N,Math.ceil((Math.max(...ys)+.15)*N));
+  const d=HO.cx.getImageData(0,top,N,bottom-top).data,P=HO.spots.map(p=>[p[0]*N,p[1]*N-top]),by=P.map(()=>0);let c=0;
   for(let i=3;i<d.length;i+=16)if(d[i]>60){c++;const q=(i-3)/4,x=q%N,y=(q/N)|0;let b=-1,m=N*N*.0121;P.forEach((p,j)=>{const w=(x-p[0])**2+(y-p[1])**2;if(w<m){m=w;b=j;}});if(b>=0)by[b]++;}
   HO.by=by;return c;}
 // 아직 덜 나은 첫 자리 (문지르기 단계)
@@ -8269,7 +8276,7 @@ function hoDrag(el,tgt,hit,seek){let ox=0,oy=0,a,hot;const can=()=>!HO.busy&&!HO
       $('hoArea').querySelectorAll('.hotarget').forEach(r=>r.classList.toggle('hot',near));},
     drop:()=>{if(!el._drag)return;el._drag=false;if(!can()){HO.noT=Date.now();hoHome(el);return;}const k=hoHot(el),p={x:parseFloat(el.style.left)+k.x,y:parseFloat(el.style.top)+k.y},t=tgt(true),G=HO.G;
       if(Math.hypot(p.x-t.x,p.y-t.y)<G.unit*(seek?.24:.31)){hoFly(el,tgt(),hit);return;}
-      if(seek&&p.x>G.fx&&p.x<G.fx+G.fz&&p.y>G.fy&&p.y<G.fy+G.fz){hoTickle();hoRings([HO.hear]);HO.noT=Date.now();}   // 엉뚱한 데 대면 간질간질 킥킥, 이제 자리를 알려 줘요
+      if(seek&&hoOnFriend(p.x+a.left,p.y+a.top)){hoTickle();hoRings([HO.hear]);HO.noT=Date.now();}   // 엉뚱한 데 대면 간질간질 킥킥, 이제 자리를 알려 줘요
       hoHome(el);},
     lost:()=>{if(!el._drag)return;el._drag=false;hoHome(el);}});}
 function hoTickle(){const f=$('hoF');sfx.giggle();f.animate([{transform:'none'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'none'}],{duration:600});}
@@ -8433,7 +8440,16 @@ function hoBadgeAt(){const an=hoAn(HO.who),c=an.d||an.c,A=HO.body;if(HO.story.k!
   for(let y=an.m[1]+.15;y<=.92;y+=.02)for(let x=.14;x<=.86;x+=.02){if(A(x,y)<200||A(x-.04,y)<200||A(x+.04,y)<200||HO.spots.some(s=>Math.hypot(s[0]-x,(s[1]-y)*.85)<.2))continue;const d=Math.hypot(x-c[0],y-c[1]);if(d<bd){bd=d;best=[x,y];}}
   return best||c;}
 const hoA=$('hoArea');
-const hoNear=e=>{const r=$('hoView').getBoundingClientRect(),pad=HO.G.unit*.08;return e.clientX>r.left-pad&&e.clientX<r.right+pad&&e.clientY>r.top-pad&&e.clientY<r.bottom+pad;};
+// 확대된 그림의 투명한 여백을 누르면 뒤에 보이는 방 물건이 반응해요.
+function hoOnFriend(X,Y){
+  const r=$('hoF').getBoundingClientRect(),x=(X-r.left)/r.width,y=(Y-r.top)/r.height;
+  if(!HO.body)return x>=0&&y>=0&&x<=1&&y<=1;
+  if(HO.body(x,y)>24)return true;
+  if(HO.ice){const b=HO.ice.el.getBoundingClientRect();return X>=b.left&&X<=b.right&&Y>=b.top&&Y<=b.bottom;}
+  // 가는 팔이나 발끝에서 동그라미가 살짝 벗어나도 아이가 누른 자리를 받아 줘요.
+  return HO.spots.some(([u,v])=>Math.hypot(x-u,y-v)<HO.sz*.65);
+}
+const hoNear=e=>hoOnFriend(e.clientX,e.clientY);
 // 문지르는 손가락 하나가 움직였을 때: 도구는 정말 움직이는 손가락만 따라가요 (다른 손을 대고 있어도 괜찮아요)
 function hoRubBy(e,p){const now=Date.now(),near=hoNear(e);if(p.go&&(near||HO.held))HO.goAt=now;else if(!near||now-HO.goAt<350)return;
   if(!HO.held){const t=document.querySelector('#hoArea .hotool.pickup:not(.off)');if(t)hoPick(t,false);else HO.held=true;}   // 바로 문질러도 도구를 집어요
@@ -8445,7 +8461,7 @@ hoA.addEventListener('pointerdown',e=>{if(S.screen!=='hosp'||!HO.G||e.target.clo
   if(HO.placed){hoBeat(false);return;}
   if(HO.ice){hoIcePress();if(near)(function hold(){setTimeout(()=>{if(HO.gen===g&&HO.ice&&HO.pts.get(id)===p){hoIcePress();hold();}},450);})();return;}   // 누르고 있으면 계속 꾹꾹
   if(HO.wrap){hoWrapGo();return;}
-  if(e.target.closest('.hof')){HO.last=now;const f=$('hoF');if(HO.stage==='well'||HO.smile){if(HO.stage==='well'&&egoHook('mine',e))return;f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}
+  if(near&&e.target.closest('.hof')){HO.last=now;const f=$('hoF');if(HO.stage==='well'||HO.smile){if(HO.stage==='well'&&egoHook('mine',e))return;f.classList.remove('giggle');void f.offsetWidth;f.classList.add('giggle');sfx.giggle();}
     else{f.classList.remove('shiver');void f.offsetWidth;f.classList.add('shiver');hoWhimper();hoLost();}return;}
   // 그 밖의 곳(벽·침대·카트): 물결과 작은 소리, 침대는 친구와 함께 출렁
   if(now-HO.rpT<150)return;HO.rpT=now;const G=HO.G,a=hoA.getBoundingClientRect(),x=e.clientX-a.left,y=e.clientY-a.top;
