@@ -211,7 +211,7 @@ export default {
     for (let i = 0; i < n; i++) W.after(i * .03, () => {
       const f = M.length && i % 5 < 2 ? M[((i / 5 | 0) * 2 + i % 5) % M.length] : null, g = 1700, a = { k: K.popcorn, x: X + rnd(-40, 40), y, g, s0: 40, rot: rnd(6), vr: rnd(-9, 9) }; if (i % 2 === 0) S.play('popone', { x: X, v: .5, p: rnd(.9, 1.5) }); p.cook.kv += rnd(-3, 3);
       if (f && !f.dead && !f.hide) { const m = mouthOf(f, P1), T = rnd(.75, 1.05);
-        FX.add({ ...a, s1: 92, vx: (m.x - a.x) / T, vy: (m.y - y) / T - g * T / 2, life: T, fout: .02 }); W.after(T, () => { if (!f.hide && f.mode !== 'held') snack(f, 'corn', .13, .5, .25); }, f); }
+        FX.add({ ...a, s1: 92, vx: (m.x - a.x) / T, vy: (m.y - y) / T - g * T / 2, life: T, fout: .02 }); W.after(T, () => { if (!f.hide && f.mode !== 'held') snack(f, 'corn', .13, 1, .25); }, f); }
       else FX.add({ ...a, s1: rnd(84, 128), vx: rnd(-430, 620), vy: -rnd(700, 1250), life: rnd(2.2, 3.2), floor: chance(.4) ? rnd(590, 625) : rnd(716, 782), bn: .42, fout: .15 });
     });
   },
@@ -434,7 +434,7 @@ class Ladle extends Tool {
     // 입 가까이에서는 자루가 옆으로 누워서 얼굴이 가려지지 않아요
     let g = null, gd = 210; for (const f of W.friends) { if (f.hide || f.glass) continue; const m = mouthOf(f, P1), l = Math.hypot(m.x - this.bx, m.y - this.by); if (l < gd) { gd = l; g = f; } } if (g) { const m = mouthOf(g, P1); if (!this.side) this.side = this.bx < m.x + 10 ? -1 : 1; this.holdRot = this.side * .95 * clamp((210 - gd) / 90, 0, 1); } else { this.side = 0; this.holdRot = 0; }
     if (this.soup < .05) return; const f = tempt(this.bx, this.by, 74, 50, this); if (chance(dt * 1.5)) FX.add({ k: K.drop, x: this.bx, y: this.by + 14, g: 900, s0: 9, s1: 12, life: .6, c: this.sc, aim: true });
-    if (f && Math.hypot(this.vx, this.vy) < 700) { this.soup = 0; const m = mouthOf(f, P1), e = feed(f, 'mix', { mix: this.mix, k: .7, c: this.sc, quick: true }); e.chew = .5; e.ct = 0; e.hot = 0; e.last = W.t; smear(f, this.sc, .05); S.play('slurp', { x: m.x, v: .7, p: f.low }); W.emit('spill', m.x, m.y, this.sc, 12); f.s.squash(-220); }
+    if (f && Math.hypot(this.vx, this.vy) < 700) { this.soup = 0; const m = mouthOf(f, P1), e = feed(f, 'mix', { mix: this.mix, k: .7, c: this.sc, quick: true }); e.chew = 1.1; e.ct = 0; e.hot = 0; e.last = W.t; smear(f, this.sc, .05); S.play('slurp', { x: m.x, v: .7, p: f.low }); W.emit('spill', m.x, m.y, this.sc, 12); f.s.squash(-220); }
   }
   tick(dt) {
     const p = this.p, c = p.cook, h = this.hook; this.dk += ((this.dip ? 1 : 0) - this.dk) * Math.min(1, dt * (this.dip ? 16 : 45)); if (this.held) return; this.piv = 0; this.px *= .8; this.py *= .8; const a = c.a + .9, X = p.X(SX), rot = Math.cos(a) * .26, t = this.aim(X + Math.cos(a) * RX * .46, MY + 26 + Math.sin(a) * RY * .42, rot); h.x = X + (t.x - X) * c.sz; h.y = PB + (t.y - PB) * c.sz - c.up; h.rot = rot; const d = Math.hypot(h.x - this.x, h.y - this.y); h.z = this.dip || d < 40 ? 696 : 2300; if (!this.dip && d < 60 && !p.lid.on) { this.dip = true; this.soup = 0; S.play('plop', { x: X, v: .4, p: 1.3 }); } if (p.lid.on && p.lid.sat) { this.dip = true; this.soup = 0; } this.homing(dt);

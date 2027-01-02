@@ -49,7 +49,8 @@ void main(){
   // uF: 감은 눈, 크게 벌린 입, 입 벌림(1이 그대로, 작으면 다문 입), 웅크리고 자는 그림
   // 눈동자는 보는 쪽으로 살짝 밀고, 입은 윗입술은 그대로 두고 아래턱만 올리고 내려요(위까지 당기면 눈과 코가 늘어나요)
   highp vec2 q=vT; vec2 d1=(vT-uE1.xy)/uE1.zw,d2=(vT-uE2.xy)/uE2.zw; q-=uLk*(max(0.,1.-dot(d1,d1))+max(0.,1.-dot(d2,d2)));
-  highp vec2 mv=vT-uMo.xy; highp float mh=uMo.w*1.72,mr=mh*2.,my=mv.y+mh*.5,mk=mix(1.,uF.z,1.-smoothstep(.95,1.8,abs(mv.x)/uMo.z)),md=mh*mk,dy=my>0.&&my<mr?(my<md?my/mk:mh+(my-md)*(mr-mh)/(mr-md))-my:0.; q.y+=dy;
+  //  오물오물할 때는 입 둘레만 옆으로 살짝 밀어요(U[11].w)
+  highp vec2 mv=vT-uMo.xy; { vec2 ms=mv/(uMo.zw*vec2(2.3,2.5)); float mw=max(0.,1.-dot(ms,ms)); mw*=mw*U[11].w; q.x-=mw; mv.x-=mw; } highp float mh=uMo.w*1.72,mr=mh*2.,my=mv.y+mh*.5,mk=mix(1.,uF.z,1.-smoothstep(.95,1.8,abs(mv.x)/uMo.z)),md=mh*mk,dy=my>0.&&my<mr?(my<md?my/mk:mh+(my-md)*(mr-mh)/(mr-md))-my:0.; q.y+=dy;
   vec4 b=texture(uA,vec3(q,uF.w)); highp vec2 fv=(vT-uFb.xy)*uFb.zw;
   // 눈꺼풀은 위에서 아래로 내려와요(le 눈꺼풀 끝 높이). 반쯤 감아도 속이 비치지 않고, 끝에는 속눈썹 줄
   //  반쯤 내려왔을 때는 끝이 둥글고 바깥쪽이 살짝 처져요(반듯하면 심술 난 눈처럼 보여요)
@@ -164,7 +165,7 @@ export class Skin {
   constructor(sheet) {
     this.s = sheet; this.paint = null; this.aux = null;             // 처음 묻을 때 만들어요
     this.cov = { mud: new Float32Array(CG * CG), foam: new Float32Array(CG * CG), wet: new Float32Array(CG * CG), snow: new Float32Array(CG * CG) };
-    this.f = { blink: 0, big: 0, mouth: 1, nap: 0 }; this.look = [0, 0]; this.eyes = OFF; this.mo = OFF[0]; this.fb = [9, 9, 1, 1]; this.melt = 0; this.melting = false; this.fq = {}; this.dirt = {}; this.tint = [1, 1, 1, 0]; this.flash = 0; this.alpha = 1; this.wetAll = 0; this.on = { foam: 0, wet: 0, snow: 0 }; this.belly = [.5, .75, .16, 0]; this.pk = [1, 1];
+    this.f = { blink: 0, big: 0, mouth: 1, nap: 0, side: 0, shut: 0 }; this.look = [0, 0]; this.eyes = OFF; this.mo = OFF[0]; this.fb = [9, 9, 1, 1]; this.melt = 0; this.melting = false; this.fq = {}; this.dirt = {}; this.tint = [1, 1, 1, 0]; this.flash = 0; this.alpha = 1; this.wetAll = 0; this.on = { foam: 0, wet: 0, snow: 0 }; this.belly = [.5, .75, .16, 0]; this.pk = [1, 1];
   }
   ensure() { if (this.paint) return; this.blank = true; this.paint = R.target(MS, MS); this.aux = R.target(MS, MS); }
   get inside() { return this.f.nap ? this.s.insideN : this.s.inside; }        // 지금 모습의 몸 자리(16×16 칸)
@@ -228,8 +229,8 @@ export class Skin {
     if (!clean) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (this.paint || R.clear || (R.clear = R.fromPixels(new Uint8Array(4), 1, 1))).id); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, (this.aux || R.clear).id); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, cellTex.id); }
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, s.a); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D_ARRAY, s.n); gl.activeTexture(gl.TEXTURE0);
     const f = this.f, op = f.nap ? 0 : 1, ey = op * (1 - f.blink), u = UB, P4 = (k, a) => { u[k] = a[0]; u[k + 1] = a[1]; u[k + 2] = a[2]; u[k + 3] = a[3]; };
-    u[0] = f.blink * op; u[1] = f.big * op; u[2] = op ? Math.max(f.mouth, this.moK || 0) : 1; u[3] = f.nap; u[4] = L.x; u[5] = L.y; u[6] = L.spec; u[7] = L.rim; P4(8, this.tint); u[12] = this.alpha; u[13] = this.flash; u[14] = this.melt; u[15] = this.wetAll; P4(16, this.belly); P4(20, this.eyes[0]); P4(24, this.eyes[1]); P4(28, this.mo); P4(32, this.fb);
-    u[36] = L.r; u[37] = L.g; u[38] = L.b; u[39] = body.a || 0; u[40] = this.look[0] * ey; u[41] = this.look[1] * ey; u[42] = this.pk[0]; u[43] = this.pk[1]; u[44] = on.foam; u[45] = on.wet + this.wetAll; u[46] = this.ar0 || this.ar || 1; u[47] = 0;
+    u[0] = f.blink * op; u[1] = f.big * op; u[2] = op ? Math.max(f.mouth, (this.moK || 0) * (1 - .55 * f.shut)) : 1; u[3] = f.nap; u[4] = L.x; u[5] = L.y; u[6] = L.spec; u[7] = L.rim; P4(8, this.tint); u[12] = this.alpha; u[13] = this.flash; u[14] = this.melt; u[15] = this.wetAll; P4(16, this.belly); P4(20, this.eyes[0]); P4(24, this.eyes[1]); P4(28, this.mo); P4(32, this.fb);
+    u[36] = L.r; u[37] = L.g; u[38] = L.b; u[39] = body.a || 0; u[40] = this.look[0] * ey; u[41] = this.look[1] * ey; u[42] = this.pk[0]; u[43] = this.pk[1]; u[44] = on.foam; u[45] = on.wet + this.wetAll; u[46] = this.ar0 || this.ar || 1; u[47] = f.side * op;
     gl.uniform4fv(G.u.uV, R.view); gl.uniform4fv(G.u.U, u); gl.drawElements(gl.TRIANGLES, w.n, gl.UNSIGNED_SHORT, 0); R.calls++; R.cur = null;
   }
 }

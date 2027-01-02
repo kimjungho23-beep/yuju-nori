@@ -41,7 +41,8 @@ export const loves = (f, n) => (f.c.love || []).some(l => l === n || LOVE[l] ===
 // 다 먹으면 남는 것: [그림에서 남길 자리 u0, v0, u1, v1, 떨어지는 소리, 높이]. 장난감처럼 갖고 놀다가 쓰레기통에 주면 냠냠
 const LEFT = { cake: [0, .55, 1, 1, 'cup', 1], jelly: [0, .38, 1, 1, 'cup', 1.1], cotton: [.42, .75, .58, 1, 'tok', 1.4], lolly: [.43, .70, .57, 1, 'tok', 1.4], popcorn: [0, .36, 1, 1, 'paper', 1], melon: [0, .58, 1, 1, 'tok', .8], corn: [0, .34, 1, 1, 'rustle', 1], honey: [0, 0, 1, 1, 'clink', .8], milk: [0, 0, 1, 1, 'clink', 1] }, SCR = [];
 const P1 = {}, P2 = {}, P3 = {}, V3 = [0, 0, 0], DN = .38, GO = .94;   // 덩어리가 배까지 내려가는 때, 펑 하는 때
-const HARD = new Set(['shark', 'whale', 'dolphin', 'koala', 'puppy', 'giraffe']);   // 다문 입 그림이 없는 친구: 오물거릴 때 입 크기로
+const CHEW = 8.4, SIDE = .022;   // 오물거리는 빠르기(왼쪽→오른쪽→왼쪽에 0.75초)와 입이 옆으로 가는 크기
+const HARD = new Set(['shark', 'whale', 'dolphin', 'koala', 'puppy', 'giraffe']);   // 입이 큰 친구: 벌린 입 크기를 달리해요
 const lipOf = f => f.m.mouth || f.lip || (f.lip = [f.m.an.m[0], f.m.an.m[1], .2, .16]);
 const lookY = f => { if (f.lkY === undefined) { const M = lipOf(f), E = f.m.eyes || []; f.lkY = E.some(e => e[1] + e[3] * .5 > M[1] - M[3] * 1.2) ? .004 : .022; } return f.lkY; };
 export const mouthOf = (f, o = {}) => { const m = lipOf(f); return f.s.at(m[0], m[1], o); };
@@ -62,7 +63,7 @@ function cheeks(f, e) { if (e.ck < .03) return; const s = f.s, v = lipOf(f)[1] +
 // 음식을 보고, 오물거리고, 삼키는 동안만 걸려 있는 효과. 끝나면 눈·입·고개를 모두 되돌려요
 const MEAL = {
   dur: .4,
-  start(f, e) { Object.assign(e, { look: { x: 0, y: 0 }, lk2: { x: 0, y: 0 }, near: 0, nk: 0, maw: 0, seen: 0, far: 1e9, hot: 0, amt: 0, last: -9, chew: 0, ct: 0, ck: 0, open: 0, snap: 0, huh: 0, drool: 0, sn: 0, up: 0, cl: 1, cr: 1, sd: 1, q: [], th: null, name: null, mix: null }); if (!f.mealV || f.mealV.dead) f.mealV = W.add(new MealView(f)); f.mealV.e = e; e.p0 = f.pre && !f.pre.ml ? f.pre : null; e.pr = R => { if (e.p0) e.p0(R); cheeks(f, e); }; e.pr.ml = 1; f.pre = e.pr; },
+  start(f, e) { Object.assign(e, { look: { x: 0, y: 0 }, lk2: { x: 0, y: 0 }, near: 0, nk: 0, sw: 0, mu: 0, done: null, maw: 0, seen: 0, far: 1e9, hot: 0, amt: 0, last: -9, chew: 0, ct: 0, ck: 0, open: 0, snap: 0, huh: 0, drool: 0, sn: 0, up: 0, cl: 1, cr: 1, sd: 1, q: [], th: null, name: null, mix: null }); if (!f.mealV || f.mealV.dead) f.mealV = W.add(new MealView(f)); f.mealV.e = e; e.p0 = f.pre && !f.pre.ml ? f.pre : null; e.pr = R => { if (e.p0) e.p0(R); cheeks(f, e); }; e.pr.ml = 1; f.pre = e.pr; },
   tick(f, dt, e) {
     if (f.pre !== e.pr) { e.p0 = f.pre; f.pre = e.pr; } const s = f.s, hand = f.mode === 'held', up = f.mode !== 'sleep'; let busy = false; e.seen -= dt; const on = e.seen > 0 && up && !f.glass; e.nk += ((on ? e.near : 0) - e.nk) * Math.min(1, dt * (on ? 13 : 8));
     if (on && !(e.huh > 0 && e.near < .5)) {
@@ -81,18 +82,18 @@ const MEAL = {
       busy = true; e.huh -= dt; const go = on && e.near >= .5; if (!hand && !go) { const l = e.huh > .62 ? -1 : 1; e.lk2.x = f.x + l * 340; e.lk2.y = f.y - f.h * .9; f.lookAt = e.lk2; s.pose.bend += (l * .20 - s.pose.bend) * Math.min(1, dt * 12); if (!e.bl) { e.bl = 1; const h = s.at(.5, 0, P2); FX.add({ k: K.q, x: h.x + 14, y: h.y - 14, vy: -26, s0: 20, s1: 52, life: 1, c: [1, .55, .2], fin: .12, rot: .15, end: null }); S.play('boop', { x: f.x, v: e.lost ? .1 : .4, p: 1.2 * f.low }); } if (e.huh < .62 && e.bl === 1) { e.bl = 2; f.shut = .14; } }
       if (e.huh <= 0 || go) { e.huh = 0; e.bl = 0; if (f.lookAt === e.lk2) f.lookAt = null; if (!go) f.laugh(true); }
     }
-    // 오물오물: 마지막으로 베어 문 뒤 조금 더 씹고 꿀꺽
+    // 오물오물: 입은 다문 채 좌우로 천천히 움직이고 볼이 번갈아 볼록해요(입을 여닫지 않아요). 마지막으로 베어 문 뒤 조금 더 씹고 꿀꺽
     if (e.open > 0) { busy = true; e.open -= dt; f.chew = false; f.mouthTo = 1; f.want1 = 2.2; }
     if (e.frz > 0) { busy = true; e.frz -= dt; f.chew = true; f.mouthTo = 0; }   // 들켜서 얼음
     else if (e.chew > 0) {
-      busy = true; e.chew -= dt; e.ct += dt; if (e.open <= 0) { const o = Math.sin(e.ct * 23) > .1 && e.ct > .1; f.chew = true; f.mouthTo = o ? .45 : 0; if (o && HARD.has(f.id)) f.want1 = 1.25; if (o !== e.o) { e.o = o; if (!o) { s.squash(90); s.wobble(e.sd * 60); e.sd = -e.sd; const d = e.mix ? MIX : FOODS[e.name] || MIX; if (!d.sip && e.ct > .1) crunch(d, f.x, clamp(1.25 / Math.sqrt(f.c.wt * f.size + .25), .7, 1.4), .8 * (e.sv || 1), false); } } }
-      if (e.chew <= 0) { f.chew = false; f.mouthTo = 1; const a = e.amt; e.amt = 0; if (a > .22 || e.fin) feed(f, e.name, { mix: e.mix, k: clamp(a * 1.6 + .2, .5, 1) }); else if (a > .01) { S.play('gulp', { x: f.x, v: .5, p: 1.2 * f.low }); f.tum = Math.min(1, f.tum + a * .16); belly(f); } e.fin = false; }
+      busy = true; e.chew -= dt; e.ct += dt; if (e.open <= 0) { e.sw = Math.sin(e.ct * CHEW); const o = e.sw < 0 ? -1 : 1; f.chew = true; f.mouthTo = .12 * Math.abs(e.sw); if (o !== e.sd) { e.sd = o; s.squash(36); s.wobble(o * 30); const d = e.mix ? MIX : FOODS[e.name] || MIX; if (!d.sip) crunch(d, f.x, clamp(1.25 / Math.sqrt(f.c.wt * f.size + .25), .7, 1.4), .7 * (e.sv || 1), false); } }
+      if (e.chew <= 0) { f.chew = false; f.mouthTo = 1; const a = e.amt; e.amt = 0; if (a > .22 || e.fin) feed(f, e.name, { mix: e.mix, k: clamp(a * 1.6 + .2, .5, 1) }); else if (a > .01) { S.play('gulp', { x: f.x, v: .5, p: 1.2 * f.low }); f.tum = Math.min(1, f.tum + a * .16); belly(f); } e.fin = false; const g = e.done; e.done = null; if (g) g(); }
     }
-    e.ck += ((e.chew > 0 ? clamp(.55 + e.amt * .9, 0, 1) : 0) - e.ck) * Math.min(1, dt * 12); e.cl += ((e.sd > 0 ? 1.15 : .35) - e.cl) * Math.min(1, dt * 16); e.cr += ((e.sd > 0 ? .35 : 1.15) - e.cr) * Math.min(1, dt * 16);
+    e.ck += ((e.chew > 0 ? clamp(.55 + e.amt * .9, 0, 1) : 0) - e.ck) * Math.min(1, dt * 12); e.mu += ((e.chew > 0 && e.open <= 0 && !(e.frz > 0) ? 1 : 0) - e.mu) * Math.min(1, dt * 10); f.skin.f.side = e.sw * e.mu * SIDE; f.skin.f.shut = e.mu; e.cl = .75 - .5 * e.sw * e.mu; e.cr = .75 + .5 * e.sw * e.mu;
     for (let i = 0; i < e.q.length; i++) { busy = true; if (swallow(f, e.q[i], dt)) e.q.splice(i--, 1); }
     if (busy) e.t = Math.max(e.t, .3);
   },
-  end(f, e) { f.chew = false; f.mouthTo = 1; if (f.lookAt === e.look || f.lookAt === e.lk2) f.lookAt = null; for (const q of e.q) if (q.pf) f.puffC = 0; if (f.mealV) { W.remove(f.mealV); f.mealV = null; } if (f.pre === e.pr) f.pre = e.p0; },
+  end(f, e) { f.chew = false; f.mouthTo = 1; f.skin.f.side = 0; if (f.lookAt === e.look || f.lookAt === e.lk2) f.lookAt = null; for (const q of e.q) if (q.pf) f.puffC = 0; if (f.mealV) { W.remove(f.mealV); f.mealV = null; } if (f.pre === e.pr) f.pre = e.p0; },
 };
 // 가장자리가 매끈한 동그라미(찌그러지고 돌아간 것도). sq 가 1보다 작으면 위쪽이 네모에 가까워져요(벌린 입)
 const BA = new Float32Array(52), BB = new Float32Array(52);
@@ -121,7 +122,7 @@ class MealView extends Thing {
   draw(R) {
     const f = this.f, e = this.e, s = f.s, M = lipOf(f); if (f.hide || f.glass) return;
     const g = f.id === 'giraffe', k = Math.max(e.maw, g ? clamp((f.aah - 1) / .8, 0, 1) : 0); if (k > .02 && (f.skin.f.big < .3 || g)) maw(R, f, k);
-    if (e.ck > .03) { const t = W.tex('fc_cheeks'); if (t.ready) for (let i = 0; i < 2; i++) { const d = i ? 1 : -1, b = 1 + .16 * Math.sin(e.ct * 23 + i * 2.4), a = s.at(M[0] + d * (M[2] * .5 + .085), M[1] + .015, P1), z = f.w * (.11 + .12 * e.ck) * b; R.spr(t, a.x, a.y, z, z * .93, { rot: s.a, uv: i ? [.545, 0, 1, 1] : [0, 0, .455, 1], c: col(1, 1, 1, Math.min(1, e.ck * 2.4)) }); } }
+    if (e.ck > .03) { const t = W.tex('fc_cheeks'); if (t.ready) for (let i = 0; i < 2; i++) { const d = i ? 1 : -1, b = 1 + .20 * d * e.sw * e.mu, a = s.at(M[0] + d * (M[2] * .5 + .085), M[1] + .015, P1), z = f.w * (.085 + .085 * e.ck) * b; R.spr(t, a.x, a.y, z, z * .93, { rot: s.a, uv: i ? [.545, 0, 1, 1] : [0, 0, .455, 1], c: col(1, 1, 1, Math.min(.6, e.ck * 1.5)) }); } }
     for (const q of e.q) if (q.t > .02 && q.t < DN + .02) { const b = f.m.an.b, k = q.t / DN, a = s.at(lerp(M[0], b[0], k), lerp(M[1] + .10, b[1], k * k * .4 + k * .6), P1), z = f.w * .34 * Math.sin(Math.min(1, k * 1.3 + .25) * Math.PI * .62); FX.icon(K.dot, a.x + 4, a.y + 9, z * 1.25, DARK, .34); FX.icon(K.dot, a.x - 3, a.y - 7, z * .95, WHITE, .62); }
   }
 }
@@ -144,9 +145,12 @@ export function feed(f, name, o = {}) { const e = f.effect('meal', MEAL), n = FO
 
 // 다 먹은 것을 삼키기 전에 다른 음식이 들어오면, 먼저 먹은 것부터 꿀꺽(효과가 뒤의 음식 것으로 바뀌지 않게)
 const turn = (f, e, name, mix) => { if (!e.fin || e.name === name && e.mix === mix) return; feed(f, e.name, { mix: e.mix, k: clamp(e.amt * 1.6 + .2, .5, 1) }); e.amt = 0; e.fin = false; };
+// 입속에서 오물오물만: 삼키는 효과 없이 sec초 동안 씹고 done(없으면 방긋)
+export function munch(f, sec = 1.5, done, v = .6) { const e = f.effect('meal', MEAL); if (!(e.chew > 0)) e.ct = 0; e.chew = Math.max(e.chew, sec); e.open = e.hot = 0; if (!(e.amt > 0)) { e.name = null; e.mix = null; e.sv = v; } e.done = done === undefined ? () => { S.play('gulp', { x: f.x, v: .3, p: 1.2 * f.low }); f.laugh(); } : done; f.chew = true; f.mouthTo = 0; return e; }
+W.munch = munch;
 // 입에 쏙: 받아먹기, 몰래 먹기. 조금씩 모이면 꿀꺽
-export function snack(f, name, amt = .12, sec = .6, v = .7) {
-  const e = f.effect('meal', MEAL), m = mouthOf(f, P1), d = FOODS[name] || MIX; turn(f, e, name, null); e.amt += amt; e.name = name; e.mix = null; e.last = f.bitT = W.t; e.sv = v / .7; e.chew = Math.max(e.chew, sec); e.ct = 0; e.open = 0; e.hot = 0; f.chew = true; f.mouthTo = 0; f.s.squash(-170); FX.crumbs(m.x, m.y, 4, d.c[0], { cs: d.c }); crunch(d, m.x, clamp(1.2 * f.low, .8, 1.4), v); return e;
+export function snack(f, name, amt = .12, sec = 1.1, v = .7) {
+  const e = f.effect('meal', MEAL), m = mouthOf(f, P1), d = FOODS[name] || MIX; turn(f, e, name, null); e.amt += amt; e.name = name; e.mix = null; e.last = f.bitT = W.t; e.sv = v / .7; if (!(e.chew > 0)) e.ct = 0; e.chew = Math.max(e.chew, sec); e.open = 0; e.hot = 0; f.chew = true; f.mouthTo = 0; f.s.squash(-170); FX.crumbs(m.x, m.y, 4, d.c[0], { cs: d.c }); crunch(d, m.x, clamp(1.2 * f.low, .8, 1.4), v); return e;
 }
 
 // ================= 배 =================
@@ -234,12 +238,12 @@ export class Food extends Item {
   // ---- 한 입 ----
   bite(f) {
     const d = this.d, e = f.effect('meal', MEAL), m = mouthOf(f, P1), cx = this.x + this.ox, cy = this.y - this.h / 2 + this.oy, big = f.c.wt * f.size, ar = d.ar; let dx = m.x - cx, dy = m.y - cy, l = Math.hypot(dx, dy); if (l < this.w * .10) { dx = this.bx || 0; dy = this.by || -1; l = Math.hypot(dx, dy); } dx /= l; dy /= l; this.bx = dx; this.by = dy; const c = Math.cos(-this.rot), s = Math.sin(-this.rot);
-    const got = d.sip ? this.sip() : this.chomp(dx * c - dy * s, dx * s + dy * c, clamp(1.3 * Math.sqrt(this.n0 / (144 * ar * 4.4 * clamp(3.4 * Math.pow(big, -.6), 1.4, 8))), .13, .66), f.id === 'shark');
-    if (this.held || W.t - this.touT < 8) f.tchT = W.t; this.nb = (this.nb || 0) + (got > .2 ? 2 : 1); turn(f, e, this.name, this.mix || null); e.amt += got; e.name = this.name; e.mix = this.mix || null; e.last = this.eatT = f.bitT = W.t; e.chew = .62; e.sv = (this.qv || 1) * f.loud; e.ct = 0; e.open = 0; e.hot = 0; f.chew = true; f.mouthTo = 0; this.eater = f; f.s.squash(-190); W.after(.09, () => f.s.squash(230), f); f.s.push((cx - f.s.cx) * .35, 0); this.kv -= 5; this.ox += (m.x - cx) * .20; this.oy += (m.y - cy) * .16; this.vr = 0;
+    const got = d.sip ? this.sip() : this.chomp(dx * c - dy * s, dx * s + dy * c, clamp(1.3 * Math.sqrt(this.n0 / (144 * ar * 4.4 * clamp(2.4 * Math.pow(big, -.4), 1.4, 3.6))), .13, .66), f.id === 'shark');
+    if (this.held || W.t - this.touT < 8) f.tchT = W.t; this.nb = (this.nb || 0) + (got > .2 ? 2 : 1); turn(f, e, this.name, this.mix || null); e.amt += got; e.name = this.name; e.mix = this.mix || null; e.last = this.eatT = f.bitT = W.t; if (!(e.chew > 0)) e.ct = 0; e.chew = 1.15; e.sv = (this.qv || 1) * f.loud; e.open = 0; e.hot = 0; f.chew = true; f.mouthTo = 0; this.eater = f; f.s.squash(-190); W.after(.09, () => f.s.squash(230), f); f.s.push((cx - f.s.cx) * .35, 0); this.kv -= 5; this.ox += (m.x - cx) * .20; this.oy += (m.y - cy) * .16; this.vr = 0;
     const P = clamp(1.25 / Math.sqrt(big + .25), .7, 1.4); if (d.sip) S.play('glug', { x: m.x, v: .85 * e.sv, p: P }); else crunch(d, m.x, P, e.sv);
     const C = this.mix ? this.mc : chance(.8) ? d.c[0] : pick(d.c); if (d.sp) FX.burst(K.drop, m.x, m.y + 6, 4, { sp: 230, wd: 2.6, s: 12, s1: 7, g: 1200, life: .55, c: C, aim: true }); else FX.crumbs(m.x, m.y + 6, 6, C, { cs: this.mix ? this.mix.map(n => FOODS[n].c[0]) : d.c }); if (chance(.6)) W.emit('spill', m.x, m.y + 12, C, rnd(9, 19));
     if (chance(.7)) smear(f, this.mix ? this.mc : this.name === 'lolly' ? pick(d.c) : d.c[0]);
-    if (this.left < (d.sip ? .05 : .27)) { e.amt += this.left; e.fin = true; e.chew = .42; this.finish(f); }
+    if (this.left < (d.sip ? .05 : .27)) { e.amt += this.left; e.fin = true; e.chew = 1; this.finish(f); }
   }
   // 다 먹으면 마지막 조각은 입으로 쏙, 막대·접시·껍질·빈 병은 그대로 남아요
   finish(f) {
@@ -253,9 +257,9 @@ export class Food extends Item {
     if (this.held) { this.age = 0; const y = this.y - this.h / 2; if (!(this.hT > W.t)) for (const f of W.friends) { if (f.hide || f.glass || f.mode === 'sleep' || f.mode === 'held') continue; const m = mouthOf(f, P1); if (Math.hypot(m.x - this.x, m.y - y) < 80) { this.hT = W.t + 3; const e = f.effect('meal', MEAL); if (!(e.chew > 0)) { e.huh = 1.25; e.t = Math.max(e.t, 1.3); } } } }
     else if ((this.age += dt) > 45 && !this.bye) this.bye = .3; if (this.bye) { this.bye -= dt; this.fixed = true; this.w = this.W0 * Math.max(.05, this.bye / .3); if (this.bye <= 0) { FX.sparkle(this.x, this.y - 14, 3, 26); W.remove(this); return; } } else if (Math.abs(this.w - this.W0) > .3) this.w += (this.W0 - this.w) * Math.min(1, dt * 11); this.h = this.w / this.sar; this.r = Math.min(this.w, this.h) * .46;
   }
-  pace(f) { return f.id === 'turtle' ? .5 : f.c.wt * f.size < .5 ? .17 : f.c.wt * f.size > 2.4 ? .44 : .33; }
+  pace(f) { return f.id === 'turtle' ? 1.1 : f.c.wt * f.size < .5 ? .7 : f.c.wt * f.size > 2.4 ? .95 : .85; }   // 한 입 베어 물고 오물오물한 다음에 또 한 입
   // 입에 대고 있는 동안 계속 베어 물기. 물기 직전에는 입을 활짝
-  nip(f, dt) { if (!f || this.gone > 0) { this.bt = Math.max(this.bt, .09); if (this.d.sip) this.holdRot = 0; return; } if (this.d.sip) { const m = mouthOf(f, P1), a = clamp((m.x - this.x) / 50, -1, 1); this.holdRot = (Math.abs(a) < .2 ? (f.s.cx > this.x ? .5 : -.5) : a) * .9; } this.bt -= dt; const e = f.eff.get('meal'); if (e && this.bt < .12) e.open = .13; if (this.bt <= 0) { this.bt = this.pace(f); this.bite(f); } }
+  nip(f, dt) { if (!f || this.gone > 0) { this.bt = Math.max(this.bt, .09); if (this.d.sip) this.holdRot = 0; return; } if (this.d.sip) { const m = mouthOf(f, P1), a = clamp((m.x - this.x) / 50, -1, 1); this.holdRot = (Math.abs(a) < .2 ? (f.s.cx > this.x ? .5 : -.5) : a) * .9; } this.bt -= dt; const e = f.eff.get('meal'); if (e && this.bt < .2) e.open = .13; if (this.bt <= 0) { this.bt = this.pace(f); this.bite(f); } }
   use(p, dt) {
     if (this.uv) return;
     // 빠르게 흔들면 따라 보던 친구들이 어질어질

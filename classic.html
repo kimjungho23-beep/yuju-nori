@@ -1137,7 +1137,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .fbask .pile{position:absolute;object-fit:contain;z-index:1;animation:popsoft .3s}
 .fbask.pop{animation:squash .45s}
 .feater{position:absolute;z-index:5;object-fit:contain;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25))}
-.feater.munch{animation:munch .3s ease-in-out 6}
+.feater.munch{animation:munch .8s ease-in-out 2}
 .fbasin{position:absolute;z-index:3;touch-action:none}
 .fbasin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1.2vmin 1vmin rgba(0,60,20,.18))}
 .fbasin>img.fr{z-index:20;clip-path:inset(44% 0 0 0);filter:none}   /* 대야 앞쪽 테두리만 과일 앞에 */
@@ -1153,12 +1153,12 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .ffly{position:absolute;z-index:21;object-fit:contain}
 .fpal{position:absolute;z-index:5;touch-action:none;transition:rotate .22s ease-out;transform-origin:50% 92%}
 .fpal img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1vmin .8vmin rgba(0,50,100,.25))}
-.fpal.munch img{animation:munch .3s ease-in-out 4}
+.fpal.munch img{animation:munch .8s ease-in-out 2}
 .fpal.jump img{animation:keyJump .5s ease-out}
 .fpal.glow img{filter:drop-shadow(0 0 1.2vmin #fff) drop-shadow(0 0 2.6vmin #fff8b0)}
 .fpal.glow{animation:hint 1.2s ease-in-out infinite}
 .fshine{position:absolute;z-index:22;pointer-events:none;color:#fff;text-shadow:0 0 1.5vmin #fff8b0,0 0 .6vmin #ffe27a;animation:twk .45s ease-in-out infinite alternate}
-@keyframes munch{50%{transform:scale(1.06,.93)}}
+@keyframes munch{25%{transform:rotate(-1.2deg) scale(1.02,.985)}75%{transform:rotate(1.2deg) scale(1.02,.985)}}   /* 오물오물: 천천히 좌우로 */
 
 /* ===== 생일 케이크 ===== */
 #cake .area{transition:background .8s}
@@ -1285,7 +1285,7 @@ body.land.winter :is(.ckfr:not(.gift),.fpal img,.paradeW img,.pal2 img){backgrou
 .hof.giggle{animation:keyJump .5s ease-out}
 .hof.shiver{animation:hoShiver .45s ease-in-out 3}
 @keyframes hoShiver{25%{transform:translateX(-.7vmin) rotate(-1.2deg)}75%{transform:translateX(.7vmin) rotate(1.2deg)}}
-.hof.munch{animation:munch .3s ease-in-out 3}
+.hof.munch{animation:munch .8s ease-in-out 2}
 .hof.drop{animation:hoDrop .7s cubic-bezier(.4,0,.6,1)}
 @keyframes hoDrop{0%{transform:translateY(-45%)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-6%)}100%{transform:none}}
 .hof .band,.hof .badge{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 .4vmin .4vmin rgba(0,0,0,.15));animation:pop .4s ease}
@@ -3311,7 +3311,7 @@ addEventListener('popstate',()=>{history.pushState({yj:1},'');
   if(S.screen==='home')return;const b=document.querySelector('#'+S.screen+' [id$="Back"]');b?b.click():show('home');});
 
 /* 오프라인 저장 + 설치 */
-const APP_VERSION='v120';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
+const APP_VERSION='v121';   // index.html, sw.js와 함께 바뀌어요: node tools/world/list.mjs v84
 $('ver').textContent=APP_VERSION;
 let pendingReload=false;
 if(!BUNDLED&&'serviceWorker' in navigator&&(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||store.get('yj_sw','')==='1')){   // 개발용 주소에서는 저장본 때문에 헷갈리지 않게 꺼 둬요
@@ -7633,7 +7633,7 @@ function ckServe(w,f,L){if(CK.stage!=='eat'||!f||CK.sl[w]===2)return;L=L||ckLift
   ds.forEach(e=>e.remove());ckDraw();CK.last=Date.now();CK.nudge=0;CK.fly++;f._ate=(f._ate||0)+1;const far=Math.hypot(c.x-s.x,c.y-s.y),k=Math.min(1,c.w*.46/s.w);tone({f:700,f2:1100,d:.09,v:.12});L.style.zIndex=21;
   hopTo(L,c.x-s.x,c.y+c.h*.1-s.y,k,280+Math.min(420,far*.8),Math.min(CK.G.H*.16,far*.3)).catch(()=>{}).then(()=>{let n=0;(function bite(){if(CK.gen!==g||S.screen!=='cake'||!L.isConnected){L.remove();return;}   // 앙! 앙! 앙! 세 입에 냠
     CK.last=Date.now();if(n<3){const x=L.getContext('2d'),W=L.width,H=L.height;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';for(let i=0;i<5;i++){x.beginPath();x.arc(W*(.98-n*.31+(i%2)*.05),H*(.06+i*.22),W*.2,0,7);x.fill();}x.fillRect(W*(1-n*.31),0,W,H);
-      sfx.chomp();FriendMotion.act(f,'chew');ckCrumb(c.x,c.y+c.h*.14,c.w);L.animate([{scale:'1'},{scale:'1.08 .9',offset:.4},{scale:'1'}],{duration:220});n++;setTimeout(bite,290);return;}
+      sfx.chomp();FriendMotion.act(f,'chew');ckCrumb(c.x,c.y+c.h*.14,c.w);L.animate([{scale:'1'},{scale:'1.08 .9',offset:.4},{scale:'1'}],{duration:220});n++;setTimeout(bite,520);return;}
     L.remove();CK.fly--;ckReact(f,img);ckEatDone(g);})();});}
 function ckCrumb(x,y,w){if(CK_CALM.matches)return;const A=$('ckArea'),a=A.getBoundingClientRect();for(let i=0;i<5;i++){const e=document.createElement('i'),z=w*(.02+Math.random()*.025),dx=(Math.random()-.5)*w*.6;e.className='ckcr';e.style.cssText=`left:${x-a.left}px;top:${y-a.top}px;width:${z}px;height:${z}px${i%3?'':';background:#fff6ea'}`;A.appendChild(e);
     e.animate([{transform:'none'},{transform:`translate(${dx*.6}px,${-w*.12}px)`,offset:.3},{transform:`translate(${dx}px,${w*.32}px)`,opacity:0}],{duration:480+Math.random()*160,easing:'ease-out'}).finished.catch(()=>{}).then(()=>e.remove());}}

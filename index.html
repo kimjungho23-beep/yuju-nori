@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- 버전 이름. sw.js의 VERSION과 늘 같아야 해요. 둘을 한꺼번에 바꾸기: node tools/world/list.mjs v83 -->
-<script>window.APP_VERSION='v120';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
+<script>window.APP_VERSION='v121';if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};</script>
 <style>
 /* 켜지는 동안 보이는 것(하늘과 통통 뛰는 토끼)만 여기에. 다른 파일이 하나도 안 와도 하얀 화면이 안 나오게 해요. 나머지 모양은 world/shell.css */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -55,14 +55,15 @@ if(location.hash==='#town'){
 "./js/app_mode.js":"./js/app_mode.js?h=3e82a8c39044",
 "./voice/friends.js":"./voice/friends.js?h=3f2d948bd6b4",
 "./voice/list.js":"./voice/list.js?h=7796a9e47c01",
-"./world/ask.js":"./world/ask.js?h=8027c04e817c",
+"./world/ask.js":"./world/ask.js?h=c6aa224a75d0",
+"./world/ask_more.js":"./world/ask_more.js?h=d51efe99a222",
 "./world/cam.js":"./world/cam.js?h=d96114e06ebb",
 "./world/core/cover.js":"./world/core/cover.js?h=0918b32ec377",
-"./world/core/friend.js":"./world/core/friend.js?h=d248c025d316",
+"./world/core/friend.js":"./world/core/friend.js?h=b3744f9629ca",
 "./world/core/fx.js":"./world/core/fx.js?h=3300b58b77e6",
 "./world/core/gl.js":"./world/core/gl.js?h=3410234197d5",
 "./world/core/glass.js":"./world/core/glass.js?h=05ae2cfd46fc",
-"./world/core/skin.js":"./world/core/skin.js?h=495c0f96b243",
+"./world/core/skin.js":"./world/core/skin.js?h=1646c3e1e6f6",
 "./world/core/sky.js":"./world/core/sky.js?h=ca2e6dd37c5f",
 "./world/core/soft.js":"./world/core/soft.js?h=e8f7fe033011",
 "./world/core/sound.js":"./world/core/sound.js?h=c456fcb99a4b",
@@ -70,20 +71,20 @@ if(location.hash==='#town'){
 "./world/core/water.js":"./world/core/water.js?h=3a9c2a943a68",
 "./world/core/world.js":"./world/core/world.js?h=41cd7e8e0969",
 "./world/director.js":"./world/director.js?h=a1f20491d4d2",
-"./world/effects.js":"./world/effects.js?h=5008b01b09d7",
-"./world/foods.js":"./world/foods.js?h=d4172f5b27f5",
+"./world/effects.js":"./world/effects.js?h=200e6c948dcb",
+"./world/foods.js":"./world/foods.js?h=dc11a2adac81",
 "./world/items.js":"./world/items.js?h=69ce0140ef9c",
 "./world/log.js":"./world/log.js?h=c00aad16f6eb",
 "./world/main.js":"./world/main.js?h=9344eac79760",
 "./world/parcel.js":"./world/parcel.js?h=52955e905293",
-"./world/places/bath.js":"./world/places/bath.js?h=dcb847fbbe05",
+"./world/places/bath.js":"./world/places/bath.js?h=830ff8f8e588",
 "./world/places/bed.js":"./world/places/bed.js?h=79a28ddabf09",
 "./world/places/index.js":"./world/places/index.js?h=fccf2ca78255",
-"./world/places/kit.js":"./world/places/kit.js?h=f15df3629094",
+"./world/places/kit.js":"./world/places/kit.js?h=6d2bc5e539bc",
 "./world/places/room.js":"./world/places/room.js?h=6834b77796ab",
 "./world/places/yard.js":"./world/places/yard.js?h=8c9062d3bb7e",
 "./world/plants.js":"./world/plants.js?h=f870d7b1efaa",
-"./world/powers_a.js":"./world/powers_a.js?h=5caa86616ad5",
+"./world/powers_a.js":"./world/powers_a.js?h=b8a3068bf65a",
 "./world/powers_b.js":"./world/powers_b.js?h=9efa8fbe802e",
 "./world/shell.css":"./world/shell.css?h=02adf65a30c5",
 "./world/shell.js":"./world/shell.js?h=f194ead83990",
@@ -96,7 +97,7 @@ if(location.hash==='#town'){
 "./world/wake_kit.js":"./world/wake_kit.js?h=e488f0f1ddd3",
 "./world/wake_yard.js":"./world/wake_yard.js?h=fa74cad2a271",
 "./world/xmas.js":"./world/xmas.js?h=1899eec3d8c2",
-"./world/yard_snow.js":"./world/yard_snow.js?h=57e7fba0362e",
+"./world/yard_snow.js":"./world/yard_snow.js?h=cae13d722d87",
 "./world/yard_toys.js":"./world/yard_toys.js?h=93d43467c072"
 }}</script>
 <script>

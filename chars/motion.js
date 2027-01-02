@@ -112,19 +112,25 @@ window.FriendMotion = (() => {
 
   const body = (img, frames, ms) => { try { img.animate(frames, { duration: ms, easing: 'ease-out' }); } catch (e) {} };
 
+  const chewing = new Map();   // 오물오물 씹는 중인 그림
+
   function act(img, action) {
     if (!img || still.matches) return;
     const a = actor(img);
     if (action === 'sing') {            // 입을 한 번 뻥긋 + 고개 까딱
-      if (a) { a.hush = true; show(a); clearTimeout(a.mouthT); a.mouthT = setTimeout(() => { a.hush = false; show(a); }, 110); }
+      if (a) { a.hush = true; show(a); clearTimeout(a.mouthT); a.mouthT = setTimeout(() => { a.hush = chewing.has(img); show(a); }, 110); }
       body(img, [{ rotate: '0deg', translate: '0 0' }, { rotate: (Math.random() < .5 ? -3 : 3) + 'deg', translate: '0 -2.5%' }, { rotate: '0deg', translate: '0 0' }], 300);
-    } else if (action === 'chew') {     // 냠냠: 입을 다물었다 벌렸다
-      if (a) {
-        clearTimeout(a.mouthT); let n = 0;
-        const step = () => { a.hush = n % 2 === 0; show(a); if (++n < 8) a.mouthT = setTimeout(step, 120); else { a.hush = false; show(a); } };
-        step();
-      }
-      body(img, [{ scale: '1 1' }, { scale: '1.04 .95' }, { scale: '.98 1.03' }, { scale: '1.04 .95' }, { scale: '.98 1.03' }, { scale: '1.03 .96' }, { scale: '1 1' }], 900);
+    } else if (action === 'chew') {     // 오물오물: 입을 다문 채 천천히 좌우로 씹어요(잇달아 불러도 처음부터 다시 하지 않고 이어서)
+      const c = chewing.get(img) || { an: null, t: 0 };
+      chewing.set(img, c); clearTimeout(c.t);
+      if (a) { clearTimeout(a.mouthT); a.hush = true; show(a); }
+      if (c.an) try { c.an.effect.updateTiming({ iterations: Infinity }); } catch (e) {}
+      else try { c.an = img.animate([{ rotate: '0deg', scale: '1 1' }, { rotate: '-1.3deg', scale: '1.022 .982' }, { rotate: '0deg', scale: '1 1' }, { rotate: '1.3deg', scale: '1.022 .982' }, { rotate: '0deg', scale: '1 1' }], { duration: 800, iterations: Infinity, easing: 'linear' }); } catch (e) {}
+      c.t = setTimeout(() => {          // 한 바퀴를 마저 돌고 멈춰요
+        const n = c.an ? c.an.currentTime || 0 : 0;
+        try { c.an.effect.updateTiming({ iterations: Math.ceil(n / 800) || 1 }); } catch (e) {}
+        c.t = setTimeout(() => { chewing.delete(img); if (c.an) c.an.cancel(); if (a) { a.hush = false; show(a); } }, c.an ? Math.ceil(n / 800) * 800 - n : 0);
+      }, 1400);
     } else {                            // 신나서 폴짝
       if (a && a.face.state === 'ready' && a.face.urls[1] && Math.random() < .5) setTimeout(() => blink(a, false), 180);
       body(img, [{ translate: '0 0', scale: '1 1' }, { translate: '0 2%', scale: '1.05 .93', offset: .18 }, { translate: '0 -7%', scale: '.96 1.06', offset: .5 },
