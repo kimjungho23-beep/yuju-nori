@@ -78,7 +78,7 @@ def capture(*args):
 def manifest(xml):
     root = ET.fromstring(xml)
     assert root.get('package') == APP
-    assert root.get(NS + 'versionCode') == '9' and root.get(NS + 'versionName') == '1.0.0'
+    assert root.get(NS + 'versionCode') == '10' and root.get(NS + 'versionName') == '1.0.0'
     assert int(root.find('uses-sdk').get(NS + 'targetSdkVersion')) >= 36
     application = root.find('application')
     main = next(a for a in application.findall('activity') if a.get(NS + 'name') == APP + '.MainActivity')
